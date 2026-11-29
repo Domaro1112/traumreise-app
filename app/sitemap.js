@@ -18,6 +18,7 @@ const STATIC_ROUTES = [
   { path: '/inspiration',                                  priority: 0.8, changeFrequency: 'weekly' },
   { path: '/mietwagen',                                    priority: 0.8, changeFrequency: 'monthly' },
   { path: '/campingurlaub',                                priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/koffer-gepaeck',                               priority: 0.7, changeFrequency: 'monthly' },
   { path: '/motorradurlaub',                               priority: 0.8, changeFrequency: 'monthly' },
   { path: '/urlaub-fuer-alleinerziehende',                 priority: 0.8, changeFrequency: 'monthly' },
   { path: '/urlaub-fuer-alleinerziehende/ferienparks-vergleich', priority: 0.7, changeFrequency: 'monthly' },

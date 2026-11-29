@@ -1264,6 +1264,9 @@ export default function TravelResultView({ earning = [], packingListHref = null,
               <FileText size={14} strokeWidth={2} /> Packliste zum Ausdrucken (PDF)
             </a>
           )}
+          <a href="/koffer-gepaeck" style={{ display: 'block', margin: '0 0 10px', fontSize: '12.5px', fontWeight: 600, color: '#0284C7', textDecoration: 'none', textAlign: 'center' }}>
+            Noch kein passender Koffer? Handgepäck-Maße &amp; Koffer-Tipps →
+          </a>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: '6px' }}>
             {packCategories.map(cat => {
               const items = packingList[cat.key] || [];

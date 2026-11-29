@@ -45,6 +45,7 @@ export function CampingPacklist() {
             <a href="/downloads/apearound-camping-packliste.pdf" download className="camp-pack-tool camp-pack-pdf"><Download size={15} /> PDF herunterladen</a>
             <button type="button" onClick={reset} className="camp-pack-tool"><RotateCcw size={15} /> Zurücksetzen</button>
           </div>
+          <a href="/koffer-gepaeck#camping" style={{ fontSize: '13px', fontWeight: 600, color: '#0284C7', textDecoration: 'none' }}>Packsäcke &amp; Reisetaschen fürs Camping →</a>
         </div>
 
         <div className="camp-pack-grid">

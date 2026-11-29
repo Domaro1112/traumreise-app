@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard, MapPin, FileText, Image as ImageIcon,
   Users, TrendingUp, Search, Settings, LogOut, X, ExternalLink, Sparkles, Compass, Handshake, Mail, Bell, Star, BadgeCheck, PenLine, Zap, MousePointerClick,
-  Crop, Scale,
+  Crop, Scale, Briefcase,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
@@ -16,6 +16,7 @@ const NAV_ITEMS = [
   { label: 'Reiseblog',       href: '/admin/blog',                 icon: FileText        },
   { label: 'Reisevorschläge', href: '/admin/homepage-suggestions', icon: Sparkles        },
   { label: 'Inspirationen',   href: '/admin/inspiration',          icon: Compass         },
+  { label: 'Koffer & Gepäck', href: '/admin/koffer',               icon: Briefcase       },
   { label: 'Medien',          href: '/admin/medien',               icon: ImageIcon       },
   { label: 'Hero-Bilder',     href: '/admin/hero-bilder',          icon: Crop            },
   { label: 'Leads',              href: '/admin/leads',                icon: Users              },
