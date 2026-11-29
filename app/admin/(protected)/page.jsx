@@ -7,6 +7,7 @@ import QuickLinksSection from '@/components/admin/QuickLinksSection';
 import { listDestinationsAdmin } from '@/repositories/destinations-cms';
 import { listBlogAdmin } from '@/repositories/blog-cms';
 import { createServerClient } from '@/lib/supabase/server';
+import { berlinStartOfDay } from '@/lib/berlin-time';
 
 export const metadata = {
   title: 'Dashboard | ApeAround Admin',
@@ -74,7 +75,7 @@ export default async function AdminDashboard() {
   } catch { /* Tabellen noch nicht angelegt */ }
   try {
     const supabase = createServerClient();
-    const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+    const todayStart = berlinStartOfDay();
     const todayISO = todayStart.toISOString();
     const [
       { count: nlCount },

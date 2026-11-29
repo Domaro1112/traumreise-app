@@ -33,7 +33,7 @@ function StatusChip({ status }) {
 function fmt(dateStr) {
   if (!dateStr) return '—';
   const d = new Date(dateStr);
-  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 const sourceLabel = (s) => (s ? SOURCE_LABELS[s] ?? s : '—');

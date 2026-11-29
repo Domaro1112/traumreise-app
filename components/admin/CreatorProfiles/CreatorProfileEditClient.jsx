@@ -445,7 +445,7 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
                 </div>
                 {onboarding.expires_at && (
                   <p style={{ fontSize: '12px', color: '#94A3B8', margin: '0 0 12px' }}>
-                    Gültig bis: {new Date(onboarding.expires_at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                    Gültig bis: {new Date(onboarding.expires_at).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' })}
                     {isPublished && ' · Profil ist freigegeben, der Creator-Bereich bleibt erreichbar'}
                     {!isPublished && new Date(onboarding.expires_at) < new Date() && (
                       <span style={{ color: '#EF4444', fontWeight: 700 }}> · Abgelaufen</span>

@@ -151,7 +151,7 @@ export default function MediaLibraryClient() {
                   {/* Size + date */}
                   <p style={{ fontSize: '10px', color: '#CBD5E1', margin: '0 0 8px' }}>
                     {file.size ? `${Math.round(file.size / 1024)} KB` : '—'}
-                    {file.created_at ? ` · ${new Date(file.created_at).toLocaleDateString('de-DE')}` : ''}
+                    {file.created_at ? ` · ${new Date(file.created_at).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' })}` : ''}
                   </p>
                   <button
                     type="button"

@@ -67,7 +67,7 @@ function ViewStat({ icon: Icon, value, label }) {
 
 function fmtDate(iso) {
   if (!iso) return null;
-  return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return new Date(iso).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 function ActionBtn({ onClick, href, target, rel, title, icon: Icon, label, color, borderColor, bg, disabled }) {

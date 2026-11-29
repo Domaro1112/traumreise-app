@@ -81,7 +81,7 @@ export async function sendCreatorProfileSubmittedNotification(
   }
 
   const adminUrl   = `${SITE_URL}/admin/creator-profiles/${profile.id}`;
-  const submittedAt = new Date(profile.submitted_at).toLocaleString('de-DE', {
+  const submittedAt = new Date(profile.submitted_at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin',
     day: '2-digit', month: '2-digit', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
   });
@@ -189,7 +189,7 @@ export async function sendCreatorContentSubmittedNotification(
   }
 
   const adminUrl = `${SITE_URL}/admin/creator-submissions/${payload.submission_id}`;
-  const submittedAt = new Date(payload.submitted_at).toLocaleString('de-DE', {
+  const submittedAt = new Date(payload.submitted_at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin',
     day: '2-digit', month: '2-digit', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
   });
@@ -498,7 +498,7 @@ async function sendBranded(to: string, subject: string, opts: { title: string; p
 /** Einladung: Link zum Einrichten des Creator-Profils. */
 export async function sendCreatorOnboardingLink(email: string, name: string, url: string, expiresAt: string | null): Promise<MailResult> {
   const fn = firstName(name);
-  const until = expiresAt ? new Date(expiresAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const until = expiresAt ? new Date(expiresAt).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'long', year: 'numeric' }) : '';
   const bodyHtml = `
         ${H1(`Willkommen im Creator Club${fn ? `, ${esc(fn)}` : ''}!`)}
         ${P('Schön, dass du dabei bist. Über deinen persönlichen Link richtest du jetzt dein Creator-Profil auf ApeAround ein: Foto, Vorstellung, Lieblingsziele und deine Social-Media-Kanäle.')}

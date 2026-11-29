@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { CalendarClock, Copy, FilePen, Plus, Send, Trash2, Users } from 'lucide-react';
 import { STATUS_LABELS } from '@/lib/newsletter/blocks';
 
-const fmtDate = (s) => s ? new Date(s).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr' : '';
+const fmtDate = (s) => s ? new Date(s).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr' : '';
 
 function Chip({ status }) {
   const s = STATUS_LABELS[status] ?? { label: status, bg: '#F1F5F9', color: '#475569' };

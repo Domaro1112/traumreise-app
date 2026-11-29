@@ -2,6 +2,7 @@ import { Zap } from 'lucide-react';
 import { createServerClient } from '@/lib/supabase/server';
 import { Suspense } from 'react';
 import FunnelFilters from '@/components/admin/FunnelFilters';
+import { berlinStartOfDay } from '@/lib/berlin-time';
 
 export const metadata = {
   title: 'Funnel-Nutzungen | ApeAround Admin',
@@ -36,7 +37,7 @@ const DURATION_LABELS = {
 function formatDate(iso) {
   if (!iso) return '–';
   const d = new Date(iso);
-  return d.toLocaleString('de-DE', {
+  return d.toLocaleString('de-DE', { timeZone: 'Europe/Berlin',
     day: '2-digit', month: '2-digit', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
   });
@@ -62,7 +63,7 @@ export default async function FunnelNutzungenPage({ searchParams }) {
 
   const supabase = createServerClient();
   const now = new Date();
-  const todayStart  = new Date(now); todayStart.setHours(0, 0, 0, 0);
+  const todayStart  = berlinStartOfDay(now);
   const week7Start  = new Date(now); week7Start.setDate(now.getDate() - 7);
   const month30Start = new Date(now); month30Start.setDate(now.getDate() - 30);
 

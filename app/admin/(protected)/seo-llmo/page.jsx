@@ -136,7 +136,7 @@ function StatusBadge({ status }) {
 
 function formatDate(iso) {
   if (!iso) return '–';
-  return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
+  return new Date(iso).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: '2-digit' });
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────

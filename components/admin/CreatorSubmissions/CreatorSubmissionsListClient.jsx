@@ -185,7 +185,7 @@ export default function CreatorSubmissionsListClient({ initialSubmissions }) {
                       </Link>
                     )}
                     {s.destination && <span>📍 {s.destination}</span>}
-                    {s.submitted_at && <span>Eingereicht: {new Date(s.submitted_at).toLocaleDateString('de-DE')}</span>}
+                    {s.submitted_at && <span>Eingereicht: {new Date(s.submitted_at).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' })}</span>}
                   </div>
                   {s.status === 'rejected' && s.rejection_reason && (
                     <p style={{ margin: '6px 0 0', fontSize: '12px', color: '#EF4444' }}>

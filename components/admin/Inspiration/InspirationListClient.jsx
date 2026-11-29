@@ -15,7 +15,7 @@ const BADGE_COLORS = {
 
 function fmtDate(iso) {
   if (!iso) return '–';
-  return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return new Date(iso).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 function DeleteModal({ item, onConfirm, onCancel, isDeleting }) {

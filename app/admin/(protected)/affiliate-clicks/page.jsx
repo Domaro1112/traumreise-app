@@ -2,6 +2,7 @@ import { TrendingUp } from 'lucide-react';
 import { createServerClient } from '@/lib/supabase/server';
 import { Suspense } from 'react';
 import AffiliateClicksFilters from '@/components/admin/AffiliateClicksFilters';
+import { berlinStartOfDay } from '@/lib/berlin-time';
 
 export const metadata = {
   title: 'Affiliate-Klicks | ApeAround Admin',
@@ -23,7 +24,7 @@ function truncateUrl(url, max = 60) {
 function formatDate(iso) {
   if (!iso) return '–';
   const d = new Date(iso);
-  return d.toLocaleString('de-DE', {
+  return d.toLocaleString('de-DE', { timeZone: 'Europe/Berlin',
     day: '2-digit', month: '2-digit', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
   });
@@ -64,7 +65,7 @@ export default async function AffiliateClicksPage({ searchParams }) {
   // Date range
   let fromDate = null;
   if (period === 'today') {
-    fromDate = new Date(now); fromDate.setHours(0, 0, 0, 0);
+    fromDate = berlinStartOfDay(now);
   } else if (period === '7d') {
     fromDate = new Date(now); fromDate.setDate(now.getDate() - 7);
   } else if (period === '30d') {
@@ -72,7 +73,7 @@ export default async function AffiliateClicksPage({ searchParams }) {
   }
 
   // Stats (always full range for top bar)
-  const todayStart = new Date(now); todayStart.setHours(0, 0, 0, 0);
+  const todayStart = berlinStartOfDay(now);
   const week7Start = new Date(now); week7Start.setDate(now.getDate() - 7);
   const month30Start = new Date(now); month30Start.setDate(now.getDate() - 30);
 

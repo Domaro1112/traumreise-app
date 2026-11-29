@@ -523,7 +523,7 @@ function ExportTab({ auditLog }) {
                 {auditLog.map((entry, i) => (
                   <tr key={entry.id ?? i} style={{ borderBottom: '1px solid #F1F5F9' }}>
                     <td style={{ padding: '8px 12px', color: '#64748B', whiteSpace: 'nowrap' }}>
-                      {new Date(entry.created_at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}
+                      {new Date(entry.created_at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'short', timeStyle: 'short' })}
                     </td>
                     <td style={{ padding: '8px 12px', color: '#0F172A', fontWeight: 600 }}>
                       {entry.admin_email}

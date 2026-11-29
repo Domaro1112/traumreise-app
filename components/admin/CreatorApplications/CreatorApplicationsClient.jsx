@@ -138,7 +138,7 @@ export default function CreatorApplicationsClient({ initialData, profileMap: ini
                   {item.profile_url && (
                     <span> · <a href={item.profile_url} target="_blank" rel="noopener noreferrer" style={{ color: '#0EA5E9', textDecoration: 'none' }}>Profil</a></span>
                   )}
-                  <span> · {new Date(item.created_at).toLocaleDateString('de-DE')}</span>
+                  <span> · {new Date(item.created_at).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' })}</span>
                 </div>
               </div>
               <ChevronDown size={16} strokeWidth={2} style={{

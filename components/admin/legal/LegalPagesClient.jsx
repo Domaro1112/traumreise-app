@@ -7,7 +7,7 @@ import { PLACEHOLDERS, fillPlaceholders, parseLegalContent } from '@/lib/legal-p
 const HEADING_FONT = 'var(--font-heading, "Poppins", system-ui, sans-serif)';
 
 function todayLabel() {
-  return new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+  return new Date().toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 // ── Vorschau im Stil der öffentlichen Seite ───────────────────────────────

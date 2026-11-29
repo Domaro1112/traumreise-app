@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { createServerClient } from '@/lib/supabase/server';
+import { berlinStartOfDay } from '@/lib/berlin-time';
 
 // GET /api/admin/affiliate/stats
 export async function GET(request: NextRequest) {
@@ -11,8 +12,7 @@ export async function GET(request: NextRequest) {
     const supabase = createServerClient();
 
     const now = new Date();
-    const startOfToday = new Date(now);
-    startOfToday.setHours(0, 0, 0, 0);
+    const startOfToday = berlinStartOfDay(now);
 
     const start7d = new Date(now);
     start7d.setDate(now.getDate() - 7);

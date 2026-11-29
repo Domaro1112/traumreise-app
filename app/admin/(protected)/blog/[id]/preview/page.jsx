@@ -85,7 +85,7 @@ export default async function BlogPreviewPage({ params }) {
           )}
           {article.date && (
             <span style={{ fontSize: '13px', color: '#94A3B8' }}>
-              {new Date(article.date).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' })}
+              {new Date(article.date).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: 'long', year: 'numeric' })}
             </span>
           )}
         </div>

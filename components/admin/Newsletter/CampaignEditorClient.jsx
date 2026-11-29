@@ -18,7 +18,7 @@ import { BLOCK_TYPES, BLOCK_LABELS, STATUS_LABELS, MONTH_NAMES, MONTH_SEASON, cr
 
 const withIds = (blocks) => (Array.isArray(blocks) ? blocks : []).map(b => ({ ...b, _id: b._id || Math.random().toString(36).slice(2, 10) }));
 const strip = (blocks) => blocks.map(({ _id, ...b }) => b);
-const fmtDate = (s) => s ? new Date(s).toLocaleString('de-DE', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr' : '';
+const fmtDate = (s) => s ? new Date(s).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr' : '';
 
 // datetime-local braucht Ortszeit im Format JJJJ-MM-TTTHH:MM
 function toLocalInput(date) {

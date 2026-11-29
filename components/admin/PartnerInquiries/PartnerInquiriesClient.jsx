@@ -98,7 +98,7 @@ export default function PartnerInquiriesClient({ initialData }) {
                 <div style={{ fontSize: '12px', color: '#94A3B8', marginTop: '3px' }}>
                   {item.email}
                   {item.website && <span> · {item.website}</span>}
-                  <span> · {new Date(item.created_at).toLocaleDateString('de-DE')}</span>
+                  <span> · {new Date(item.created_at).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' })}</span>
                 </div>
               </div>
               <ChevronDown size={16} strokeWidth={2} style={{
