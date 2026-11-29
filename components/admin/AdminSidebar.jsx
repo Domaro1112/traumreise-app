@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard, MapPin, FileText, Image as ImageIcon,
   Users, TrendingUp, Search, Settings, LogOut, X, ExternalLink, Sparkles, Compass, Handshake, Mail, Bell, Star, BadgeCheck, PenLine, Zap, MousePointerClick,
-  Crop,
+  Crop, Scale,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
@@ -29,6 +29,7 @@ const NAV_ITEMS = [
   { label: 'Newsletter',       href: '/admin/newsletter',          icon: Bell            },
   { label: 'Monetarisierung', href: '/admin/affiliate',            icon: TrendingUp      },
   { label: 'SEO & LLMO',      href: '/admin/seo-llmo',             icon: Search          },
+  { label: 'Rechtstexte',     href: '/admin/rechtstexte',          icon: Scale           },
   { label: 'Einstellungen',   href: '/admin/einstellungen',        icon: Settings        },
 ];
 
