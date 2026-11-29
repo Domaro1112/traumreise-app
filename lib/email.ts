@@ -1,5 +1,6 @@
 import { Resend } from 'resend';
 import { SITE_URL } from '@/lib/site-config';
+import { LEGAL } from '@/lib/legal-config';
 
 const FROM_ADDRESS = process.env.EMAIL_FROM ?? 'ApeAround <newsletter@apearound.de>';
 
@@ -36,6 +37,7 @@ export async function sendNewsletterConfirmation(
       to:      email,
       subject: 'Bitte bestätige deine Anmeldung zum ApeAround-Newsletter',
       html:    buildHtml(confirmUrl, unsubUrl),
+      text:    buildText(confirmUrl),
     });
 
     if (error) {
@@ -120,8 +122,8 @@ function buildCreatorSubmittedHtml(p: {
     <tr><td align="center">
       <table width="560" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border-radius:16px;border:1px solid #E2E8F0;overflow:hidden;max-width:100%;">
         <tr><td style="background:linear-gradient(135deg,#0F172A 0%,#12324a 60%,#0EA5E9 160%);padding:28px 32px;text-align:center;">
-          <p style="margin:0;font-size:24px;">🐒✈️</p>
-          <p style="margin:6px 0 0;color:#38BDF8;font-weight:700;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;">ApeAround Admin</p>
+          <img src="${MAIL_LOGO_LIGHT}" width="200" alt="ApeAround" style="display:block;margin:0 auto;width:200px;height:auto;border:0;">
+          <p style="margin:10px 0 0;color:#38BDF8;font-weight:700;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;">Admin</p>
         </td></tr>
         <tr><td style="padding:32px 32px 24px;">
           <h1 style="margin:0 0 8px;font-size:20px;font-weight:800;color:#0F172A;line-height:1.3;">Neues Creator-Profil zur Prüfung</h1>
@@ -208,8 +210,8 @@ export async function sendCreatorContentSubmittedNotification(
     <tr><td align="center">
       <table width="560" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border-radius:16px;border:1px solid #E2E8F0;overflow:hidden;max-width:100%;">
         <tr><td style="background:linear-gradient(135deg,#0F172A 0%,#12324a 60%,#0EA5E9 160%);padding:28px 32px;text-align:center;">
-          <p style="margin:0;font-size:24px;">🐒✈️</p>
-          <p style="margin:6px 0 0;color:#38BDF8;font-weight:700;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;">ApeAround Admin</p>
+          <img src="${MAIL_LOGO_LIGHT}" width="200" alt="ApeAround" style="display:block;margin:0 auto;width:200px;height:auto;border:0;">
+          <p style="margin:10px 0 0;color:#38BDF8;font-weight:700;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;">Admin</p>
         </td></tr>
         <tr><td style="padding:32px 32px 24px;">
           <h1 style="margin:0 0 8px;font-size:20px;font-weight:800;color:#0F172A;">Neuer ${typeLabel} zur Prüfung</h1>
@@ -263,53 +265,89 @@ export async function sendCreatorContentSubmittedNotification(
 }
 
 // ── Newsletter-Bestätigung ─────────────────────────────────────────────────────
+// Gleiche Optik wie die Newsletter (lib/newsletter/render.ts): Logo oben,
+// Fußzeile mit Impressum, Datenschutz und Anbieterangaben.
 
-function buildHtml(confirmUrl: string, unsubUrl: string): string {
+const MAIL_LOGO       = `${SITE_URL}/images/newsletter/mail-logo.png`;
+const MAIL_LOGO_LIGHT = `${SITE_URL}/images/logo/apearound-logo-hell.png`;
+const MAIL_FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+
+function legalFooterHtml(note: string): string {
+  const link = (href: string, label: string) =>
+    `<a href="${href}" style="color:#64748B;text-decoration:underline;">${label}</a>`;
+  const address = [LEGAL.brand, LEGAL.ownerName, [LEGAL.street, `${LEGAL.zip} ${LEGAL.city}`].filter(Boolean).join(', ')]
+    .filter(Boolean).join(' · ');
+  return `
+      <tr><td style="padding:24px 32px 28px;background:#F8FAFC;border-top:1px solid #E2E8F0;">
+        <p style="margin:0 0 10px;font-size:12px;line-height:1.6;color:#64748B;font-family:${MAIL_FONT};text-align:center;">${note}</p>
+        <p style="margin:0 0 10px;font-size:12px;line-height:1.6;color:#64748B;font-family:${MAIL_FONT};text-align:center;">
+          ${link(`${SITE_URL}/impressum`, 'Impressum')} &nbsp;·&nbsp; ${link(`${SITE_URL}/datenschutz`, 'Datenschutz')} &nbsp;·&nbsp; ${link(`mailto:${LEGAL.email}`, 'Kontakt')}
+        </p>
+        <p style="margin:0;font-size:11px;line-height:1.6;color:#94A3B8;font-family:${MAIL_FONT};text-align:center;">${address}</p>
+      </td></tr>`;
+}
+
+function buildText(confirmUrl: string): string {
+  return [
+    'Fast geschafft!',
+    'Du hast dich für den ApeAround-Newsletter angemeldet. Bitte bestätige deine Anmeldung über diesen Link – erst danach erhältst du Reiseideen, Tipps und Neuigkeiten:',
+    confirmUrl,
+    'Falls du dich nicht angemeldet hast, kannst du diese E-Mail ignorieren – es werden keine weiteren Mails gesendet.',
+    '---',
+    `${LEGAL.brand} · ${LEGAL.ownerName} · ${LEGAL.street}, ${LEGAL.zip} ${LEGAL.city}`,
+    `Impressum: ${SITE_URL}/impressum`,
+    `Datenschutz: ${SITE_URL}/datenschutz`,
+  ].join('\n\n');
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function buildHtml(confirmUrl: string, _unsubUrl: string): string {
   return `<!DOCTYPE html>
 <html lang="de">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#F8FAFC;font-family:system-ui,-apple-system,sans-serif;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#F8FAFC;padding:40px 16px;">
-    <tr><td align="center">
-      <table width="560" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border-radius:16px;border:1px solid #E2E8F0;overflow:hidden;max-width:100%;">
-        <tr><td style="background:linear-gradient(135deg,#0F172A 0%,#12324a 60%,#0EA5E9 160%);padding:32px;text-align:center;">
-          <p style="margin:0;font-size:28px;">🐒✈️</p>
-          <p style="margin:8px 0 0;color:#38BDF8;font-weight:700;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;">ApeAround</p>
-        </td></tr>
-        <tr><td style="padding:36px 32px;">
-          <h1 style="margin:0 0 16px;font-size:22px;font-weight:800;color:#0F172A;line-height:1.3;">Fast geschafft!</h1>
-          <p style="margin:0 0 14px;color:#475569;font-size:15px;line-height:1.7;">
-            Du hast dich für den <strong>ApeAround-Newsletter</strong> angemeldet.
-            Bitte bestätige deine Anmeldung über den Button – erst danach erhältst du Reiseideen, Tipps und Neuigkeiten.
-          </p>
-          <div style="margin:28px 0;text-align:center;">
-            <a href="${confirmUrl}"
-               style="display:inline-block;padding:14px 28px;border-radius:12px;
-                      background:linear-gradient(135deg,#0EA5E9,#06B6D4);
-                      color:#FFFFFF;font-weight:700;font-size:15px;text-decoration:none;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Bitte bestätige deine Anmeldung</title>
+<style>@media (max-width:620px){ .nl-wrap{padding:0 !important;} .nl-card{border-radius:0 !important;} }</style>
+</head>
+<body style="margin:0;padding:0;background:#F1F5F9;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;">Nur noch ein Klick – dann bekommst du Reiseideen und Tipps von ApeAround.${'&#8204;&nbsp;'.repeat(40)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F1F5F9;">
+  <tr><td class="nl-wrap" align="center" style="padding:28px 12px;">
+    <table role="presentation" class="nl-card" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#FFFFFF;border-radius:18px;overflow:hidden;">
+      <tr><td style="height:5px;background:#0EA5E9;line-height:5px;font-size:0;">&nbsp;</td></tr>
+      <tr><td align="center" style="padding:28px 32px 8px;">
+        <a href="${SITE_URL}/"><img src="${MAIL_LOGO}" width="220" alt="ApeAround – Dein Urlaub beginnt mit einer Idee" style="display:block;width:220px;height:auto;border:0;"></a>
+      </td></tr>
+      <tr><td style="padding:20px 32px 32px;font-family:${MAIL_FONT};">
+        <h1 style="margin:0 0 14px;font-size:24px;font-weight:800;color:#0F172A;line-height:1.3;">Fast geschafft!</h1>
+        <p style="margin:0 0 14px;color:#334155;font-size:15px;line-height:1.7;">
+          Du hast dich für den <strong>ApeAround-Newsletter</strong> angemeldet.
+          Bitte bestätige deine Anmeldung über den Button – erst danach erhältst du Reiseideen, Tipps und Neuigkeiten.
+        </p>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:28px auto;">
+          <tr><td style="border-radius:12px;background:#0EA5E9;">
+            <a href="${confirmUrl}" style="display:inline-block;padding:15px 30px;border-radius:12px;background:#0EA5E9;color:#FFFFFF;font-weight:700;font-size:15px;text-decoration:none;font-family:${MAIL_FONT};">
               Newsletter-Anmeldung bestätigen
             </a>
-          </div>
-          <p style="margin:0 0 8px;color:#94A3B8;font-size:13px;line-height:1.6;">
-            Falls der Button nicht funktioniert, kopiere diesen Link in deinen Browser:
-          </p>
-          <p style="margin:0 0 24px;word-break:break-all;">
-            <a href="${confirmUrl}" style="color:#0EA5E9;font-size:13px;">${confirmUrl}</a>
-          </p>
-          <hr style="border:none;border-top:1px solid #F1F5F9;margin:0 0 20px;">
-          <p style="margin:0;color:#94A3B8;font-size:12px;line-height:1.6;">
-            Falls du dich nicht angemeldet hast, kannst du diese E-Mail ignorieren – es werden keine weiteren Mails gesendet.
-          </p>
-        </td></tr>
-        <tr><td style="background:#F8FAFC;padding:16px 32px;text-align:center;">
-          <p style="margin:0;color:#94A3B8;font-size:11px;">
-            © ApeAround ·
-            <a href="${SITE_URL}/datenschutz" style="color:#94A3B8;">Datenschutz</a>
-          </p>
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>
+          </td></tr>
+        </table>
+        <p style="margin:0 0 8px;color:#94A3B8;font-size:13px;line-height:1.6;">
+          Falls der Button nicht funktioniert, kopiere diesen Link in deinen Browser:
+        </p>
+        <p style="margin:0 0 24px;word-break:break-all;">
+          <a href="${confirmUrl}" style="color:#0284C7;font-size:13px;">${confirmUrl}</a>
+        </p>
+        <p style="margin:0;color:#94A3B8;font-size:12px;line-height:1.6;">
+          Falls du dich nicht angemeldet hast, kannst du diese E-Mail ignorieren – es werden keine weiteren Mails gesendet.
+        </p>
+      </td></tr>
+      ${legalFooterHtml('Du bekommst diese E-Mail, weil auf apearound.de jemand diese Adresse für den ApeAround-Newsletter eingetragen hat.')}
+    </table>
+  </td></tr>
+</table>
 </body>
 </html>`.trim();
 }
