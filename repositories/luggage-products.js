@@ -1,5 +1,5 @@
 import { createServerClient } from '@/lib/supabase/server';
-import { LUGGAGE_SECTIONS, normalizeAmazonUrl } from '@/lib/luggage-config';
+import { LUGGAGE_SECTIONS, normalizeAmazonUrl, isAmazonShortLink, isAmazonPageUrl } from '@/lib/luggage-config';
 
 const TABLE = 'luggage_products';
 const SECTION_IDS = LUGGAGE_SECTIONS.map(s => s.id);
@@ -19,8 +19,27 @@ export async function listAllLuggageProducts() {
   return data ?? [];
 }
 
+/** Folgt den Weiterleitungen eines Amazon-Kurzlinks bis zur Produktseite (max. 5 Schritte). */
+async function resolveAmazonShortLink(raw) {
+  let current = String(raw).trim();
+  for (let i = 0; i < 5; i++) {
+    if (!isAmazonShortLink(current)) return current;
+    try {
+      const res = await fetch(current, {
+        method: 'GET', redirect: 'manual', cache: 'no-store',
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ApeAroundBot/1.0)' },
+        signal: AbortSignal.timeout(6000),
+      });
+      const loc = res.headers.get('location');
+      if (!loc) return current;
+      current = new URL(loc, current).toString();
+    } catch { return current; }
+  }
+  return current;
+}
+
 /** Prüft und bereinigt die Eingaben aus dem Admin. Gibt { error } oder { row } zurück. */
-export function sanitizeLuggageProduct(body, { partial = false } = {}) {
+export async function sanitizeLuggageProduct(body, { partial = false } = {}) {
   const row = {};
   const str = (v, max) => (v == null ? null : String(v).trim().slice(0, max) || null);
   if (!partial || 'section' in body) {
@@ -33,13 +52,19 @@ export function sanitizeLuggageProduct(body, { partial = false } = {}) {
     row.name = name;
   }
   if (!partial || 'amazon_url' in body) {
-    const r = normalizeAmazonUrl(body.amazon_url);
+    const raw = isAmazonShortLink(body.amazon_url) ? await resolveAmazonShortLink(body.amazon_url) : body.amazon_url;
+    const r = normalizeAmazonUrl(raw);
     if (r.error) return { error: r.error };
     row.amazon_url = r.url;
   }
   if ('description' in body) row.description = str(body.description, 400);
   if ('badge' in body) row.badge = str(body.badge, 40);
-  if ('image_url' in body) row.image_url = str(body.image_url, 1000);
+  if ('image_url' in body) {
+    const img = str(body.image_url, 1000);
+    if (img && isAmazonPageUrl(img)) return { error: 'Im Feld „Produktbild“ steht ein Amazon-Produktlink. Der gehört ins Feld „Amazon-Link“. Für das Bild bitte ein eigenes Foto hochladen oder das Feld leer lassen.' };
+    if (img && !/^https:\/\//i.test(img)) return { error: 'Die Bild-Adresse muss mit https:// beginnen.' };
+    row.image_url = img;
+  }
   if ('facts' in body) {
     const list = Array.isArray(body.facts) ? body.facts : String(body.facts ?? '').split(/[\n,]/);
     row.facts = list.map(f => String(f).trim().slice(0, 40)).filter(Boolean).slice(0, 5);

@@ -10,7 +10,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   const { id } = await params;
   try {
     const body = await request.json().catch(() => ({}));
-    const result = sanitizeLuggageProduct(body, { partial: true });
+    const result = await sanitizeLuggageProduct(body, { partial: true });
     if ('error' in result) return NextResponse.json({ error: result.error }, { status: 400 });
     const product = await updateLuggageProduct(id, result.row);
     revalidatePath('/koffer-gepaeck');

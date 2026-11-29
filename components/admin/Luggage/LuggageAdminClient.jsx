@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Plus, Pencil, Trash2, Eye, EyeOff, ArrowUp, ArrowDown, ExternalLink, X, Save } from 'lucide-react';
 import ImageUploader from '@/components/admin/media/ImageUploader';
-import { LUGGAGE_SECTIONS } from '@/lib/luggage-config';
+import { LUGGAGE_SECTIONS, normalizeAmazonUrl, isAmazonShortLink, isAmazonPageUrl } from '@/lib/luggage-config';
 
 const EMPTY = { id: null, section: 'handgepaeck', name: '', description: '', facts: '', badge: '', amazon_url: '', image_url: '', sort_order: 0, is_active: true };
 const slugify = s => String(s || 'produkt').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'produkt';
@@ -18,13 +18,14 @@ export default function LuggageAdminClient({ initialProducts }) {
   const [form, setForm] = useState(null); // null = geschlossen
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [imgNote, setImgNote] = useState('');
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const openNew = (section = 'handgepaeck') => {
     const max = Math.max(0, ...products.filter(p => p.section === section).map(p => p.sort_order ?? 0));
-    setError(''); setForm({ ...EMPTY, section, sort_order: max + 10 });
+    setError(''); setImgNote(''); setForm({ ...EMPTY, section, sort_order: max + 10 });
   };
-  const openEdit = p => { setError(''); setForm({ ...p, facts: (p.facts ?? []).join(', '), description: p.description ?? '', badge: p.badge ?? '', image_url: p.image_url ?? '' }); };
+  const openEdit = p => { setError(''); setImgNote(''); setForm({ ...p, facts: (p.facts ?? []).join(', '), description: p.description ?? '', badge: p.badge ?? '', image_url: p.image_url ?? '' }); };
 
   const call = async (url, method, body) => {
     const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
@@ -32,6 +33,25 @@ export default function LuggageAdminClient({ initialProducts }) {
     if (!res.ok) throw new Error(json.error ?? 'Fehler beim Speichern.');
     return json;
   };
+
+  // Wird ein Amazon-Produktlink ins Bildfeld eingefügt, landet er automatisch im Feld „Amazon-Link“
+  const setImageUrl = value => {
+    if (isAmazonPageUrl(value)) {
+      setForm(f => ({ ...f, image_url: '', amazon_url: f.amazon_url && !isAmazonShortLink(f.amazon_url) && !normalizeAmazonUrl(f.amazon_url).error ? f.amazon_url : value.trim() }));
+      setImgNote('Das war ein Amazon-Produktlink, kein Bild. Er steht jetzt oben im Feld „Amazon-Link“.');
+      return;
+    }
+    setImgNote('');
+    set('image_url', value);
+  };
+
+  const amazonCheck = (() => {
+    const v = (form?.amazon_url ?? '').trim();
+    if (!v) return null;
+    if (isAmazonShortLink(v)) return { ok: true, text: 'Kurzlink erkannt – wird beim Speichern in den Produktlink umgewandelt.' };
+    const r = normalizeAmazonUrl(v);
+    return r.error ? { ok: false, text: r.error } : { ok: true, text: `Wird gespeichert als ${r.url.replace('https://www.', '')}` };
+  })();
 
   const save = async () => {
     setSaving(true); setError('');
@@ -134,7 +154,9 @@ export default function LuggageAdminClient({ initialProducts }) {
               </label>
               <label><span style={lbl}>Amazon-Link *</span>
                 <input value={form.amazon_url} onChange={e => set('amazon_url', e.target.value)} placeholder="https://www.amazon.de/dp/B0…" style={inp} />
-                <span style={{ fontSize: '12px', color: '#94A3B8', display: 'block', marginTop: '5px' }}>Normaler Produktlink von amazon.de. Er wird automatisch gekürzt, dein Partner-Tag kommt beim Klick dazu.</span>
+                <span style={{ fontSize: '12px', color: amazonCheck ? (amazonCheck.ok ? '#047857' : '#DC2626') : '#94A3B8', display: 'block', marginTop: '5px', fontWeight: amazonCheck ? 600 : 400, wordBreak: 'break-word' }}>
+                  {amazonCheck ? `${amazonCheck.ok ? '✓' : '!'} ${amazonCheck.text}` : 'Link aus SiteStripe (kurz oder lang) oder aus der Adresszeile der Produktseite. Dein Partner-Tag kommt beim Klick automatisch dazu.'}
+                </span>
               </label>
               <label><span style={lbl}>Kurzbeschreibung</span>
                 <textarea value={form.description} onChange={e => set('description', e.target.value)} rows={3} maxLength={400} placeholder="Für wen ist das Produkt ideal? Ein bis zwei Sätze." style={{ ...inp, resize: 'vertical' }} />
@@ -153,9 +175,11 @@ export default function LuggageAdminClient({ initialProducts }) {
                   type="cover"
                   label="Produktbild"
                   altDefault={form.name}
+                  showAlt={false}
                 />
-                <input value={form.image_url} onChange={e => set('image_url', e.target.value)} placeholder="… oder Bild-Adresse einfügen (z. B. aus SiteStripe)" style={{ ...inp, marginTop: '8px', fontSize: '13px' }} />
-                <span style={{ fontSize: '12px', color: '#94A3B8', display: 'block', marginTop: '5px' }}>Nutze eigene Fotos oder die Bild-Adresse aus der Amazon-SiteStripe-Leiste. Bilder von der Amazon-Produktseite nicht einfach herunterladen.</span>
+                <input value={form.image_url} onChange={e => setImageUrl(e.target.value)} placeholder="… oder Adresse eines eigenen Bildes einfügen (https://…)" style={{ ...inp, marginTop: '8px', fontSize: '13px' }} />
+                {imgNote && <span style={{ fontSize: '12.5px', color: '#B45309', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '8px', padding: '7px 10px', display: 'block', marginTop: '6px', fontWeight: 600 }}>{imgNote}</span>}
+                <span style={{ fontSize: '12px', color: '#94A3B8', display: 'block', marginTop: '5px' }}>Hier nur ein Bild, kein Amazon-Link. Lade ein eigenes Foto hoch – Bilder von der Amazon-Produktseite bitte nicht herunterladen. Ohne Bild zeigt die Karte ein Koffer-Symbol.</span>
               </div>
               <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', color: '#334155', fontWeight: 600, minHeight: '40px' }}>
                 <input type="checkbox" checked={form.is_active} onChange={e => set('is_active', e.target.checked)} style={{ width: '18px', height: '18px' }} />

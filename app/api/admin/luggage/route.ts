@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
   if (!await isAdminRequest(request)) return NextResponse.json({ error: 'Nicht autorisiert.' }, { status: 401 });
   try {
     const body = await request.json().catch(() => ({}));
-    const result = sanitizeLuggageProduct(body);
+    const result = await sanitizeLuggageProduct(body);
     if ('error' in result) return NextResponse.json({ error: result.error }, { status: 400 });
     const product = await createLuggageProduct(result.row);
     revalidatePath('/koffer-gepaeck');

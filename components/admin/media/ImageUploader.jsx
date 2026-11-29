@@ -24,7 +24,7 @@ const inp = {
  *   label       string
  *   altDefault  string  – alt text placeholder / suggestion
  */
-export default function ImageUploader({ value, alt = '', onChange, onDelete, slug, type = 'gallery', context = 'destination', label, altDefault = '' }) {
+export default function ImageUploader({ value, alt = '', onChange, onDelete, slug, type = 'gallery', context = 'destination', label, altDefault = '', showAlt = true }) {
   const [dragging, setDragging]   = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError]         = useState('');
@@ -206,7 +206,7 @@ export default function ImageUploader({ value, alt = '', onChange, onDelete, slu
       <input ref={inputRef} type="file" accept={ACCEPTED} style={{ display: 'none' }} onChange={e => handleFiles(e.target.files)} />
 
       {/* Alt text */}
-      <div style={{ marginTop: '8px', display: 'flex', gap: '8px', alignItems: 'center' }}>
+      {showAlt && <div style={{ marginTop: '8px', display: 'flex', gap: '8px', alignItems: 'center' }}>
         <ImageIcon size={13} strokeWidth={2} color="#94A3B8" style={{ flexShrink: 0 }} />
         <input
           type="text"
@@ -215,7 +215,7 @@ export default function ImageUploader({ value, alt = '', onChange, onDelete, slu
           placeholder={altDefault || 'Alt-Text für SEO & Barrierefreiheit…'}
           style={{ ...inp, fontSize: '12px' }}
         />
-      </div>
+      </div>}
 
       {error && <ErrorMsg msg={error} />}
     </div>
