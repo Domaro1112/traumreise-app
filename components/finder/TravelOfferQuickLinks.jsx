@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Hotel, Plane, Package, Car } from 'lucide-react';
 import { buildCheck24CarRentalUrl } from '@/lib/car-rental-config';
+import { useEarning, sortByEarning } from '@/components/finder/EarningContext';
 
 function makeGoUrl(provider, rawUrl) {
   if (!rawUrl) return null;
@@ -46,10 +47,12 @@ const LINK_CONFIGS = [
 
 export default function TravelOfferQuickLinks({ results }) {
   const [idx, setIdx] = useState(0);
+  const earning = useEarning();
   if (!results?.length) return null;
 
   const dest  = results[Math.min(idx, results.length - 1)];
-  const links = LINK_CONFIGS
+  // Partner mit Provision (derzeit CHECK24) zuerst
+  const links = sortByEarning(LINK_CONFIGS, c => c.provider, earning)
     .map(cfg => ({ ...cfg, href: makeGoUrl(cfg.provider, cfg.getUrl(dest)) }))
     .filter(l => l.href);
 

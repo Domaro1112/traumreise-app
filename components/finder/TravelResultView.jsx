@@ -11,6 +11,7 @@ import {
 import { moodOptions } from '@/data/finderOptions';
 import { getDestinationImage } from '@/data/destinationImages';
 import FerienparkSection from '@/components/finder/FerienparkSection';
+import { EarningContext, useEarning, earns, sortByEarning } from '@/components/finder/EarningContext';
 
 const MATCHES = [
   { pct: 96, label: 'Perfektes Match',     color: '#10B981', bg: '#ECFDF5', border: '#6EE7B7' },
@@ -135,6 +136,7 @@ function InlineSkeleton({ message }) {
 }
 
 function NextStepCard({ result, onEmail }) {
+  const earning = useEarning();
   // Strandziel? Neue Ergebnisse bringen ihre Tags mit; bei älteren nur Tagline & Highlights prüfen
   const isBeach  = Array.isArray(result.tags)
     ? result.tags.slice(0, 3).includes('beach')
@@ -166,6 +168,13 @@ function NextStepCard({ result, onEmail }) {
     StepIcon = Plane; iconBg = '#DBEAFE'; iconColor = '#1D4ED8';
     cta1 = { label: 'Flüge suchen – Skyscanner', href: result.skyUrl, provider: 'skyscanner' };
     cta2 = { label: 'Hotels prüfen', href: result.bookingUrl, provider: 'booking' };
+  }
+  // Solange der vorgeschlagene Partner keine Provision bringt, CHECK24 als Hauptknopf zeigen –
+  // der bisherige Vorschlag bleibt als zweiter Knopf erhalten.
+  if (cta1 && !earns(earning, cta1.provider) && earns(earning, 'check24') && result.check24Url) {
+    const c24 = { label: hasFlight ? 'Flug + Hotel – CHECK24' : 'Urlaubsangebote – CHECK24', href: result.check24Url, provider: 'check24' };
+    cta2 = cta1;
+    cta1 = c24;
   }
   return (
     <section aria-label="Nächster Schritt" style={{ marginBottom: '12px', borderRadius: '18px', padding: '20px 22px', background: 'linear-gradient(135deg,#0F172A 0%,#1E293B 100%)', position: 'relative', overflow: 'hidden' }}>
@@ -412,6 +421,7 @@ function buildHotelProviderTargetUrl(providerKey, searchQuery) {
 }
 
 function HotelProviderModal({ hotel, cur, onClose }) {
+  const earning = useEarning();
   const isSpecific  = hotel?.mode !== 'destinationSearch';
   const destName    = cur?.destination || 'deinem Reiseziel';
   const searchQuery = buildHotelSearchQuery(hotel, cur);
@@ -439,7 +449,7 @@ function HotelProviderModal({ hotel, cur, onClose }) {
           >✕</button>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
-          {HOTEL_PROVIDERS.map(({ key, name, sub, logo, Icon, accent, bg, border }) => {
+          {sortByEarning(HOTEL_PROVIDERS, p => p.key, earning).map(({ key, name, sub, logo, Icon, accent, bg, border }) => {
             const targetUrl = buildHotelProviderTargetUrl(key, searchQuery);
             return (
               <a key={key} href={goUrl(key, targetUrl)} target="_blank" rel="noopener noreferrer" onClick={onClose}
@@ -531,7 +541,7 @@ const HOTEL_PROVIDERS = [
     getUrl: r => r.holidaycheckUrl || `https://www.holidaycheck.de/hotel-search?countryId=0&terms=${encodeURIComponent(r.destination||'')}` },
 ];
 
-export default function TravelResultView({ results, personality, interests, packingList, surprise, duration, budget, phase2Loading, onReset, onEmail, renderAfterHero = null, showHotelSection = true }) {
+export default function TravelResultView({ earning = [], results, personality, interests, packingList, surprise, duration, budget, phase2Loading, onReset, onEmail, renderAfterHero = null, showHotelSection = true }) {
   const [idx, setIdxRaw]                        = useState(0);
   const [showShare, setShowShare]               = useState(false);
   const [openPackCategory, setOpenPackCategory] = useState(null);
@@ -570,6 +580,7 @@ export default function TravelResultView({ results, personality, interests, pack
   ].slice(0, 4).map(title => ({ title, ...getProfileCardData(title) }));
 
   return (
+    <EarningContext.Provider value={earning}>
     <div style={{ maxWidth: '1080px', margin: '0 auto', padding: 'clamp(12px,4vw,28px)', animation: 'fadeUp .4s cubic-bezier(0.16,1,0.3,1) both' }}>
 
       {/* Schema.org */}
@@ -845,7 +856,7 @@ export default function TravelResultView({ results, personality, interests, pack
               <div style={{ fontSize: '12px', color: '#64748B', lineHeight: 1.55 }}>Vergleiche passende Angebote bei unseren Hotelpartnern und finde den besten Deal für deine Reise.</div>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: '8px', marginBottom: '10px' }}>
-              {HOTEL_PROVIDERS.map(({ key, name, sub, logo, Icon, accent, bg, border, getUrl }) => {
+              {sortByEarning(HOTEL_PROVIDERS, p => p.key, earning).map(({ key, name, sub, logo, Icon, accent, bg, border, getUrl }) => {
                 const url = getUrl(cur);
                 return (
                   <a key={key} href={goUrl(key, url)} target="_blank" rel="noopener noreferrer"
@@ -1262,5 +1273,6 @@ export default function TravelResultView({ results, personality, interests, pack
         <ShareModal destination={cur.destination} country={cur.country} tagline={cur.tagline} onClose={() => setShowShare(false)} />
       )}
     </div>
+    </EarningContext.Provider>
   );
 }

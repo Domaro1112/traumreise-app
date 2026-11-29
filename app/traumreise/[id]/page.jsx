@@ -6,6 +6,7 @@ import { getSession } from '@/repositories/travel-funnel';
 import { buildAffiliateUrls, DURATION_MAP } from '@/lib/travel/affiliateUrls';
 import { listPublishedDestinations } from '@/repositories/destinations-cms';
 import { ogImages } from '@/lib/seo/og';
+import { getEarningProviders } from '@/repositories/affiliate-settings';
 
 const normName = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -121,6 +122,7 @@ export default async function TravelResultPage({ params }) {
       <Header />
       <main style={{ paddingTop: '88px', minHeight: '100vh' }}>
         <ResultPageClient
+          earning={await getEarningProviders()}
           sessionId={id}
           results={results}
           personality={analysis.personality}

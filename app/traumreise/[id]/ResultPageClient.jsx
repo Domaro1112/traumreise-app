@@ -123,7 +123,7 @@ function NewsletterBanner({ email, onClose }) {
 export default function ResultPageClient({
   sessionId, results: initialResults, personality, interests,
   packingList: initialPackingList, surprise, duration, budget,
-  needsEmailGate, funnelType = null,
+  needsEmailGate, funnelType = null, earning = [],
 }) {
   const router = useRouter();
 
@@ -156,6 +156,7 @@ export default function ResultPageClient({
   return (
     <>
       <TravelResultView
+        earning={earning}
         results={results}
         personality={personality}
         interests={interests}

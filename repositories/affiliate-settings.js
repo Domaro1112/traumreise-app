@@ -30,6 +30,21 @@ export async function getCachedAffiliateSettings() {
   return _cache;
 }
 
+/**
+ * Partner, die gerade Provision bringen: im Admin aktiviert und mit eingetragener Partner-ID.
+ * @returns {Promise<string[]>} z. B. ['check24']
+ */
+export async function getEarningProviders() {
+  try {
+    const settings = await getCachedAffiliateSettings();
+    return Object.entries(settings)
+      .filter(([, v]) => v?.enabled && String(v?.affiliate_id ?? '').trim())
+      .map(([k]) => k);
+  } catch {
+    return [];
+  }
+}
+
 /** Clears the in-memory cache (call after any write). */
 export function invalidateAffiliateCache() {
   _cache = null;
