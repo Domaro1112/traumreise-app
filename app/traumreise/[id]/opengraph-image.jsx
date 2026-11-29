@@ -1,6 +1,4 @@
 import { ImageResponse } from 'next/og';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { getSession } from '@/repositories/travel-funnel';
 import { getResultImage } from '@/lib/traumreise/result-image';
 import { SITE_URL } from '@/lib/site-config';
@@ -11,17 +9,12 @@ export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const alt = 'Meine Traumreise auf ApeAround';
 
-/** Bild als data:-Adresse laden (eigene Dateien direkt, sonst über das Netz). Nur JPG/PNG. */
+/** Bild über die Website laden und als data:-Adresse übergeben. Nur JPG/PNG.
+ *  (Kein Lesen aus dem public-Ordner: sonst packt Vercel alle Bilder in die Funktion
+ *  und der Build bricht wegen der Größe ab.) */
 async function loadImage(src) {
   if (!src) return null;
   try {
-    if (src.startsWith('/')) {
-      try {
-        const buf = await readFile(path.join(process.cwd(), 'public', src.split('?')[0]));
-        const type = /\.png$/i.test(src) ? 'image/png' : 'image/jpeg';
-        return `data:${type};base64,${buf.toString('base64')}`;
-      } catch { /* Datei nicht im Server-Paket: über die Website laden */ }
-    }
     const res = await fetch(new URL(src.split('#')[0], SITE_URL), { cache: 'force-cache' });
     const type = res.headers.get('content-type') || '';
     if (!res.ok || !/image\/(jpe?g|png)/.test(type)) return null;
