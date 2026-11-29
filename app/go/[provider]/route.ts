@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { generateAffiliateUrl, injectAffiliateParam, isAllowedAffiliateUrl } from '@/lib/affiliate';
+import { generateAffiliateUrl, injectAffiliateParam, isAllowedAffiliateUrl, cleanCheck24Url } from '@/lib/affiliate';
 import { AFFILIATE_PROVIDERS } from '@/lib/affiliate-config';
 import { getCachedAffiliateSettings } from '@/repositories/affiliate-settings';
 import { createServerClient } from '@/lib/supabase/server';
@@ -11,7 +11,8 @@ export async function GET(
   { params }: { params: Promise<{ provider: string }> }
 ) {
   const { provider } = await params;
-  const targetUrl = request.nextUrl.searchParams.get('url') ?? '';
+  // Kopierte CHECK24-Links: persönliche Klick-Kennung entfernen
+  const targetUrl = cleanCheck24Url(request.nextUrl.searchParams.get('url') ?? '');
 
   // Pflichtparameter
   if (!targetUrl) {
