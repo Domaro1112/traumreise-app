@@ -34,5 +34,5 @@ export const footerNav = {
 };
 
 export const socialLinks = [
-  { label: 'Instagram', href: '#', icon: 'instagram' },
+  { label: 'ApeAround auf Instagram', href: 'https://www.instagram.com/apearound.de/', icon: 'instagram' },
 ];

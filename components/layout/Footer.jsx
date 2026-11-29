@@ -73,6 +73,9 @@ export default function Footer() {
                   key={s.icon}
                   href={s.href}
                   aria-label={s.label}
+                  title={s.label}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   style={{
                     width: '36px',
                     height: '36px',
