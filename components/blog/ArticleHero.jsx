@@ -71,7 +71,7 @@ export default function ArticleHero({ article }) {
         }}
       >
         <img
-          src={article.imageUrl}
+          src={article.heroImageUrl || article.coverImageUrl || article.imageUrl}
           alt={article.title}
           loading="eager"
           style={{

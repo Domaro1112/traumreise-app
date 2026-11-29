@@ -18,7 +18,7 @@ function dbToPublic(row) {
     destination:  row.destination   ?? '',
     country:      row.country       ?? '',
     // media
-    imageUrl:        row.cover_image_url ?? row.hero_image_url ?? '',
+    imageUrl:        row.cover_image_url || row.hero_image_url || '',
     coverImageUrl:   row.cover_image_url ?? '',
     heroImageUrl:    row.hero_image_url  ?? '',
     // meta
