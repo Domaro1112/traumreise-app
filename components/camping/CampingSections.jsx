@@ -104,7 +104,7 @@ export function CampingRegions({ media = {} }) {
             const m = media[r.id] ?? {};
             return (
               <article key={r.id} className="camp-region">
-                <div className="camp-region-img" style={{ backgroundImage: bg(m.image || r.fallback) }}>
+                <div className="camp-region-img" style={{ backgroundImage: bg(r.image || m.image || r.fallback) }}>
                   <div className="camp-region-shade" aria-hidden="true" />
                   <div className="camp-region-label">
                     <span className="camp-region-country"><MapPin size={11} strokeWidth={2.4} /> {r.country}</span>
