@@ -9,10 +9,11 @@ import MotorcycleInternalLinks  from '@/components/motorradurlaub/MotorcycleInte
 import MotorcycleFAQ            from '@/components/motorradurlaub/MotorcycleFAQ';
 import { MOTORCYCLE_FAQ }       from '@/lib/motorradurlaub-config';
 import { getHeroFocus }         from '@/repositories/hero-images';
+import { withOg } from '@/lib/seo/og';
 
 export const revalidate = 60;
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Motorradurlaub planen | Routen, Tipps & Reiseideen',
   description:
     'Plane deinen Motorradurlaub mit ApeAround: schöne Routen, passende Reiseziele, Etappen, Unterkünfte und Tipps für Reisen auf zwei Rädern.',
@@ -22,7 +23,7 @@ export const metadata = {
       'Plane deinen Motorradurlaub mit ApeAround: schöne Routen, passende Reiseziele, Etappen, Unterkünfte und Tipps für Reisen auf zwei Rädern.',
     type: 'website',
   },
-};
+}, 'motorradurlaub');
 
 export default async function MotorradUrlaubPage() {
   const faqJsonLd = {

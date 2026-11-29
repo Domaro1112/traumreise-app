@@ -8,6 +8,7 @@ import DestinationAffiliateSection from '@/components/destinations/DestinationAf
 import DestinationFAQ from '@/components/destinations/DestinationFAQ';
 import DestinationGallery from '@/components/destinations/DestinationGallery';
 import { getDestinationBySlugPublic, listPublishedSlugs } from '@/repositories/destinations-cms';
+import { ogImagesFrom } from '@/lib/seo/og';
 
 const BASE_URL = 'https://apearound.de';
 
@@ -67,13 +68,15 @@ export async function generateMetadata({ params }) {
       description: ogDesc,
       url:         canonical,
       type:        'website',
-      images: [{ url: ogImage, width: 1200, height: 800, alt: `${dest.name} Urlaub` }],
+      siteName: 'ApeAround',
+      locale: 'de_DE',
+      images: ogImagesFrom(ogImage, `${dest.name} Urlaub`, 'reiseziele'),
     },
     twitter: {
       card:        'summary_large_image',
       title:       twTitle,
       description: twDesc,
-      images:      [twImage],
+      images:      ogImagesFrom(twImage, `${dest.name} Urlaub`, 'reiseziele').map(i => i.url),
     },
     alternates: {
       canonical,

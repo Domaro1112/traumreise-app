@@ -1,10 +1,11 @@
 ﻿import LegalPage from '@/components/legal/LegalPage';
 import { LEGAL, LEGAL_ADDRESS_LINES } from '@/lib/legal-config';
+import { withOg } from '@/lib/seo/og';
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Datenschutzerklärung | ApeAround',
   description: 'Informationen zur Verarbeitung personenbezogener Daten auf ApeAround.de nach Art. 13 DSGVO.',
-};
+}, 'startseite');
 
 const sections = [
   {

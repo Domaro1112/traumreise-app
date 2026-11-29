@@ -4,6 +4,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Container from '@/components/layout/Container';
 import { PARK_PAGES, getParkPageBySlug, getAllParkSlugs } from '@/lib/single-parent-park-pages';
+import { ogImages } from '@/lib/seo/og';
 
 export function generateStaticParams() {
   return getAllParkSlugs().map(slug => ({ anbieter: slug }));
@@ -22,8 +23,11 @@ export async function generateMetadata({ params }) {
       description: p.seoDescription,
       url:         `https://apearound.de/urlaub-fuer-alleinerziehende/${p.slug}`,
       siteName:    'ApeAround',
+      locale:      'de_DE',
       type:        'article',
+      images:      ogImages('ferienparks'),
     },
+    twitter: { card: 'summary_large_image', title: p.seoTitle, description: p.seoDescription, images: ogImages('ferienparks').map(i => i.url) },
   };
 }
 

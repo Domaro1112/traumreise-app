@@ -20,6 +20,7 @@ import {
 import { SITE_URL } from '@/lib/site-config';
 import { getDestinationsBySlugsBatch } from '@/repositories/destinations-cms';
 import BlogArticleViewTracker from '@/components/blog/BlogArticleViewTracker';
+import { ogImagesFrom } from '@/lib/seo/og';
 
 function slugToName(slug) {
   return slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
@@ -55,20 +56,15 @@ export async function generateMetadata({ params }) {
       publishedTime: article.date,
       modifiedTime: article.lastUpdated,
       authors: [article.author],
-      images: [
-        {
-          url: article.imageUrl,
-          width: 1200,
-          height: 800,
-          alt: article.title,
-        },
-      ],
+      siteName: 'ApeAround',
+      locale: 'de_DE',
+      images: ogImagesFrom(article.imageUrl, article.title, 'reiseblog'),
     },
     twitter: {
       card: 'summary_large_image',
       title: article.seoTitle,
       description: article.seoDescription,
-      images: [article.imageUrl],
+      images: ogImagesFrom(article.imageUrl, article.title, 'reiseblog').map(i => i.url),
     },
     alternates: {
       canonical: `${SITE_URL}/reiseblog/${slug}`,

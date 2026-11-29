@@ -5,10 +5,11 @@ import { focusStyle } from '@/lib/hero-config';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Container from '@/components/layout/Container';
+import { withOg } from '@/lib/seo/og';
 
 export const revalidate = 60;
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Urlaub für Alleinerziehende mit Kind | ApeAround',
   description:
     'Plane stressarme Reiseideen für Alleinerziehende mit Kind: familienfreundliche Unterkünfte, kurze Wege, faire Budgets und passende Urlaubsziele mit ApeAround.',
@@ -20,7 +21,7 @@ export const metadata = {
     siteName: 'ApeAround',
     type: 'website',
   },
-};
+}, 'alleinerziehende');
 
 const jsonLd = {
   '@context': 'https://schema.org',

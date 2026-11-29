@@ -3,8 +3,9 @@ import Footer from '@/components/layout/Footer';
 import Container from '@/components/layout/Container';
 import ContactForm from '@/components/contact/ContactForm';
 import ContactHeroImage from '@/components/contact/ContactHeroImage';
+import { withOg } from '@/lib/seo/og';
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Kontakt | ApeAround',
   description:
     'Kontaktiere ApeAround bei Fragen, Feedback, technischen Hinweisen, Presseanfragen oder Kooperationsideen.',
@@ -15,7 +16,7 @@ export const metadata = {
     siteName: 'ApeAround',
     type: 'website',
   },
-};
+}, 'kontakt');
 
 const jsonLd = {
   '@context': 'https://schema.org',

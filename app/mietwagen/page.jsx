@@ -10,6 +10,7 @@ import { CAR_RENTAL_FAQ } from '@/lib/car-rental-config';
 import { getHeroFocus } from '@/repositories/hero-images';
 import { listPublishedDestinations } from '@/repositories/destinations-cms';
 import { CAR_RENTAL_DESTINATIONS as CAR_DESTS } from '@/lib/car-rental-config';
+import { withOg } from '@/lib/seo/og';
 
 const normName = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -28,7 +29,7 @@ async function carDestinationMedia() {
 
 export const revalidate = 60;
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Mietwagen vergleichen – Angebote für deinen Urlaub | ApeAround',
   description: 'Mietwagen für deinen Urlaub finden und vergleichen. Mallorca, Kreta, Island, Florida und mehr – mit Tipps zu Versicherung, Tankregelung und Buchung.',
   openGraph: {
@@ -36,7 +37,7 @@ export const metadata = {
     description: 'Mietwagen für deinen nächsten Urlaub finden – mit Tipps, Hinweisen und den beliebtesten Reisezielen.',
     type: 'website',
   },
-};
+}, 'mietwagen');
 
 export default async function MietwagenPage() {
   const faqJsonLd = {

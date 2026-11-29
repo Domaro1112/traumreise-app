@@ -10,6 +10,7 @@ import { CAMPING_FAQ, CAMPING_REGIONS } from '@/lib/camping-config';
 import { getHeroFocus } from '@/repositories/hero-images';
 import { listPublishedDestinations } from '@/repositories/destinations-cms';
 import { listPublishedBlogArticles } from '@/repositories/blog-cms';
+import { withOg } from '@/lib/seo/og';
 
 export const revalidate = 60;
 
@@ -39,7 +40,7 @@ async function campingArticles() {
   }
 }
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Campingurlaub – Campingplätze, Tipps & Packliste | ApeAround',
   description: 'Campingurlaub planen: die passende Camping-Art finden, beliebte Regionen von Ostsee bis Gardasee entdecken, Packliste zum Abhaken und Tipps vor der Buchung.',
   alternates: { canonical: '/campingurlaub' },
@@ -49,7 +50,7 @@ export const metadata = {
     type: 'website',
     images: ['/images/camping/camping-hero.jpg'],
   },
-};
+}, 'campingurlaub');
 
 export default async function CampingurlaubPage() {
   const [focus, media, articles] = await Promise.all([getHeroFocus('camping'), regionMedia(), campingArticles()]);

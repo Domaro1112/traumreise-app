@@ -2,8 +2,9 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Container from '@/components/layout/Container';
 import MotorcycleFunnel from '@/components/motorradurlaub/funnel/MotorcycleFunnel';
+import { withOg } from '@/lib/seo/og';
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Motorradurlaub planen | Finde passende Routen & Regionen',
   description:
     'Plane deinen Motorradurlaub mit ApeAround. Finde passende Regionen, Strecken, Hotels und Reiseideen für deinen Urlaub auf zwei Rädern.',
@@ -15,7 +16,7 @@ export const metadata = {
     description: 'Finde passende Regionen, Strecken und Hotels für deinen Motorradurlaub.',
     url: 'https://apearound.de/motorradurlaub/planen',
   },
-};
+}, 'motorradurlaub');
 
 const FAQ_ITEMS = [
   {

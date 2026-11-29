@@ -3,8 +3,9 @@ import Footer from '@/components/layout/Footer';
 import Container from '@/components/layout/Container';
 import PartnerInquiryForm from '@/components/partner/PartnerInquiryForm';
 import PartnerHeroImage from '@/components/partner/PartnerHeroImage';
+import { withOg } from '@/lib/seo/og';
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Partner werden | Mit ApeAround zusammenarbeiten',
   description:
     'Werde Partner von ApeAround und erreiche Reisende mit Hotels, Reiseangeboten, Erlebnissen, Regionen oder Affiliate-Angeboten auf einer modernen Reiseplattform.',
@@ -15,7 +16,7 @@ export const metadata = {
     siteName: 'ApeAround',
     type: 'website',
   },
-};
+}, 'partner-werden');
 
 const jsonLd = {
   '@context': 'https://schema.org',

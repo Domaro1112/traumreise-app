@@ -1,8 +1,9 @@
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CreatorApplicationForm from '@/components/creator/CreatorApplicationForm';
+import { withOg } from '@/lib/seo/og';
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Creator werden | ApeAround',
   description: 'Werde Teil des ApeAround Creator Clubs. Teile echte Reisetipps, gewinne Sichtbarkeit und wachse gemeinsam mit einer neuen Reiseplattform.',
   alternates: { canonical: '/creator-werden' },
@@ -12,7 +13,7 @@ export const metadata = {
     type: 'website',
     url: '/creator-werden',
   },
-};
+}, 'creator-werden');
 
 const faqJsonLd = {
   '@context': 'https://schema.org',

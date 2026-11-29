@@ -5,6 +5,7 @@ import ResultPageClient from './ResultPageClient';
 import { getSession } from '@/repositories/travel-funnel';
 import { buildAffiliateUrls, DURATION_MAP } from '@/lib/travel/affiliateUrls';
 import { listPublishedDestinations } from '@/repositories/destinations-cms';
+import { ogImages } from '@/lib/seo/og';
 
 const normName = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -46,7 +47,11 @@ export async function generateMetadata({ params }) {
         description,
         type: 'website',
         url:  `/traumreise/${id}`,
+        siteName: 'ApeAround',
+        locale: 'de_DE',
+        images: ogImages('traumreise'),
       },
+      twitter: { card: 'summary_large_image', title, description, images: ogImages('traumreise').map(i => i.url) },
     };
   } catch {
     return {

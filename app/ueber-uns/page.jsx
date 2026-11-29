@@ -10,12 +10,13 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Container from '@/components/layout/Container';
 import Button from '@/components/ui/Button';
+import { withOg } from '@/lib/seo/og';
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Über ApeAround – Wir machen Reiseplanung persönlicher',
   description:
     'Erfahre mehr über ApeAround.de – persönliche Reiseplanung, kostenlos und direkt buchbar. Unsere Mission: weniger Suchen, mehr Vorfreude.',
-};
+}, 'ueber-uns');
 
 const jsonLd = {
   '@context': 'https://schema.org',

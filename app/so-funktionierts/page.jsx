@@ -10,12 +10,13 @@ import Container from '@/components/layout/Container';
 import Button from '@/components/ui/Button';
 import FaqAccordion from './FaqAccordion';
 import HowItWorksImage from './HowItWorksImage';
+import { withOg } from '@/lib/seo/og';
 
-export const metadata = {
+export const metadata = withOg({
   title: 'So funktioniert ApeAround | Reiseplanung einfach erklärt',
   description:
     'Erfahre, wie ApeAround aus deinen Wünschen ein persönliches Reiseprofil erstellt und passende Reiseideen, Hotels und Anbieter vorschlägt.',
-};
+}, 'so-funktionierts');
 
 const faqJsonLd = {
   '@context': 'https://schema.org',

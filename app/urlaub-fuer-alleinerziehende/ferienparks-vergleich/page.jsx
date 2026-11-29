@@ -6,6 +6,7 @@ import { PARK_PAGES } from '@/lib/single-parent-park-pages';
 import JsonLd from '@/components/seo/JsonLd';
 import { buildWebPageJsonLd, buildCollectionPageJsonLd } from '@/lib/seo/jsonLd';
 import { SITE_URL } from '@/lib/site-config';
+import { withOg } from '@/lib/seo/og';
 
 const PAGE_URL = `${SITE_URL}/urlaub-fuer-alleinerziehende/ferienparks-vergleich`;
 
@@ -24,7 +25,7 @@ const PAGE_JSONLD = [
   }),
 ];
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Ferienparks für Alleinerziehende im Vergleich | ApeAround',
   description:
     'Center Parcs, Landal, Roompot, TopParken, Sunparks, Eurocamp und NOVASOL im Vergleich: Welcher Ferienpark eignet sich am besten für Alleinerziehende mit Kind?',
@@ -36,7 +37,7 @@ export const metadata = {
     siteName:    'ApeAround',
     type:        'article',
   },
-};
+}, 'ferienparks');
 
 const ARROW = (
   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

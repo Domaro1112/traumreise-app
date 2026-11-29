@@ -1,10 +1,11 @@
 ﻿import LegalPage from '@/components/legal/LegalPage';
 import { LEGAL } from '@/lib/legal-config';
+import { withOg } from '@/lib/seo/og';
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Nutzungsbedingungen (AGB) | ApeAround',
   description: 'Allgemeine Nutzungsbedingungen für die Website ApeAround.de, den Reisefinder und das Creator-Programm.',
-};
+}, 'startseite');
 
 const P = (n, t) => `(${n}) ${t}`;
 

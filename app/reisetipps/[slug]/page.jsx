@@ -6,6 +6,7 @@ import { createServerClient } from '@/lib/supabase/server';
 import JsonLd from '@/components/seo/JsonLd';
 import { buildArticleJsonLd, buildBreadcrumbJsonLd } from '@/lib/seo/jsonLd';
 import { SITE_URL } from '@/lib/site-config';
+import { ogImagesFrom } from '@/lib/seo/og';
 
 export const revalidate = 300;
 
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }) {
     const supabase = createServerClient();
     const { data } = await supabase
       .from('creator_submissions')
-      .select('title, excerpt, destination, creator_profiles!creator_profile_id(display_name)')
+      .select('title, excerpt, destination, images, creator_profiles!creator_profile_id(display_name)')
       .eq('slug', slug).eq('status', 'published').eq('type', 'tip').single();
     if (!data) return { title: 'Reisetipp | ApeAround' };
     const creator = data.creator_profiles?.display_name ?? 'ApeAround';
@@ -23,7 +24,8 @@ export async function generateMetadata({ params }) {
       title: `${data.title} | ApeAround Reisetipp`,
       description: data.excerpt || `Reisetipp von ${creator} auf ApeAround.`,
       alternates: { canonical: `/reisetipps/${slug}` },
-      openGraph: { title: data.title, description: data.excerpt, type: 'article' },
+      openGraph: { title: data.title, description: data.excerpt, type: 'article', siteName: 'ApeAround', locale: 'de_DE', images: ogImagesFrom(Array.isArray(data.images) ? data.images[0] : null, data.title, 'reiseguide') },
+      twitter: { card: 'summary_large_image', title: data.title, description: data.excerpt, images: ogImagesFrom(Array.isArray(data.images) ? data.images[0] : null, data.title, 'reiseguide').map(i => i.url) },
     };
   } catch {
     return { title: 'Reisetipp | ApeAround' };

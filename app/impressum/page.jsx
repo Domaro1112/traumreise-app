@@ -1,11 +1,12 @@
 ﻿import LegalPage from '@/components/legal/LegalPage';
 import { LEGAL, LEGAL_ADDRESS_LINES } from '@/lib/legal-config';
+import { withOg } from '@/lib/seo/og';
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Impressum | ApeAround',
   description: 'Impressum und Anbieterkennzeichnung von ApeAround.',
   robots: { index: true, follow: true },
-};
+}, 'startseite');
 
 const contactLines = [
   `E-Mail: ${LEGAL.email}`,

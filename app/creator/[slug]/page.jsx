@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { createServerClient } from '@/lib/supabase/server';
+import { ogImagesFrom } from '@/lib/seo/og';
 
 export const revalidate = 300;
 
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }) {
     const supabase = createServerClient();
     const { data } = await supabase
       .from('creator_profiles')
-      .select('display_name, short_bio, bio, status')
+      .select('display_name, short_bio, bio, status, hero_image_url, profile_image_url')
       .eq('slug', slug)
       .eq('status', 'published')
       .single();
@@ -27,6 +28,15 @@ export async function generateMetadata({ params }) {
         title: `${data.display_name} | ApeAround Creator`,
         description: desc,
         type: 'profile',
+        siteName: 'ApeAround',
+        locale: 'de_DE',
+        images: ogImagesFrom(data.hero_image_url || data.profile_image_url, data.display_name, 'reiseguide'),
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: `${data.display_name} | ApeAround Creator`,
+        description: desc,
+        images: ogImagesFrom(data.hero_image_url || data.profile_image_url, data.display_name, 'reiseguide').map(i => i.url),
       },
     };
   } catch {

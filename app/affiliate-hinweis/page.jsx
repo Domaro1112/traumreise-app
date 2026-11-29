@@ -1,11 +1,12 @@
 ﻿import LegalPage from '@/components/legal/LegalPage';
 import { LEGAL } from '@/lib/legal-config';
+import { withOg } from '@/lib/seo/og';
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Affiliate-Hinweis | ApeAround',
   description: 'Transparenz zu Affiliate-Links, Provisionen und Kooperationen bei ApeAround.',
   robots: { index: true, follow: true },
-};
+}, 'startseite');
 
 const sections = [
   {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins, Inter } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site-config";
+import { ogImages } from "@/lib/seo/og";
 import JsonLd from "@/components/seo/JsonLd";
 import { buildOrganizationJsonLd, buildWebsiteJsonLd } from "@/lib/seo/jsonLd";
 
@@ -29,6 +30,15 @@ export const metadata: Metadata = {
     title: "ApeAround – Finde deine Traumreise",
     description: "Persönliche Reiseideen in wenigen Klicks. Kostenlos & sofort verfügbar.",
     type: "website",
+    siteName: "ApeAround",
+    locale: "de_DE",
+    images: ogImages("startseite"),
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ApeAround – Finde deine Traumreise",
+    description: "Persönliche Reiseideen in wenigen Klicks. Kostenlos & sofort verfügbar.",
+    images: ogImages("startseite").map((i) => i.url),
   },
   // ── Vorübergehend: Indexierung global deaktiviert ─────────────────────────
   robots: {

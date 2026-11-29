@@ -6,10 +6,11 @@ import { listActiveInspirationItems } from '@/repositories/inspiration-items';
 import { FALLBACK_INSPIRATION_ITEMS } from '@/lib/inspiration-items';
 import { getHeroFocus } from '@/repositories/hero-images';
 import { focusStyle } from '@/lib/hero-config';
+import { withOg } from '@/lib/seo/og';
 
 export const revalidate = 60;
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Reiseinspirationen | Hotels, Pauschalreisen & Reiseideen | ApeAround',
   description:
     'Entdecke kuratierte Reiseideen, Hotels, Pauschalreisen, Naturziele und Aktivitäten mit passenden Anbietern zum Vergleichen.',
@@ -19,7 +20,7 @@ export const metadata = {
       'Entdecke kuratierte Reiseideen, Hotels, Pauschalreisen, Naturziele und Aktivitäten mit passenden Anbietern zum Vergleichen.',
     type: 'website',
   },
-};
+}, 'inspiration');
 
 function JsonLd({ items }) {
   const schema = {

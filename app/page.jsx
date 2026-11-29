@@ -12,14 +12,15 @@ import SpecialTeaserGrid from '@/components/landing/SpecialTeaserGrid';
 import { listActiveSuggestions } from '@/repositories/homepage-suggestions';
 import { FALLBACK_SUGGESTIONS } from '@/lib/homepage-suggestions';
 import { getHeroFocus } from '@/repositories/hero-images';
+import { withOg } from '@/lib/seo/og';
 
 export const revalidate = 60;
 
-export const metadata = {
+export const metadata = withOg({
   title: 'ApeAround – Finde deine Traumreise',
   description:
     'Beantworte ein paar Fragen und entdecke Reiseziele, die zu dir passen – inkl. Hotels, Flügen & Aktivitäten. 100% kostenlos.',
-};
+}, 'startseite');
 
 export default async function LandingPage() {
   let suggestions = FALLBACK_SUGGESTIONS;

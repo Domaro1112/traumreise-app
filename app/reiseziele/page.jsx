@@ -5,11 +5,12 @@ import { listPublishedDestinations } from '@/repositories/destinations-cms';
 import { listPublishedBlogArticles } from '@/repositories/blog-cms';
 import { getHeroFocus } from '@/repositories/hero-images';
 import { withIdealSeasons } from '@/lib/destination-seasons';
+import { withOg } from '@/lib/seo/og';
 
 // ISR: re-render from DB every 60 seconds
 export const revalidate = 60;
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Reiseziele entdecken – Urlaubsideen & Inspirationen | ApeAround',
   description:
     'Entdecke traumhafte Reiseziele weltweit – von Mallorca bis Bali. Mit Highlights, bester Reisezeit, Insider-Tipps und direkten Buchungslinks. Kostenlos & unverbindlich.',
@@ -24,7 +25,7 @@ export const metadata = {
   alternates: {
     canonical: 'https://apearound.de/reiseziele',
   },
-};
+}, 'reiseziele');
 
 const jsonLd = {
   '@context': 'https://schema.org',

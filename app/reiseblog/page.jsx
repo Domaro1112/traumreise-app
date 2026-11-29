@@ -15,11 +15,12 @@ import { listPublishedBlogArticles } from '@/repositories/blog-cms';
 import { getHeroFocus } from '@/repositories/hero-images';
 import { SITE_URL } from '@/lib/site-config';
 import { MapPin, ArrowRight } from 'lucide-react';
+import { withOg } from '@/lib/seo/og';
 
 // Always render server-side so newly published articles appear immediately.
 export const dynamic = 'force-dynamic';
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Reiseblog – Guides, Geheimtipps & Inspiration | Traumreise',
   description:
     'Entdecke handverlesene Reise-Guides, Budget-Tipps und Insider-Wissen für deine nächste Traumreise. Kostenlose Reiseführer für Bali, Santorini, Tokio und mehr.',
@@ -50,7 +51,7 @@ export const metadata = {
   alternates: {
     canonical: `${SITE_URL}/reiseblog`,
   },
-};
+}, 'reiseblog');
 
 export default async function Reiseblog() {
   const blogArticles = await listPublishedBlogArticles();
