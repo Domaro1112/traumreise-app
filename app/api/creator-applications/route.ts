@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
 import { isAdminRequest } from '@/lib/admin-auth';
+import { sendCreatorApplicationReceived, sendCreatorApplicationAdminNotice } from '@/lib/email';
 
 const ALLOWED_CREATOR_TYPES = [
   'Reiseblogger', 'Instagram Creator', 'TikTok Creator', 'YouTube Creator',
@@ -35,8 +36,7 @@ export async function POST(request: NextRequest) {
       ? body.creator_type
       : null;
 
-    const supabase = createServerClient();
-    const { error } = await supabase.from('creator_applications').insert({
+    const application = {
       name:         body.name.trim().slice(0, 120),
       email:        body.email.trim().toLowerCase().slice(0, 200),
       profile_url:  body.profile_url?.trim().slice(0, 500) || null,
@@ -44,9 +44,23 @@ export async function POST(request: NextRequest) {
       topics,
       message:      body.message?.trim().slice(0, 3000) || null,
       consent:      true,
-    });
+    };
+
+    const supabase = createServerClient();
+    const { error } = await supabase.from('creator_applications').insert(application);
 
     if (error) throw error;
+
+    // Eingangsbestätigung an den Bewerber und Hinweis an dich – nach der Antwort,
+    // damit das Formular nicht auf den Mailversand warten muss
+    after(async () => {
+      const [mail, notice] = await Promise.all([
+        sendCreatorApplicationReceived(application.email, application.name),
+        sendCreatorApplicationAdminNotice(application),
+      ]);
+      if (!mail.sent) console.error('[creator-applications] Bestätigungsmail nicht versendet:', mail.error);
+      if (!notice.sent && notice.error !== 'Benachrichtigung nicht konfiguriert') console.error('[creator-applications] Admin-Hinweis nicht versendet:', notice.error);
+    });
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (err) {
     console.error('[creator-applications POST]', err);

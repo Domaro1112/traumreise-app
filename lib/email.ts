@@ -351,3 +351,116 @@ function buildHtml(confirmUrl: string, _unsubUrl: string): string {
 </body>
 </html>`.trim();
 }
+
+
+// ── Creator-Bewerbung: Eingangsbestätigung an den Bewerber ────────────────────
+
+function esc(v: unknown): string {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+}
+
+function brandedMail(opts: { title: string; preheader: string; bodyHtml: string; footerNote: string }): string {
+  return `<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>${esc(opts.title)}</title>
+<style>@media (max-width:620px){ .nl-wrap{padding:0 !important;} .nl-card{border-radius:0 !important;} }</style>
+</head>
+<body style="margin:0;padding:0;background:#F1F5F9;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;">${esc(opts.preheader)}${'&#8204;&nbsp;'.repeat(40)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F1F5F9;">
+  <tr><td class="nl-wrap" align="center" style="padding:28px 12px;">
+    <table role="presentation" class="nl-card" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#FFFFFF;border-radius:18px;overflow:hidden;">
+      <tr><td style="height:5px;background:#0EA5E9;line-height:5px;font-size:0;">&nbsp;</td></tr>
+      <tr><td align="center" style="padding:28px 32px 8px;">
+        <a href="${SITE_URL}/"><img src="${MAIL_LOGO}" width="220" alt="ApeAround – Dein Urlaub beginnt mit einer Idee" style="display:block;width:220px;height:auto;border:0;"></a>
+      </td></tr>
+      <tr><td style="padding:20px 32px 32px;font-family:${MAIL_FONT};">${opts.bodyHtml}</td></tr>
+      ${legalFooterHtml(opts.footerNote)}
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>`.trim();
+}
+
+export async function sendCreatorApplicationReceived(email: string, name: string): Promise<MailResult> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return { sent: false, error: 'RESEND_API_KEY not configured' };
+  const first = String(name ?? '').trim().split(/\s+/)[0] || '';
+  const p = (t: string) => `<p style="margin:0 0 14px;color:#334155;font-size:15px;line-height:1.7;">${t}</p>`;
+  const bodyHtml = `
+        <h1 style="margin:0 0 14px;font-size:24px;font-weight:800;color:#0F172A;line-height:1.3;">Danke für deine Bewerbung${first ? `, ${esc(first)}` : ''}!</h1>
+        ${p('Schön, dass du Teil des <strong>ApeAround Creator Clubs</strong> werden möchtest. Deine Bewerbung ist bei uns angekommen.')}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px;background:#F0F9FF;border-radius:12px;">
+          <tr><td style="padding:18px 20px;font-family:${MAIL_FONT};">
+            <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#0369A1;text-transform:uppercase;letter-spacing:0.06em;">So geht es weiter</p>
+            <p style="margin:0 0 6px;color:#334155;font-size:14.5px;line-height:1.65;">1. Wir schauen uns dein Profil und deine Themen in Ruhe an.</p>
+            <p style="margin:0 0 6px;color:#334155;font-size:14.5px;line-height:1.65;">2. Passt es zu ApeAround, melden wir uns per E-Mail bei dir.</p>
+            <p style="margin:0;color:#334155;font-size:14.5px;line-height:1.65;">3. Danach richten wir gemeinsam dein Creator-Profil ein.</p>
+          </td></tr>
+        </table>
+        ${p('Die Prüfung kann ein paar Tage dauern. Bis dahin findest du auf ApeAround viele Ideen, wie andere Reisende ihre Tipps teilen.')}
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:24px auto 4px;">
+          <tr><td style="border-radius:12px;background:#0EA5E9;">
+            <a href="${SITE_URL}/reiseblog" style="display:inline-block;padding:14px 28px;border-radius:12px;background:#0EA5E9;color:#FFFFFF;font-weight:700;font-size:15px;text-decoration:none;font-family:${MAIL_FONT};">Zum Reiseblog</a>
+          </td></tr>
+        </table>`;
+  const text = [
+    `Danke für deine Bewerbung${first ? `, ${first}` : ''}!`,
+    'Schön, dass du Teil des ApeAround Creator Clubs werden möchtest. Deine Bewerbung ist bei uns angekommen.',
+    'So geht es weiter:\n1. Wir schauen uns dein Profil und deine Themen in Ruhe an.\n2. Passt es zu ApeAround, melden wir uns per E-Mail bei dir.\n3. Danach richten wir gemeinsam dein Creator-Profil ein.',
+    'Die Prüfung kann ein paar Tage dauern.',
+    '---',
+    `${LEGAL.brand} · ${LEGAL.ownerName} · ${LEGAL.street}, ${LEGAL.zip} ${LEGAL.city}`,
+    `Impressum: ${SITE_URL}/impressum`,
+  ].join('\n\n');
+  try {
+    const resend = new Resend(key);
+    const { data, error } = await resend.emails.send({
+      from: FROM_ADDRESS,
+      to: email,
+      replyTo: LEGAL.email,
+      subject: 'Deine Bewerbung als ApeAround Creator ist angekommen',
+      html: brandedMail({ title: 'Bewerbung angekommen', preheader: 'Danke! Wir prüfen deine Bewerbung und melden uns bei dir.', bodyHtml, footerNote: 'Du bekommst diese E-Mail, weil du dich auf apearound.de als Creator beworben hast.' }),
+      text,
+    });
+    if (error) return { sent: false, error: String((error as Record<string, unknown>)['message'] ?? JSON.stringify(error)) };
+    return { sent: true, id: data?.id ?? 'unknown' };
+  } catch (err) {
+    return { sent: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+// ── Admin-Benachrichtigung: neue Creator-Bewerbung ───────────────────────────
+
+export async function sendCreatorApplicationAdminNotice(a: { name: string; email: string; creator_type: string | null; profile_url: string | null }): Promise<MailResult> {
+  const key = process.env.RESEND_API_KEY;
+  const notifyMail = process.env.CREATOR_REVIEW_NOTIFY_EMAIL;
+  if (!key || !notifyMail) return { sent: false, error: 'Benachrichtigung nicht konfiguriert' };
+  const row = (label: string, value: string) => `<tr><td style="padding:10px 0;border-bottom:1px solid #F1F5F9;font-family:${MAIL_FONT};"><p style="margin:0;font-size:12px;color:#94A3B8;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">${label}</p><p style="margin:3px 0 0;font-size:14.5px;color:#0F172A;">${value}</p></td></tr>`;
+  const bodyHtml = `
+        <h1 style="margin:0 0 10px;font-size:21px;font-weight:800;color:#0F172A;">Neue Creator-Bewerbung</h1>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;">
+          ${row('Name', esc(a.name))}${row('E-Mail', esc(a.email))}${a.creator_type ? row('Creator-Typ', esc(a.creator_type)) : ''}${a.profile_url ? row('Profil', `<a href="${esc(a.profile_url)}" style="color:#0284C7;">${esc(a.profile_url)}</a>`) : ''}
+        </table>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td style="border-radius:12px;background:#0EA5E9;">
+          <a href="${SITE_URL}/admin/creator-applications" style="display:inline-block;padding:13px 26px;border-radius:12px;background:#0EA5E9;color:#FFFFFF;font-weight:700;font-size:15px;text-decoration:none;font-family:${MAIL_FONT};">Bewerbung im Admin ansehen</a>
+        </td></tr></table>`;
+  try {
+    const resend = new Resend(key);
+    const { data, error } = await resend.emails.send({
+      from: FROM_ADDRESS, to: notifyMail, replyTo: a.email,
+      subject: `Neue Creator-Bewerbung: ${a.name}`,
+      html: brandedMail({ title: 'Neue Creator-Bewerbung', preheader: `${a.name} hat sich als Creator beworben.`, bodyHtml, footerNote: 'Automatische Benachrichtigung aus dem ApeAround-Admin.' }),
+    });
+    if (error) return { sent: false, error: String((error as Record<string, unknown>)['message'] ?? JSON.stringify(error)) };
+    return { sent: true, id: data?.id ?? 'unknown' };
+  } catch (err) {
+    return { sent: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}

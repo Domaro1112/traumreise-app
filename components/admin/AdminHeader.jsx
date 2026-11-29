@@ -1,7 +1,8 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, Bell, LogOut } from 'lucide-react';
+import { Menu, LogOut } from 'lucide-react';
+import AdminNotificationBell from '@/components/admin/AdminNotificationBell';
 import { createClient } from '@/lib/supabase/client';
 
 const PAGE_TITLES = {
@@ -15,7 +16,7 @@ const PAGE_TITLES = {
   '/admin/einstellungen':'Einstellungen',
 };
 
-export default function AdminHeader({ onMenuToggle, userEmail }) {
+export default function AdminHeader({ onMenuToggle, userEmail, notifications }) {
   const pathname = usePathname();
   const router   = useRouter();
 
@@ -58,6 +59,7 @@ export default function AdminHeader({ onMenuToggle, userEmail }) {
           className="admin-header-menu-btn"
           style={{
             display: 'none',
+            position: 'relative',
             background: 'none',
             border: '1.5px solid #E2E8F0',
             borderRadius: '8px',
@@ -69,6 +71,9 @@ export default function AdminHeader({ onMenuToggle, userEmail }) {
           }}
         >
           <Menu size={18} strokeWidth={2} />
+          {notifications?.total > 0 && (
+            <span aria-hidden="true" style={{ position: 'absolute', top: '-4px', right: '-4px', width: '10px', height: '10px', borderRadius: '50%', background: '#EF4444', boxShadow: '0 0 0 2px #FFFFFF' }} />
+          )}
         </button>
 
         <h1 style={{
@@ -84,18 +89,8 @@ export default function AdminHeader({ onMenuToggle, userEmail }) {
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        {/* Notification bell (placeholder) */}
-        <button
-          aria-label="Benachrichtigungen"
-          style={{
-            background: 'none', border: '1.5px solid #E2E8F0',
-            borderRadius: '8px', cursor: 'pointer',
-            padding: '6px 8px', color: '#94A3B8',
-            display: 'flex', alignItems: 'center',
-          }}
-        >
-          <Bell size={16} strokeWidth={2} />
-        </button>
+        {/* Benachrichtigungen: neue Anfragen, Bewerbungen, Abonnenten … */}
+        <AdminNotificationBell notifications={notifications} />
 
         {/* User badge with email + logout */}
         <div style={{

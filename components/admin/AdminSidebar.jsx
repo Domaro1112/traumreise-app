@@ -33,7 +33,7 @@ const NAV_ITEMS = [
   { label: 'Einstellungen',   href: '/admin/einstellungen',        icon: Settings        },
 ];
 
-export default function AdminSidebar({ isOpen, onClose }) {
+export default function AdminSidebar({ isOpen, onClose, badges = {} }) {
   const pathname = usePathname();
   const router   = useRouter();
 
@@ -52,7 +52,7 @@ export default function AdminSidebar({ isOpen, onClose }) {
       {/* Mobile overlay */}
       <div
         onClick={onClose}
-        className="admin-sidebar-overlay"
+        className={`admin-sidebar-overlay${isOpen ? ' is-open' : ''}`}
         style={{
           position: 'fixed', inset: 0,
           background: 'rgba(0,0,0,0.55)',
@@ -155,7 +155,16 @@ export default function AdminSidebar({ isOpen, onClose }) {
                 }}
               >
                 <Icon size={16} strokeWidth={active ? 2.5 : 2} style={{ flexShrink: 0 }} />
-                {item.label}
+                <span style={{ flex: 1 }}>{item.label}</span>
+                {badges[item.href] > 0 && (
+                  <span title="Neu" style={{
+                    minWidth: '20px', height: '20px', padding: '0 6px', borderRadius: '10px',
+                    background: '#EF4444', color: '#FFFFFF', fontSize: '11px', fontWeight: 800,
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                  }}>
+                    {badges[item.href] > 99 ? '99+' : badges[item.href]}
+                  </span>
+                )}
               </Link>
             );
           })}

@@ -1037,7 +1037,8 @@ details > summary::marker { display: none; }
   .admin-sidebar-close {
     display: flex !important;
   }
-  .admin-sidebar-overlay {
+  /* Abdunklung nur bei geöffnetem Menü, sonst blockiert sie die ganze Seite */
+  .admin-sidebar-overlay.is-open {
     display: block !important;
   }
   .admin-content {
