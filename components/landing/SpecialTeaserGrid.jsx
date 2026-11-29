@@ -36,6 +36,25 @@ const CARDS = [
       </svg>
     ),
   },
+  {
+    // Breite Kachel unter den beiden anderen
+    wide: true,
+    href: '/campingurlaub',
+    eyebrow: 'Campingurlaub',
+    heading: 'Raus in die Natur –\nCampingurlaub mit ApeAround',
+    description: 'Zelt, Wohnmobil oder Glamping: Finde die passende Camping-Art, schöne Regionen in Deutschland und Europa und hilfreiche Tipps für deinen ersten oder nächsten Campingurlaub.',
+    chips: ['⛺ 6 Camping-Arten', '📍 9 Regionen', '✅ Packliste als PDF'],
+    cta: 'Campingurlaub entdecken',
+    backgroundImage: '/images/camping/camping-hero.jpg',
+    backgroundPosition: 'center 40%',
+    fallbackGradient: 'linear-gradient(145deg, #0F172A 0%, #12324a 55%, #134e4a 100%)',
+    overlay: 'linear-gradient(to right, rgba(10,20,38,0.78) 0%, rgba(10,20,38,0.52) 34%, rgba(10,20,38,0) 64%)',
+    icon: (
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3 2 21h20L12 3Z"/><path d="M12 3v18"/><path d="m8.5 21 3.5-6 3.5 6"/>
+      </svg>
+    ),
+  },
 ];
 
 export default function SpecialTeaserGrid() {
@@ -70,6 +89,10 @@ export default function SpecialTeaserGrid() {
           transform: translateY(-4px);
           box-shadow: 0 16px 48px rgba(15,23,42,0.32);
         }
+        .stg-card-wide { grid-column: 1 / -1; min-height: 300px; }
+        .stg-card-wide .stg-text { max-width: 560px; }
+        .stg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 24px; position: relative; z-index: 2; }
+        .stg-chip { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); color: #FFFFFF; font-size: 12.5px; font-weight: 600; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); white-space: nowrap; }
         @media (max-width: 680px) {
           .stg-grid {
             grid-template-columns: 1fr;
@@ -77,24 +100,33 @@ export default function SpecialTeaserGrid() {
           .stg-card {
             min-height: 280px;
           }
+          /* Handy: Bild oben frei sichtbar (Affe am Zelt), Text darunter auf dunklem Grund */
+          .stg-card-wide {
+            padding-top: 230px;
+            background-color: #0C1A2C;
+            background-size: 175% auto, cover !important;
+            background-position: 88% top, center !important;
+          }
+          .stg-card-wide .stg-overlay { background: linear-gradient(to bottom, rgba(12,26,44,0) 0px, rgba(12,26,44,0) 150px, rgba(12,26,44,0.92) 250px, #0C1A2C 300px) !important; }
+          .stg-card-wide .stg-icon { display: none !important; }
         }
       `}</style>
 
       <section className="stg-section">
         <Container>
           <div className="stg-grid">
-            {CARDS.map(({ href, eyebrow, heading, description, cta, backgroundImage, backgroundPosition, fallbackGradient, overlay, icon }) => (
+            {CARDS.map(({ wide, chips, href, eyebrow, heading, description, cta, backgroundImage, backgroundPosition, fallbackGradient, overlay, icon }) => (
               <a
                 key={href}
                 href={href}
-                className="stg-card"
+                className={wide ? 'stg-card stg-card-wide' : 'stg-card'}
                 style={{
                   backgroundImage: `url(${backgroundImage}), ${fallbackGradient}`,
                   backgroundPosition: `${backgroundPosition}, center`,
                 }}
               >
                 {/* Dark overlay for text legibility */}
-                <div aria-hidden="true" style={{
+                <div aria-hidden="true" className="stg-overlay" style={{
                   position: 'absolute', inset: 0,
                   background: overlay,
                   pointerEvents: 'none',
@@ -111,7 +143,7 @@ export default function SpecialTeaserGrid() {
                 }} />
 
                 {/* Icon */}
-                <div style={{
+                <div className="stg-icon" style={{
                   width: '56px', height: '56px', borderRadius: '16px',
                   background: 'rgba(14,165,233,0.18)',
                   border: '1px solid rgba(14,165,233,0.32)',
@@ -143,7 +175,7 @@ export default function SpecialTeaserGrid() {
                   position: 'relative', zIndex: 2,
                   whiteSpace: 'pre-line',
                   textShadow: '0 1px 8px rgba(0,0,0,0.4)',
-                }}>
+                }} className="stg-text">
                   {heading}
                 </h2>
 
@@ -154,9 +186,15 @@ export default function SpecialTeaserGrid() {
                   position: 'relative', zIndex: 2,
                   flexGrow: 1,
                   textShadow: '0 1px 4px rgba(0,0,0,0.3)',
-                }}>
+                }} className="stg-text">
                   {description}
                 </p>
+
+                {chips && (
+                  <div className="stg-chips">
+                    {chips.map(c => <span key={c} className="stg-chip">{c}</span>)}
+                  </div>
+                )}
 
                 {/* CTA */}
                 <div style={{ position: 'relative', zIndex: 2, marginTop: 'auto' }}>
