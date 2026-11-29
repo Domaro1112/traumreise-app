@@ -5,7 +5,7 @@ import { Plus, Pencil, Trash2, Eye, EyeOff, ArrowUp, ArrowDown, ExternalLink, X,
 import ImageUploader from '@/components/admin/media/ImageUploader';
 import { LUGGAGE_SECTIONS, normalizeAmazonUrl, isAmazonShortLink, isAmazonPageUrl } from '@/lib/luggage-config';
 
-const EMPTY = { id: null, section: 'handgepaeck', name: '', description: '', facts: '', badge: '', amazon_url: '', image_url: '', sort_order: 0, is_active: true };
+const EMPTY = { id: null, section: 'handgepaeck', name: '', description: '', facts: '', badge: '', amazon_url: '', image_url: '', sort_order: 0, is_active: true, image_is_example: true };
 const slugify = s => String(s || 'produkt').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'produkt';
 
 const inp = { width: '100%', padding: '10px 12px', border: '1.5px solid #E2E8F0', borderRadius: '10px', fontSize: '14px', color: '#0F172A', background: '#FFFFFF', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit' };
@@ -25,7 +25,7 @@ export default function LuggageAdminClient({ initialProducts }) {
     const max = Math.max(0, ...products.filter(p => p.section === section).map(p => p.sort_order ?? 0));
     setError(''); setImgNote(''); setForm({ ...EMPTY, section, sort_order: max + 10 });
   };
-  const openEdit = p => { setError(''); setImgNote(''); setForm({ ...p, facts: (p.facts ?? []).join(', '), description: p.description ?? '', badge: p.badge ?? '', image_url: p.image_url ?? '' }); };
+  const openEdit = p => { setError(''); setImgNote(''); setForm({ ...p, facts: (p.facts ?? []).join(', '), description: p.description ?? '', badge: p.badge ?? '', image_url: p.image_url ?? '', image_is_example: p.image_is_example !== false }); };
 
   const call = async (url, method, body) => {
     const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
@@ -181,6 +181,10 @@ export default function LuggageAdminClient({ initialProducts }) {
                 {imgNote && <span style={{ fontSize: '12.5px', color: '#B45309', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '8px', padding: '7px 10px', display: 'block', marginTop: '6px', fontWeight: 600 }}>{imgNote}</span>}
                 <span style={{ fontSize: '12px', color: '#94A3B8', display: 'block', marginTop: '5px' }}>Hier nur ein Bild, kein Amazon-Link. Lade ein eigenes Foto hoch – Bilder von der Amazon-Produktseite bitte nicht herunterladen. Ohne Bild zeigt die Karte ein Koffer-Symbol.</span>
               </div>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '14px', color: '#334155', fontWeight: 600, minHeight: '40px' }}>
+                <input type="checkbox" checked={form.image_is_example} onChange={e => set('image_is_example', e.target.checked)} style={{ width: '18px', height: '18px', marginTop: '1px', flexShrink: 0 }} />
+                <span>Hinweis „Beispielbild“ auf dem Bild zeigen<span style={{ display: 'block', fontSize: '12px', color: '#94A3B8', fontWeight: 400, marginTop: '2px' }}>Anlassen, wenn das Bild nicht genau dieses Produkt zeigt (z. B. KI-Bild).</span></span>
+              </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', color: '#334155', fontWeight: 600, minHeight: '40px' }}>
                 <input type="checkbox" checked={form.is_active} onChange={e => set('is_active', e.target.checked)} style={{ width: '18px', height: '18px' }} />
                 Auf der Seite anzeigen

@@ -33,6 +33,7 @@ function ProductCard({ p }) {
           ? <img src={p.image_url} alt={p.name} loading="lazy" />
           : <span className="kg-card-ph"><Suitcase size={46} /></span>}
         {p.badge && <span className="kg-card-badge">{p.badge}</span>}
+        {p.image_url && p.image_is_example !== false && <span className="kg-card-example">Beispielbild</span>}
       </div>
       <div className="kg-card-body">
         <h3>{p.name}</h3>
@@ -278,6 +279,7 @@ export default async function KofferGepaeckPage() {
         .kg-card-img { position: relative; aspect-ratio: 4 / 3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #F1F5F9; }
         .kg-card-img img { width: 100%; height: 100%; object-fit: contain; padding: 14px; box-sizing: border-box; }
         .kg-card-ph { color: #94A3B8; }
+        .kg-card-example { position: absolute; right: 22px; bottom: 22px; padding: 4px 9px; border-radius: 999px; background: rgba(15,23,42,0.62); color: #FFFFFF; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; pointer-events: none; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
         .kg-card-badge { position: absolute; top: 14px; left: 14px; padding: 5px 11px; border-radius: 999px; background: #0F172A; color: #FFFFFF; font-size: 12px; font-weight: 700; }
         .kg-card-body { padding: 20px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
         .kg-card-body h3 { margin: 0; font-family: ${HEAD}; font-size: 17px; font-weight: 700; line-height: 1.35; }

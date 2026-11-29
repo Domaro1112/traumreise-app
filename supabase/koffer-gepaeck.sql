@@ -20,3 +20,6 @@ create index if not exists luggage_products_section_idx on public.luggage_produc
 
 -- Nur der Server (Service-Rolle) liest und schreibt – kein Zugriff von außen
 alter table public.luggage_products enable row level security;
+
+-- Nachtrag: Hinweis „Beispielbild“ auf dem Produktbild (Standard: an)
+alter table public.luggage_products add column if not exists image_is_example boolean not null default true;

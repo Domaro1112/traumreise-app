@@ -8,14 +8,14 @@ const SECTION_IDS = LUGGAGE_SECTIONS.map(s => s.id);
 export async function listActiveLuggageProducts() {
   const supabase = createServerClient();
   const { data, error } = await supabase.from(TABLE).select('*').eq('is_active', true).order('sort_order', { ascending: true }).order('created_at', { ascending: true });
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(/image_is_example/.test(error.message) ? 'Die Spalte für „Beispielbild“ fehlt noch. Bitte die letzte Zeile aus supabase/koffer-gepaeck.sql in Supabase ausführen.' : error.message);
   return data ?? [];
 }
 
 export async function listAllLuggageProducts() {
   const supabase = createServerClient();
   const { data, error } = await supabase.from(TABLE).select('*').order('section').order('sort_order', { ascending: true }).order('created_at', { ascending: true });
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(/image_is_example/.test(error.message) ? 'Die Spalte für „Beispielbild“ fehlt noch. Bitte die letzte Zeile aus supabase/koffer-gepaeck.sql in Supabase ausführen.' : error.message);
   return data ?? [];
 }
 
@@ -62,7 +62,7 @@ export async function sanitizeLuggageProduct(body, { partial = false } = {}) {
   if ('image_url' in body) {
     const img = str(body.image_url, 1000);
     if (img && isAmazonPageUrl(img)) return { error: 'Im Feld „Produktbild“ steht ein Amazon-Produktlink. Der gehört ins Feld „Amazon-Link“. Für das Bild bitte ein eigenes Foto hochladen oder das Feld leer lassen.' };
-    if (img && !/^https:\/\//i.test(img)) return { error: 'Die Bild-Adresse muss mit https:// beginnen.' };
+    if (img && !/^(https:\/\/|\/[^/])/i.test(img)) return { error: 'Die Bild-Adresse muss mit https:// beginnen.' };
     row.image_url = img;
   }
   if ('facts' in body) {
@@ -71,6 +71,7 @@ export async function sanitizeLuggageProduct(body, { partial = false } = {}) {
   }
   if ('sort_order' in body) row.sort_order = Number.isFinite(Number(body.sort_order)) ? Math.round(Number(body.sort_order)) : 0;
   if ('is_active' in body) row.is_active = !!body.is_active;
+  if ('image_is_example' in body) row.image_is_example = !!body.image_is_example;
   row.updated_at = new Date().toISOString();
   return { row };
 }
@@ -78,19 +79,19 @@ export async function sanitizeLuggageProduct(body, { partial = false } = {}) {
 export async function createLuggageProduct(row) {
   const supabase = createServerClient();
   const { data, error } = await supabase.from(TABLE).insert(row).select().single();
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(/image_is_example/.test(error.message) ? 'Die Spalte für „Beispielbild“ fehlt noch. Bitte die letzte Zeile aus supabase/koffer-gepaeck.sql in Supabase ausführen.' : error.message);
   return data;
 }
 
 export async function updateLuggageProduct(id, row) {
   const supabase = createServerClient();
   const { data, error } = await supabase.from(TABLE).update(row).eq('id', id).select().single();
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(/image_is_example/.test(error.message) ? 'Die Spalte für „Beispielbild“ fehlt noch. Bitte die letzte Zeile aus supabase/koffer-gepaeck.sql in Supabase ausführen.' : error.message);
   return data;
 }
 
 export async function deleteLuggageProduct(id) {
   const supabase = createServerClient();
   const { error } = await supabase.from(TABLE).delete().eq('id', id);
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(/image_is_example/.test(error.message) ? 'Die Spalte für „Beispielbild“ fehlt noch. Bitte die letzte Zeile aus supabase/koffer-gepaeck.sql in Supabase ausführen.' : error.message);
 }
