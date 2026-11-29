@@ -113,6 +113,8 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? 'Fehler beim Einreichen.');
       setDone(true);
+      // Bestätigung ersetzt das lange Formular – ganz nach oben springen
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) { setError(e.message); }
     finally { setSubmitting(false); }
   };
@@ -138,7 +140,7 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
               Was passiert als Nächstes?
             </p>
             <p style={{ fontSize: '14px', color: '#475569', margin: '8px 0 0', lineHeight: 1.6 }}>
-              Unser Team prüft dein Profil und meldet sich per E-Mail, sobald es veröffentlicht wurde. Das dauert in der Regel 1–3 Werktage.
+              Wir prüfen dein Profil, in der Regel innerhalb von 1–3 Werktagen. Sobald es freigegeben ist, bekommst du eine E-Mail mit dem Link zu deinem Profil und zu deinem Creator-Bereich, in dem du Reiseguides, Routen und Tipps einreichst.
             </p>
           </div>
         </div>
@@ -156,12 +158,20 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
           <p style={{ fontSize: '16px', color: '#64748B', lineHeight: 1.7, margin: '0 0 28px' }}>
             Dein Creator-Profil auf ApeAround ist bereits veröffentlicht.
           </p>
-          <a
-            href={`/creator/${initialProfile.slug}`}
-            style={{ display: 'inline-block', padding: '12px 28px', borderRadius: '12px', background: 'linear-gradient(135deg, #0EA5E9, #06B6D4)', color: '#FFFFFF', fontWeight: 700, textDecoration: 'none', fontSize: '15px' }}
-          >
-            Profil ansehen →
-          </a>
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <a
+              href={`/creator-hub/${token}`}
+              style={{ display: 'inline-block', padding: '12px 28px', borderRadius: '12px', background: 'linear-gradient(135deg, #0EA5E9, #06B6D4)', color: '#FFFFFF', fontWeight: 700, textDecoration: 'none', fontSize: '15px' }}
+            >
+              Inhalte einreichen →
+            </a>
+            <a
+              href={`/creator/${initialProfile.slug}`}
+              style={{ display: 'inline-block', padding: '12px 28px', borderRadius: '12px', background: '#F1F5F9', color: '#0F172A', fontWeight: 700, textDecoration: 'none', fontSize: '15px' }}
+            >
+              Profil ansehen
+            </a>
+          </div>
         </div>
       </PageShell>
     );

@@ -1,5 +1,6 @@
 import { createServerClient } from '@/lib/supabase/server';
 import CreatorOnboardingForm from '@/components/creator/CreatorOnboardingForm';
+import { LEGAL } from '@/lib/legal-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,7 +45,7 @@ export default async function CreatorOnboardingPage({ params }) {
             Dieser Einrichtungslink ist ungültig oder abgelaufen. Bitte kontaktiere uns, damit wir dir einen neuen Link zusenden können.
           </p>
           <a
-            href="mailto:hallo@apearound.de"
+            href={`mailto:${LEGAL.email}?subject=${encodeURIComponent('Neuer Creator-Link')}`}
             style={{ display: 'inline-block', padding: '12px 28px', borderRadius: '12px', background: 'linear-gradient(135deg, #0EA5E9, #06B6D4)', color: '#FFFFFF', fontWeight: 700, textDecoration: 'none', fontSize: '15px' }}
           >
             Kontakt aufnehmen

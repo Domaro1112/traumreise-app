@@ -31,7 +31,8 @@ export default async function CreatorHubPage({ params }) {
     if (profileData.status === 'archived') notFound();
 
     const expires = profileData.onboarding_token_expires_at;
-    if (!expires || new Date(expires) < new Date()) {
+    // Nach der Freigabe bleibt der Creator-Bereich erreichbar
+    if (profileData.status !== 'published' && (!expires || new Date(expires) < new Date())) {
       return (
         <>
           <Header />

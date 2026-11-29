@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Trash2, ChevronDown, UserPlus, Edit2, Copy, CheckCircle } from 'lucide-react';
+import { SITE_URL } from '@/lib/site-config';
 
 const STATUS_LABELS = {
   new:      'Neu',
@@ -53,7 +54,7 @@ export default function CreatorApplicationsClient({ initialData, profileMap: ini
   };
 
   const handleCopyOnboardingLink = async (token, appId) => {
-    const url = `${window.location.origin}/creator-onboarding/${token}`;
+    const url = `${SITE_URL}/creator-onboarding/${token}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(appId);

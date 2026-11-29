@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/admin-auth';
-import { uploadDestinationImage, uploadBlogImage } from '@/lib/supabase/storage-server';
+import { uploadDestinationImage, uploadBlogImage, uploadCreatorImage } from '@/lib/supabase/storage-server';
 
 const ALLOWED_MIME   = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_BYTES      = 10 * 1024 * 1024; // 10 MB
-const VALID_TYPES    = new Set(['hero', 'og', 'twitter', 'gallery', 'cover']);
-const VALID_CONTEXTS = new Set(['destination', 'blog']);
+const VALID_TYPES    = new Set(['hero', 'og', 'twitter', 'gallery', 'cover', 'profile']);
+const VALID_CONTEXTS = new Set(['destination', 'blog', 'creator']);
 
 // POST /api/admin/media/upload
 // Body: FormData { file, slug, type, context?, galleryIndex? }
@@ -37,7 +37,9 @@ export async function POST(request: NextRequest) {
 
     const result = context === 'blog'
       ? await uploadBlogImage(file, slug, type as 'cover' | 'hero' | 'gallery', galleryIndex)
-      : await uploadDestinationImage(file, slug, type as 'hero' | 'og' | 'twitter' | 'gallery', galleryIndex);
+      : context === 'creator'
+        ? await uploadCreatorImage(file, slug, type as 'profile' | 'hero' | 'gallery', galleryIndex)
+        : await uploadDestinationImage(file, slug, type as 'hero' | 'og' | 'twitter' | 'gallery', galleryIndex);
 
     return NextResponse.json(result);
   } catch (err) {

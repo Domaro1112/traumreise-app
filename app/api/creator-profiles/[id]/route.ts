@@ -1,7 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { validateProfileBody } from '@/lib/creator-profiles-validation';
+import { sendCreatorProfileLive } from '@/lib/email';
+import { creatorEmail, hubUrl, profileUrl } from '@/lib/creator-links';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -48,6 +50,15 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     }
 
     const supabase = createServerClient();
+    const { data: before } = await supabase.from('creator_profiles').select('status').eq('id', id).single();
+    const goesLive = result.status === 'published' && before?.status !== 'published';
+
+    // Bei der Freigabe gilt der persönliche Link ein Jahr – er ist dann der
+    // Zugang zum Creator-Bereich, über den Inhalte eingereicht werden
+    if (goesLive) {
+      (result as Record<string, unknown>).onboarding_token_expires_at = new Date(Date.now() + 365 * 864e5).toISOString();
+    }
+
     const { data, error } = await supabase
       .from('creator_profiles')
       .update(result)
@@ -55,7 +66,16 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       .select()
       .single();
     if (error) throw error;
-    return NextResponse.json({ profile: data });
+
+    if (goesLive && data?.onboarding_token) {
+      after(async () => {
+        const email = await creatorEmail(data);
+        if (!email) return;
+        const mail = await sendCreatorProfileLive(email, data.display_name, profileUrl(data.slug), hubUrl(data.onboarding_token));
+        if (!mail.sent) console.error('[creator-profiles] Freigabe-Mail nicht versendet:', mail.error);
+      });
+    }
+    return NextResponse.json({ profile: data, notified: goesLive });
   } catch (err) {
     console.error('[creator-profiles PATCH]', err);
     return NextResponse.json({ error: 'Fehler beim Speichern.' }, { status: 500 });

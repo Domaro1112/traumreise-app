@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 const CREATOR_TYPES = [
   'Reiseblogger', 'Instagram Creator', 'TikTok Creator', 'YouTube Creator',
@@ -40,6 +40,14 @@ export default function CreatorApplicationForm() {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess]       = useState(false);
   const [serverError, setServerError] = useState('');
+  const successRef = useRef(null);
+
+  // Nach dem Absenden zur grünen Bestätigung scrollen (Platz für die feste Kopfzeile lassen)
+  useEffect(() => {
+    if (!success || !successRef.current) return;
+    const top = successRef.current.getBoundingClientRect().top + window.scrollY - 110;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }, [success]);
 
   const set = (k, v) => {
     setForm(f => ({ ...f, [k]: v }));
@@ -88,8 +96,8 @@ export default function CreatorApplicationForm() {
 
   if (success) {
     return (
-      <div style={{
-        padding: '48px 32px', textAlign: 'center',
+      <div ref={successRef} role="status" aria-live="polite" style={{
+        padding: '48px 24px', textAlign: 'center', scrollMarginTop: '110px',
         background: 'linear-gradient(135deg, #F0FDF4 0%, #ECFEFF 100%)',
         borderRadius: '20px', border: '1.5px solid rgba(16,185,129,0.20)',
       }}>
@@ -110,7 +118,7 @@ export default function CreatorApplicationForm() {
           Danke für deine Bewerbung!
         </h3>
         <p style={{ fontSize: '16px', color: '#475569', lineHeight: 1.65, maxWidth: '500px', margin: '0 auto' }}>
-          Wir prüfen deine Angaben und melden uns bei dir, wenn dein Profil zu ApeAround passt.
+          Wir haben dir eine Bestätigung per E-Mail geschickt. Wir prüfen deine Angaben und melden uns bei dir, wenn dein Profil zu ApeAround passt.
         </p>
       </div>
     );

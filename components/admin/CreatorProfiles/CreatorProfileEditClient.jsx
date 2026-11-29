@@ -5,8 +5,11 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Save, CheckCircle, AlertCircle, RefreshCw,
-  ChevronLeft, ExternalLink, Trash2, Copy, Link2, RotateCcw,
+  ChevronLeft, ExternalLink, Trash2, Copy, Link2, RotateCcw, Mail,
 } from 'lucide-react';
+import ImageUploader from '@/components/admin/media/ImageUploader';
+import GalleryEditor from '@/components/admin/media/GalleryEditor';
+import { SITE_URL } from '@/lib/site-config';
 
 const CREATOR_TYPES = [
   'Reiseblogger', 'Instagram Creator', 'TikTok Creator', 'YouTube Creator',
@@ -40,7 +43,7 @@ function empty(profile) {
     topics:            (profile?.topics        ?? []).join('\n'),
     destinations:      (profile?.destinations  ?? []).join('\n'),
     travel_styles:     (profile?.travel_styles ?? []).join('\n'),
-    gallery_images:    (profile?.gallery_images ?? []).join('\n'),
+    gallery_images:    (profile?.gallery_images ?? []).filter(Boolean).map(url => ({ url, alt: '' })),
     instagram:         profile?.social_links?.instagram ?? '',
     tiktok:            profile?.social_links?.tiktok    ?? '',
     youtube:           profile?.social_links?.youtube   ?? '',
@@ -101,7 +104,7 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
       topics:            splitLines(form.topics),
       destinations:      splitLines(form.destinations),
       travel_styles:     splitLines(form.travel_styles),
-      gallery_images:    splitLines(form.gallery_images),
+      gallery_images:    form.gallery_images.map(g => g.url).filter(Boolean),
       featured_tips,
       social_links: Object.fromEntries(
         SOCIAL_PLATFORMS
@@ -143,8 +146,12 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
     }
   };
 
-  const onboardingUrl = (tok) =>
-    typeof window !== 'undefined' ? `${window.location.origin}/creator-onboarding/${tok}` : `/creator-onboarding/${tok}`;
+  // Immer die echte Domain verwenden – nie die Vercel-Adresse, unter der der Admin gerade läuft
+  const onboardingUrl = (tok) => `${SITE_URL}/creator-onboarding/${tok}`;
+  const hubUrl        = (tok) => `${SITE_URL}/creator-hub/${tok}`;
+  const isPublished   = initialProfile?.status === 'published';
+  const [hubCopied, setHubCopied] = useState(false);
+  const [mailState, setMailState] = useState({ sending: false, msg: '', ok: false });
 
   const handleCopyLink = async () => {
     if (!onboarding.token) return;
@@ -153,6 +160,27 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
       setOnboarding(prev => ({ ...prev, copied: true }));
       setTimeout(() => setOnboarding(prev => ({ ...prev, copied: false })), 2000);
     } catch { alert('Kopieren fehlgeschlagen. Bitte manuell kopieren.'); }
+  };
+
+  const handleCopyHub = async () => {
+    if (!onboarding.token) return;
+    try {
+      await navigator.clipboard.writeText(hubUrl(onboarding.token));
+      setHubCopied(true);
+      setTimeout(() => setHubCopied(false), 2000);
+    } catch { alert('Kopieren fehlgeschlagen. Bitte manuell kopieren.'); }
+  };
+
+  const handleSendLink = async () => {
+    setMailState({ sending: true, msg: '', ok: false });
+    try {
+      const res = await fetch(`/api/creator-profiles/${initialProfile.id}/send-link`, { method: 'POST' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error ?? 'Senden fehlgeschlagen.');
+      setMailState({ sending: false, ok: true, msg: `Gesendet an ${json.email}` });
+    } catch (e) {
+      setMailState({ sending: false, ok: false, msg: e.message });
+    }
   };
 
   const handleRegenerateToken = async () => {
@@ -257,13 +285,45 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
         </Section>
 
         {/* Bilder */}
-        <Section title="Bilder (URLs)">
-          <Field label="Profilbild-URL">
-            <Input value={form.profile_image_url} onChange={v => set('profile_image_url', v)} placeholder="https://…" />
-          </Field>
-          <Field label="Hero-Bild-URL">
-            <Input value={form.hero_image_url} onChange={v => set('hero_image_url', v)} placeholder="https://… (Großes Banner-Bild)" />
-          </Field>
+        <Section title="Bilder">
+          {!form.slug.trim() && (
+            <p style={{ fontSize: '12px', color: '#D97706', margin: '0 0 12px' }}>
+              Bitte zuerst oben einen Slug eintragen – er wird als Ordnername für die Bilder verwendet.
+            </p>
+          )}
+          <div className="cpe-images">
+            <Field label="Profilbild (quadratisch, mind. 600 × 600 px)">
+            <ImageUploader
+              label="Profilbild (quadratisch, mind. 600 × 600 px)"
+              value={form.profile_image_url}
+              onChange={url => set('profile_image_url', url ?? '')}
+              onDelete={() => set('profile_image_url', '')}
+              slug={form.slug.trim()}
+              context="creator"
+              type="profile"
+              altDefault={form.display_name}
+            />
+            </Field>
+            <Field label="Hero-Bild (Querformat, mind. 1600 × 900 px)">
+            <ImageUploader
+              label="Hero-Bild (Querformat, mind. 1600 × 900 px)"
+              value={form.hero_image_url}
+              onChange={url => set('hero_image_url', url ?? '')}
+              onDelete={() => set('hero_image_url', '')}
+              slug={form.slug.trim()}
+              context="creator"
+              type="hero"
+              altDefault={form.display_name}
+            />
+            </Field>
+          </div>
+          <p style={{ fontSize: '12px', color: '#94A3B8', margin: '10px 0 0' }}>
+            Hochgeladene Bilder werden erst mit „Speichern“ im Profil übernommen.
+          </p>
+          <style>{`
+            .cpe-images { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+            @media (max-width: 720px) { .cpe-images { grid-template-columns: 1fr; } }
+          `}</style>
         </Section>
 
         {/* Texte */}
@@ -306,8 +366,14 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
         </Section>
 
         {/* Galerie */}
-        <Section title="Galerie (Bild-URLs, eine pro Zeile)">
-          <Textarea value={form.gallery_images} onChange={v => set('gallery_images', v)} rows={4} placeholder="https://…/bild-1.jpg&#10;https://…" />
+        <Section title="Galerie">
+          <GalleryEditor
+            items={form.gallery_images}
+            onChange={items => set('gallery_images', items)}
+            slug={form.slug.trim()}
+            destName={form.display_name}
+            context="creator"
+          />
         </Section>
 
         {/* Reisetipps */}
@@ -343,29 +409,58 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
 
         {/* Onboarding-Link */}
         {!isNew && (
-          <Section title="Creator-Onboarding-Link">
+          <Section title="Links für den Creator">
             <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 14px', lineHeight: 1.6 }}>
-              Sende diesen Link an den Creator. Darüber kann er sein Profil selbst ausfüllen und zur Prüfung einreichen.
+              Über den Einrichtungslink füllt der Creator sein Profil selbst aus und reicht es zur Prüfung ein.
+              Über den Creator-Bereich reicht er nach der Freigabe Reiseguides, Routen und Tipps ein.
+              Bei der Freigabe des Profils bekommt er beide Links automatisch per E-Mail.
             </p>
             {onboarding.token ? (
               <>
                 <div style={{ background: '#F0F9FF', border: '1px solid #BAE6FD', borderRadius: '10px', padding: '10px 14px', marginBottom: '10px' }}>
                   <div style={{ fontSize: '11px', fontWeight: 700, color: '#0EA5E9', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                    Onboarding-Link
+                    Profil einrichten
                   </div>
                   <code style={{ fontSize: '12px', color: '#0F172A', wordBreak: 'break-all', lineHeight: 1.6 }}>
                     {onboardingUrl(onboarding.token)}
                   </code>
                 </div>
+                <div style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: '10px', padding: '10px 14px', marginBottom: '10px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#059669', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                      Creator-Bereich (Inhalte einreichen)
+                    </span>
+                    <span style={{ display: 'inline-flex', gap: '10px' }}>
+                      <button onClick={handleCopyHub} style={{ border: 'none', background: 'none', padding: 0, color: '#059669', fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                        {hubCopied ? 'Kopiert!' : 'Kopieren'}
+                      </button>
+                      <a href={hubUrl(onboarding.token)} target="_blank" rel="noopener noreferrer" style={{ color: '#059669', fontSize: '12px', fontWeight: 700, textDecoration: 'none' }}>
+                        Öffnen
+                      </a>
+                    </span>
+                  </div>
+                  <code style={{ fontSize: '12px', color: '#0F172A', wordBreak: 'break-all', lineHeight: 1.6 }}>
+                    {hubUrl(onboarding.token)}
+                  </code>
+                </div>
                 {onboarding.expires_at && (
                   <p style={{ fontSize: '12px', color: '#94A3B8', margin: '0 0 12px' }}>
                     Gültig bis: {new Date(onboarding.expires_at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
-                    {new Date(onboarding.expires_at) < new Date() && (
+                    {isPublished && ' · Profil ist freigegeben, der Creator-Bereich bleibt erreichbar'}
+                    {!isPublished && new Date(onboarding.expires_at) < new Date() && (
                       <span style={{ color: '#EF4444', fontWeight: 700 }}> · Abgelaufen</span>
                     )}
                   </p>
                 )}
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button
+                    onClick={handleSendLink}
+                    disabled={mailState.sending}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 16px', borderRadius: '10px', border: 'none', background: 'linear-gradient(135deg, #0EA5E9, #06B6D4)', color: '#FFFFFF', fontSize: '13px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', opacity: mailState.sending ? 0.7 : 1 }}
+                  >
+                    <Mail size={13} strokeWidth={2} />
+                    {mailState.sending ? 'Sende…' : 'Per E-Mail senden'}
+                  </button>
                   <button
                     onClick={handleCopyLink}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 16px', borderRadius: '10px', border: 'none', background: onboarding.copied ? '#ECFDF5' : '#EFF6FF', color: onboarding.copied ? '#059669' : '#0EA5E9', fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
@@ -391,6 +486,15 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
                     {onboarding.regenerating ? 'Erstelle…' : 'Neu erstellen'}
                   </button>
                 </div>
+                {mailState.msg && (
+                  <p style={{ fontSize: '12.5px', margin: '10px 0 0', color: mailState.ok ? '#059669' : '#DC2626', fontWeight: 600 }}>
+                    {mailState.msg}
+                  </p>
+                )}
+                <p style={{ fontSize: '12px', color: '#94A3B8', margin: '8px 0 0', lineHeight: 1.5 }}>
+                  „Per E-Mail senden“ schickt vor der Freigabe den Einrichtungslink, danach den Link zum Creator-Bereich.
+                  Empfänger: Kontakt-E-Mail, sonst die E-Mail aus der Bewerbung.
+                </p>
               </>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

@@ -464,3 +464,100 @@ export async function sendCreatorApplicationAdminNotice(a: { name: string; email
     return { sent: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
+
+// ── Creator-Mails: Einrichtungslink, Profil live, Entscheidung zu Inhalten ───
+
+const P = (t: string) => `<p style="margin:0 0 14px;color:#334155;font-size:15px;line-height:1.7;">${t}</p>`;
+const BTN = (href: string, label: string) => `
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:24px auto 8px;">
+          <tr><td style="border-radius:12px;background:#0EA5E9;">
+            <a href="${href}" style="display:inline-block;padding:14px 28px;border-radius:12px;background:#0EA5E9;color:#FFFFFF;font-weight:700;font-size:15px;text-decoration:none;font-family:${MAIL_FONT};">${label}</a>
+          </td></tr>
+        </table>`;
+const H1 = (t: string) => `<h1 style="margin:0 0 14px;font-size:24px;font-weight:800;color:#0F172A;line-height:1.3;">${t}</h1>`;
+const firstName = (name: string) => String(name ?? '').trim().split(/\s+/)[0] || '';
+const legalText = () => [`${LEGAL.brand} · ${LEGAL.ownerName} · ${LEGAL.street}, ${LEGAL.zip} ${LEGAL.city}`, `Impressum: ${SITE_URL}/impressum`].join('\n');
+
+async function sendBranded(to: string, subject: string, opts: { title: string; preheader: string; bodyHtml: string; text: string; footerNote: string }): Promise<MailResult> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return { sent: false, error: 'RESEND_API_KEY fehlt.' };
+  try {
+    const resend = new Resend(key);
+    const { data, error } = await resend.emails.send({
+      from: FROM_ADDRESS, to, replyTo: LEGAL.email, subject,
+      html: brandedMail({ title: opts.title, preheader: opts.preheader, bodyHtml: opts.bodyHtml, footerNote: opts.footerNote }),
+      text: `${opts.text}\n\n---\n\n${legalText()}`,
+    });
+    if (error) return { sent: false, error: String((error as Record<string, unknown>)['message'] ?? JSON.stringify(error)) };
+    return { sent: true, id: data?.id ?? 'unknown' };
+  } catch (err) {
+    return { sent: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+/** Einladung: Link zum Einrichten des Creator-Profils. */
+export async function sendCreatorOnboardingLink(email: string, name: string, url: string, expiresAt: string | null): Promise<MailResult> {
+  const fn = firstName(name);
+  const until = expiresAt ? new Date(expiresAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const bodyHtml = `
+        ${H1(`Willkommen im Creator Club${fn ? `, ${esc(fn)}` : ''}!`)}
+        ${P('Schön, dass du dabei bist. Über deinen persönlichen Link richtest du jetzt dein Creator-Profil auf ApeAround ein: Foto, Vorstellung, Lieblingsziele und deine Social-Media-Kanäle.')}
+        ${P('Wenn du fertig bist, reichst du das Profil zur Prüfung ein. Sobald es freigegeben ist, bekommst du eine E-Mail.')}
+        ${BTN(url, 'Profil jetzt einrichten')}
+        <p style="margin:16px 0 6px;color:#94A3B8;font-size:13px;line-height:1.6;">Falls der Button nicht funktioniert, kopiere diesen Link in deinen Browser:</p>
+        <p style="margin:0 0 14px;word-break:break-all;"><a href="${url}" style="color:#0284C7;font-size:13px;">${url}</a></p>
+        ${until ? `<p style="margin:0;color:#94A3B8;font-size:12px;line-height:1.6;">Der Link ist persönlich und gilt bis ${esc(until)}. Bitte gib ihn nicht weiter.</p>` : ''}`;
+  return sendBranded(email, 'Richte jetzt dein ApeAround Creator-Profil ein', {
+    title: 'Creator-Profil einrichten', preheader: 'Dein persönlicher Link zum Einrichten deines Creator-Profils.',
+    bodyHtml, footerNote: 'Du bekommst diese E-Mail, weil deine Bewerbung als ApeAround Creator angenommen wurde.',
+    text: `Willkommen im Creator Club${fn ? `, ${fn}` : ''}!\n\nÜber deinen persönlichen Link richtest du dein Creator-Profil ein:\n${url}${until ? `\n\nDer Link gilt bis ${until}.` : ''}`,
+  });
+}
+
+/** Profil ist veröffentlicht – mit Link zum Profil und zum Creator-Bereich. */
+export async function sendCreatorProfileLive(email: string, name: string, profileUrl: string, hubUrl: string): Promise<MailResult> {
+  const fn = firstName(name);
+  const bodyHtml = `
+        ${H1(`Dein Profil ist live${fn ? `, ${esc(fn)}` : ''}! 🎉`)}
+        ${P('Wir haben dein Creator-Profil geprüft und freigegeben. Ab sofort können Reisende auf ApeAround sehen, wer du bist und wohin du am liebsten reist.')}
+        ${BTN(profileUrl, 'Mein Profil ansehen')}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 6px;background:#F0F9FF;border-radius:12px;">
+          <tr><td style="padding:18px 20px;font-family:${MAIL_FONT};">
+            <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#0369A1;text-transform:uppercase;letter-spacing:0.06em;">Dein Creator-Bereich</p>
+            <p style="margin:0 0 10px;color:#334155;font-size:14.5px;line-height:1.65;">Dort reichst du Reiseguides, Routen und Tipps ein und siehst, was schon veröffentlicht ist. Speichere dir den Link am besten als Lesezeichen.</p>
+            <p style="margin:0;"><a href="${hubUrl}" style="color:#0284C7;font-size:14px;font-weight:700;">Zum Creator-Bereich →</a></p>
+          </td></tr>
+        </table>`;
+  return sendBranded(email, 'Dein ApeAround Creator-Profil ist jetzt online', {
+    title: 'Dein Profil ist live', preheader: 'Dein Creator-Profil wurde freigegeben – und so reichst du Inhalte ein.',
+    bodyHtml, footerNote: 'Du bekommst diese E-Mail, weil du Creator bei ApeAround bist.',
+    text: `Dein Profil ist live${fn ? `, ${fn}` : ''}!\n\nDein Profil: ${profileUrl}\n\nDein Creator-Bereich (Inhalte einreichen): ${hubUrl}`,
+  });
+}
+
+/** Entscheidung zu einem eingereichten Inhalt (veröffentlicht oder abgelehnt). */
+export async function sendCreatorSubmissionDecision(email: string, name: string, d: {
+  title: string; typeLabel: string; published: boolean; url?: string | null; reason?: string | null; hubUrl: string;
+}): Promise<MailResult> {
+  const fn = firstName(name);
+  const bodyHtml = d.published
+    ? `
+        ${H1(`Dein ${esc(d.typeLabel)} ist online${fn ? `, ${esc(fn)}` : ''}!`)}
+        ${P(`„<strong>${esc(d.title)}</strong>“ ist jetzt auf ApeAround veröffentlicht. Danke für deinen Beitrag!`)}
+        ${d.url ? BTN(d.url, 'Beitrag ansehen') : ''}
+        ${P(`Teile den Link gern mit deiner Community. Weitere Inhalte reichst du jederzeit in deinem <a href="${d.hubUrl}" style="color:#0284C7;">Creator-Bereich</a> ein.`)}`
+    : `
+        ${H1(`Feedback zu deinem ${esc(d.typeLabel)}`)}
+        ${P(`Danke für „<strong>${esc(d.title)}</strong>“. In dieser Form können wir den Beitrag leider noch nicht veröffentlichen.`)}
+        ${d.reason ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 18px;background:#FFF7ED;border-radius:12px;"><tr><td style="padding:16px 18px;font-family:${MAIL_FONT};"><p style="margin:0 0 6px;font-size:13px;font-weight:700;color:#C2410C;">Unser Hinweis</p><p style="margin:0;color:#334155;font-size:14.5px;line-height:1.65;white-space:pre-line;">${esc(d.reason)}</p></td></tr></table>` : ''}
+        ${P('Du kannst den Beitrag in deinem Creator-Bereich überarbeiten und erneut einreichen.')}
+        ${BTN(d.hubUrl, 'Zum Creator-Bereich')}`;
+  return sendBranded(email, d.published ? `Veröffentlicht: ${d.title}` : `Feedback zu deinem Beitrag „${d.title}“`, {
+    title: d.published ? 'Beitrag veröffentlicht' : 'Feedback zu deinem Beitrag',
+    preheader: d.published ? `„${d.title}“ ist jetzt auf ApeAround online.` : `Unser Feedback zu „${d.title}“.`,
+    bodyHtml, footerNote: 'Du bekommst diese E-Mail, weil du Creator bei ApeAround bist.',
+    text: d.published
+      ? `„${d.title}“ ist jetzt auf ApeAround veröffentlicht.${d.url ? `\n\n${d.url}` : ''}\n\nCreator-Bereich: ${d.hubUrl}`
+      : `Feedback zu „${d.title}“:${d.reason ? `\n\n${d.reason}` : ''}\n\nÜberarbeiten im Creator-Bereich: ${d.hubUrl}`,
+  });
+}

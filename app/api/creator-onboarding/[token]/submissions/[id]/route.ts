@@ -19,6 +19,7 @@ async function resolveProfile(token: string) {
 function tokenError(profile: { onboarding_token_expires_at?: string | null; status?: string } | null) {
   if (!profile) return 'Link nicht gefunden.';
   if (profile.status === 'archived') return 'Profil archiviert.';
+  if (profile.status === 'published') return null; // freigegebene Creator behalten ihren Zugang
   if (!profile.onboarding_token_expires_at) return 'Link abgelaufen.';
   if (new Date(profile.onboarding_token_expires_at) < new Date()) return 'Link abgelaufen.';
   return null;

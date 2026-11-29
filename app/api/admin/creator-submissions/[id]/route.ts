@@ -1,6 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { createServerClient } from '@/lib/supabase/server';
+import { sendCreatorSubmissionDecision } from '@/lib/email';
+import { contentLabel, contentUrl, creatorEmail, hubUrl } from '@/lib/creator-links';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -86,7 +88,35 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       .single();
 
     if (error) throw error;
-    return NextResponse.json({ submission: data });
+
+    // Creator über die Entscheidung informieren (nur beim Wechsel des Status)
+    const decided = (update.status === 'published' || update.status === 'rejected') && update.status !== existing.status;
+    if (decided && data) {
+      after(async () => {
+        try {
+          const { data: profile } = await supabase
+            .from('creator_profiles')
+            .select('display_name, contact_email, application_id, onboarding_token')
+            .eq('id', data.creator_profile_id)
+            .single();
+          if (!profile?.onboarding_token) return;
+          const email = await creatorEmail(profile);
+          if (!email) return;
+          const mail = await sendCreatorSubmissionDecision(email, profile.display_name, {
+            title: data.title,
+            typeLabel: contentLabel(data.type),
+            published: data.status === 'published',
+            url: data.status === 'published' ? contentUrl(data.type, data.slug) : null,
+            reason: data.rejection_reason,
+            hubUrl: hubUrl(profile.onboarding_token),
+          });
+          if (!mail.sent) console.error('[creator-submissions] Mail nicht versendet:', mail.error);
+        } catch (e) {
+          console.error('[creator-submissions] Mail fehlgeschlagen:', e);
+        }
+      });
+    }
+    return NextResponse.json({ submission: data, notified: decided });
   } catch (err) {
     console.error('[admin/creator-submissions/:id PATCH]', err);
     return NextResponse.json({ error: 'Fehler beim Speichern.' }, { status: 500 });
