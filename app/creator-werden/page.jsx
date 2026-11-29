@@ -2,6 +2,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CreatorApplicationForm from '@/components/creator/CreatorApplicationForm';
 import { withOg } from '@/lib/seo/og';
+import HeroBadge from '@/components/ui/HeroBadge';
 
 export const metadata = withOg({
   title: 'Creator werden | ApeAround',
@@ -353,8 +354,10 @@ export default function CreatorWerdenPage() {
                   decoding="async"
                 />
               </div>
-              <span className="cw-hero-chip cw-hero-chip-1" aria-hidden="true">📸 Reisetipps teilen</span>
-              <span className="cw-hero-chip cw-hero-chip-2" aria-hidden="true">✨ Sichtbar werden</span>
+              <div className="hero-badges">
+                <HeroBadge icon="camera" title="Reisetipps teilen" text="Guides, Routen und Tipps" className="cw-badge-1" />
+                <HeroBadge icon="star" title="Sichtbar werden" text="Mit eigenem Creator-Profil" className="cw-badge-2 hero-badge-delay" />
+              </div>
             </div>
           </div>
 
@@ -363,18 +366,15 @@ export default function CreatorWerdenPage() {
             .cw-hero-image { position: relative; justify-self: center; width: 100%; max-width: 400px; }
             .cw-hero-circle { width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden; border: 4px solid rgba(56,189,248,0.25); box-shadow: 0 24px 80px rgba(14,165,233,0.28), 0 0 0 12px rgba(14,165,233,0.06); background: #0D2744; }
             .cw-hero-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
-            .cw-hero-chip { position: absolute; padding: 9px 15px; border-radius: 999px; background: #FFFFFF; color: #0F172A; font-size: 13px; font-weight: 700; white-space: nowrap; box-shadow: 0 10px 30px rgba(2,8,23,0.35); font-family: var(--font-heading, "Poppins", system-ui, sans-serif); }
-            .cw-hero-chip-1 { left: -14px; bottom: 16%; transform: rotate(-4deg); }
-            .cw-hero-chip-2 { right: -10px; top: 10%; transform: rotate(4deg); }
+            .cw-badge-1 { left: -34px; bottom: 7%; }
+            .cw-badge-2 { right: -30px; top: 5%; }
             @media (max-width: 900px) {
               .cw-hero { grid-template-columns: 1fr; gap: 40px; }
-              .cw-hero-image { max-width: 300px; }
-              .cw-hero-chip { font-size: 12px; padding: 8px 13px; }
-              .cw-hero-chip-1 { left: -6px; }
-              .cw-hero-chip-2 { right: -6px; }
+              .cw-hero-image { max-width: 380px; }
+              .cw-hero-circle { max-width: 300px; margin: 0 auto; }
             }
-            @media (max-width: 380px) {
-              .cw-hero-image { max-width: 250px; }
+            @media (max-width: 400px) {
+              .cw-hero-circle { max-width: 250px; }
             }
           `}</style>
         </section>
