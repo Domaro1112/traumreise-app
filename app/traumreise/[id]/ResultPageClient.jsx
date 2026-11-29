@@ -157,6 +157,7 @@ export default function ResultPageClient({
     <>
       <TravelResultView
         earning={earning}
+        packingListHref={`/traumreise/${sessionId}/packliste`}
         results={results}
         personality={personality}
         interests={interests}

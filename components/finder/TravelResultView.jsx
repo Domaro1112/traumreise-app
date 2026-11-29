@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowRight, Sparkles, Share2, CheckCircle2,
   MapPin, Mail, RotateCcw, Plane, Compass, Briefcase,
@@ -96,25 +97,49 @@ function SectionTitle({ label, title, icon: Icon, iconColor = ACCENT, iconBg = '
   );
 }
 
+// Overlays direkt in <body> zeigen: Die Ergebnisseite hat eine Einblend-Animation (transform).
+// Darin würde „position: fixed“ am Seitenanfang kleben statt mittig im sichtbaren Bereich zu erscheinen.
+function Overlay({ children }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden'; // Hintergrund nicht mitscrollen
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+  return mounted ? createPortal(children, document.body) : null;
+}
+
 function ShareModal({ destination, country, tagline, onClose }) {
-  const share = () => {
-    const t = `Meine Traumreise: ${destination}, ${country}\n„${tagline}"\n\nFinde deine Traumreise → apearound.de`;
-    if (navigator.share) navigator.share({ text: t });
-    else navigator.clipboard?.writeText(t);
-    onClose();
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    const url  = window.location.href.split('#')[0];
+    const text = `Meine Traumreise: ${destination}, ${country}\n„${tagline}"`;
+    if (navigator.share) {
+      try { await navigator.share({ title: `Meine Traumreise: ${destination}`, text, url }); onClose(); } catch { /* abgebrochen */ }
+      return;
+    }
+    try {
+      await navigator.clipboard?.writeText(`${text}\n\n${url}`);
+      setCopied(true);
+      setTimeout(onClose, 1400);
+    } catch { onClose(); }
   };
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.72)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-      <div style={{ background: '#FFFFFF', borderRadius: '24px', boxShadow: '0 24px 80px rgba(15,23,42,0.22)', border: '1.5px solid #BFDBFE', padding: '40px 32px', maxWidth: '380px', width: '100%', textAlign: 'center', position: 'relative' }}>
-        <button type="button" onClick={onClose} style={{ position: 'absolute', top: 14, right: 18, background: 'none', border: 'none', color: '#94A3B8', fontSize: 24, cursor: 'pointer', lineHeight: 1 }}>×</button>
+    <Overlay>
+    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.72)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+      <div role="dialog" aria-modal="true" aria-label="Traumreise teilen" onClick={e => e.stopPropagation()} style={{ background: '#FFFFFF', borderRadius: '24px', boxShadow: '0 24px 80px rgba(15,23,42,0.22)', border: '1.5px solid #BFDBFE', padding: '40px 32px', maxWidth: '380px', width: '100%', textAlign: 'center', position: 'relative' }}>
+        <button type="button" aria-label="Schließen" onClick={onClose} style={{ position: 'absolute', top: 14, right: 18, background: 'none', border: 'none', color: '#94A3B8', fontSize: 24, cursor: 'pointer', lineHeight: 1 }}>×</button>
         <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, fontWeight: 700, color: '#0F172A', marginBottom: 6 }}>{destination}</div>
         <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '1.5px', textTransform: 'uppercase', color: ACCENT, marginBottom: 14 }}>{country}</div>
         <div style={{ fontSize: 14, color: '#64748B', lineHeight: 1.7, marginBottom: 22, fontStyle: 'italic' }}>„{tagline}"</div>
         <button type="button" onClick={share} style={{ width: '100%', padding: '13px', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#0EA5E9,#06B6D4)', color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-          <Share2 size={16} strokeWidth={2} /> Traumreise teilen
+          <Share2 size={16} strokeWidth={2} /> {copied ? 'Link kopiert!' : 'Traumreise teilen'}
         </button>
+        <p style={{ fontSize: 12, color: '#94A3B8', margin: '12px 0 0' }}>Beim Teilen erscheint ein Vorschaubild mit deinem Reiseziel.</p>
       </div>
     </div>
+    </Overlay>
   );
 }
 
@@ -426,6 +451,7 @@ function HotelProviderModal({ hotel, cur, onClose }) {
   const destName    = cur?.destination || 'deinem Reiseziel';
   const searchQuery = buildHotelSearchQuery(hotel, cur);
   return (
+    <Overlay>
     <div
       role="dialog" aria-modal="true" aria-label="Hotelangebote vergleichen"
       style={{ position: 'fixed', inset: 0, zIndex: 9000, background: 'rgba(15,23,42,0.52)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}
@@ -469,6 +495,7 @@ function HotelProviderModal({ hotel, cur, onClose }) {
         </div>
       </div>
     </div>
+    </Overlay>
   );
 }
 
@@ -541,7 +568,7 @@ const HOTEL_PROVIDERS = [
     getUrl: r => r.holidaycheckUrl || `https://www.holidaycheck.de/hotel-search?countryId=0&terms=${encodeURIComponent(r.destination||'')}` },
 ];
 
-export default function TravelResultView({ earning = [], results, personality, interests, packingList, surprise, duration, budget, phase2Loading, onReset, onEmail, renderAfterHero = null, showHotelSection = true }) {
+export default function TravelResultView({ earning = [], packingListHref = null, results, personality, interests, packingList, surprise, duration, budget, phase2Loading, onReset, onEmail, renderAfterHero = null, showHotelSection = true }) {
   const [idx, setIdxRaw]                        = useState(0);
   const [showShare, setShowShare]               = useState(false);
   const [openPackCategory, setOpenPackCategory] = useState(null);
@@ -1232,6 +1259,11 @@ export default function TravelResultView({ earning = [], results, personality, i
       {packingList && (
         <section aria-label="Packliste" style={{ ...card, marginBottom: '12px' }}>
           <SectionTitle label="Packliste" title="Was du einpacken solltest" icon={Backpack} />
+          {packingListHref && (
+            <a href={packingListHref} target="_blank" rel="noopener" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', minHeight: '44px', marginBottom: '10px', borderRadius: '12px', background: '#F0F9FF', border: '1.5px solid #BAE6FD', color: '#0369A1', fontWeight: 700, fontSize: '13px', textDecoration: 'none' }}>
+              <FileText size={14} strokeWidth={2} /> Packliste zum Ausdrucken (PDF)
+            </a>
+          )}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: '6px' }}>
             {packCategories.map(cat => {
               const items = packingList[cat.key] || [];
