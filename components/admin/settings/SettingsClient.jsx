@@ -27,7 +27,7 @@ const TABS = [
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-export default function SettingsClient({ user, siteSettings, auditLog, integrations }) {
+export default function SettingsClient({ user, siteSettings, auditLog, integrations, siteStatus }) {
   const [tab, setTab] = useState('admin');
 
   const defaultForm = {
@@ -48,6 +48,7 @@ export default function SettingsClient({ user, siteSettings, auditLog, integrati
   };
 
   const [form,   setForm]   = useState(defaultForm);
+  const [savedMaintenance, setSavedMaintenance] = useState(defaultForm.maintenance_mode);
   const [saving, setSaving] = useState(false);
   const [saved,  setSaved]  = useState('');
   const [err,    setErr]    = useState('');
@@ -69,6 +70,7 @@ export default function SettingsClient({ user, siteSettings, auditLog, integrati
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error ?? 'Fehler beim Speichern.');
+      if (keys.includes('maintenance_mode')) setSavedMaintenance(!!form.maintenance_mode);
       setSaved('Gespeichert ✓');
       setTimeout(() => setSaved(''), 3000);
     } catch (e) {
@@ -118,7 +120,7 @@ export default function SettingsClient({ user, siteSettings, auditLog, integrati
       {/* Tabs */}
       {tab === 'admin'         && <AdminTab user={user} />}
       {tab === 'site'          && <SiteConfigTab form={form} onChange={onChange} save={save} saving={saving} />}
-      {tab === 'security'      && <SecurityTab form={form} onChange={onChange} save={save} saving={saving} />}
+      {tab === 'security'      && <SecurityTab form={form} onChange={onChange} save={save} saving={saving} siteStatus={siteStatus} savedMaintenance={savedMaintenance} />}
       {tab === 'integrations'  && <IntegrationsTab integrations={integrations} />}
       {tab === 'notifications' && <NotificationsTab form={form} onChange={onChange} save={save} saving={saving} />}
       {tab === 'export'        && <ExportTab auditLog={auditLog} />}
@@ -210,13 +212,27 @@ function SiteConfigTab({ form, onChange, save, saving }) {
 
 // ─── Tab: Sicherheit & Wartung ────────────────────────────────────────────────
 
-function SecurityTab({ form, onChange, save, saving }) {
+function SecurityTab({ form, onChange, save, saving, siteStatus = {}, savedMaintenance }) {
+  const gate = siteStatus.accessGate
+    ? { label: 'Zugangsschutz (Passwort) ist AN', status: 'warn', note: siteStatus.sitePassword
+        ? 'Besucher müssen das Passwort eingeben. Ausschalten: in Vercel die Variable SITE_ACCESS_GATE löschen und neu deployen.'
+        : 'Achtung: SITE_PASSWORD fehlt in Vercel – niemand kommt auf die Website. Passwort setzen oder SITE_ACCESS_GATE löschen.' }
+    : { label: 'Zugangsschutz (Passwort) ist AUS', status: 'ok', note: 'Die Website ist öffentlich erreichbar. Einschalten: in Vercel SITE_ACCESS_GATE=on setzen und neu deployen.' };
+  const maintenance = savedMaintenance
+    ? { label: 'Wartungsmodus ist AN', status: 'warn', note: 'Besucher sehen die Wartungsseite. Du als angemeldeter Admin siehst die Website normal.' }
+    : { label: 'Wartungsmodus ist AUS', status: 'ok', note: 'Die Website läuft normal.' };
+  const indexing = siteStatus.crawlersBlocked
+    ? { label: 'Suchmaschinen sind gesperrt', status: 'warn', note: 'robots.txt und noindex verhindern, dass Google & Co. die Seiten aufnehmen. Bewusst so, bis die Website in die Suche soll.' }
+    : { label: 'Suchmaschinen sind erlaubt', status: 'ok', note: 'Google & Co. dürfen die Seiten aufnehmen (Sitemap: /sitemap.xml).' };
+
   const statusItems = [
+    gate,
+    maintenance,
+    indexing,
     { label: 'Admin-Schutz aktiv',                status: 'ok',   note: 'Route Group (protected) + isAdminUser() in layout.jsx' },
     { label: 'Supabase Auth aktiv',               status: 'ok',   note: 'Session via @supabase/ssr — Anon-Key im Browser, Service-Role nur serverseitig' },
     { label: 'Service-Role nur serverseitig',     status: 'ok',   note: 'SUPABASE_SERVICE_ROLE_KEY ausschließlich in API-Routes & Server-Components' },
     { label: 'Secrets nicht im Client-Bundle',    status: 'ok',   note: 'API-Keys, Service-Role-Key nie im Browser' },
-    { label: 'Indexierung',                       status: 'warn', note: 'Global deaktiviert (robots: noindex) — bewusst so konfiguriert' },
   ];
 
   return (
@@ -239,23 +255,25 @@ function SecurityTab({ form, onChange, save, saving }) {
       </div>
 
       <div style={S.card}>
-        <h3 style={S.h3}>Maintenance-Modus</h3>
-        <div style={{ ...S.warn, marginBottom: '16px' }}>
-          ⚠ Frontend-Schaltung noch nicht aktiviert — der Wert wird gespeichert, aber aktuell noch nicht im Frontend ausgewertet. Admin- und Login-Bereiche bleiben immer erreichbar.
-        </div>
-        <label style={{ display: 'flex', gap: '10px', alignItems: 'center', cursor: 'pointer', marginBottom: '20px' }}>
+        <h3 style={S.h3}>Wartungsmodus</h3>
+        <p style={{ margin: '0 0 16px', fontSize: '13px', color: '#475569', lineHeight: 1.65 }}>
+          Sperrt die Website vorübergehend für Besucher, zum Beispiel bei größeren Umbauten. Besucher sehen dann eine Wartungsseite mit deiner Meldung.
+          Admin-Bereich und Login bleiben immer erreichbar, und solange du angemeldet bist, siehst du die Website ganz normal.
+          Änderungen wirken nach spätestens 30 Sekunden.
+        </p>
+        <label style={{ display: 'flex', gap: '10px', alignItems: 'center', cursor: 'pointer', marginBottom: '20px', flexWrap: 'wrap' }}>
           <input
             type="checkbox"
             checked={form.maintenance_mode}
             onChange={e => onChange('maintenance_mode', e)}
             style={{ width: '17px', height: '17px', cursor: 'pointer' }}
           />
-          <span style={{ fontSize: '14px', fontWeight: 600, color: '#0F172A' }}>Maintenance-Modus aktivieren</span>
-          {form.maintenance_mode && (
-            <StatusBadge label="Aktiv (nicht live)" color="#92400E" bg="#FFF7ED" />
-          )}
+          <span style={{ fontSize: '14px', fontWeight: 600, color: '#0F172A' }}>Wartungsmodus aktivieren</span>
+          {savedMaintenance
+            ? <StatusBadge label="Live – Website gesperrt" color="#B91C1C" bg="#FEF2F2" />
+            : form.maintenance_mode && <StatusBadge label="Noch nicht gespeichert" color="#92400E" bg="#FFF7ED" />}
         </label>
-        <Field label="Maintenance-Meldung (für spätere Frontend-Nutzung)" htmlFor="maintenance_message">
+        <Field label="Meldung auf der Wartungsseite" htmlFor="maintenance_message">
           <textarea
             style={{ ...S.input, resize: 'vertical', minHeight: '72px' }}
             id="maintenance_message"
@@ -265,7 +283,12 @@ function SecurityTab({ form, onChange, save, saving }) {
             placeholder="Wir sind gleich zurück. Danke für deine Geduld."
           />
         </Field>
-        <SaveBtn saving={saving} onClick={() => save(['maintenance_mode', 'maintenance_message'])} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+          <SaveBtn saving={saving} onClick={() => save(['maintenance_mode', 'maintenance_message'])} />
+          <a href="/wartung" target="_blank" rel="noopener noreferrer" style={{ marginTop: '20px', fontSize: '13px', fontWeight: 600, color: '#0284C7', textDecoration: 'none' }}>
+            Wartungsseite ansehen ↗
+          </a>
+        </div>
       </div>
     </div>
   );

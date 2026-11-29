@@ -1,6 +1,7 @@
 import { createAuthClient } from '@/lib/supabase/auth-server';
 import { createServerClient } from '@/lib/supabase/server';
 import SettingsClient from '@/components/admin/settings/SettingsClient';
+import robots from '@/app/robots';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,6 +53,19 @@ export default async function AdminEinstellungenPage() {
     sitePassword: !!process.env.SITE_PASSWORD,
   };
 
+  // ── Zugangsschutz & Indexierung: tatsächlichen Stand anzeigen ────────────────
+  let crawlersBlocked = true;
+  try {
+    const r = robots();
+    const rules = Array.isArray(r.rules) ? r.rules : [r.rules];
+    crawlersBlocked = rules.some(rule => [rule.userAgent].flat().includes('*') && [rule.disallow].flat().includes('/'));
+  } catch { /* Standard: gesperrt annehmen */ }
+  const siteStatus = {
+    accessGate: process.env.SITE_ACCESS_GATE === 'on',
+    sitePassword: !!process.env.SITE_PASSWORD,
+    crawlersBlocked,
+  };
+
   return (
     <div>
       <div style={{ marginBottom: '28px' }}>
@@ -75,6 +89,7 @@ export default async function AdminEinstellungenPage() {
         siteSettings={siteSettings}
         auditLog={auditLog}
         integrations={integrations}
+        siteStatus={siteStatus}
       />
     </div>
   );
