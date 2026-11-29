@@ -3,6 +3,7 @@ export const mainNav = [
   { label: 'Reiseziele', href: '/reiseziele' },
   { label: 'Reiseblog', href: '/reiseblog' },
   { label: 'Mietwagen', href: '/mietwagen' },
+  { label: 'Camping', href: '/campingurlaub' },
   { label: 'Urlaub für Alleinerziehende', href: '/urlaub-fuer-alleinerziehende' },
 ];
 
@@ -13,6 +14,7 @@ export const footerNav = {
     { label: 'Reiseblog', href: '/reiseblog' },
     { label: 'Reise Inspiration', href: '/inspiration' },
     { label: 'Mietwagen vergleichen', href: '/mietwagen' },
+    { label: 'Campingurlaub', href: '/campingurlaub' },
     { label: 'Urlaub für Alleinerziehende', href: '/urlaub-fuer-alleinerziehende' },
     { label: 'Motorradurlaub', href: '/motorradurlaub' },
   ],

@@ -365,9 +365,9 @@ export default function ReisezielePageClient({ destinations = [], heroFocus, blo
                       style={{ aspectRatio: '16 / 10', backgroundImage: `url('${img}')`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#E2E8F0' }} />
                   </div>
                   <div style={{ padding: '14px 18px 16px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '4px' }}>
-                      <span style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A' }}>{label}</span>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '12px', fontWeight: 700, color: '#0EA5E9', whiteSpace: 'nowrap' }}>
+                    <div className="rzp-type-head">
+                      <span className="rzp-type-label">{label}</span>
+                      <span className="rzp-type-count">
                         {count > 0 ? `${count} Ziele` : 'Ansehen'} <ArrowRight size={12} strokeWidth={2.5} />
                       </span>
                     </div>

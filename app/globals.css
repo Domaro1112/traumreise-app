@@ -904,6 +904,12 @@ details > summary::marker { display: none; }
 .rzp-type-img { transition: transform 0.35s ease; }
 .rzp-type-card:hover .rzp-type-img { transform: scale(1.04); }
 .rzp-type-card:focus-visible { outline: 2px solid #0EA5E9; outline-offset: 2px; }
+.rzp-type-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; min-width: 0; }
+.rzp-type-label { font-size: 15px; font-weight: 700; color: #0F172A; min-width: 0; }
+.rzp-type-count { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: #0EA5E9; white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 640px) {
+  .rzp-type-head { flex-direction: column; align-items: flex-start; gap: 3px; margin-bottom: 6px; }
+}
 .rzp-popular-wrap {
   display: flex;
   gap: 24px;

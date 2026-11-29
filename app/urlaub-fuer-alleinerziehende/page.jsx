@@ -156,6 +156,8 @@ const TRAVEL_TYPES = [
   {
     title: 'Campingurlaub mit Kind',
     image: '/images/alleinerziehende/camping.jpg',
+    href: '/campingurlaub',
+    linkLabel: 'Mehr zum Campingurlaub',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 17l7.5-13L18 17"/><path d="M1 17h22"/>
@@ -497,6 +499,11 @@ export default async function AlleinerziehendePage() {
                     <p style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.7, margin: 0 }}>
                       {t.text}
                     </p>
+                    {t.href && (
+                      <Link href={t.href} style={{ display: 'inline-block', marginTop: '12px', fontSize: '14px', fontWeight: 700, color: '#0284C7', textDecoration: 'none' }}>
+                        {t.linkLabel} →
+                      </Link>
+                    )}
                     </div>
                   </div>
                 ))}
