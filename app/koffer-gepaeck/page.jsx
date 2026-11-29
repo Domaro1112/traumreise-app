@@ -204,11 +204,12 @@ export default async function KofferGepaeckPage() {
         <section className="kg-wrap kg-sec kg-end">
           <div className="kg-pack">
             <h3>Koffer gefunden? Jetzt richtig packen.</h3>
-            <p>Unsere Camping-Packliste zum Abhaken, auch als PDF zum Ausdrucken. Und nach dem Reisefinder bekommst du eine Packliste für dein Reiseziel.</p>
+            <p>Unsere Packlisten zum Abhaken – einfach ausdrucken oder als PDF aufs Handy. Nach dem Reisefinder bekommst du außerdem eine Packliste passend zu deinem Reiseziel.</p>
             <div className="kg-hero-btns">
-              <a href="/downloads/apearound-camping-packliste.pdf" className="kg-btn kg-btn-primary" target="_blank" rel="noopener">Camping-Packliste (PDF)</a>
-              <a href="/" className="kg-btn kg-btn-ghost">Zum Reisefinder</a>
+              <a href="/downloads/apearound-urlaubs-packliste.pdf" className="kg-btn kg-btn-primary" target="_blank" rel="noopener">Urlaubs-Packliste (PDF)</a>
+              <a href="/downloads/apearound-camping-packliste.pdf" className="kg-btn kg-btn-ghost" target="_blank" rel="noopener">Camping-Packliste (PDF)</a>
             </div>
+            <a href="/" style={{ color: '#7DD3FC', fontSize: '14px', fontWeight: 600, textDecoration: 'none', marginTop: '4px' }}>Persönliche Packliste mit dem Reisefinder →</a>
           </div>
           <div className="kg-disclaimer">
             <strong>Hinweis zu Partnerlinks</strong>
