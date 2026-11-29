@@ -28,6 +28,22 @@ const IMGS = {
 };
 
 // ── Affiliate providers ───────────────────────────────────────────────────────
+// CHECK24 steht als breite Karte zuerst (derzeit einziger freigegebener Partner).
+const CHECK24_HOTEL = {
+  key: 'check24',
+  name: 'CHECK24 Hotel',
+  tagline: 'Hotelvergleich',
+  description: 'Vergleicht die Angebote vieler Hotelportale wie Booking.com oder Expedia auf einen Blick. Gib deine Region ein und filtere nach Parkplatz, Frühstück und Bewertung.',
+  trust: 'Kostenloser Vergleich vieler Hotelportale',
+  cta: 'Hotels bei CHECK24 vergleichen',
+  buildUrl: () => `/go/check24?url=${encodeURIComponent('https://hotel.check24.de/')}`,
+  icon: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/><path d="M8 10h.01M12 10h.01M16 10h.01"/>
+    </svg>
+  ),
+};
+
 const AFFILIATE_PROVIDERS = [
   {
     key: 'booking',
@@ -110,6 +126,36 @@ function HotelSection({ searchTerm, primaryRegion }) {
 
         {/* Affiliate cards */}
         <div className="mrv-hotel-grid">
+          {/* CHECK24: breite Karte über den anderen */}
+          <a
+            href={CHECK24_HOTEL.buildUrl(searchTerm, primaryRegion)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mrv-hotel-card mrv-hotel-card-featured"
+            style={{ textDecoration: 'none', color: 'inherit' }}
+          >
+            <div className="mrv-featured-main">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '12px' }}>
+                <div style={{ width: '52px', height: '52px', borderRadius: '16px', background: 'linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', flexShrink: 0, boxShadow: '0 6px 18px rgba(14,165,233,0.30)' }}>
+                  {CHECK24_HOTEL.icon}
+                </div>
+                <div>
+                  <p style={{ fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', fontSize: '18px', fontWeight: 800, color: '#0F172A', margin: 0, lineHeight: 1.2 }}>{CHECK24_HOTEL.name}</p>
+                  <p style={{ fontSize: '11px', color: '#0EA5E9', fontWeight: 700, margin: 0, letterSpacing: '0.04em', textTransform: 'uppercase', fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)' }}>{CHECK24_HOTEL.tagline}</p>
+                </div>
+              </div>
+              <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: 1.65, margin: '0 0 12px' }}>{CHECK24_HOTEL.description}</p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span style={{ fontSize: '12px', color: '#15803D', fontWeight: 600 }}>{CHECK24_HOTEL.trust}</span>
+              </div>
+            </div>
+            <div className="mrv-featured-cta" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '14px 22px', borderRadius: '14px', background: 'linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%)', color: '#FFFFFF', fontSize: '14px', fontWeight: 700, boxShadow: '0 6px 20px rgba(14,165,233,0.30), 0 2px 8px rgba(14,165,233,0.18)', fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', whiteSpace: 'nowrap' }}>
+              {CHECK24_HOTEL.cta}
+              {ARROW_RIGHT}
+            </div>
+          </a>
+
           {AFFILIATE_PROVIDERS.map(p => (
             <a
               key={p.key}
@@ -203,6 +249,19 @@ export default function MotorcycleResultView({ answers, onReset }) {
           flex-direction: column;
           box-shadow: 0 4px 20px rgba(14,165,233,0.07);
           transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+        }
+        .mrv-hotel-card-featured {
+          grid-column: 1 / -1;
+          display: grid !important;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 28px;
+          align-items: center;
+          border: 2px solid rgba(14,165,233,0.35) !important;
+          background: linear-gradient(135deg, #FFFFFF 0%, #F0F9FF 100%) !important;
+        }
+        @media (max-width: 760px) {
+          .mrv-hotel-card-featured { grid-template-columns: 1fr; gap: 18px; }
+          .mrv-featured-cta { white-space: normal !important; text-align: center; }
         }
         .mrv-hotel-card:hover {
           box-shadow: 0 10px 36px rgba(14,165,233,0.18);
