@@ -12,6 +12,8 @@ import BlogSeoScore     from '@/components/admin/blog/BlogSeoScore';
 import BlogExportModal  from '@/components/admin/blog/BlogExportModal';
 import ImageUploader   from '@/components/admin/media/ImageUploader';
 import GalleryEditor   from '@/components/admin/media/GalleryEditor';
+import FocusPicker     from '@/components/admin/media/FocusPicker';
+import { splitFocus, joinFocus } from '@/lib/image-focus';
 import { generateTocFromSections, calcReadingTime } from '@/lib/blog-content-utils';
 import { SITE_URL, SITE_HOST } from '@/lib/site-config';
 
@@ -764,6 +766,18 @@ export default function BlogEditorClient({ isNew, initialData }) {
               onChange={(url) => set('cover_image_url', url)}
               onDelete={() => set('cover_image_url', '')}
             />
+            {f.cover_image_url && (
+              <FocusBox title="Bildausschnitt für die Vorschaukarten" text="Klicke oder ziehe auf die Stelle, die in den Artikelkarten (Blog-Übersicht, Startseite) sichtbar bleiben soll.">
+                <FocusPicker
+                  single
+                  previewLabel="Vorschau Karte"
+                  desktopAspect="16 / 10"
+                  image={splitFocus(f.cover_image_url).src}
+                  value={splitFocus(f.cover_image_url)}
+                  onChange={v => set('cover_image_url', joinFocus(f.cover_image_url, v.desktop, v.desktop))}
+                />
+              </FocusBox>
+            )}
           </Field>
 
           {/* ── Hero-Bild ───────────────────────────────────────────────────── */}
@@ -782,6 +796,17 @@ export default function BlogEditorClient({ isNew, initialData }) {
               onChange={(url) => set('hero_image_url', url)}
               onDelete={() => set('hero_image_url', '')}
             />
+            {f.hero_image_url && (
+              <FocusBox title="Bildausschnitt oben im Artikel" text="Klicke oder ziehe auf die Stelle, die sichtbar bleiben soll – getrennt für Computer und Handy.">
+                <FocusPicker
+                  desktopAspect="1280 / 460"
+                  mobileAspect="390 / 330"
+                  image={splitFocus(f.hero_image_url).src}
+                  value={splitFocus(f.hero_image_url)}
+                  onChange={v => set('hero_image_url', joinFocus(f.hero_image_url, v.desktop, v.mobile))}
+                />
+              </FocusBox>
+            )}
           </Field>
 
           {/* ── Galerie ─────────────────────────────────────────────────────── */}
@@ -882,6 +907,16 @@ export default function BlogEditorClient({ isNew, initialData }) {
         f={f}
         initialData={initialData}
       />
+    </div>
+  );
+}
+
+function FocusBox({ title, text, children }) {
+  return (
+    <div style={{ marginTop: '14px', padding: '16px', borderRadius: '12px', background: '#F8FAFF', border: '1.5px solid #E2E8F0' }}>
+      <div style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A', marginBottom: '4px' }}>{title}</div>
+      <p style={{ fontSize: '12px', color: '#64748B', margin: '0 0 12px', lineHeight: 1.5 }}>{text} Danach speichern.</p>
+      {children}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Clock, CalendarDays, User, Tag, ChevronRight } from 'lucide-react';
+import { focusVars } from '@/lib/image-focus';
 
 const CATEGORY_COLORS = {
   Spartipps:           { bg: '#FFF7ED', border: '#FED7AA', color: '#C2410C' },
@@ -71,10 +72,10 @@ export default function ArticleHero({ article }) {
         }}
       >
         <img
-          src={article.heroImageUrl || article.coverImageUrl || article.imageUrl}
+          src={article.heroImageUrl || article.coverImageUrl || article.imageUrl} className="hero-focus-img"
           alt={article.title}
           loading="eager"
-          style={{
+          style={{ ...focusVars(article.heroImageUrl || article.coverImageUrl || article.imageUrl),
             position: 'absolute',
             inset: 0,
             width: '100%',

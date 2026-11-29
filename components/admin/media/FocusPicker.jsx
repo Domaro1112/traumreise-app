@@ -16,9 +16,12 @@ const clamp = v => Math.max(0, Math.min(100, v));
  * getrennt für Computer und Handy. Rechts sieht man, wie es auf der Seite wirkt.
  *
  * Props: image, value { desktop, mobile }, defaults { desktop, mobile }, onChange(value)
+ *   desktopAspect / mobileAspect – Format der Vorschau (z. B. '1600 / 560')
+ *   single – nur ein Ausschnitt für alle Geräte (z. B. Vorschaukarten), Vorschau-Titel über previewLabel
  */
-export default function FocusPicker({ image, value, defaults, onChange }) {
-  const [mode, setMode] = useState('desktop');
+export default function FocusPicker({ image, value, defaults, onChange, desktopAspect = '1600 / 560', mobileAspect = '390 / 600', single = false, previewLabel = 'Vorschau' }) {
+  const [modeState, setMode] = useState('desktop');
+  const mode = single ? 'desktop' : modeState;
   const boxRef = useRef(null);
   const dragging = useRef(false);
   const focus = { desktop: value?.desktop || '50% 50%', mobile: value?.mobile || value?.desktop || '50% 50%' };
@@ -30,7 +33,8 @@ export default function FocusPicker({ image, value, defaults, onChange }) {
     const p = 'touches' in e ? e.touches[0] : e;
     const x = clamp(((p.clientX - box.left) / box.width) * 100);
     const y = clamp(((p.clientY - box.top) / box.height) * 100);
-    onChange({ ...focus, [mode]: fmt(x, y) });
+    const f = fmt(x, y);
+    onChange(single ? { desktop: f, mobile: f } : { ...focus, [mode]: f });
   }, [focus, mode, onChange]);
 
   const tab = (m, Icon, label) => (
@@ -50,9 +54,9 @@ export default function FocusPicker({ image, value, defaults, onChange }) {
       {/* Ganzes Bild mit Fokuspunkt */}
       <div>
         <div style={{ display: 'flex', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
-          {tab('desktop', Monitor, 'Computer')}
-          {tab('mobile', Smartphone, 'Handy')}
-          <button type="button" onClick={() => onChange({ ...focus, [mode]: defaults?.[mode] || '50% 50%' })}
+          {!single && tab('desktop', Monitor, 'Computer')}
+          {!single && tab('mobile', Smartphone, 'Handy')}
+          <button type="button" onClick={() => { const d = defaults?.[mode] || '50% 50%'; onChange(single ? { desktop: d, mobile: d } : { ...focus, [mode]: d }); }}
             style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '7px 10px', borderRadius: '9px', border: '1.5px solid #E2E8F0', background: '#fff', fontSize: '12px', color: '#475569', cursor: 'pointer' }}>
             <RotateCcw size={12} /> Standard
           </button>
@@ -72,25 +76,34 @@ export default function FocusPicker({ image, value, defaults, onChange }) {
             border: '3px solid #fff', boxShadow: '0 0 0 2px rgba(14,165,233,0.9), 0 4px 14px rgba(0,0,0,0.45)', pointerEvents: 'none' }} />
         </div>
         <p style={{ fontSize: '12px', color: '#64748B', margin: '8px 0 0', lineHeight: 1.5 }}>
-          Klicke oder ziehe auf die Stelle, die immer sichtbar bleiben soll (z. B. das Gesicht). Gerade bearbeitet: <strong>{mode === 'desktop' ? 'Computer' : 'Handy'}</strong> · {focus[mode]}
+          Klicke oder ziehe auf die Stelle, die immer sichtbar bleiben soll (z. B. das Gesicht). {single ? <>Ausschnitt: {focus.desktop}</> : <>Gerade bearbeitet: <strong>{mode === 'desktop' ? 'Computer' : 'Handy'}</strong> · {focus[mode]}</>}
         </p>
       </div>
 
       {/* Vorschau */}
+      {single ? (
+        <div>
+          <div style={{ fontSize: '11px', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>{previewLabel}</div>
+          <div style={{ aspectRatio: desktopAspect, maxWidth: '320px', borderRadius: '10px', overflow: 'hidden', border: '2px solid #0EA5E9' }}>
+            <img src={image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: focus.desktop, display: 'block' }} />
+          </div>
+        </div>
+      ) : (
       <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: '11px', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>Vorschau Computer</div>
-          <div style={{ aspectRatio: '1600 / 560', borderRadius: '10px', overflow: 'hidden', border: mode === 'desktop' ? '2px solid #0EA5E9' : '2px solid #E2E8F0' }}>
+          <div style={{ aspectRatio: desktopAspect, borderRadius: '10px', overflow: 'hidden', border: mode === 'desktop' ? '2px solid #0EA5E9' : '2px solid #E2E8F0' }}>
             <img src={image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: focus.desktop, display: 'block' }} />
           </div>
         </div>
         <div style={{ width: '92px', flexShrink: 0 }}>
           <div style={{ fontSize: '11px', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>Handy</div>
-          <div style={{ aspectRatio: '390 / 600', borderRadius: '10px', overflow: 'hidden', border: mode === 'mobile' ? '2px solid #0EA5E9' : '2px solid #E2E8F0' }}>
+          <div style={{ aspectRatio: mobileAspect, borderRadius: '10px', overflow: 'hidden', border: mode === 'mobile' ? '2px solid #0EA5E9' : '2px solid #E2E8F0' }}>
             <img src={image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: focus.mobile, display: 'block' }} />
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

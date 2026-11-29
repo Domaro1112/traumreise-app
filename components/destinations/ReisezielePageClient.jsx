@@ -9,6 +9,7 @@ import {
   Search, X, MapPin, ArrowRight, Globe, ChevronDown, ChevronUp,
   Zap, Star, Building2, Mountain, Compass, Users, Sun,
 } from 'lucide-react';
+import { focusVars } from '@/lib/image-focus';
 
 // ── Static editorial data ──────────────────────────────────────────────────────
 
@@ -632,7 +633,7 @@ export default function ReisezielePageClient({ destinations = [], heroFocus, blo
                   >
                     <div style={{ width: '88px', flexShrink: 0, overflow: 'hidden', position: 'relative' }}>
                       {a.imageUrl
-                        ? <img src={a.imageUrl} alt={a.title} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                        ? <img src={a.imageUrl} className="hero-focus-img" alt={a.title} loading="lazy" style={{ ...focusVars(a.imageUrl), width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                         : <div style={{ width: '100%', height: '100%', background: 'linear-gradient(135deg,#BAE6FD,#7DD3FC)' }} />}
                     </div>
                     <div style={{ padding: '11px 14px 11px 12px', flex: 1, minWidth: 0 }}>

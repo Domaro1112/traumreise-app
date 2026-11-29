@@ -32,7 +32,7 @@ export default function ArticleJsonLd({ article }) {
         },
         image: {
           '@type': 'ImageObject',
-          url: article.imageUrl,
+          url: (article.imageUrl || '').split('#')[0],
           width: 1200,
           height: 800,
         },
@@ -99,7 +99,7 @@ export default function ArticleJsonLd({ article }) {
         description: article.seoDescription,
         inLanguage: 'de-DE',
         isPartOf: { '@id': baseUrl },
-        primaryImageOfPage: { '@type': 'ImageObject', url: article.imageUrl },
+        primaryImageOfPage: { '@type': 'ImageObject', url: (article.imageUrl || '').split('#')[0] },
         datePublished: article.date,
         dateModified: article.lastUpdated,
       },

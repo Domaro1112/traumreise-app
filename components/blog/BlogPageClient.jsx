@@ -8,6 +8,7 @@ import {
   Search, X, Clock, CalendarDays, ArrowRight, Plane,
   Star, MapPin, BookOpen, Compass, CheckSquare, Users, Globe,
 } from 'lucide-react';
+import { focusVars } from '@/lib/image-focus';
 
 // ── Category filter definitions ─────────────────────────────────────────────
 const BLOG_FILTERS = [
@@ -87,8 +88,8 @@ function ArticleCard({ article }) {
         {/* Image */}
         <div style={{ height: '190px', overflow: 'hidden', position: 'relative', flexShrink: 0 }}>
           <img
-            src={article.imageUrl} alt={article.title} loading="lazy"
-            style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease' }}
+            src={article.imageUrl} className="hero-focus-img" alt={article.title} loading="lazy"
+            style={{ ...focusVars(article.imageUrl), width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease' }}
           />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.06), transparent 40%, rgba(0,0,0,0.18))' }} />
           <span style={{
@@ -161,8 +162,8 @@ function FeaturedCard({ article }) {
             {/* Image side */}
             <div style={{ flex: '1 1 320px', minHeight: '320px', position: 'relative', overflow: 'hidden' }}>
               <img
-                src={article.imageUrl} alt={article.title} loading="eager"
-                style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }}
+                src={article.imageUrl} className="hero-focus-img" alt={article.title} loading="eager"
+                style={{ ...focusVars(article.imageUrl), width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }}
               />
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(135deg, rgba(12,26,58,0.40) 0%, rgba(0,0,0,0.08) 100%)' }} />
               <div style={{

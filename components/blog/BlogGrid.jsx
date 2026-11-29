@@ -5,6 +5,7 @@ import { Clock, CalendarDays, ArrowRight, User, Compass } from 'lucide-react';
 import Link from 'next/link';
 import Container from '@/components/layout/Container';
 import SectionTitle from '@/components/ui/SectionTitle';
+import { focusVars } from '@/lib/image-focus';
 
 const CATEGORY_COLORS = {
   Spartipps:           { bg: '#FFF7ED', border: '#FED7AA', color: '#C2410C' },
@@ -39,10 +40,10 @@ function BlogCard({ article }) {
       {/* Image */}
       <div style={{ position: 'relative', height: '220px', overflow: 'hidden', flexShrink: 0 }}>
         <img
-          src={article.imageUrl}
+          src={article.imageUrl} className="hero-focus-img"
           alt={article.title}
           loading="lazy"
-          style={{
+          style={{ ...focusVars(article.imageUrl),
             width: '100%',
             height: '100%',
             objectFit: 'cover',

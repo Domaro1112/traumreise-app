@@ -46,7 +46,7 @@ export async function loadArticles(): Promise<NlArticle[]> {
     slug: r.slug,
     title: r.title ?? r.slug,
     excerpt: r.excerpt ?? '',
-    image: r.cover_image_url || r.hero_image_url || '',
+    image: (r.cover_image_url || r.hero_image_url || '').split('#')[0], // ohne Bildausschnitt-Angabe
     date: r.published_at ?? r.date ?? '',
   }));
 }

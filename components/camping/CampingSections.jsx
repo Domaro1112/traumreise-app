@@ -6,6 +6,7 @@ import {
   CAMPING_HERO, CAMPING_TYPES, CAMPING_REGIONS, CAMPING_PROS, CAMPING_CONS,
   CAMPING_HINTS, bg, goLink,
 } from '@/lib/camping-config';
+import { focusVars } from '@/lib/image-focus';
 
 const WRAP = { maxWidth: '1200px', margin: '0 auto', padding: '0 clamp(16px, 4vw, 40px)' };
 const SECTION = (background) => ({ padding: 'clamp(56px, 7vw, 92px) 0', background });
@@ -266,7 +267,7 @@ export function CampingArticles({ articles = [] }) {
         <div className="camp-grid">
           {articles.map(a => (
             <Link key={a.slug} href={`/reiseblog/${a.slug}`} className="camp-card" style={{ textDecoration: 'none' }}>
-              <div className="camp-img" style={{ backgroundImage: bg(a.coverImageUrl || a.heroImageUrl || '/images/alleinerziehende/camping.jpg') }} aria-hidden="true" />
+              <div className="camp-img hero-focus-bg" style={{ ...focusVars(a.coverImageUrl || a.heroImageUrl), backgroundImage: bg(a.coverImageUrl || a.heroImageUrl || '/images/alleinerziehende/camping.jpg') }} aria-hidden="true" />
               <div className="camp-body">
                 <h3 className="camp-title">{a.title}</h3>
                 {a.excerpt && <p className="camp-text" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{a.excerpt}</p>}

@@ -3,6 +3,7 @@ import Container from '@/components/layout/Container';
 import SectionTitle from '@/components/ui/SectionTitle';
 import { listPublishedBlogArticles } from '@/repositories/blog-cms';
 import { Clock, CalendarDays, ArrowRight } from 'lucide-react';
+import { focusVars } from '@/lib/image-focus';
 
 const CATEGORY_COLORS = {
   Spartipps:           { bg: '#FFF7ED', border: '#FED7AA', color: '#C2410C' },
@@ -41,10 +42,10 @@ export default async function LatestBlogArticles() {
                   <div style={{ height: '190px', overflow: 'hidden', position: 'relative', flexShrink: 0 }}>
                     {article.imageUrl ? (
                       <img
-                        src={article.imageUrl}
+                        src={article.imageUrl} style={focusVars(article.imageUrl)}
                         alt={article.title}
                         loading="lazy"
-                        className="home-blog-card-img"
+                        className="home-blog-card-img hero-focus-img"
                       />
                     ) : (
                       <div style={{ width: '100%', height: '100%', background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%)' }} />

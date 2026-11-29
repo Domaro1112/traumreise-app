@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Clock, CalendarDays, ArrowRight, Crown, MapPin, User } from 'lucide-react';
 import Link from 'next/link';
 import Container from '@/components/layout/Container';
+import { focusVars } from '@/lib/image-focus';
 
 const CATEGORY_COLORS = {
   Spartipps:         { bg: '#FFF7ED', border: '#FED7AA', color: '#C2410C' },
@@ -69,10 +70,10 @@ export default function FeaturedArticle({ article }) {
           {/* Image */}
           <div style={{ position: 'relative', overflow: 'hidden', minHeight: '380px' }}>
             <img
-              src={article.imageUrl}
+              src={article.imageUrl} className="hero-focus-img"
               alt={article.title}
               loading="eager"
-              style={{
+              style={{ ...focusVars(article.imageUrl),
                 position: 'absolute',
                 inset: 0,
                 width: '100%',

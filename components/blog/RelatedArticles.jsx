@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowRight, Clock, BookOpen } from 'lucide-react';
+import { focusVars } from '@/lib/image-focus';
 
 const CATEGORY_COLORS = {
   Spartipps:           { bg: '#FFF7ED', color: '#C2410C' },
@@ -93,10 +94,10 @@ export default function RelatedArticles({ relatedSlugs, currentSlug, articles = 
                 {/* Image */}
                 <div style={{ height: '160px', overflow: 'hidden', flexShrink: 0 }}>
                   <img
-                    src={article.imageUrl}
+                    src={article.imageUrl} className="hero-focus-img"
                     alt={article.title}
                     loading="lazy"
-                    style={{
+                    style={{ ...focusVars(article.imageUrl),
                       width: '100%',
                       height: '100%',
                       objectFit: 'cover',
