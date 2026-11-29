@@ -121,7 +121,7 @@ export const blogArticles = [
     internalLinks: [
       { href: '/finder', text: 'deine persönliche Traumreise jetzt planen' },
       { href: '/inspiration', text: 'weitere Reiseideen für Südostasien entdecken' },
-      { href: 'so-funktionierts', text: 'so funktioniert der kostenlose Traumreise-Finder' },
+      { href: '/so-funktionierts', text: 'so funktioniert der kostenlose Traumreise-Finder' },
     ],
   },
 
