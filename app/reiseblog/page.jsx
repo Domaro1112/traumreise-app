@@ -21,7 +21,7 @@ import { withOg } from '@/lib/seo/og';
 export const dynamic = 'force-dynamic';
 
 export const metadata = withOg({
-  title: 'Reiseblog – Guides, Geheimtipps & Inspiration | Traumreise',
+  title: 'Reiseblog – Guides, Geheimtipps & Inspiration | ApeAround',
   description:
     'Entdecke handverlesene Reise-Guides, Budget-Tipps und Insider-Wissen für deine nächste Traumreise. Kostenlose Reiseführer für Bali, Santorini, Tokio und mehr.',
   keywords: [
@@ -34,7 +34,7 @@ export const metadata = withOg({
     'Urlaubsplanung',
   ],
   openGraph: {
-    title: 'Reiseblog – Guides, Geheimtipps & Inspiration | Traumreise',
+    title: 'Reiseblog – Guides, Geheimtipps & Inspiration | ApeAround',
     description:
       'Handverlesene Reise-Guides, Budget-Hacks und Geheimtipps – kostenlos und immer aktuell.',
     type: 'website',

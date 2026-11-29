@@ -47,9 +47,13 @@ export async function proxy(request: NextRequest) {
   }
 
   // ── 2. Site-access guard (beta / invite-only protection) ─────────────────
-  const siteAccess = request.cookies.get('site_access');
-  if (!siteAccess || siteAccess.value !== 'granted') {
-    return NextResponse.redirect(new URL('/access', request.url));
+  // Ausgeschaltet: Die Website ist öffentlich. Zum Wiedereinschalten in Vercel
+  // die Umgebungsvariable SITE_ACCESS_GATE=on setzen und neu deployen.
+  if (process.env.SITE_ACCESS_GATE === 'on') {
+    const siteAccess = request.cookies.get('site_access');
+    if (!siteAccess || siteAccess.value !== 'granted') {
+      return NextResponse.redirect(new URL('/access', request.url));
+    }
   }
 
   return supabaseResponse;
