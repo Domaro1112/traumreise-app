@@ -561,3 +561,74 @@ export async function sendCreatorSubmissionDecision(email: string, name: string,
       : `Feedback zu „${d.title}“:${d.reason ? `\n\n${d.reason}` : ''}\n\nÜberarbeiten im Creator-Bereich: ${d.hubUrl}`,
   });
 }
+
+// ── Partner- und Kontaktanfragen: Eingangsbestätigung + Hinweis an dich ─────
+
+type InquiryKind = 'partner' | 'contact';
+const INQUIRY = {
+  partner: { label: 'Partner-Anfrage', admin: '/admin/partner-inquiries', days: '2–3 Werktagen' },
+  contact: { label: 'Kontaktanfrage',  admin: '/admin/contact-inquiries', days: '1–3 Werktagen' },
+} as const;
+
+/** Wohin Hinweise zu neuen Anfragen gehen: eigene Adresse, sonst die Creator-Adresse, sonst das Impressum-Postfach. */
+const adminNotifyAddress = () =>
+  process.env.ADMIN_NOTIFY_EMAIL || process.env.CREATOR_REVIEW_NOTIFY_EMAIL || LEGAL.email;
+
+/** Eingangsbestätigung an die Person, die das Formular abgeschickt hat. */
+export async function sendInquiryReceived(kind: InquiryKind, email: string, name: string, subjectLine: string, message: string): Promise<MailResult> {
+  const fn = firstName(name);
+  const k = INQUIRY[kind];
+  const short = message.length > 600 ? `${message.slice(0, 600)} …` : message;
+  const intro = kind === 'partner'
+    ? 'Danke für dein Interesse an einer Zusammenarbeit mit ApeAround. Deine Anfrage ist bei uns angekommen.'
+    : 'Danke für deine Nachricht. Sie ist bei uns angekommen.';
+  const bodyHtml = `
+        ${H1(`Danke${fn ? `, ${esc(fn)}` : ''}!`)}
+        ${P(intro)}
+        ${P(`Wir melden uns in der Regel innerhalb von ${k.days} bei dir. Wenn du noch etwas ergänzen möchtest, antworte einfach auf diese E-Mail.`)}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 6px;background:#F8FAFC;border-radius:12px;">
+          <tr><td style="padding:16px 18px;font-family:${MAIL_FONT};">
+            <p style="margin:0 0 6px;font-size:12px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.06em;">Deine Nachricht${subjectLine ? ` · ${esc(subjectLine)}` : ''}</p>
+            <p style="margin:0;color:#334155;font-size:14px;line-height:1.65;white-space:pre-line;">${esc(short)}</p>
+          </td></tr>
+        </table>`;
+  return sendBranded(email, kind === 'partner' ? 'Deine Partner-Anfrage bei ApeAround' : 'Deine Nachricht an ApeAround', {
+    title: `${k.label} erhalten`,
+    preheader: `Wir haben deine ${k.label} erhalten und melden uns innerhalb von ${k.days}.`,
+    bodyHtml,
+    footerNote: `Du bekommst diese E-Mail, weil du auf apearound.de eine ${k.label} gesendet hast.`,
+    text: `Danke${fn ? `, ${fn}` : ''}!\n\n${intro}\nWir melden uns in der Regel innerhalb von ${k.days} bei dir.\n\nDeine Nachricht:\n${short}`,
+  });
+}
+
+/** Hinweis an dich – „Antworten“ geht direkt an die anfragende Person. */
+export async function sendInquiryAdminNotice(kind: InquiryKind, replyTo: string, fields: [string, string | null | undefined][], message: string): Promise<MailResult> {
+  const key = process.env.RESEND_API_KEY;
+  const to = adminNotifyAddress();
+  if (!key || !to) return { sent: false, error: 'Benachrichtigung nicht konfiguriert' };
+  const k = INQUIRY[kind];
+  const row = (label: string, value: string) => `<tr><td style="padding:10px 0;border-bottom:1px solid #F1F5F9;font-family:${MAIL_FONT};"><p style="margin:0;font-size:12px;color:#94A3B8;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">${label}</p><p style="margin:3px 0 0;font-size:14.5px;color:#0F172A;">${value}</p></td></tr>`;
+  const rows = fields.filter(([, v]) => v).map(([l, v]) => row(esc(l), /^https?:\/\//.test(String(v)) ? `<a href="${esc(String(v))}" style="color:#0284C7;">${esc(String(v))}</a>` : esc(String(v)))).join('');
+  const name = fields.find(([l]) => l === 'Name')?.[1] ?? replyTo;
+  const bodyHtml = `
+        <h1 style="margin:0 0 10px;font-size:21px;font-weight:800;color:#0F172A;">Neue ${k.label}</h1>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px;">${rows}</table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;background:#F8FAFC;border-radius:12px;">
+          <tr><td style="padding:16px 18px;font-family:${MAIL_FONT};"><p style="margin:0;color:#334155;font-size:14.5px;line-height:1.65;white-space:pre-line;">${esc(message)}</p></td></tr>
+        </table>
+        <p style="margin:0 0 6px;color:#64748B;font-size:13px;text-align:center;">Tipp: Mit „Antworten“ schreibst du direkt an ${esc(replyTo)}.</p>
+        ${BTN(`${SITE_URL}${k.admin}`, 'Im Admin ansehen')}`;
+  try {
+    const resend = new Resend(key);
+    const { data, error } = await resend.emails.send({
+      from: FROM_ADDRESS, to, replyTo,
+      subject: `Neue ${k.label}: ${name}`,
+      html: brandedMail({ title: `Neue ${k.label}`, preheader: `${name}: ${message.slice(0, 90)}`, bodyHtml, footerNote: 'Automatische Benachrichtigung aus dem ApeAround-Admin.' }),
+      text: `Neue ${k.label}\n\n${fields.filter(([, v]) => v).map(([l, v]) => `${l}: ${v}`).join('\n')}\n\n${message}\n\n${SITE_URL}${k.admin}`,
+    });
+    if (error) return { sent: false, error: String((error as Record<string, unknown>)['message'] ?? JSON.stringify(error)) };
+    return { sent: true, id: data?.id ?? 'unknown' };
+  } catch (err) {
+    return { sent: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}

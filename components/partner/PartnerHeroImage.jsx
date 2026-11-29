@@ -30,13 +30,16 @@ export default function PartnerHeroImage() {
 
       {!imgError && (
         <img
-          src="/images/partner/reisemonkey-partner-hero.png"
-          alt="ApeAround Partner"
+          src="/images/partner/partner-hero.jpg"
+          alt=""
+          aria-hidden="true"
+          width={800}
+          height={800}
           loading="eager"
           onError={() => setImgError(true)}
           style={{
             width: '100%', height: '100%',
-            objectFit: 'contain',
+            objectFit: 'cover',
             position: 'relative', zIndex: 1,
           }}
         />

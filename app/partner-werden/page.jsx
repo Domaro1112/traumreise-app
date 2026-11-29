@@ -42,7 +42,7 @@ const jsonLd = {
         {
           '@type': 'Question',
           name: 'Wer kann Partner von ApeAround werden?',
-          acceptedAnswer: { '@type': 'Answer', text: 'Hotels, Ferienwohnungen, Reiseveranstalter, Mietwagenanbieter, Tourenanbieter, Tourismusregionen, Nationalparks, Städte, Freizeitparks, Erlebnisanbieter und Affiliate-Netzwerke können Partner von ApeAround werden.' },
+          acceptedAnswer: { '@type': 'Answer', text: 'Hotels, Ferienwohnungen, Ferienparks, Campingplätze, Reiseveranstalter, Mietwagenanbieter, Tourenanbieter, Tourismusregionen, Nationalparks, Städte, Freizeitparks, Erlebnisanbieter und Affiliate-Netzwerke können Partner von ApeAround werden.' },
         },
         {
           '@type': 'Question',
@@ -169,7 +169,7 @@ const STEPS = [
 ];
 
 const FAQ_ITEMS = [
-  { q: 'Wer kann Partner von ApeAround werden?', a: 'Hotels, Ferienwohnungen, Reiseveranstalter, Mietwagenanbieter, Tourenanbieter, Tourismusregionen, Nationalparks, Städte, Freizeitparks, Erlebnisanbieter und Affiliate-Netzwerke.' },
+  { q: 'Wer kann Partner von ApeAround werden?', a: 'Hotels, Ferienwohnungen, Ferienparks, Campingplätze, Reiseveranstalter, Mietwagenanbieter, Tourenanbieter, Tourismusregionen, Nationalparks, Städte, Freizeitparks, Erlebnisanbieter und Affiliate-Netzwerke.' },
   { q: 'Wie funktioniert eine Affiliate-Partnerschaft?', a: 'Partnerlinks werden über unser Redirect-System sauber eingebunden. Wenn Nutzer über einen Link buchen, kann ApeAround eine Provision erhalten — für Nutzer bleibt der Preis gleich.' },
   { q: 'Kann mein Hotel oder Angebot auf ApeAround erscheinen?', a: 'Ja. Hotels, Reiseangebote, Aktivitäten und Regionen können in Inspiration-Karten, Reisevorschlägen und thematischen Übersichten eingebunden werden.' },
   { q: 'Garantiert ApeAround Buchungen?', a: 'Nein. ApeAround kann die Sichtbarkeit für Angebote erhöhen und qualifizierte Nutzer weiterleiten — eine Garantie für Buchungen oder Umsätze können wir nicht geben.' },

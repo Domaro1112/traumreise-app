@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 const INQUIRY_TYPES = [
   'Allgemeine Frage', 'Feedback', 'Technisches Problem',
@@ -23,12 +23,20 @@ const req = <span style={{ color: '#EF4444' }}>*</span>;
 
 export default function ContactForm() {
   const [form, setForm] = useState({
-    name: '', email: '', subject: '', inquiry_type: '', message: '', consent: false,
+    name: '', email: '', subject: '', inquiry_type: '', message: '', consent: false, ape_hp: '',
   });
   const [errors, setErrors]     = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess]   = useState(false);
   const [serverError, setServerError] = useState('');
+  const successRef = useRef(null);
+
+  // Nach dem Absenden zur grünen Bestätigung scrollen (Platz für die feste Kopfzeile lassen)
+  useEffect(() => {
+    if (!success || !successRef.current) return;
+    const top = successRef.current.getBoundingClientRect().top + window.scrollY - 110;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }, [success]);
 
   const set = (k, v) => {
     setForm(f => ({ ...f, [k]: v }));
@@ -72,8 +80,8 @@ export default function ContactForm() {
 
   if (success) {
     return (
-      <div style={{
-        padding: '48px 32px', textAlign: 'center',
+      <div ref={successRef} role="status" aria-live="polite" style={{
+        padding: '48px 24px', textAlign: 'center',
         background: 'linear-gradient(135deg, #F0FDF4 0%, #ECFEFF 100%)',
         borderRadius: '20px', border: '1.5px solid rgba(16,185,129,0.20)',
       }}>
@@ -94,7 +102,7 @@ export default function ContactForm() {
           Nachricht erhalten!
         </h3>
         <p style={{ fontSize: '16px', color: '#475569', lineHeight: 1.65, maxWidth: '480px', margin: '0 auto' }}>
-          Danke für deine Nachricht. Wir haben deine Anfrage erhalten und melden uns so schnell wie möglich zurück.
+          Danke für deine Nachricht. Wir haben dir eine Bestätigung per E-Mail geschickt und melden uns so schnell wie möglich zurück.
         </p>
       </div>
     );
@@ -106,7 +114,11 @@ export default function ContactForm() {
   );
 
   return (
-    <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '20px', position: 'relative' }}>
+      {/* Spam-Schutz: für Menschen unsichtbar */}
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
+        <label>Bitte leer lassen<input type="text" name="ape_hp" tabIndex={-1} autoComplete="off" value={form.ape_hp} onChange={e => set('ape_hp', e.target.value)} /></label>
+      </div>
 
       {/* Name + E-Mail */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>

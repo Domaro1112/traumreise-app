@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 const PARTNER_TYPES = [
-  'Hotel', 'Reiseanbieter', 'Tourenanbieter', 'Tourismusregion',
-  'Mietwagenanbieter', 'Affiliate-Netzwerk', 'Sonstiges',
+  'Hotel', 'Ferienwohnung / Ferienpark', 'Campingplatz', 'Reiseanbieter', 'Tourenanbieter',
+  'Erlebnisanbieter', 'Tourismusregion', 'Mietwagenanbieter', 'Affiliate-Netzwerk', 'Sonstiges',
 ];
 const COOPERATION_TYPES = [
   'Affiliate', 'Inspiration-Platzierung', 'Sponsored Card',
@@ -27,12 +27,20 @@ const labelStyle = {
 export default function PartnerInquiryForm() {
   const [form, setForm] = useState({
     name: '', company: '', email: '', website: '',
-    partner_type: '', cooperation_type: '', message: '',
+    partner_type: '', cooperation_type: '', message: '', ape_hp: '',
   });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [serverError, setServerError] = useState('');
+  const successRef = useRef(null);
+
+  // Nach dem Absenden zur grünen Bestätigung scrollen (Platz für die feste Kopfzeile lassen)
+  useEffect(() => {
+    if (!success || !successRef.current) return;
+    const top = successRef.current.getBoundingClientRect().top + window.scrollY - 110;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }, [success]);
 
   const set = (k, v) => {
     setForm(f => ({ ...f, [k]: v }));
@@ -73,8 +81,8 @@ export default function PartnerInquiryForm() {
 
   if (success) {
     return (
-      <div style={{
-        padding: '48px 32px', textAlign: 'center',
+      <div ref={successRef} role="status" aria-live="polite" style={{
+        padding: '48px 24px', textAlign: 'center',
         background: 'linear-gradient(135deg, #F0FDF4 0%, #ECFEFF 100%)',
         borderRadius: '20px', border: '1.5px solid rgba(16,185,129,0.20)',
       }}>
@@ -94,14 +102,18 @@ export default function PartnerInquiryForm() {
           Anfrage erhalten!
         </h3>
         <p style={{ fontSize: '16px', color: '#475569', lineHeight: 1.65, maxWidth: '460px', margin: '0 auto' }}>
-          Vielen Dank für dein Interesse. Wir melden uns in der Regel innerhalb von 2–3 Werktagen bei dir.
+          Vielen Dank für dein Interesse. Wir haben dir eine Bestätigung per E-Mail geschickt und melden uns in der Regel innerhalb von 2–3 Werktagen bei dir.
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '20px', position: 'relative' }}>
+      {/* Spam-Schutz: für Menschen unsichtbar */}
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
+        <label>Bitte leer lassen<input type="text" name="ape_hp" tabIndex={-1} autoComplete="off" value={form.ape_hp} onChange={e => set('ape_hp', e.target.value)} /></label>
+      </div>
       {/* Name + Unternehmen */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
         <div>
@@ -216,6 +228,7 @@ export default function PartnerInquiryForm() {
 
       <p style={{ fontSize: '12px', color: '#94A3B8', margin: 0 }}>
         Mit dem Absenden stimmst du der Verarbeitung deiner Daten zur Bearbeitung deiner Anfrage zu.
+        Mehr dazu in der <a href="/datenschutz" style={{ color: '#64748B' }}>Datenschutzerklärung</a>.
         Eine Anfrage ist kostenlos und unverbindlich.
       </p>
     </form>
