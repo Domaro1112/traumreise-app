@@ -41,8 +41,8 @@ function ProductCard({ p }) {
           <div className="kg-facts">{p.facts.map(f => <span key={f}>{f}</span>)}</div>
         )}
         <div className="kg-card-cta">
-          <a href={goAmazon(p.amazon_url)} target="_blank" rel="sponsored nofollow noopener" className="kg-btn kg-btn-primary">Bei Amazon ansehen</a>
-          <span>Aktuellen Preis auf Amazon prüfen</span>
+          <a href={goAmazon(p.amazon_url)} target="_blank" rel="sponsored nofollow noopener" className="kg-btn kg-btn-primary">Bei Amazon ansehen*</a>
+          <span>* Partnerlink · Preis auf Amazon prüfen</span>
         </div>
       </div>
     </article>
@@ -213,7 +213,7 @@ export default async function KofferGepaeckPage() {
           </div>
           <div className="kg-disclaimer">
             <strong>Hinweis zu Partnerlinks</strong>
-            <p>Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Für dich ändert sich der Preis nicht. Unsere Auswahl ist eine Kaufberatung, kein Produkttest. Preise und Verfügbarkeit können sich jederzeit ändern. <a href="/affiliate-hinweis">Mehr zum Affiliate-Hinweis</a></p>
+            <p>* Mit Sternchen markierte Links sind Partnerlinks. Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Für dich ändert sich der Preis nicht. Unsere Auswahl ist eine Kaufberatung, kein Produkttest. Preise und Verfügbarkeit können sich jederzeit ändern. <a href="/affiliate-hinweis">Mehr zum Affiliate-Hinweis</a></p>
           </div>
         </section>
       </main>
