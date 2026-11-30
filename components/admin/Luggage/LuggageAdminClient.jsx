@@ -163,6 +163,19 @@ export default function LuggageAdminClient({ initialProducts }) {
               </label>
               <label><span style={lbl}>Eckdaten (mit Komma getrennt, max. 5)</span>
                 <input value={form.facts} onChange={e => set('facts', e.target.value)} placeholder="ca. 40 l, 4 Rollen, TSA-Schloss" style={inp} />
+                {(() => {
+                  const facts = String(form.facts ?? '').split(/[\n,]/).map(f => f.trim()).filter(Boolean);
+                  if (!facts.length) return <span style={{ fontSize: '12px', color: '#94A3B8', display: 'block', marginTop: '5px' }}>Kurze Stichworte wirken am besten, z. B. „bis 50 kg“ oder „LCD-Anzeige“.</span>;
+                  return (
+                    <span style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
+                      {facts.map((f, i) => (
+                        <span key={i} style={{ padding: '4px 9px', borderRadius: '8px', fontSize: '12px', fontWeight: 600, background: f.length > 80 || i >= 5 ? '#FEF2F2' : '#F0F9FF', color: f.length > 80 || i >= 5 ? '#DC2626' : '#0369A1' }}>
+                          {f}{f.length > 80 ? ` (${f.length}/80 Zeichen)` : ''}{i >= 5 ? ' (zu viele)' : ''}
+                        </span>
+                      ))}
+                    </span>
+                  );
+                })()}
               </label>
               <div>
                 <span style={lbl}>Produktbild</span>

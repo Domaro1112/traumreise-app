@@ -67,7 +67,11 @@ export async function sanitizeLuggageProduct(body, { partial = false } = {}) {
   }
   if ('facts' in body) {
     const list = Array.isArray(body.facts) ? body.facts : String(body.facts ?? '').split(/[\n,]/);
-    row.facts = list.map(f => String(f).trim().slice(0, 40)).filter(Boolean).slice(0, 5);
+    const facts = list.map(f => String(f).trim()).filter(Boolean);
+    const tooLong = facts.find(f => f.length > 80);
+    if (tooLong) return { error: `Ein Eckdatum ist zu lang (max. 80 Zeichen): „${tooLong.slice(0, 30)}…“. Bitte kürzer fassen.` };
+    if (facts.length > 5) return { error: 'Bitte höchstens 5 Eckdaten eintragen.' };
+    row.facts = facts;
   }
   if ('sort_order' in body) row.sort_order = Number.isFinite(Number(body.sort_order)) ? Math.round(Number(body.sort_order)) : 0;
   if ('is_active' in body) row.is_active = !!body.is_active;

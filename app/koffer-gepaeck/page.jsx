@@ -285,7 +285,7 @@ export default async function KofferGepaeckPage() {
         .kg-card-body h3 { margin: 0; font-family: ${HEAD}; font-size: 17px; font-weight: 700; line-height: 1.35; }
         .kg-card-body p { margin: 0; font-size: 14px; color: #475569; line-height: 1.55; }
         .kg-facts { display: flex; flex-wrap: wrap; gap: 6px; }
-        .kg-facts span { padding: 5px 10px; border-radius: 8px; background: #F0F9FF; color: #0369A1; font-size: 12px; font-weight: 600; }
+        .kg-facts span { padding: 5px 10px; border-radius: 8px; background: #F0F9FF; color: #0369A1; font-size: 12px; font-weight: 600; line-height: 1.35; max-width: 100%; overflow-wrap: anywhere; }
         .kg-card-cta { margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 8px; }
         .kg-card-cta .kg-btn { width: 100%; font-size: 14px; }
         .kg-card-cta span { font-size: 12px; color: #64748B; text-align: center; }
