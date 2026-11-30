@@ -40,19 +40,16 @@ export const metadata: Metadata = {
     description: "Persönliche Reiseideen in wenigen Klicks. Kostenlos & sofort verfügbar.",
     images: ogImages("startseite").map((i) => i.url),
   },
-  // ── Vorübergehend: Indexierung global deaktiviert ─────────────────────────
+  // Indexierung erlaubt. Einzelne Seiten (Admin, Ergebnisse, Packlisten) setzen selbst „noindex“.
   robots: {
-    index: false,
-    follow: false,
-    noarchive: true,
-    nosnippet: true,
-    noimageindex: true,
+    index: true,
+    follow: true,
     googleBot: {
-      index: false,
-      follow: false,
-      noarchive: true,
-      nosnippet: true,
-      noimageindex: true,
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
 };

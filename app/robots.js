@@ -1,39 +1,17 @@
-// ── Vorübergehend: alle Crawler blockiert ────────────────────────────────────
-// Zum Reaktivieren: rules auf Allow: '/' setzen und Sitemap-URL einkommentieren.
+import { SITE_URL } from '@/lib/site-config';
 
-const BLOCKED_BOTS = [
-  'GPTBot',
-  'ChatGPT-User',
-  'ClaudeBot',
-  'Claude-Web',
-  'PerplexityBot',
-  'Google-Extended',
-  'Googlebot',
-  'Bingbot',
-  'Applebot',
-  'CCBot',
-  'anthropic-ai',
-  'Bytespider',
-  'Amazonbot',
-  'FacebookBot',
-  'meta-externalagent',
-];
+// Suchmaschinen und KI-Suchen dürfen die öffentlichen Seiten lesen.
+// Gesperrt bleiben nur interne Bereiche. Persönliche Seiten (Reisefinder-Ergebnisse,
+// Packlisten, Creator-Links) tragen selbst ein „noindex“ und dürfen deshalb gelesen werden,
+// damit die Suchmaschine dieses „noindex“ auch sieht.
+const PRIVATE_PATHS = ['/admin', '/api/', '/go/', '/access', '/wartung'];
 
 export default function robots() {
   return {
     rules: [
-      // Wildcard: alle Crawler blockieren
-      {
-        userAgent: '*',
-        disallow: '/',
-      },
-      // Explizite Einzelsperren für bekannte KI- und Suchmaschinen-Crawler
-      ...BLOCKED_BOTS.map((bot) => ({
-        userAgent: bot,
-        disallow: '/',
-      })),
+      { userAgent: '*', allow: '/', disallow: PRIVATE_PATHS },
     ],
-    // Sitemap deaktiviert – einkommentieren zum Reaktivieren:
-    // sitemap: 'https://traumreise.de/sitemap.xml',
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

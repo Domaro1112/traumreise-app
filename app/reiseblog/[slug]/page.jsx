@@ -69,14 +69,6 @@ export async function generateMetadata({ params }) {
     alternates: {
       canonical: `${SITE_URL}/reiseblog/${slug}`,
     },
-    // ── Vorübergehend: Indexierung deaktiviert ───────────────────────────────
-    robots: {
-      index: false,
-      follow: false,
-      noarchive: true,
-      nosnippet: true,
-      noimageindex: true,
-    },
   };
 }
 
