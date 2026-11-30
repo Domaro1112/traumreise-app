@@ -66,7 +66,7 @@ export default function Header() {
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hide-mobile" style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+            <nav className="hide-mobile ape-main-nav" style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
               {mainNav.map((item) => {
                 const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
                 return (
@@ -110,7 +110,7 @@ export default function Header() {
               <button
                 onClick={() => setMobileOpen((o) => !o)}
                 aria-label="Menü öffnen"
-                className="show-mobile"
+                className="show-mobile ape-nav-toggle"
                 style={{
                   width: '40px',
                   height: '40px',
@@ -162,9 +162,10 @@ export default function Header() {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            justifyContent: 'center',
+            justifyContent: 'flex-start',
             gap: '8px',
-            padding: '80px 24px 40px',
+            padding: '96px 24px 40px',
+            overflowY: 'auto',
           }}
         >
           {mainNav.map((item) => (
@@ -173,13 +174,15 @@ export default function Header() {
               href={item.href}
               onClick={() => setMobileOpen(false)}
               style={{
-                fontSize: '22px',
+                fontSize: '20px',
                 fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
                 fontWeight: 700,
                 color: '#0F172A',
                 textDecoration: 'none',
-                padding: '16px 24px',
+                padding: '14px 24px',
                 width: '100%',
+                maxWidth: '520px',
+                boxSizing: 'border-box',
                 textAlign: 'center',
                 borderRadius: '14px',
                 border: '1.5px solid #E2E8F0',
@@ -192,6 +195,14 @@ export default function Header() {
           ))}
         </div>
       )}
+
+      {/* Bis 1239 px passt die Hauptnavigation nicht in eine Zeile → Menü-Knopf zeigen */}
+      <style>{`
+        @media (max-width: 1239px) {
+          .ape-main-nav { display: none !important; }
+          .ape-nav-toggle { display: flex !important; }
+        }
+      `}</style>
     </>
   );
 }

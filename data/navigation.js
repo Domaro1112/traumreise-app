@@ -4,6 +4,7 @@ export const mainNav = [
   { label: 'Reiseblog', href: '/reiseblog' },
   { label: 'Mietwagen', href: '/mietwagen' },
   { label: 'Camping', href: '/campingurlaub' },
+  { label: 'Ferienparks', href: '/ferienparks' },
   { label: 'Urlaub für Alleinerziehende', href: '/urlaub-fuer-alleinerziehende' },
 ];
 
