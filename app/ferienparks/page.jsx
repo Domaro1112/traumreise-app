@@ -82,6 +82,7 @@ export default async function FerienparksPage() {
 
         {/* ── Kopfbereich ─────────────────────────────────────────── */}
         <section className="fp-hero">
+          <div className="fp-hero-bg" aria-hidden="true" />
           <div className="fp-hero-glow" aria-hidden="true" />
           <div className="fp-wrap fp-hero-grid">
             <div className="fp-hero-copy">
@@ -267,6 +268,8 @@ export default async function FerienparksPage() {
 
         /* Kopfbereich */
         .fp-hero { position: relative; background: linear-gradient(135deg, #0C1A2E 0%, #0D2744 55%, #0B3354 100%); color: #FFFFFF; overflow: hidden; }
+        .fp-hero-bg { position: absolute; inset: 0; background: url('/images/ferienparks/ferienparks-hero-bg.jpg') center 62% / cover no-repeat; opacity: 0.8; pointer-events: none; }
+        .fp-hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,26,46,0.92) 0%, rgba(12,26,46,0.74) 36%, rgba(12,26,46,0.30) 66%, rgba(12,26,46,0.10) 100%), linear-gradient(180deg, rgba(12,26,46,0.35) 0%, rgba(12,26,46,0) 30%, rgba(12,26,46,0) 70%, rgba(12,26,46,0.6) 100%); }
         .fp-hero-glow { position: absolute; inset: -20% -10% auto auto; width: 60%; height: 140%; background: radial-gradient(closest-side, rgba(14,165,233,0.25), transparent 70%); pointer-events: none; }
         .fp-hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 48px; align-items: center; padding-top: clamp(48px, 7vw, 88px); padding-bottom: clamp(56px, 8vw, 96px); }
         .fp-pill { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(14,165,233,0.15); border: 1px solid rgba(56,189,248,0.35); color: #38BDF8; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; font-family: ${HEAD}; }
@@ -514,6 +517,8 @@ export default async function FerienparksPage() {
         }
         @media (max-width: 960px) {
           .fp-hero-grid { grid-template-columns: 1fr; gap: 56px; }
+          .fp-hero-bg { background-position: 30% bottom; opacity: 0.5; }
+          .fp-hero-bg::after { background: linear-gradient(180deg, rgba(12,26,46,0.92) 0%, rgba(12,26,46,0.78) 45%, rgba(12,26,46,0.55) 75%, rgba(12,26,46,0.75) 100%); }
           .fp-hero-visual { max-width: 420px; }
           .fp-explore { grid-template-columns: 1fr; }
           .fp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -539,6 +544,7 @@ export default async function FerienparksPage() {
           .fp-hero-circle { left: -14px; bottom: -26px; width: 44%; }
           .fp-badge-1 { right: -8px; top: 5%; }
           .fp-badge-2 { display: none; }
+          .fp-hero-visual .hero-badges { justify-content: flex-end; margin-top: 16px; padding-left: 46%; }
           .fp-trust { justify-content: flex-start; font-size: 13px; gap: 8px 16px; }
           .fp-step { grid-template-columns: 1fr; gap: 6px; }
           .fp-step-n { width: 30px; height: 30px; font-size: 14px; border-radius: 10px; }
