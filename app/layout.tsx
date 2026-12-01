@@ -4,6 +4,7 @@ import "./globals.css";
 import { SITE_URL } from "@/lib/site-config";
 import { ogImages } from "@/lib/seo/og";
 import JsonLd from "@/components/seo/JsonLd";
+import MaintenanceBanner from "@/components/layout/MaintenanceBanner";
 import { buildOrganizationJsonLd, buildWebsiteJsonLd } from "@/lib/seo/jsonLd";
 
 const poppins = Poppins({
@@ -63,6 +64,7 @@ export default function RootLayout({
     <html lang="de" className={`${poppins.variable} ${inter.variable}`}>
       <body>
         <JsonLd data={[buildOrganizationJsonLd(), buildWebsiteJsonLd()]} />
+        <MaintenanceBanner />
         {children}
       </body>
     </html>

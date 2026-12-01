@@ -92,6 +92,14 @@ export async function proxy(request: NextRequest) {
     // Env vars not set or Supabase unreachable – continue without session refresh.
   }
 
+  // ── 1b. Hinweis für angemeldete Admins: Wartungsmodus ist an ────────────
+  // Kurzlebiges Cookie, das der Balken oben (MaintenanceBanner) liest.
+  if (loggedIn && await isMaintenanceOn()) {
+    supabaseResponse.cookies.set('ape_maint', '1', { path: '/', sameSite: 'lax', maxAge: 120 });
+  } else if (request.cookies.get('ape_maint')) {
+    supabaseResponse.cookies.delete('ape_maint');
+  }
+
   // ── 2. Site-access guard (beta / invite-only protection) ─────────────────
   // Ausgeschaltet: Die Website ist öffentlich. Zum Wiedereinschalten in Vercel
   // die Umgebungsvariable SITE_ACCESS_GATE=on setzen und neu deployen.

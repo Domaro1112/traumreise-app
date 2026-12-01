@@ -1,98 +1,86 @@
--- ═══════════════════════════════════════════════════════════════════════════
--- ApeAround – automatische Löschfristen (Datenschutzerklärung Abschnitte 7, 8,
--- 11 und 15). Einmal im Supabase SQL-Editor ausführen.
+-- ─────────────────────────────────────────────────────────────────────────────
+-- ApeAround: Automatische Löschung nach den Fristen der Datenschutzerklärung
 --
--- Legt die Funktion public.apply_retention() an und plant sie über pg_cron
--- täglich um 03:15 Uhr (UTC) ein. Mehrfaches Ausführen dieses Skripts ist
--- unbedenklich – der Job wird dann einfach neu angelegt.
--- ═══════════════════════════════════════════════════════════════════════════
+-- Läuft jede Nacht um 03:17 Uhr (UTC) direkt in der Datenbank – ohne Website-Aufruf.
+--   • Reisefinder-Ergebnisse inkl. Freitext und E-Mail      → nach 12 Monaten
+--   • Reiseplaner-Anfragen (travel_leads)                   → nach 12 Monaten
+--   • Kontakt- und Partneranfragen                          → nach 12 Monaten
+--   • Klick- und Aufrufstatistiken                          → nach 24 Monaten
+--   • abgelehnte Creator-Bewerbungen                        → 6 Monate nach der Entscheidung
+--   • Newsletter: nie bestätigte Anmeldungen                → nach 30 Tagen
+--   • Newsletter: Abmeldungen (Einwilligungsnachweis)       → nach 3 Jahren
+--
+-- VOR DEM AUSFÜHREN: In Supabase unter Database → Extensions „pg_cron“ aktivieren
+-- (ist schon aktiv, wenn du newsletter-zeitplan.sql ausgeführt hast).
+-- Dann dieses Skript im SQL-Editor ausführen. Erneutes Ausführen ersetzt den Job.
+-- ─────────────────────────────────────────────────────────────────────────────
 
--- 1. Erweiterung für zeitgesteuerte Jobs aktivieren
-create extension if not exists pg_cron with schema pg_catalog;
+create extension if not exists pg_cron;
 
--- 2. Löschfunktion
-create or replace function public.apply_retention()
+create or replace function public.apearound_datenaufbewahrung()
 returns jsonb
 language plpgsql
 security definer
 set search_path = public
 as $$
 declare
-  n_sessions     int;
-  n_leads        int;
-  n_contact      int;
-  n_partner      int;
-  n_clicks       int;
-  n_views        int;
-  n_nl_pending   int;
-  n_nl_unsub     int;
-  n_creator_apps int;
-  n_audit        int;
+  result jsonb := '{}'::jsonb;
+  n integer;
+
+  -- Löscht nur, wenn Tabelle und Spalte existieren – so läuft der Job auch,
+  -- wenn ein Bereich (noch) nicht angelegt ist.
+  procedure_sql text;
 begin
-  -- Reisefinder-Ergebnisse inkl. Freitext und E-Mail: 12 Monate
-  delete from travel_funnel_sessions where created_at < now() - interval '12 months';
-  get diagnostics n_sessions = row_count;
+  -- Hilfsblock: (Name, Tabelle, Bedingung)
+  for procedure_sql in
+    select unnest(array[
+      'reisefinder_ergebnisse|travel_funnel_sessions|created_at < now() - interval ''12 months''',
+      'reiseplaner_anfragen|travel_leads|created_at < now() - interval ''12 months''',
+      'kontaktanfragen|contact_inquiries|created_at < now() - interval ''12 months''',
+      'partneranfragen|partner_inquiries|created_at < now() - interval ''12 months''',
+      'affiliate_klicks|affiliate_clicks|created_at < now() - interval ''24 months''',
+      'blog_aufrufe|blog_article_views|created_at < now() - interval ''24 months''',
+      'creator_bewerbungen_abgelehnt|creator_applications|status = ''rejected'' and updated_at < now() - interval ''6 months''',
+      'newsletter_unbestaetigt|newsletter_subscribers|status = ''pending'' and created_at < now() - interval ''30 days''',
+      'newsletter_abgemeldet|newsletter_subscribers|status = ''unsubscribed'' and coalesce(unsubscribed_at, created_at) < now() - interval ''3 years'''
+    ])
+  loop
+    declare
+      label text := split_part(procedure_sql, '|', 1);
+      tbl   text := split_part(procedure_sql, '|', 2);
+      cond  text := split_part(procedure_sql, '|', 3);
+    begin
+      if to_regclass('public.' || tbl) is null then
+        result := result || jsonb_build_object(label, 'Tabelle fehlt');
+        continue;
+      end if;
+      execute format('delete from public.%I where %s', tbl, cond);
+      get diagnostics n = row_count;
+      result := result || jsonb_build_object(label, n);
+    exception when others then
+      -- z. B. fehlende Spalte: diesen Bereich überspringen, die anderen weiter löschen
+      result := result || jsonb_build_object(label, 'Fehler: ' || sqlerrm);
+    end;
+  end loop;
 
-  delete from travel_leads where created_at < now() - interval '12 months';
-  get diagnostics n_leads = row_count;
-
-  -- Kontakt- und Partneranfragen: spätestens 12 Monate
-  delete from contact_inquiries where created_at < now() - interval '12 months';
-  get diagnostics n_contact = row_count;
-
-  delete from partner_inquiries where created_at < now() - interval '12 months';
-  get diagnostics n_partner = row_count;
-
-  -- Klick- und Aufrufstatistiken: 24 Monate
-  delete from affiliate_clicks where created_at < now() - interval '24 months';
-  get diagnostics n_clicks = row_count;
-
-  delete from blog_article_views where viewed_at < now() - interval '24 months';
-  get diagnostics n_views = row_count;
-
-  -- Newsletter: unbestätigte Anmeldungen nach 30 Tagen,
-  -- Einwilligungsnachweis abgemeldeter Adressen nach 3 Jahren
-  delete from newsletter_subscribers
-   where status = 'pending' and created_at < now() - interval '30 days';
-  get diagnostics n_nl_pending = row_count;
-
-  delete from newsletter_subscribers
-   where status = 'unsubscribed'
-     and coalesce(unsubscribed_at, created_at) < now() - interval '3 years';
-  get diagnostics n_nl_unsub = row_count;
-
-  -- Abgelehnte Creator-Bewerbungen: 6 Monate nach der Entscheidung
-  delete from creator_applications
-   where status = 'rejected'
-     and coalesce(updated_at, created_at) < now() - interval '6 months';
-  get diagnostics n_creator_apps = row_count;
-
-  -- Internes Admin-Protokoll: 24 Monate
-  delete from admin_audit_log where created_at < now() - interval '24 months';
-  get diagnostics n_audit = row_count;
-
-  return jsonb_build_object(
-    'ausgefuehrt_am',            now(),
-    'reisefinder_ergebnisse',    n_sessions,
-    'reisefinder_leads',         n_leads,
-    'kontaktanfragen',           n_contact,
-    'partneranfragen',           n_partner,
-    'affiliate_klicks',          n_clicks,
-    'blog_aufrufe',              n_views,
-    'newsletter_unbestaetigt',   n_nl_pending,
-    'newsletter_abgemeldet',     n_nl_unsub,
-    'creator_bewerbungen',       n_creator_apps,
-    'admin_protokoll',           n_audit
-  );
+  return result;
 end;
 $$;
 
--- Nur für den Datenbank-Eigentümer und den Server ausführbar, nicht für Besucher
-revoke all on function public.apply_retention() from public, anon, authenticated;
+-- Nur der Server darf die Funktion aufrufen
+revoke all on function public.apearound_datenaufbewahrung() from public, anon, authenticated;
 
--- 3. Täglichen Job einplanen (alten Job gleichen Namens vorher entfernen)
-select cron.unschedule(jobid) from cron.job where jobname = 'apearound-loeschfristen';
-select cron.schedule('apearound-loeschfristen', '15 3 * * *', $$select public.apply_retention()$$);
+-- Nächtlicher Job
+do $$ begin
+  perform cron.unschedule('apearound-datenaufbewahrung');
+exception when others then null; end $$;
 
--- 4. Einmal sofort ausführen und Ergebnis anzeigen
-select public.apply_retention() as ergebnis;
+select cron.schedule('apearound-datenaufbewahrung', '17 3 * * *', $$ select public.apearound_datenaufbewahrung(); $$);
+
+-- Einmal sofort ausführen und anzeigen, was gelöscht wurde:
+select public.apearound_datenaufbewahrung() as geloescht;
+
+-- Kontrolle später: letzte Läufe ansehen
+-- select start_time, status, return_message from cron.job_run_details
+--   where jobid = (select jobid from cron.job where jobname = 'apearound-datenaufbewahrung')
+--   order by start_time desc limit 10;
