@@ -54,6 +54,24 @@ const CARDS = [
         <path d="M12 3 2 21h20L12 3Z"/><path d="M12 3v18"/><path d="m8.5 21 3.5-6 3.5 6"/>
       </svg>
     ),
+  },  {
+    // Zweite breite Kachel: Ferienpark-Finder
+    wide: true,
+    href: '/ferienparks',
+    eyebrow: 'Ferienparks',
+    heading: 'Der Ferienpark,\nder zu euch passt',
+    description: 'Center Parcs, Landal, Roompot und Sunparks auf einer Karte: Mit dem Park-Finder findest du in 30 Sekunden passende Parks mit Badeparadies, Meer oder See – inklusive Fahrzeit ab deiner Stadt.',
+    chips: ['🗺️ Alle Parks auf der Karte', '🚗 Fahrzeit ab deiner Stadt', '⚖️ Bis zu 3 Parks vergleichen'],
+    cta: 'Park-Finder starten',
+    backgroundImage: '/images/ferienparks/ferienparks-teaser.jpg',
+    backgroundPosition: '75% 35%',
+    fallbackGradient: 'linear-gradient(145deg, #0F172A 0%, #0d2744 55%, #0b3354 100%)',
+    overlay: 'linear-gradient(to right, rgba(10,20,38,0.80) 0%, rgba(10,20,38,0.55) 36%, rgba(10,20,38,0) 66%)',
+    icon: (
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2Z"/><path d="M9 4v14M15 6v14"/>
+      </svg>
+    ),
   },
 ];
 
