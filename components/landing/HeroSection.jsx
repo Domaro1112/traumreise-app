@@ -9,7 +9,7 @@ const TRUST_ICON_MAP = { Gift, Compass, ShieldCheck };
 
 export default function HeroSection({ focus }) {
   return (
-    <section className="hero-fullwidth hero-full" style={{ ...focusStyle(focus), '--hero-min': '560px', '--hero-pref': '43vw', '--hero-max': '820px' }}>
+    <section className="hero-fullwidth hero-full hero-home" style={{ ...focusStyle(focus), '--hero-min': '560px', '--hero-pref': '43vw', '--hero-max': '820px' }}>
       {/* ── Background image – full browser width, no container ── */}
       <Image
         src="/images/hero/reisemonkey-hero.png"
@@ -26,11 +26,12 @@ export default function HeroSection({ focus }) {
 
       {/* ── Gradient overlay (text readable left, monkey emerges right) ── */}
       <div
+        className="hero-readable"
         style={{
           position: 'absolute',
           inset: 0,
           background:
-            'linear-gradient(90deg, rgba(4,16,40,0.62) 0%, rgba(4,16,40,0.38) 35%, rgba(4,16,40,0.08) 60%, rgba(4,16,40,0) 75%)',
+            'linear-gradient(90deg, rgba(4,16,40,0.74) 0%, rgba(4,16,40,0.56) 30%, rgba(4,16,40,0.22) 52%, rgba(4,16,40,0) 70%)',
           zIndex: 1,
           pointerEvents: 'none',
         }}
@@ -55,11 +56,11 @@ export default function HeroSection({ focus }) {
         style={{
           position: 'relative',
           zIndex: 3,
-          height: '100%',
+          width: '100%',
           display: 'flex',
           alignItems: 'center',
-          paddingTop: '80px',
         }}
+        className="hero-home-inner"
       >
         <div style={{ maxWidth: '600px', width: '100%' }}>
           {/* Eyebrow */}
@@ -82,7 +83,7 @@ export default function HeroSection({ focus }) {
             }}
           >
             <Sparkles size={14} strokeWidth={2} />
-            Deine Reiseplanung beginnt hier — kostenlos &amp; sofort buchbar
+            Deine Reiseplanung beginnt hier — kostenlos &amp; ohne Anmeldung
           </div>
 
           {/* Main heading */}
@@ -105,6 +106,7 @@ export default function HeroSection({ focus }) {
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
+                filter: 'drop-shadow(0 2px 10px rgba(0,0,0,0.35))',
               }}
             >
               Traumurlaub
@@ -113,9 +115,10 @@ export default function HeroSection({ focus }) {
 
           {/* Subtitle */}
           <p
+            className="hero-lead"
             style={{
               fontSize: 'clamp(16px, 2vw, 20px)',
-              color: 'rgba(255,255,255,0.82)',
+              color: 'rgba(255,255,255,0.92)',
               lineHeight: 1.75,
               marginBottom: '44px',
               fontWeight: 400,
@@ -187,6 +190,20 @@ export default function HeroSection({ focus }) {
           </div>
         </div>
       </Container>
+      {/* Am Handy liegt der Text über dem ganzen Bild → gleichmäßig von oben abdunkeln */}
+      <style>{`
+        /* Der Bereich wächst mit dem Inhalt – nichts wird oben oder unten abgeschnitten.
+           Unten bleibt Platz für die überlappende Reisefinder-Karte (-40 px). */
+        .hero-full.hero-home { height: auto !important; min-height: 560px; display: flex; align-items: center; }
+        .hero-home-inner { padding-top: 112px !important; padding-bottom: 96px !important; }
+        @media (min-width: 769px) {
+          .hero-full.hero-home { min-height: clamp(var(--hero-min, 560px), var(--hero-pref, 43vw), var(--hero-max, 820px)) !important; }
+        }
+        @media (max-width: 768px) {
+          .hero-home-inner { padding-top: 100px !important; padding-bottom: 84px !important; }
+          .hero-readable { background: linear-gradient(180deg, rgba(4,16,40,0.66) 0%, rgba(4,16,40,0.48) 55%, rgba(4,16,40,0.30) 100%) !important; }
+        }
+      `}</style>
     </section>
   );
 }

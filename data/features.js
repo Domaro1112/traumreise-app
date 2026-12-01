@@ -60,5 +60,5 @@ export const partners = [
 export const trustBadges = [
   { icon: 'Gift', label: '100% kostenlos' },
   { icon: 'Compass', label: 'Persönlich abgestimmt' },
-  { icon: 'ShieldCheck', label: 'Datenschutz garantiert' },
+  { icon: 'ShieldCheck', label: 'Ohne Tracking' },
 ];
