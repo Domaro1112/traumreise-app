@@ -58,13 +58,14 @@ const CARDS = [
     // Zweite breite Kachel: Ferienpark-Finder
     wide: true,
     href: '/ferienparks',
+    narrow: true, // Text schmaler, damit der kleine Affe im Wasser sichtbar bleibt
     eyebrow: 'Ferienparks',
     heading: 'Der Ferienpark,\nder zu euch passt',
     description: 'Center Parcs, Landal, Roompot und Sunparks auf einer Karte: Mit dem Park-Finder findest du in 30 Sekunden passende Parks mit Badeparadies, Meer oder See – inklusive Fahrzeit ab deiner Stadt.',
     chips: ['🗺️ Alle Parks auf der Karte', '🚗 Fahrzeit ab deiner Stadt', '⚖️ Bis zu 3 Parks vergleichen'],
     cta: 'Park-Finder starten',
     backgroundImage: '/images/ferienparks/ferienparks-teaser.jpg',
-    backgroundPosition: '75% 35%',
+    backgroundPosition: '85% 45%',
     fallbackGradient: 'linear-gradient(145deg, #0F172A 0%, #0d2744 55%, #0b3354 100%)',
     overlay: 'linear-gradient(to right, rgba(10,20,38,0.80) 0%, rgba(10,20,38,0.55) 36%, rgba(10,20,38,0) 66%)',
     icon: (
@@ -109,6 +110,7 @@ export default function SpecialTeaserGrid() {
         }
         .stg-card-wide { grid-column: 1 / -1; min-height: 300px; }
         .stg-card-wide .stg-text { max-width: 560px; }
+        .stg-card-narrow .stg-text, .stg-card-narrow .stg-chips { max-width: 470px; }
         .stg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 24px; position: relative; z-index: 2; }
         .stg-chip { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); color: #FFFFFF; font-size: 12.5px; font-weight: 600; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); white-space: nowrap; }
         @media (max-width: 680px) {
@@ -133,11 +135,11 @@ export default function SpecialTeaserGrid() {
       <section className="stg-section">
         <Container>
           <div className="stg-grid">
-            {CARDS.map(({ wide, chips, href, eyebrow, heading, description, cta, backgroundImage, backgroundPosition, fallbackGradient, overlay, icon }) => (
+            {CARDS.map(({ wide, narrow, chips, href, eyebrow, heading, description, cta, backgroundImage, backgroundPosition, fallbackGradient, overlay, icon }) => (
               <a
                 key={href}
                 href={href}
-                className={wide ? 'stg-card stg-card-wide' : 'stg-card'}
+                className={wide ? `stg-card stg-card-wide${narrow ? ' stg-card-narrow' : ''}` : 'stg-card'}
                 style={{
                   backgroundImage: `url(${backgroundImage}), ${fallbackGradient}`,
                   backgroundPosition: `${backgroundPosition}, center`,
