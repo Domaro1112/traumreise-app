@@ -4,6 +4,8 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { createServerClient } from '@/lib/supabase/server';
 import { ogImagesFrom } from '@/lib/seo/og';
+import { getDestinationImage } from '@/data/destinationImages';
+import { BadgeCheck, Compass, MapPin, Heart, BookOpen, Route, Lightbulb, ArrowRight, Info, Globe } from 'lucide-react';
 
 export const revalidate = 300;
 
@@ -63,26 +65,36 @@ function jsonLd(profile) {
   return JSON.stringify(ld);
 }
 
-const SOCIAL_LABELS = {
-  instagram: 'Instagram',
-  tiktok:    'TikTok',
-  youtube:   'YouTube',
-  facebook:  'Facebook',
-  twitter:   'X / Twitter',
-  pinterest: 'Pinterest',
+const SOCIAL = {
+  instagram: { label: 'Instagram', path: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r=".9" fill="currentColor" /></> },
+  tiktok:    { label: 'TikTok', path: <><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" /><path d="M14 3c.5 2.5 2.5 4.5 5 4.5" /></> },
+  youtube:   { label: 'YouTube', path: <><rect x="2" y="5" width="20" height="14" rx="4" /><path d="m10 9 5 3-5 3z" /></> },
+  facebook:  { label: 'Facebook', path: <path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6v4h3v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2z" /> },
+  twitter:   { label: 'X', path: <path d="m4 4 16 16M20 4 4 20" /> },
+  pinterest: { label: 'Pinterest', path: <><circle cx="12" cy="12" r="9" /><path d="m11 8-3 13M9.5 14.5c3.5 1.5 7-1 7-4.5A4.5 4.5 0 0 0 8 9.5" /></> },
 };
 
+function SocialIcon({ platform }) {
+  const p = SOCIAL[platform];
+  if (!p) return <Globe size={20} aria-hidden="true" />;
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p.path}</svg>;
+}
+
 const CONTENT_TYPE_META = {
-  guide: { label: 'Reiseguide', color: '#7C3AED', bg: '#F5F3FF', emoji: '📖', href: 'reiseguides' },
-  tip:   { label: 'Reisetipp',  color: '#0EA5E9', bg: '#EFF6FF', emoji: '💡', href: 'reisetipps' },
-  route: { label: 'Reiseroute', color: '#059669', bg: '#ECFDF5', emoji: '🗺️', href: 'reiserouten' },
+  guide: { label: 'Guide', icon: BookOpen,  bg: '#E0F2FE', fg: '#0369A1', href: 'reiseguides' },
+  tip:   { label: 'Tipp',  icon: Lightbulb, bg: '#FFEDD5', fg: '#9A3412', href: 'reisetipps' },
+  route: { label: 'Route', icon: Route,     bg: '#D1FAE5', fg: '#047857', href: 'reiserouten' },
 };
+
+const norm = v => String(v ?? '').trim().toLowerCase();
+const FALLBACK_HERO = '/images/regionen/alpen-1.jpg';
 
 export default async function CreatorProfilePage({ params }) {
   const { slug } = await params;
 
   let profile = null;
   let publishedContent = [];
+  let destRows = [];
   try {
     const supabase = createServerClient();
     const { data } = await supabase
@@ -94,29 +106,55 @@ export default async function CreatorProfilePage({ params }) {
     profile = data;
 
     if (data) {
-      const { data: contentData } = await supabase
-        .from('creator_submissions')
-        .select('id, type, title, slug, excerpt, destination, images')
-        .eq('creator_profile_id', data.id)
-        .eq('status', 'published')
-        .order('published_at', { ascending: false })
-        .limit(9);
-      publishedContent = contentData ?? [];
+      const names = (data.destinations ?? []).filter(Boolean);
+      const [contentRes, destRes] = await Promise.all([
+        supabase
+          .from('creator_submissions')
+          .select('id, type, title, slug, excerpt, destination, images, content')
+          .eq('creator_profile_id', data.id)
+          .eq('status', 'published')
+          .order('published_at', { ascending: false })
+          .limit(9),
+        names.length
+          ? supabase.from('destinations').select('slug, name, country, hero_image').eq('status', 'published')
+          : Promise.resolve({ data: [] }),
+      ]);
+      publishedContent = contentRes.data ?? [];
+      destRows = destRes.data ?? [];
     }
   } catch {}
 
   if (!profile) notFound();
 
-  const tips  = Array.isArray(profile.featured_tips)  ? profile.featured_tips  : [];
-  const imgs  = Array.isArray(profile.gallery_images)  ? profile.gallery_images.filter(Boolean) : [];
+  const first = (profile.display_name || '').split(' ')[0] || profile.display_name;
+  const tips  = Array.isArray(profile.featured_tips) ? profile.featured_tips.filter(t => t && (t.title || t.text)) : [];
+  const imgs  = Array.isArray(profile.gallery_images) ? profile.gallery_images.filter(Boolean) : [];
   const socialEntries = Object.entries(profile.social_links ?? {}).filter(([, v]) => v);
 
-  const heroStyle = profile.hero_image_url
-    ? { backgroundImage: `url(${profile.hero_image_url})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-    : { background: 'linear-gradient(135deg, #0F172A 0%, #1E3A5F 50%, #0EA5E9 100%)' };
+  // Links auf ApeAround tragen den Code des Creators – so zählen Buchungen für ihn
+  const ref = profile.partner_enabled && profile.ref_code ? profile.ref_code : null;
+  const withRef = href => {
+    if (!ref || !href?.startsWith('/')) return href;
+    return `${href}${href.includes('?') ? '&' : '?'}ref=${encodeURIComponent(ref)}`;
+  };
 
-  const ctaLabel = profile.cta_label || `Reise im Stil von ${profile.display_name} planen`;
-  const ctaUrl   = profile.cta_url   || `/?creator=${slug}`;
+  const ctaLabel = profile.cta_label || `Reise im Stil von ${first} planen`;
+  const ctaUrl   = withRef(profile.cta_url || '/finder');
+  const ctaExternal = !ctaUrl.startsWith('/');
+
+  // Lieblingsziele mit Reiseziel-Seite und Bild
+  const favourites = (profile.destinations ?? []).filter(Boolean).slice(0, 8).map(name => {
+    const row = destRows.find(d => norm(d.name) === norm(name) || norm(d.slug) === norm(name));
+    return {
+      name: row?.name ?? name,
+      country: row?.country ?? null,
+      href: withRef(row ? `/reiseziele/${row.slug}` : '/finder'),
+      image: row?.hero_image || getDestinationImage(name, '/images/regionen/natur-1.jpg', row?.country ?? null),
+    };
+  });
+
+  const heroImage = profile.hero_image_url || FALLBACK_HERO;
+  const [highlight, ...moreTips] = tips;
 
   return (
     <>
@@ -125,306 +163,118 @@ export default async function CreatorProfilePage({ params }) {
         dangerouslySetInnerHTML={{ __html: jsonLd(profile) }}
       />
       <Header />
+      <style>{CSS}</style>
 
-      <main style={{ minHeight: '100vh', background: '#FFFFFF' }}>
+      <main className="cp-main">
 
-        {/* ── Hero ──────────────────────────────────────────────────────── */}
-        <section
-          aria-label="Creator-Profil-Hero"
-          style={{ ...heroStyle, position: 'relative', paddingTop: '80px' }}
-        >
-          {/* Gradient overlay if hero image present */}
-          {profile.hero_image_url && (
-            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(15,23,42,0.55) 0%, rgba(15,23,42,0.7) 100%)' }} />
-          )}
-
-          <div style={{
-            position: 'relative', zIndex: 1,
-            maxWidth: '780px', margin: '0 auto',
-            padding: 'clamp(40px, 8vw, 80px) clamp(20px, 5vw, 40px) 0',
-            display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
-          }}>
-            {/* Avatar */}
-            {profile.profile_image_url && (
-              <div style={{
-                width: 'clamp(80px, 16vw, 112px)',
-                height: 'clamp(80px, 16vw, 112px)',
-                borderRadius: '50%',
-                border: '3px solid rgba(255,255,255,0.9)',
-                overflow: 'hidden',
-                marginBottom: '16px',
-                flexShrink: 0,
-                boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
-              }}>
-                <img
-                  src={profile.profile_image_url}
-                  alt={profile.display_name}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
+        {/* ── Hero ───────────────────────────────────────────────────── */}
+        <section className="cp-hero" aria-label={`Profil von ${profile.display_name}`}>
+          <img src={heroImage} alt="" className="cp-hero-img" fetchPriority="high" />
+          <div className="cp-hero-shade" />
+          <div className="cp-wrap cp-hero-inner">
+            <div className="cp-id">
+              {profile.profile_image_url ? (
+                <img src={profile.profile_image_url} alt={profile.display_name} className="cp-avatar" />
+              ) : (
+                <div className="cp-avatar cp-avatar-empty" aria-hidden="true">{first.slice(0, 1).toUpperCase()}</div>
+              )}
+              <div className="cp-id-text">
+                <span className="cp-badge"><BadgeCheck size={16} aria-hidden="true" />ApeAround Creator</span>
+                <h1 className="cp-name">{profile.display_name}</h1>
+                {profile.short_bio && <p className="cp-short">{profile.short_bio}</p>}
               </div>
-            )}
-
-            {/* Name */}
-            <h1 style={{
-              fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              fontSize: 'clamp(26px, 5vw, 44px)',
-              fontWeight: 800,
-              color: '#FFFFFF',
-              margin: '0 0 8px',
-              letterSpacing: '-0.02em',
-              lineHeight: 1.15,
-            }}>
-              {profile.display_name}
-            </h1>
-
-            {/* Creator-Typ */}
-            {profile.creator_type && (
-              <span style={{
-                display: 'inline-block',
-                padding: '4px 14px', borderRadius: '20px',
-                background: 'rgba(14,165,233,0.25)', color: '#BAE6FD',
-                fontSize: '13px', fontWeight: 600, marginBottom: '14px',
-                border: '1px solid rgba(14,165,233,0.4)',
-              }}>
-                {profile.creator_type}
-              </span>
-            )}
-
-            {/* Kurzbeschreibung */}
-            {profile.short_bio && (
-              <p style={{
-                fontSize: 'clamp(15px, 2vw, 17px)',
-                color: 'rgba(255,255,255,0.88)',
-                lineHeight: 1.7, margin: '0 0 20px',
-                maxWidth: '520px',
-              }}>
-                {profile.short_bio}
-              </p>
-            )}
-
-            {/* Themen-Chips */}
-            {profile.topics?.length > 0 && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center', marginBottom: '28px' }}>
-                {profile.topics.map(t => (
-                  <span key={t} style={{
-                    padding: '5px 14px', borderRadius: '20px',
-                    background: 'rgba(255,255,255,0.15)',
-                    color: '#FFFFFF', fontSize: '12px', fontWeight: 500,
-                    border: '1px solid rgba(255,255,255,0.25)',
-                  }}>
-                    {t}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {/* CTA */}
-            <Link
-              href={ctaUrl}
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: '8px',
-                padding: '14px 28px', borderRadius: '14px',
-                background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%)',
-                color: '#FFFFFF', fontSize: '15px', fontWeight: 700,
-                textDecoration: 'none', marginBottom: '48px',
-                boxShadow: '0 4px 20px rgba(14,165,233,0.4)',
-                transition: 'filter 0.15s ease',
-              }}
-            >
-              {ctaLabel} →
-            </Link>
+              {(socialEntries.length > 0 || profile.website_url) && (
+                <div className="cp-socials">
+                  {socialEntries.map(([platform, url]) => (
+                    <a key={platform} href={String(url)} target="_blank" rel="noopener noreferrer me" aria-label={SOCIAL[platform]?.label ?? platform} className="cp-social">
+                      <SocialIcon platform={platform} />
+                    </a>
+                  ))}
+                  {profile.website_url && (
+                    <a href={profile.website_url} target="_blank" rel="noopener noreferrer me" aria-label="Website" className="cp-social"><Globe size={20} aria-hidden="true" /></a>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </section>
 
-        {/* ── Über den Creator ──────────────────────────────────────────── */}
-        {(profile.bio || profile.destinations?.length > 0 || profile.travel_styles?.length > 0) && (
-          <section style={{ maxWidth: '780px', margin: '0 auto', padding: 'clamp(40px, 6vw, 60px) clamp(20px, 5vw, 40px)' }}>
-            <h2 style={{
-              fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              fontSize: 'clamp(20px, 3vw, 26px)', fontWeight: 800, color: '#0F172A',
-              margin: '0 0 20px', letterSpacing: '-0.02em',
-            }}>
-              Über {profile.display_name}
-            </h2>
-
-            {profile.bio && (
-              <p style={{ fontSize: '15px', color: '#374151', lineHeight: 1.75, margin: '0 0 28px', whiteSpace: 'pre-wrap' }}>
-                {profile.bio}
-              </p>
+        {/* ── Reisefinder ────────────────────────────────────────────── */}
+        <section className="cp-ctabar">
+          <div className="cp-wrap cp-ctabar-inner">
+            <div className="cp-ctabar-text">
+              <h2 className="cp-h3">Plan deine Reise im Stil von {first}</h2>
+              <p className="cp-muted">Beantworte ein paar Fragen im Reisefinder und bekomm Vorschläge, die zu dir passen.</p>
+            </div>
+            {ctaExternal ? (
+              <a href={ctaUrl} target="_blank" rel="noopener noreferrer" className="cp-cta"><Compass size={21} aria-hidden="true" />{ctaLabel}</a>
+            ) : (
+              <Link href={ctaUrl} className="cp-cta"><Compass size={21} aria-hidden="true" />{ctaLabel}</Link>
             )}
+          </div>
+        </section>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
-              {profile.destinations?.length > 0 && (
-                <div style={{ background: '#F8FAFC', borderRadius: '14px', padding: '18px 20px', border: '1px solid #E2E8F0' }}>
-                  <p style={{ fontSize: '11px', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.06em', margin: '0 0 10px' }}>
-                    Lieblingsziele
-                  </p>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                    {profile.destinations.map(d => (
-                      <span key={d} style={{ padding: '3px 10px', borderRadius: '20px', background: '#EFF6FF', color: '#0EA5E9', fontSize: '13px', fontWeight: 500 }}>{d}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {profile.travel_styles?.length > 0 && (
-                <div style={{ background: '#F8FAFC', borderRadius: '14px', padding: '18px 20px', border: '1px solid #E2E8F0' }}>
-                  <p style={{ fontSize: '11px', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.06em', margin: '0 0 10px' }}>
-                    Reiseart
-                  </p>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                    {profile.travel_styles.map(s => (
-                      <span key={s} style={{ padding: '3px 10px', borderRadius: '20px', background: '#F0FDF4', color: '#059669', fontSize: '13px', fontWeight: 500 }}>{s}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
+        {/* ── Über ───────────────────────────────────────────────────── */}
+        {(profile.bio || profile.topics?.length > 0 || profile.travel_styles?.length > 0) && (
+          <section className="cp-wrap cp-section cp-about">
+            <div className="cp-stack">
+              <span className="cp-eyebrow">ÜBER {first.toUpperCase()}</span>
+              {profile.bio && <p className="cp-bio">{profile.bio}</p>}
             </div>
-          </section>
-        )}
-
-        {/* ── Galerie ───────────────────────────────────────────────────── */}
-        {imgs.length > 0 && (
-          <section style={{ background: '#F8FAFC', padding: 'clamp(32px, 5vw, 56px) 0' }}>
-            <div style={{ maxWidth: '900px', margin: '0 auto', padding: '0 clamp(20px, 5vw, 40px)' }}>
-              <h2 style={{
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                fontSize: 'clamp(18px, 2.5vw, 22px)', fontWeight: 800, color: '#0F172A',
-                margin: '0 0 20px', letterSpacing: '-0.02em',
-              }}>
-                Eindrücke
-              </h2>
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(clamp(140px, 25vw, 220px), 1fr))',
-                gap: '10px',
-              }}>
-                {imgs.slice(0, 9).map((src, i) => (
-                  <div key={i} style={{ borderRadius: '12px', overflow: 'hidden', aspectRatio: '4/3' }}>
-                    <img src={src} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  </div>
-                ))}
+            {(profile.topics?.length > 0 || profile.travel_styles?.length > 0) && (
+              <div className="cp-tags">
+                {[...(profile.travel_styles ?? []), ...(profile.topics ?? [])].map(t => <span key={t} className="cp-tag">{t}</span>)}
               </div>
-            </div>
+            )}
           </section>
         )}
 
-        {/* ── Reisetipps ────────────────────────────────────────────────── */}
-        {tips.length > 0 && (
-          <section style={{ maxWidth: '780px', margin: '0 auto', padding: 'clamp(40px, 6vw, 60px) clamp(20px, 5vw, 40px)' }}>
-            <h2 style={{
-              fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              fontSize: 'clamp(18px, 2.5vw, 22px)', fontWeight: 800, color: '#0F172A',
-              margin: '0 0 20px', letterSpacing: '-0.02em',
-            }}>
-              Reisetipps
-            </h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {tips.map((tip, i) => (
-                <div key={i} style={{ background: '#FFFFFF', border: '1.5px solid #E2E8F0', borderRadius: '16px', padding: '20px 24px' }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: tip.text ? '10px' : 0 }}>
-                    <div>
-                      {tip.destination && (
-                        <span style={{ fontSize: '11px', fontWeight: 700, color: '#0EA5E9', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '4px' }}>
-                          {tip.destination}
-                        </span>
-                      )}
-                      <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '16px', fontWeight: 700, color: '#0F172A', margin: 0 }}>
-                        {tip.title}
-                      </h3>
-                    </div>
-                    {tip.url && (
-                      <a
-                        href={tip.url}
-                        target="_blank"
-                        rel="nofollow sponsored noopener noreferrer"
-                        style={{
-                          flexShrink: 0, padding: '6px 14px', borderRadius: '10px',
-                          background: '#EFF6FF', color: '#0EA5E9',
-                          fontSize: '12px', fontWeight: 700, textDecoration: 'none',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        Mehr →
-                      </a>
-                    )}
+        {/* ── Lieblingsziele ─────────────────────────────────────────── */}
+        {favourites.length > 0 && (
+          <section className="cp-wrap cp-section">
+            <div className="cp-sechead">
+              <div className="cp-stack"><span className="cp-eyebrow">LIEBLINGSZIELE</span><h2 className="cp-h2">Hier zieht es {first} immer wieder hin</h2></div>
+            </div>
+            <div className="cp-favs">
+              {favourites.map(f => (
+                <Link key={f.name} href={f.href} className="cp-fav">
+                  <div className="cp-fav-img">
+                    <img src={f.image} alt={f.name} loading="lazy" />
+                    <span className="cp-fav-badge"><Heart size={14} aria-hidden="true" />Favorit</span>
                   </div>
-                  {tip.text && (
-                    <p style={{ fontSize: '14px', color: '#374151', lineHeight: 1.65, margin: 0 }}>{tip.text}</p>
-                  )}
-                </div>
+                  <div className="cp-fav-body">
+                    {f.country && <span className="cp-small"><MapPin size={14} aria-hidden="true" />{f.country}</span>}
+                    <span className="cp-fav-name">{f.name}</span>
+                  </div>
+                </Link>
               ))}
             </div>
           </section>
         )}
 
-        {/* ── Social / Website ──────────────────────────────────────────── */}
-        {(socialEntries.length > 0 || profile.website_url) && (
-          <section style={{ background: '#F8FAFC', padding: 'clamp(32px, 5vw, 48px) 0' }}>
-            <div style={{ maxWidth: '780px', margin: '0 auto', padding: '0 clamp(20px, 5vw, 40px)', textAlign: 'center' }}>
-              <h2 style={{
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                fontSize: 'clamp(16px, 2vw, 20px)', fontWeight: 800, color: '#0F172A',
-                margin: '0 0 18px', letterSpacing: '-0.02em',
-              }}>
-                Online finden
-              </h2>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center' }}>
-                {profile.website_url && (
-                  <a
-                    href={profile.website_url}
-                    target="_blank"
-                    rel="nofollow sponsored noopener noreferrer"
-                    style={socialLinkStyle}
-                  >
-                    Website
-                  </a>
-                )}
-                {socialEntries.map(([platform, url]) => (
-                  <a
-                    key={platform}
-                    href={String(url)}
-                    target="_blank"
-                    rel="nofollow sponsored noopener noreferrer"
-                    style={socialLinkStyle}
-                  >
-                    {SOCIAL_LABELS[platform] ?? platform}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ── Veröffentlichte Inhalte ───────────────────────────────────── */}
+        {/* ── Inhalte ────────────────────────────────────────────────── */}
         {publishedContent.length > 0 && (
-          <section style={{ maxWidth: '900px', margin: '0 auto', padding: 'clamp(32px, 5vw, 52px) clamp(20px, 5vw, 40px)' }}>
-            <h2 style={{
-              fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              fontSize: 'clamp(18px, 2.5vw, 22px)', fontWeight: 800, color: '#0F172A',
-              margin: '0 0 20px', letterSpacing: '-0.02em',
-            }}>
-              Inhalte von {profile.display_name}
-            </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(clamp(220px, 30vw, 280px), 1fr))', gap: '14px' }}>
+          <section className="cp-wrap cp-section">
+            <div className="cp-sechead">
+              <div className="cp-stack"><span className="cp-eyebrow">GUIDES, ROUTEN &amp; TIPPS</span><h2 className="cp-h2">Von {first} geschrieben</h2></div>
+            </div>
+            <div className="cp-posts">
               {publishedContent.map(item => {
                 const m = CONTENT_TYPE_META[item.type] ?? CONTENT_TYPE_META.guide;
+                const Icon = m.icon;
                 const img = Array.isArray(item.images) ? item.images[0] : null;
+                const words = item.content ? String(item.content).split(/\s+/).length : 0;
                 return (
-                  <Link key={item.id} href={`/${m.href}/${item.slug}`} style={{ display: 'block', textDecoration: 'none', background: '#FFFFFF', border: '1.5px solid #E2E8F0', borderRadius: '16px', overflow: 'hidden', transition: 'box-shadow 0.15s' }}>
-                    {img && (
-                      <div style={{ aspectRatio: '16/9', overflow: 'hidden' }}>
-                        <img src={img} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
-                      </div>
-                    )}
-                    <div style={{ padding: '14px 16px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-                        <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '20px', background: m.bg, color: m.color }}>
-                          {m.emoji} {m.label}
-                        </span>
-                        {item.destination && <span style={{ fontSize: '11px', color: '#94A3B8' }}>📍 {item.destination}</span>}
-                      </div>
-                      <p style={{ margin: '0 0 6px', fontSize: '14px', fontWeight: 700, color: '#0F172A', lineHeight: 1.4 }}>{item.title}</p>
-                      {item.excerpt && <p style={{ margin: 0, fontSize: '12px', color: '#64748B', lineHeight: 1.55 }}>{item.excerpt.slice(0, 80)}{item.excerpt.length > 80 ? '…' : ''}</p>}
+                  <Link key={item.id} href={withRef(`/${m.href}/${item.slug}`)} className="cp-post">
+                    {img && <div className="cp-post-img"><img src={img} alt="" loading="lazy" /></div>}
+                    <div className="cp-post-body">
+                      <span className="cp-type" style={{ background: m.bg, color: m.fg }}><Icon size={15} aria-hidden="true" />{m.label}</span>
+                      <span className="cp-post-title">{item.title}</span>
+                      {item.excerpt && <span className="cp-post-ex">{item.excerpt.length > 120 ? `${item.excerpt.slice(0, 118)}…` : item.excerpt}</span>}
+                      <span className="cp-post-meta">
+                        <span>{item.destination ? item.destination : words > 150 ? `${Math.max(1, Math.round(words / 200))} Min. Lesezeit` : ''}</span>
+                        <span className="cp-more">Lesen<ArrowRight size={16} aria-hidden="true" /></span>
+                      </span>
                     </div>
                   </Link>
                 );
@@ -433,50 +283,168 @@ export default async function CreatorProfilePage({ params }) {
           </section>
         )}
 
-        {/* ── ApeAround CTA ─────────────────────────────────────────────── */}
-        <section style={{
-          background: 'linear-gradient(135deg, #0F172A 0%, #1E3A5F 100%)',
-          padding: 'clamp(48px, 7vw, 72px) clamp(20px, 5vw, 40px)',
-          textAlign: 'center',
-        }}>
-          <div style={{ maxWidth: '560px', margin: '0 auto' }}>
-            <h2 style={{
-              fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              fontSize: 'clamp(20px, 3.5vw, 28px)',
-              fontWeight: 800, color: '#FFFFFF',
-              margin: '0 0 12px', letterSpacing: '-0.02em',
-            }}>
-              Lass dir eine passende Reise vorschlagen
-            </h2>
-            <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.75)', lineHeight: 1.7, margin: '0 0 28px' }}>
-              {profile.display_name} teilt echte Reisetipps auf ApeAround. Finde jetzt deinen persönlichen Reisestil.
-            </p>
-            <Link
-              href={`/?creator=${slug}`}
-              style={{
-                display: 'inline-block', padding: '14px 32px', borderRadius: '14px',
-                background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%)',
-                color: '#FFFFFF', fontSize: '15px', fontWeight: 700,
-                textDecoration: 'none',
-                boxShadow: '0 4px 20px rgba(14,165,233,0.35)',
-              }}
-            >
-              Traumreise finden →
-            </Link>
-          </div>
-        </section>
+        {/* ── Empfehlung ─────────────────────────────────────────────── */}
+        {highlight && (
+          <section className="cp-wrap cp-section">
+            <div className="cp-quote">
+              <div className="cp-stack" style={{ gap: 14 }}>
+                <span className="cp-eyebrow" style={{ color: '#7DD3FC' }}>{highlight.destination ? `${first.toUpperCase()}S TIPP · ${String(highlight.destination).toUpperCase()}` : `${first.toUpperCase()}S EMPFEHLUNG`}</span>
+                {highlight.title && <p className="cp-quote-title">{highlight.title}</p>}
+                {highlight.text && <p className="cp-quote-text">{highlight.text}</p>}
+              </div>
+              {highlight.url && (
+                <a href={highlight.url} target="_blank" rel="nofollow sponsored noopener noreferrer" className="cp-quote-btn">Mehr erfahren<ArrowRight size={18} aria-hidden="true" /></a>
+              )}
+            </div>
+            {moreTips.length > 0 && (
+              <div className="cp-tips">
+                {moreTips.map((tip, i) => (
+                  <div key={i} className="cp-tip">
+                    {tip.destination && <span className="cp-eyebrow">{tip.destination}</span>}
+                    {tip.title && <h3 className="cp-tip-title">{tip.title}</h3>}
+                    {tip.text && <p className="cp-muted" style={{ fontSize: 15 }}>{tip.text}</p>}
+                    {tip.url && <a href={tip.url} target="_blank" rel="nofollow sponsored noopener noreferrer" className="cp-more" style={{ marginTop: 'auto' }}>Mehr erfahren<ArrowRight size={16} aria-hidden="true" /></a>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
+        {/* ── Eindrücke ──────────────────────────────────────────────── */}
+        {imgs.length > 0 && (
+          <section className="cp-wrap cp-section">
+            <div className="cp-sechead"><div className="cp-stack"><span className="cp-eyebrow">EINDRÜCKE</span><h2 className="cp-h2">Unterwegs mit {first}</h2></div></div>
+            <div className="cp-gallery">
+              {imgs.slice(0, 9).map((src, i) => <div key={i} className="cp-gal"><img src={src} alt="" loading="lazy" /></div>)}
+            </div>
+          </section>
+        )}
+
+        {/* ── Hinweis ────────────────────────────────────────────────── */}
+        <section className="cp-wrap cp-note">
+          <Info size={18} aria-hidden="true" />
+          <span>
+            {ref
+              ? `Transparenz: Einige Links auf dieser Seite führen zu Partnern. Buchst du darüber, erhalten ApeAround und ${first} eine Provision – für dich entstehen keine Mehrkosten.`
+              : 'Transparenz: Einige Links auf dieser Seite führen zu Partnern. Buchst du darüber, erhält ApeAround eine Provision – für dich entstehen keine Mehrkosten.'}
+          </span>
+        </section>
       </main>
       <Footer />
     </>
   );
 }
 
-const socialLinkStyle = {
-  display: 'inline-flex', alignItems: 'center',
-  padding: '9px 20px', borderRadius: '12px',
-  background: '#FFFFFF', color: '#0F172A',
-  fontSize: '14px', fontWeight: 600,
-  textDecoration: 'none',
-  border: '1.5px solid #E2E8F0',
-};
+const CSS = `
+.cp-main{background:#F8FAFF;color:#0F172A;padding-top:72px;font-family:var(--font-body,Inter),system-ui,sans-serif}
+.cp-main *{box-sizing:border-box}
+.cp-wrap{max-width:1200px;margin:0 auto;padding-left:32px;padding-right:32px}
+.cp-stack{display:flex;flex-direction:column;gap:6px}
+.cp-hero{position:relative;min-height:520px;display:flex;overflow:hidden;background:#0B1324}
+.cp-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cp-hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,19,36,.1) 0%,rgba(11,19,36,.35) 45%,rgba(11,19,36,.9) 100%)}
+.cp-hero-inner{position:relative;width:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-top:120px;padding-bottom:48px}
+.cp-id{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:end}
+.cp-avatar{width:152px;height:152px;border-radius:50%;border:5px solid #fff;object-fit:cover;background:#CBD5E1;flex-shrink:0}
+.cp-avatar-empty{display:grid;place-items:center;font-family:var(--font-heading,Poppins),sans-serif;font-size:56px;font-weight:700;color:#0369A1;background:#E0F2FE}
+.cp-id-text{display:flex;flex-direction:column;gap:10px;color:#fff;min-width:0}
+.cp-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#0369A1;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.cp-name{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(34px,5vw,54px);font-weight:700;letter-spacing:-1.2px;line-height:1.05;color:#fff;overflow-wrap:anywhere}
+.cp-short{margin:0;font-size:18px;color:#E2E8F0;max-width:600px;line-height:1.5}
+.cp-socials{display:flex;gap:8px;flex-wrap:wrap}
+.cp-social{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;transition:background .15s}
+.cp-social:hover{background:rgba(255,255,255,.26)}
+.cp-ctabar{background:#fff;border-bottom:1px solid #E2E8F0}
+.cp-ctabar-inner{padding-top:28px;padding-bottom:28px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.cp-ctabar-text{display:flex;flex-direction:column;gap:4px;max-width:640px}
+.cp-h3{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:22px;font-weight:600}
+.cp-muted{margin:0;color:#475569;font-size:15.5px;line-height:1.55}
+.cp-cta{min-height:56px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 28px;border-radius:14px;background:#C2410C;color:#fff;text-decoration:none;font-family:var(--font-heading,Poppins),sans-serif;font-weight:700;font-size:17px;text-align:center;transition:background .15s}
+.cp-cta:hover{background:#9A3412;color:#fff}
+.cp-section{padding-top:64px}
+.cp-about{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:start}
+.cp-bio{margin:8px 0 0;font-size:17px;line-height:1.75;color:#334155;white-space:pre-wrap}
+.cp-tags{display:flex;flex-wrap:wrap;gap:8px;padding-top:28px}
+.cp-tag{padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #E2E8F0;font-size:14px;font-weight:500;color:#334155}
+.cp-eyebrow{font-size:13px;font-weight:700;letter-spacing:1.2px;color:#0369A1}
+.cp-h2{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(26px,3.2vw,34px);font-weight:700;letter-spacing:-.6px;line-height:1.2}
+.cp-sechead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px}
+.cp-favs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.cp-fav{display:flex;flex-direction:column;background:#fff;border:1px solid #E2E8F0;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+.cp-fav:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,.08)}
+.cp-fav-img{position:relative;aspect-ratio:4/3;background:#E2E8F0}
+.cp-fav-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cp-fav-badge{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);color:#0F172A;border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:600}
+.cp-fav-badge svg{color:#C2410C}
+.cp-fav-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px}
+.cp-small{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#475569}
+.cp-fav-name{font-family:var(--font-heading,Poppins),sans-serif;font-size:19px;font-weight:600}
+.cp-posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.cp-post{display:flex;flex-direction:column;background:#fff;border:1px solid #E2E8F0;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+.cp-post:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,.08)}
+.cp-post-img{aspect-ratio:16/9;background:#E2E8F0}
+.cp-post-img img{width:100%;height:100%;object-fit:cover;display:block}
+.cp-post-body{padding:22px;display:flex;flex-direction:column;gap:12px;flex:1}
+.cp-type{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}
+.cp-post-title{font-family:var(--font-heading,Poppins),sans-serif;font-size:19px;font-weight:600;line-height:1.35}
+.cp-post-ex{font-size:14.5px;color:#475569;line-height:1.55}
+.cp-post-meta{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;color:#475569;padding-top:4px}
+.cp-more{display:inline-flex;align-items:center;gap:4px;color:#0369A1;font-weight:600;text-decoration:none;font-size:14px}
+.cp-quote{background:#0F172A;color:#fff;border-radius:24px;padding:48px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+.cp-quote-title{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:28px;font-weight:600;line-height:1.3}
+.cp-quote-text{margin:0;font-size:17px;line-height:1.65;color:#E2E8F0;max-width:760px}
+.cp-quote-btn{min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 24px;border-radius:12px;background:#fff;color:#0F172A;text-decoration:none;font-weight:700;font-size:15.5px;white-space:nowrap}
+.cp-tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:20px}
+.cp-tip{background:#fff;border:1px solid #E2E8F0;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:8px}
+.cp-tip-title{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:18px;font-weight:600}
+.cp-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cp-gal{border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:#E2E8F0}
+.cp-gal img{width:100%;height:100%;object-fit:cover;display:block}
+.cp-note{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:#475569;line-height:1.6;padding-top:56px;padding-bottom:64px}
+.cp-note svg{flex-shrink:0;margin-top:2px}
+@media (max-width:1000px){
+  .cp-favs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cp-posts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cp-about{grid-template-columns:1fr;gap:12px}
+  .cp-tags{padding-top:0}
+  .cp-id{grid-template-columns:auto minmax(0,1fr)}
+  .cp-socials{grid-column:1/-1}
+}
+@media (max-width:640px){
+  .cp-wrap{padding-left:20px;padding-right:20px}
+  .cp-main{padding-top:64px}
+  .cp-hero{min-height:0;flex-direction:column}
+  .cp-hero-img{position:relative;height:240px;flex-shrink:0}
+  .cp-hero-shade{display:none}
+  .cp-hero{background:#F8FAFF}
+  .cp-hero-inner{padding-top:0;padding-bottom:8px;margin-top:-64px}
+  .cp-id{grid-template-columns:1fr;justify-items:center;text-align:center;gap:14px}
+  .cp-avatar{width:124px;height:124px}
+  .cp-avatar-empty{font-size:44px}
+  .cp-id-text{color:#0F172A;align-items:center}
+  .cp-badge{align-self:center;background:#E0F2FE}
+  .cp-name{color:#0F172A;font-size:32px;letter-spacing:-.6px}
+  .cp-short{color:#475569;font-size:15.5px}
+  .cp-socials{justify-content:center}
+  .cp-social{background:#fff;border-color:#E2E8F0;color:#0F172A}
+  .cp-ctabar{background:transparent;border:0}
+  .cp-ctabar-inner{padding-top:12px;padding-bottom:0}
+  .cp-ctabar-text{display:none}
+  .cp-cta{width:100%;padding:0 18px;font-size:16px}
+  .cp-section{padding-top:44px}
+  .cp-sechead{margin-bottom:16px}
+  .cp-favs{display:flex;overflow-x:auto;gap:12px;margin:0 -20px;padding:0 20px 6px;scroll-padding-left:20px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .cp-favs::-webkit-scrollbar{display:none}
+  .cp-fav{flex:0 0 72%;scroll-snap-align:start}
+  .cp-posts{grid-template-columns:1fr;gap:12px}
+  .cp-post-body{padding:18px}
+  .cp-post-title{font-size:17px}
+  .cp-quote{grid-template-columns:1fr;padding:24px;border-radius:20px;gap:20px}
+  .cp-quote-title{font-size:20px}
+  .cp-quote-text{font-size:15.5px}
+  .cp-quote-btn{width:100%}
+  .cp-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .cp-note{padding-top:32px;padding-bottom:40px;font-size:12.5px}
+}
+`;

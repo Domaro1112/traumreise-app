@@ -41,7 +41,7 @@ const faqJsonLd = {
       name: 'Bekomme ich Geld für meine Inhalte?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Je nach Zusammenarbeit sind perspektivisch Affiliate-Beteiligungen, persönliche Empfehlungslinks oder bezahlte Content-Aufträge möglich. Am Anfang steht meistens die Sichtbarkeit und die Creator-Vorstellung auf ApeAround. Wir setzen auf langfristige Partnerschaften.',
+        text: 'Ja, über das Creator-Programm. Freigeschaltete Creator bekommen persönliche Empfehlungslinks. Buchen Besucher über diese Links bei unseren Partnern, wirst du an der Provision beteiligt, die ApeAround erhält. Die Höhe der Beteiligung legen wir mit dir fest. Zusätzlich sind bezahlte Content-Aufträge möglich.',
       },
     },
     {
@@ -65,7 +65,7 @@ const faqJsonLd = {
       name: 'Gibt es Affiliate-Links?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Ja, perspektivisch sind persönliche Empfehlungslinks und Affiliate-Beteiligungen möglich. Alle Affiliate-Links und Kooperationen werden entsprechend den gesetzlichen Vorgaben transparent gekennzeichnet. ApeAround setzt auf fairen und transparenten Umgang mit Werbung.',
+        text: 'Ja. Nach der Freischaltung erstellst du in deinem Creator-Bereich eigene Links und siehst dort Klicks, Buchungen und deine Provision. Alle Affiliate-Links und Kooperationen werden entsprechend den gesetzlichen Vorgaben transparent gekennzeichnet.',
       },
     },
   ],
@@ -189,7 +189,7 @@ const BENEFITS = [
   { icon: 'link',       label: 'Verlinkung zu deinem Kanal', desc: 'Direkte Links zu deinem Blog, Instagram, TikTok oder YouTube-Kanal.' },
   { icon: 'eye',        label: 'Sichtbarkeit im richtigen Kontext', desc: 'Deine Empfehlungen erscheinen bei passenden Reisezielen und Themen.' },
   { icon: 'globe',      label: 'Persönliche Empfehlungslinks', desc: 'Eigene Links, mit denen Nutzer deine Tipps direkt buchen können.' },
-  { icon: 'trending',   label: 'Perspektivische Affiliate-Beteiligung', desc: 'Beteiligung an Buchungen über deine Empfehlungslinks, sobald das Modell steht.' },
+  { icon: 'trending',   label: 'Beteiligung an Buchungen', desc: 'Nach der Freischaltung verdienst du an Buchungen mit, die über deine Empfehlungslinks entstehen.' },
   { icon: 'briefcase',  label: 'Mögliche bezahlte Content-Aufträge', desc: 'Bei passender Zusammenarbeit sind vergütete Inhalte und Kampagnen möglich.' },
   { icon: 'users',      label: 'Teil einer wachsenden Plattform', desc: 'Wachse gemeinsam mit ApeAround und profitiere von einer steigenden Nutzerbasis.' },
   { icon: 'handshake',  label: 'Langfristige Partnerschaften', desc: 'Kein Einmal-Deal. Wir suchen Creator, mit denen wir nachhaltig zusammenarbeiten.' },
@@ -235,10 +235,10 @@ const TRANSPARENCY = [
 const FAQ = [
   { q: 'Wer kann Creator werden?', a: 'Alle, die echte Reiseerfahrungen teilen möchten – unabhängig von der Followerzahl. Entscheidend sind Authentizität und Mehrwert.' },
   { q: 'Brauche ich viele Follower?', a: 'Nein. Micro-Creator mit engagierter Community sind genauso willkommen wie größere Accounts.' },
-  { q: 'Bekomme ich eine Vergütung?', a: 'Perspektivisch ja: Affiliate-Links, Empfehlungslinks und bezahlte Content-Aufträge sind möglich. Am Anfang steht die Sichtbarkeit.' },
+  { q: 'Bekomme ich eine Vergütung?', a: 'Ja. Freigeschaltete Creator werden an der Provision beteiligt, wenn über ihre Empfehlungslinks gebucht wird. Bezahlte Content-Aufträge sind zusätzlich möglich.' },
   { q: 'Welche Inhalte werden gesucht?', a: 'Echte Reisetipps, Fotos, Videos, Erfahrungsberichte. Besonders gefragt: Familien, Camper, Hundebesitzer, Alleinerziehende.' },
   { q: 'Wie lange dauert die Prüfung?', a: 'Wir melden uns, wenn dein Profil passt. Aufgrund der Bewerbungen kann es einige Tage dauern.' },
-  { q: 'Gibt es Affiliate-Links?', a: 'Ja, perspektivisch. Alle Links und Kooperationen werden nach den gesetzlichen Anforderungen transparent gekennzeichnet.' },
+  { q: 'Gibt es Affiliate-Links?', a: 'Ja. Im Creator-Bereich erstellst du deine persönlichen Links und siehst Klicks, Buchungen und deine Provision. Alle Links werden nach den gesetzlichen Anforderungen gekennzeichnet.' },
 ];
 
 // ── Main Page ─────────────────────────────────────────────────────────────────

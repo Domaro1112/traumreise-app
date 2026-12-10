@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import type { NextRequest, NextFetchEvent } from 'next/server';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Combined proxy:
@@ -42,7 +42,33 @@ async function isMaintenanceOn(): Promise<boolean> {
   return on;
 }
 
-export async function proxy(request: NextRequest) {
+// ── Creator-Programm: Besuche über ?ref=<code> zählen ───────────────────────
+// Es wird kein Cookie gesetzt. Gespeichert werden nur Creator, Seite und
+// Gerätetyp – keine IP-Adresse, keine Kennung des Besuchers.
+const REF_RE = /^[a-z0-9-]{2,30}$/;
+const REF_BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|slack|headless|lighthouse|curl|wget|python/i;
+
+async function recordCreatorVisit(code: string, path: string, ua: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key || !ua || REF_BOT_RE.test(ua)) return;
+  const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
+  try {
+    const res = await fetch(`${url}/rest/v1/creator_profiles?ref_code=ilike.${encodeURIComponent(code)}&partner_enabled=eq.true&terms_accepted_at=not.is.null&select=id`, {
+      headers, cache: 'no-store', signal: AbortSignal.timeout(2000),
+    });
+    const rows = res.ok ? await res.json() : [];
+    if (!rows?.[0]?.id) return;
+    const device = /ipad|tablet/i.test(ua) ? 'tablet' : /mobi|iphone|android/i.test(ua) ? 'mobil' : 'computer';
+    await fetch(`${url}/rest/v1/creator_visits`, {
+      method: 'POST', headers: { ...headers, Prefer: 'return=minimal' },
+      body: JSON.stringify({ creator_id: rows[0].id, path: path.slice(0, 200), device }),
+      signal: AbortSignal.timeout(2000),
+    });
+  } catch { /* Zählung ist optional */ }
+}
+
+export async function proxy(request: NextRequest, event?: NextFetchEvent) {
   // ── 0. Wartungsmodus ──────────────────────────────────────────────────────
   // Admin, Login, Impressum, Datenschutz und die Wartungsseite bleiben erreichbar.
   // Angemeldete Admins/Creator (Supabase-Cookie) sehen die Website normal.
@@ -98,6 +124,19 @@ export async function proxy(request: NextRequest) {
     supabaseResponse.cookies.set('ape_maint', '1', { path: '/', sameSite: 'lax', maxAge: 120 });
   } else if (request.cookies.get('ape_maint')) {
     supabaseResponse.cookies.delete('ape_maint');
+  }
+
+  // ── 1c. Creator-Link (?ref=…) – nur zählen, kein Cookie ───────────────
+  // Der Code bleibt in der Adresse (components/creator/RefCarry.jsx).
+  // Gezählt wird nur der Einstieg von außen, nicht jeder Seitenwechsel.
+  const ref = request.nextUrl.searchParams.get('ref')?.trim().toLowerCase();
+  if (ref && REF_RE.test(ref)) {
+    let internal = false;
+    try { internal = new URL(request.headers.get('referer') ?? '').host === request.nextUrl.host; } catch {}
+    if (!internal && request.headers.get('next-router-prefetch') !== '1' && request.headers.get('purpose') !== 'prefetch') {
+      const visit = recordCreatorVisit(ref, path, request.headers.get('user-agent') ?? '');
+      if (event?.waitUntil) event.waitUntil(visit); else await visit;
+    }
   }
 
   // ── 2. Site-access guard (beta / invite-only protection) ─────────────────

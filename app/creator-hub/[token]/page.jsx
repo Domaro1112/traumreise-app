@@ -2,11 +2,14 @@ import { notFound } from 'next/navigation';
 import { createServerClient } from '@/lib/supabase/server';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
-import CreatorHub from '@/components/creator/CreatorHub';
+import CreatorHubShell from '@/components/creator/hub/CreatorHubShell';
+import { loadPrograms, shareFor } from '@/lib/creator-program';
+import { SITE_URL } from '@/lib/site-config';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
+  title: 'Creator-Bereich | ApeAround',
   robots: { index: false, follow: false },
 };
 
@@ -17,13 +20,14 @@ export default async function CreatorHubPage({ params }) {
 
   let profile = null;
   let submissions = [];
+  let programs = [];
 
   try {
     const supabase = createServerClient();
 
     const { data: profileData } = await supabase
       .from('creator_profiles')
-      .select('id, display_name, slug, creator_type, profile_image_url, status, onboarding_token_expires_at')
+      .select('id, display_name, slug, creator_type, profile_image_url, status, onboarding_token_expires_at, ref_code, partner_enabled, commission_share, program_shares, terms_accepted_at')
       .eq('onboarding_token', token)
       .single();
 
@@ -61,21 +65,33 @@ export default async function CreatorHubPage({ params }) {
       .order('created_at', { ascending: false });
 
     submissions = subData ?? [];
+
+    // Programme, an denen der Creator beteiligt ist
+    if (profile.partner_enabled) {
+      const all = await loadPrograms();
+      programs = all
+        .filter(p => p.active && shareFor(profile, p.key) !== null)
+        .map(p => ({ key: p.key, label: p.label, share: shareFor(profile, p.key) }));
+    }
   } catch {
     notFound();
   }
 
+  // Öffentliche Daten für den Browser – Token-Ablauf und Programm-Details bleiben auf dem Server
+  const clientProfile = {
+    id: profile.id, display_name: profile.display_name, slug: profile.slug, creator_type: profile.creator_type,
+    profile_image_url: profile.profile_image_url, status: profile.status,
+    ref_code: profile.ref_code, partner_enabled: !!profile.partner_enabled, commission_share: Number(profile.commission_share ?? 0),
+    terms_accepted_at: profile.terms_accepted_at ?? null,
+  };
+
   return (
-    <>
-      <Header />
-      <main style={{ minHeight: '100vh', background: '#F8FAFC' }}>
-        <CreatorHub
-          profile={profile}
-          initialSubmissions={submissions}
-          token={token}
-        />
-      </main>
-      <Footer />
-    </>
+    <CreatorHubShell
+      profile={clientProfile}
+      initialSubmissions={submissions}
+      token={token}
+      programs={programs}
+      siteUrl={SITE_URL}
+    />
   );
 }

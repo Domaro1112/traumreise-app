@@ -5,6 +5,7 @@ import { SITE_URL } from "@/lib/site-config";
 import { ogImages } from "@/lib/seo/og";
 import JsonLd from "@/components/seo/JsonLd";
 import MaintenanceBanner from "@/components/layout/MaintenanceBanner";
+import RefCarry from "@/components/creator/RefCarry";
 import { buildOrganizationJsonLd, buildWebsiteJsonLd } from "@/lib/seo/jsonLd";
 
 const poppins = Poppins({
@@ -65,6 +66,7 @@ export default function RootLayout({
       <body>
         <JsonLd data={[buildOrganizationJsonLd(), buildWebsiteJsonLd()]} />
         <MaintenanceBanner />
+        <RefCarry />
         {children}
       </body>
     </html>

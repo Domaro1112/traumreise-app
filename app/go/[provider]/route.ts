@@ -7,6 +7,7 @@ import {
   classifyUserAgent, visitorHash, clientIp,
   DUPLICATE_WINDOW_MS, BURST_WINDOW_MS, BURST_MIN_CLICKS,
 } from '@/lib/click-filter';
+import { creatorForClick, pathFromReferrer, refFromRequest } from '@/lib/creator-program';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,11 +54,29 @@ export async function GET(
     // Weiterleitung ohne Tracking im Fehlerfall — kein Abbruch
   }
 
+  // Creator-Programm: Klick dem Creator zuordnen (?ref= am Link oder in der Herkunftsseite)
+  const clickId = crypto.randomUUID();
+  let creatorId: string | null = null;
+  try {
+    const match = await creatorForClick(refFromRequest(request.nextUrl.searchParams.get('ref'), request.headers.get('referer')), provider);
+    if (match) {
+      creatorId = match.creator.id;
+      const u = new URL(finalUrl);
+      // Nur Awin gibt clickref an uns zurück – damit kommt die Buchung beim richtigen Creator an
+      if (/(^|\.)awin1\.com$/.test(u.hostname)) {
+        u.searchParams.set('clickref', match.creator.ref_code);
+        u.searchParams.set('clickref2', clickId.replace(/-/g, ''));
+        finalUrl = u.toString();
+      }
+    }
+  } catch { /* Zuordnung ist optional */ }
+
   console.log('[GO_REDIRECT_HIT]', { provider, targetUrl, finalUrl, changed: finalUrl !== targetUrl });
 
   // Klick-Tracking nach der Weiterleitung (blockiert den Nutzer nicht)
   const ua       = request.headers.get('user-agent') ?? '';
   const referrer = request.headers.get('referer') ?? null;
+  const sourcePath = pathFromReferrer(referrer);
   const isAdmin  = request.cookies.getAll().some(c => c.name.startsWith('sb-'));
   const hash     = visitorHash(clientIp(request.headers), ua);
 
@@ -89,10 +108,12 @@ export async function GET(
       }
 
       const base = { provider, affiliate_url: finalUrl, user_agent: ua || null, referrer };
-      const { error } = await supabase.from('affiliate_clicks').insert({
-        ...base, device, visitor_hash: hash, is_bot: Boolean(reason), bot_reason: reason,
+      const full = { ...base, device, visitor_hash: hash, is_bot: Boolean(reason), bot_reason: reason };
+      let { error } = await supabase.from('affiliate_clicks').insert({
+        ...full, id: clickId, creator_id: creatorId, source_path: sourcePath,
       });
       // Falls die neuen Spalten noch nicht angelegt sind: wie bisher speichern
+      if (error) ({ error } = await supabase.from('affiliate_clicks').insert(full));
       if (error) await supabase.from('affiliate_clicks').insert(base);
     } catch { /* non-blocking */ }
   });

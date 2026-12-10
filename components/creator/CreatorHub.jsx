@@ -128,7 +128,7 @@ function buildPayload(form, type) {
   return base;
 }
 
-export default function CreatorHub({ profile, initialSubmissions, token }) {
+export default function CreatorHub({ profile, initialSubmissions, token, embedded = false }) {
   const [submissions, setSubmissions] = useState(initialSubmissions);
   const [activeTab, setActiveTab]     = useState('content');
   const [editingId, setEditingId]     = useState(null);
@@ -236,6 +236,7 @@ export default function CreatorHub({ profile, initialSubmissions, token }) {
     <div style={{ maxWidth: '820px', margin: '0 auto', padding: 'clamp(24px, 5vw, 48px) clamp(16px, 4vw, 32px)' }}>
 
       {/* Header */}
+      {!embedded && (
       <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '28px', flexWrap: 'wrap' }}>
         {profile.profile_image_url && (
           <img
@@ -257,6 +258,7 @@ export default function CreatorHub({ profile, initialSubmissions, token }) {
           Mein Profil bearbeiten
         </Link>
       </div>
+      )}
 
       {/* Stats row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '10px', marginBottom: '24px' }}>
