@@ -4,7 +4,7 @@ import LandingPageHero from '@/components/layout/LandingPageHero';
 import SectionTitle from '@/components/ui/SectionTitle';
 import {
   CAMPING_HERO, CAMPING_TYPES, CAMPING_REGIONS, CAMPING_PROS, CAMPING_CONS,
-  CAMPING_HINTS, bg, goLink,
+  CAMPING_HINTS, CAMPINGINFO_HOME, bg, goLink,
 } from '@/lib/camping-config';
 import { focusVars } from '@/lib/image-focus';
 
@@ -115,12 +115,12 @@ export function CampingRegions({ media = {} }) {
                 <div className="camp-region-body">
                   <p className="camp-text">{r.text}</p>
                   <div className="camp-region-actions">
-                    <a href={goLink('pincamp', r.url)} target="_blank" rel="sponsored noopener noreferrer" className="camp-region-btn">
+                    <a href={goLink('campinginfo', r.campinginfoUrl || CAMPINGINFO_HOME)} target="_blank" rel="sponsored noopener noreferrer" className="camp-region-btn">
                       Campingplätze ansehen <ArrowRight size={14} strokeWidth={2.5} />
                     </a>
-                    {r.campinginfoUrl && (
-                      <a href={goLink('campinginfo', r.campinginfoUrl)} target="_blank" rel="sponsored noopener noreferrer" className="camp-region-link">
-                        Bewertungen bei camping.info
+                    {r.url && (
+                      <a href={goLink('pincamp', r.url)} target="_blank" rel="sponsored noopener noreferrer" className="camp-region-link camp-region-link-muted">
+                        Weitere Plätze bei PiNCAMP
                       </a>
                     )}
                     {m.slug && (
@@ -134,11 +134,11 @@ export function CampingRegions({ media = {} }) {
         </div>
         <div className="camp-more">
           <div>
-            <p className="camp-more-title">Noch mehr Auswahl mit echten Bewertungen</p>
-            <p className="camp-more-text">Über 23.000 Campingplätze in Europa – mit Bewertungen anderer Camper und Auszeichnungen für die beliebtesten Plätze.</p>
+            <p className="camp-more-title">Deine Region ist nicht dabei?</p>
+            <p className="camp-more-text">Durchsuche über 23.000 Campingplätze in ganz Europa – mit Bewertungen anderer Camper, Fotos und Preisen.</p>
           </div>
           <a href={CAMPING_HERO.reviewsUrl} target="_blank" rel="sponsored noopener noreferrer" className="camp-more-btn">
-            Zu camping.info <ArrowRight size={14} strokeWidth={2.5} />
+            Alle Campingplätze durchsuchen <ArrowRight size={14} strokeWidth={2.5} />
           </a>
         </div>
         <p style={{ textAlign: 'center', fontSize: '12px', color: '#94A3B8', margin: '22px 0 0' }}>
@@ -162,6 +162,7 @@ export function CampingRegions({ media = {} }) {
         .camp-region-btn:hover { background: #0284C7; }
         .camp-region-link { font-size: 13px; font-weight: 700; color: #0284C7; text-decoration: none; }
         .camp-region-link:hover { text-decoration: underline; }
+        .camp-region-link-muted { color: #64748B; font-weight: 600; }
         @media (max-width: 560px) { .camp-region-img { aspect-ratio: 16 / 9; } }
         .camp-more { margin-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 20px 24px; border-radius: 18px; background: #F0FDF4; border: 1.5px solid #BBF7D0; }
         .camp-more-title { margin: 0 0 4px; font-family: var(--font-heading); font-size: 17px; font-weight: 800; color: #0F172A; }
