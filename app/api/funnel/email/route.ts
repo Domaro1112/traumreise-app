@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
-import { saveEmail } from '@/repositories/travel-funnel';
+import { saveEmail, getSession } from '@/repositories/travel-funnel';
 import { generateToken, hashToken } from '@/lib/tokens';
-import { sendNewsletterConfirmation } from '@/lib/email';
+import { sendNewsletterConfirmation, sendTravelResult } from '@/lib/email';
+import { getResultImages } from '@/lib/traumreise/result-image';
+import { SITE_URL } from '@/lib/site-config';
 
 // Einwilligungstext je Funnel – gespeichert wird genau der Text, dem zugestimmt wurde.
 const CONSENT_TEXTS: Record<string, string> = {
@@ -38,6 +40,12 @@ export async function POST(request: NextRequest) {
 
   const normalizedEmail = email.trim().toLowerCase().slice(0, 200);
 
+  // Wurde für diese Auswertung schon eine Adresse eingetragen? (dann keine zweite Ergebnis-Mail an dieselbe Adresse)
+  let sessionBefore: Record<string, unknown> | null = null;
+  try { sessionBefore = await getSession(sessionId); } catch { sessionBefore = null; }
+  const alreadySentTo = Boolean(sessionBefore?.email_submitted_at)
+    && String(sessionBefore?.email ?? '').toLowerCase() === normalizedEmail;
+
   // ── 1. E-Mail in Funnel-Session speichern ─────────────────────────────────
   let subscriberSaved = false;
   try {
@@ -51,6 +59,34 @@ export async function POST(request: NextRequest) {
       { error: 'E-Mail konnte nicht gespeichert werden. Bitte erneut versuchen.' },
       { status: 500 },
     );
+  }
+
+  // ── 1b. Auswertung per Mail (angefordert, rein transaktional) ─────────────
+  let resultMailSent = false;
+  if (sessionBefore && !alreadySentTo) {
+    try {
+      const analysis = (sessionBefore.generated_destinations ?? null) as {
+        destinations?: { destination: string; country?: string; catalogId?: string; matchScore?: number; tagline?: string; weather?: string; budgetPerDay?: string }[];
+        surprise?: { destination: string; tagline?: string } | null;
+      } | null;
+      const dests = (analysis?.destinations ?? []).slice(0, 3);
+      if (dests.length) {
+        const images = await getResultImages(dests, (sessionBefore.mood_selection as string[]) ?? [], (sessionBefore.season as string) ?? null);
+        const base = SITE_URL.replace(/\/$/, '');
+        const result = await sendTravelResult(normalizedEmail, {
+          resultUrl:  `${base}/traumreise/${sessionId}`,
+          packingUrl: `${base}/traumreise/${sessionId}/packliste`,
+          destinations: dests.map((d, i) => ({ ...d, image: images[i] ?? null })),
+          surprise: analysis?.surprise ?? null,
+        });
+        resultMailSent = result.sent;
+        if (result.sent) console.log(`[RESULT_MAIL] ✅ Auswertung per Mail gesendet. ID: ${result.id}`);
+        else console.error('[RESULT_MAIL] ❌ Versand fehlgeschlagen:', result.error);
+      }
+    } catch (err) {
+      // Mail-Fehler blockiert NICHT die Ergebnisseite
+      console.error('[RESULT_MAIL] ❌ Unerwarteter Fehler:', err instanceof Error ? err.message : String(err));
+    }
   }
 
   // ── 2. Newsletter-DOI (nur bei explizitem Opt-in) ─────────────────────────
@@ -161,6 +197,7 @@ export async function POST(request: NextRequest) {
     {
       success:         true,
       subscriberSaved,
+      resultMailSent,
       tokenCreated,
       mailSent,
       newsletterQueued,

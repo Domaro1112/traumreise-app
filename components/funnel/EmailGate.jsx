@@ -67,8 +67,8 @@ export default function EmailGate({ sessionId, onComplete, funnelType = null }) 
 
         <p style={{ fontSize: '15px', color: '#475569', lineHeight: 1.7, margin: '0 0 10px' }}>
           Wir haben deine Angaben analysiert und passende Reiseziele, Empfehlungen, Budget-Hinweise
-          und erste Ideen für deine Traumreise vorbereitet. Gib deine E-Mail-Adresse ein, damit wir
-          dir deinen persönlichen Ergebnis-Link zuordnen und du deine Auswertung später wieder öffnen kannst.
+          und erste Ideen für deine Traumreise vorbereitet. Gib deine E-Mail-Adresse ein – wir schicken dir
+          den Link zu deiner Auswertung per Mail, damit du sie jederzeit wieder öffnen kannst.
         </p>
 
         <div style={{
@@ -77,7 +77,7 @@ export default function EmailGate({ sessionId, onComplete, funnelType = null }) 
           fontSize: '13px', color: '#475569', lineHeight: 1.6,
         }}>
           <strong style={{ color: '#0F172A' }}>Hinweis:</strong>{' '}
-          Deine E-Mail-Adresse verwenden wir zunächst nur für deine Reiseauswertung.
+          Deine E-Mail-Adresse verwenden wir nur, um dir deine Reiseauswertung zu schicken.
           Den ApeAround-Newsletter erhältst du nur, wenn du unten freiwillig zustimmst und
           deine Anmeldung anschließend per E-Mail bestätigst.
         </div>

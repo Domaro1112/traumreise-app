@@ -3,6 +3,8 @@ import { SITE_URL } from '@/lib/site-config';
 import { LEGAL } from '@/lib/legal-config';
 
 const FROM_ADDRESS = process.env.EMAIL_FROM ?? 'ApeAround <newsletter@apearound.de>';
+// Absender für Mails zur Reiseauswertung (keine Newsletter-Adresse, damit es nicht nach Werbung aussieht)
+const TRAVEL_FROM_ADDRESS = process.env.EMAIL_FROM_TRAVEL ?? 'ApeAround <reise@apearound.de>';
 
 export type MailResult =
   | { sent: true;  id: string }
@@ -478,13 +480,13 @@ const H1 = (t: string) => `<h1 style="margin:0 0 14px;font-size:24px;font-weight
 const firstName = (name: string) => String(name ?? '').trim().split(/\s+/)[0] || '';
 const legalText = () => [`${LEGAL.brand} · ${LEGAL.ownerName} · ${LEGAL.street}, ${LEGAL.zip} ${LEGAL.city}`, `Impressum: ${SITE_URL}/impressum`].join('\n');
 
-async function sendBranded(to: string, subject: string, opts: { title: string; preheader: string; bodyHtml: string; text: string; footerNote: string }): Promise<MailResult> {
+async function sendBranded(to: string, subject: string, opts: { title: string; preheader: string; bodyHtml: string; text: string; footerNote: string; from?: string }): Promise<MailResult> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return { sent: false, error: 'RESEND_API_KEY fehlt.' };
   try {
     const resend = new Resend(key);
     const { data, error } = await resend.emails.send({
-      from: FROM_ADDRESS, to, replyTo: LEGAL.email, subject,
+      from: opts.from ?? FROM_ADDRESS, to, replyTo: LEGAL.email, subject,
       html: brandedMail({ title: opts.title, preheader: opts.preheader, bodyHtml: opts.bodyHtml, footerNote: opts.footerNote }),
       text: `${opts.text}\n\n---\n\n${legalText()}`,
     });
@@ -631,4 +633,88 @@ export async function sendInquiryAdminNotice(kind: InquiryKind, replyTo: string,
   } catch (err) {
     return { sent: false, error: err instanceof Error ? err.message : String(err) };
   }
+}
+
+
+// ── Reiseauswertung: Ergebnis-Link per Mail ──────────────────────────────────
+// Rein transaktional: nur die angeforderte Auswertung, keine Werbung, keine Partnerlinks.
+
+export interface TravelResultMailDestination {
+  destination: string;
+  country?:    string | null;
+  image?:      string | null;
+  matchScore?: number | null;
+  tagline?:    string | null;
+  weather?:    string | null;
+  budgetPerDay?: string | null;
+}
+
+export async function sendTravelResult(email: string, r: {
+  resultUrl:    string;
+  packingUrl:   string;
+  destinations: TravelResultMailDestination[];
+  surprise?:    { destination: string; tagline?: string | null } | null;
+}): Promise<MailResult> {
+  const abs = (src?: string | null) => !src ? null : /^https?:\/\//.test(src) ? src : `${SITE_URL}${src.startsWith('/') ? '' : '/'}${src}`;
+  const top = r.destinations.slice(0, 3);
+  const first = top[0];
+  const RANK = ['#10B981', '#0EA5E9', '#8B5CF6'];
+
+  const card = (d: TravelResultMailDestination, i: number) => {
+    const img = abs(d.image);
+    const meta = [d.country, d.weather].filter(Boolean).map(v => esc(v)).join(' &nbsp;·&nbsp; ');
+    return `
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px;border:1px solid #E2E8F0;border-radius:14px;overflow:hidden;">
+          ${img ? `<tr><td style="padding:0;line-height:0;font-size:0;"><a href="${r.resultUrl}"><img src="${img}" width="536" alt="${esc(d.destination)}" style="display:block;width:100%;max-width:536px;height:auto;border:0;"></a></td></tr>` : ''}
+          <tr><td style="padding:16px 18px 18px;font-family:${MAIL_FONT};">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px;"><tr>
+              <td style="background:${RANK[i] ?? '#0EA5E9'};border-radius:20px;padding:4px 11px;font-family:${MAIL_FONT};font-size:12px;font-weight:700;color:#FFFFFF;">Platz ${i + 1}${d.matchScore ? ` &nbsp;·&nbsp; ${Math.round(d.matchScore)} % passend` : ''}</td>
+            </tr></table>
+            <p style="margin:0 0 4px;font-size:20px;font-weight:800;color:#0F172A;line-height:1.3;">${esc(d.destination)}</p>
+            ${meta ? `<p style="margin:0 0 8px;font-size:13px;color:#64748B;line-height:1.5;">${meta}</p>` : ''}
+            ${d.tagline ? `<p style="margin:0;font-size:14.5px;color:#334155;line-height:1.6;font-style:italic;">„${esc(d.tagline)}“</p>` : ''}
+            ${d.budgetPerDay ? `<p style="margin:8px 0 0;font-size:13px;color:#64748B;">Richtwert vor Ort: ${esc(d.budgetPerDay)} pro Tag</p>` : ''}
+          </td></tr>
+        </table>`;
+  };
+
+  const bodyHtml = `
+        ${H1('Deine Reiseauswertung ist da')}
+        ${P(`Danke, dass du den ApeAround-Reisefinder genutzt hast! Hier sind deine drei Traumziele${first ? ` – ganz vorne: <strong>${esc(first.destination)}</strong>` : ''}. Über den Button kannst du deine komplette Auswertung jederzeit wieder öffnen.`)}
+        ${BTN(r.resultUrl, 'Meine Reiseauswertung öffnen')}
+        <p style="margin:22px 0 12px;font-size:13px;font-weight:700;color:#0369A1;text-transform:uppercase;letter-spacing:0.06em;font-family:${MAIL_FONT};">Deine Top 3</p>
+        ${top.map(card).join('')}
+        ${r.surprise?.destination ? `
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 18px;background:#FFF7ED;border-radius:12px;">
+          <tr><td style="padding:16px 18px;font-family:${MAIL_FONT};">
+            <p style="margin:0 0 4px;font-size:12px;font-weight:700;color:#C2410C;text-transform:uppercase;letter-spacing:0.06em;">Überraschungsziel</p>
+            <p style="margin:0;font-size:15px;color:#0F172A;line-height:1.6;"><strong>${esc(r.surprise.destination)}</strong>${r.surprise.tagline ? ` – ${esc(r.surprise.tagline)}` : ''}</p>
+          </td></tr>
+        </table>` : ''}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 8px;background:#F0F9FF;border-radius:12px;">
+          <tr><td style="padding:16px 18px;font-family:${MAIL_FONT};">
+            <p style="margin:0 0 4px;font-size:15px;font-weight:700;color:#0F172A;">Deine Packliste zum Ausdrucken</p>
+            <p style="margin:0;font-size:14px;color:#334155;line-height:1.6;">Passend zu deinem Reiseziel und zur Jahreszeit: <a href="${r.packingUrl}" style="color:#0284C7;font-weight:700;">Packliste öffnen</a></p>
+          </td></tr>
+        </table>
+        <p style="margin:18px 0 0;color:#94A3B8;font-size:12px;line-height:1.6;font-family:${MAIL_FONT};">
+          Preise und Angaben sind grobe Richtwerte. Den Link zu deiner Auswertung kannst du auch weitergeben – wer ihn hat, kann die Auswertung sehen.
+        </p>`;
+
+  const text = [
+    'Deine Reiseauswertung ist da',
+    'Danke, dass du den ApeAround-Reisefinder genutzt hast! Deine komplette Auswertung kannst du jederzeit hier öffnen:',
+    r.resultUrl,
+    'Deine Top 3:\n' + top.map((d, i) => `${i + 1}. ${d.destination}${d.country ? ` (${d.country})` : ''}${d.matchScore ? ` – ${Math.round(d.matchScore)} % passend` : ''}${d.tagline ? `\n   ${d.tagline}` : ''}`).join('\n'),
+    r.surprise?.destination ? `Überraschungsziel: ${r.surprise.destination}` : '',
+    `Packliste: ${r.packingUrl}`,
+  ].filter(Boolean).join('\n\n');
+
+  return sendBranded(email, first ? `Deine Reiseauswertung: ${first.destination} & mehr` : 'Deine ApeAround-Reiseauswertung', {
+    title: 'Deine Reiseauswertung',
+    preheader: first ? `Platz 1: ${first.destination} – öffne deine komplette Auswertung mit einem Klick.` : 'Öffne deine komplette Auswertung mit einem Klick.',
+    bodyHtml, text,
+    footerNote: 'Du bekommst diese E-Mail, weil du auf apearound.de deine Reiseauswertung angefordert hast. Diese Mail ist keine Newsletter-Anmeldung.',
+    from: TRAVEL_FROM_ADDRESS,
+  });
 }

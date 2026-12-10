@@ -40,7 +40,7 @@ const EMPTY_FORM = {
   llmo_quick_answer: '', llmo_answer_block: '', llmo_entities: [],
   internal_links: [],       // [{text, url}]
   similar_destinations: [], // string[] of slugs
-  car_rental_recommended: false, car_rental_reason: '', affiliate_search_intent: '',
+  car_rental_recommended: false, car_rental_reason: '', affiliate_search_intent: '', check24_url: '',
 };
 
 function dbToForm(row) {
@@ -775,6 +775,15 @@ export default function DestinationEditorClient({ initialData, isNew }) {
       <div>
         <Field label="Affiliate Search Intent" hint="Suchbegriff für Affiliate-Links, z.B. Mallorca Spanien.">
           <TextInput value={form.affiliate_search_intent} onChange={v => set('affiliate_search_intent', v)} placeholder="Mallorca Spanien" />
+        </Field>
+        <Field
+          label="CHECK24-Link (vorausgefüllte Suche)"
+          hint="So geht's: Auf hotel.check24.de (Hotels) oder urlaub.check24.de (Pauschalreisen) nach diesem Reiseziel suchen und die Adresse der Ergebnisseite hier einfügen. Der Button „Angebote bei CHECK24“ führt dann direkt zu dieser Suche – deine Partner-ID wird automatisch ergänzt. Leer lassen = CHECK24-Startseite."
+        >
+          <TextInput value={form.check24_url ?? ''} onChange={v => set('check24_url', v)} placeholder="https://hotel.check24.de/search/Fehmarn-12345/…" />
+          {form.check24_url && !/^https:\/\/([a-z0-9-]+\.)*check24\.de\//i.test(form.check24_url.trim()) && (
+            <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#DC2626' }}>Bitte einen Link von check24.de einfügen (beginnt mit https://…check24.de/).</p>
+          )}
         </Field>
         <div style={{ ...field }}>
           <label style={{ ...label, display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>

@@ -9,21 +9,58 @@
 // All keys are compact-lowercase (normalizeDestinationKey output with spaces/hyphens removed).
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Nur eigene Bilder (public/images/) – keine Bilder mehr von fremden Servern.
-const REGION_IMAGES = {
-  alps:         '/images/reisearten/natur.jpg',
-  mediterranean:'/images/jahreszeiten/sommer.jpg',
-  atlantic:     '/images/reisearten/staedte.jpg',
-  nordics:      '/images/jahreszeiten/winter.jpg',
-  tropical:     '/images/reisearten/luxus.jpg',
-  beach:        '/images/reisearten/strand.jpg',
-  cityeurope:   '/images/reisearten/staedte.jpg',
-  cityusa:      '/images/reisearten/staedte.jpg',
-  cityasia:     '/images/reisearten/staedte.jpg',
-  island:       '/images/reisearten/luxus.jpg',
-  desert:       '/images/reisearten/abenteuer.jpg',
-  nature:       '/images/reisearten/natur.jpg',
-  mountains:    '/images/jahreszeiten/herbst.jpg',
+// Eigene Regionsbilder (public/images/regionen/) – mehrere Varianten je Region,
+// damit sich bei mehreren Vorschlägen aus derselben Region nichts doppelt.
+const R = (name, n) => Array.from({ length: n }, (_, i) => `/images/regionen/${name}-${i + 1}.jpg`);
+
+const REGION_SETS = {
+  alps:          R('alpen', 5),
+  mediterranean: R('mittelmeer', 6),
+  atlantic:      R('atlantik', 4),
+  nordics:       R('skandinavien', 3),
+  tropical:      R('tropen', 2),
+  beach:         R('strand', 2),
+  cityeurope:    R('stadt-europa', 2),
+  cityusa:       R('stadt-usa', 2),
+  cityasia:      R('stadt-asien', 2),
+  island:        R('inseln', 2),
+  desert:        R('wueste', 2),
+  nature:        R('natur', 6),
+  mountains:     R('berge', 3),
+};
+
+// Jahreszeit-Varianten: Winter (Dez–März) und Herbst (Sep–Nov) für Bergregionen
+const SEASON_SETS = {
+  winter: {
+    alps:      R('alpen-winter', 2),
+    nordics:   R('skandinavien-winter', 2),
+    mountains: R('berge-winter', 2),
+  },
+  autumn: {
+    alps:      R('berge-herbst', 3),
+    mountains: R('berge-herbst', 3),
+  },
+};
+
+// Feste Zuordnung der Reiseziele aus dem Reisefinder-Katalog (lib/traumreise/catalog.js).
+// Genauer als die Länderzuordnung (z. B. Nordsee = Strand, nicht Stadt).
+const CATALOG_REGION = {
+  nordsee: 'beach', ostsee: 'beach', allgaeu: 'alps', schwarzwald: 'nature',
+  berlin: 'cityeurope', hamburg: 'cityeurope', suedtirol: 'alps', tirol: 'alps',
+  gardasee: 'alps', zeeland: 'beach', daenemark: 'beach', amsterdam: 'cityeurope',
+  paris: 'cityeurope', prag: 'cityeurope', wien: 'cityeurope', kopenhagen: 'cityeurope',
+  slowenien: 'alps', mallorca: 'mediterranean', teneriffa: 'island', fuerteventura: 'beach',
+  'gran-canaria': 'beach', algarve: 'atlantic', lissabon: 'cityeurope', madeira: 'island',
+  azoren: 'island', barcelona: 'cityeurope', andalusien: 'cityeurope', kreta: 'mediterranean',
+  rhodos: 'mediterranean', santorini: 'island', zypern: 'mediterranean', malta: 'mediterranean',
+  kroatien: 'mediterranean', albanien: 'mediterranean', montenegro: 'mediterranean',
+  sizilien: 'mediterranean', sardinien: 'mediterranean', rom: 'cityeurope', toskana: 'nature',
+  antalya: 'beach', island: 'nordics', norwegen: 'nordics', lappland: 'nordics',
+  schottland: 'nature', budapest: 'cityeurope', hurghada: 'beach', marrakesch: 'desert',
+  dubai: 'desert', kapverden: 'beach', thailand: 'tropical', bali: 'tropical',
+  malediven: 'tropical', mauritius: 'tropical', japan: 'cityasia', vietnam: 'cityasia',
+  'sri-lanka': 'tropical', yucatan: 'tropical', 'costa-rica': 'tropical', 'new-york': 'cityusa',
+  kanada: 'mountains', kapstadt: 'atlantic', kenia: 'tropical',
 };
 
 // ── Step 3b: Country → Region (used when country is not in DESTINATION_IMAGES) ─
@@ -31,7 +68,7 @@ const COUNTRY_TO_REGION = {
   // DACH
   schweiz: 'alps',      switzerland: 'alps',
   oesterreich: 'alps',  austria: 'alps',
-  deutschland: 'cityeurope', germany: 'cityeurope',
+  deutschland: 'nature', germany: 'nature',
   liechtenstein: 'alps',
 
   // South/Mediterranean Europe
@@ -50,10 +87,11 @@ const COUNTRY_TO_REGION = {
 
   // Iberia & Atlantic Islands
   portugal: 'atlantic',
+  kapverde: 'beach', capeverde: 'beach',
 
   // North/West Europe
   grossbritannien: 'cityeurope', unitedkingdom: 'cityeurope',
-  england: 'cityeurope',
+  england: 'cityeurope', vereinigteskoenigreich: 'cityeurope',
   schottland: 'nature', scotland: 'nature',
   irland: 'nature', ireland: 'nature',
   niederlande: 'cityeurope', netherlands: 'cityeurope', holland: 'cityeurope',
@@ -76,7 +114,7 @@ const COUNTRY_TO_REGION = {
 
   // Turkey / Middle East
   tuerkei: 'mediterranean', turkey: 'mediterranean',
-  uae: 'desert', arabischeemir: 'desert',
+  uae: 'desert', arabischeemir: 'desert', vereinigtearabischeemirate: 'desert',
   oman: 'desert',
   jordanien: 'desert', jordan: 'desert',
   aegypten: 'desert', egypt: 'desert',
@@ -195,11 +233,44 @@ function hasMediterraneanTerm(raw) {
   return false;
 }
 
+// ── Variante wählen ───────────────────────────────────────────────────────────
+// Stabil je Reiseziel (gleiches Ziel = gleiches Bild auf Ergebnisseite, Packliste
+// und Vorschaubild) und ohne Doppelungen innerhalb einer Ergebnisliste (avoid).
+
+const SEASON_ALIASES = { winter: 'winter', autumn: 'autumn', herbst: 'autumn', fall: 'autumn' };
+
+function hashString(value) {
+  let h = 0;
+  for (const ch of String(value ?? '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h;
+}
+
+function pickRegionImage(region, { season, seed, avoid } = {}) {
+  const seasonKey = SEASON_ALIASES[String(season ?? '').toLowerCase()];
+  const seasonal = (seasonKey && SEASON_SETS[seasonKey]?.[region]) || null;
+  const sets = [seasonal, REGION_SETS[region]].filter(set => set?.length);
+  if (!sets.length) return null;
+  const h = hashString(seed || region);
+  // Erst die Jahreszeit-Bilder, sind alle schon vergeben: die normalen Regionsbilder
+  for (const set of sets) {
+    for (let i = 0; i < set.length; i++) {
+      const img = set[(h + i) % set.length];
+      if (!avoid || !avoid.has(img)) return img;
+    }
+  }
+  return sets[0][h % sets[0].length];
+}
+
 // ── Main lookup ───────────────────────────────────────────────────────────────
 
 export function getDestinationImage(destination, fallbackUrl, country = null, options = {}) {
   let selectedKey = null;
   let selectedSource = null;
+  const pick = region => pickRegionImage(region, {
+    season: options.season,
+    seed: options.catalogId || destination || country,
+    avoid: options.avoid,
+  });
 
   function lookup(raw) {
     if (!raw) return null;
@@ -239,6 +310,10 @@ export function getDestinationImage(destination, fallbackUrl, country = null, op
     return null;
   }
 
+  // 0. Feste Zuordnung für Ziele aus dem Reisefinder-Katalog
+  const catalogRegion = options.catalogId ? CATALOG_REGION[String(options.catalogId)] : null;
+  if (catalogRegion) return pick(catalogRegion);
+
   // 1. Exact destination lookup (with compound splitting)
   const destResult = lookupWithSplit(destination);
   if (destResult) {
@@ -263,13 +338,13 @@ export function getDestinationImage(destination, fallbackUrl, country = null, op
 
   // 3. Country → Region cascade
   const region = getRegionKey(country) || getRegionKey(destination);
-  if (region && REGION_IMAGES[region]) {
+  if (region && REGION_SETS[region]) {
     selectedKey = region;
     selectedSource = 'region';
     if (process.env.NODE_ENV !== 'production') {
       console.info('[image-lookup]', { destination, country, selectedKey, selectedSource });
     }
-    return REGION_IMAGES[region];
+    return pick(region);
   }
 
   // 4. Interest / Vibe override — but Mediterranean guard prevents cityeurope for Greek/island destinations
@@ -280,13 +355,13 @@ export function getDestinationImage(destination, fallbackUrl, country = null, op
     if (isMediterranean && interestRegion === 'cityeurope') {
       interestRegion = 'mediterranean';
     }
-    if (interestRegion && REGION_IMAGES[interestRegion]) {
+    if (interestRegion && REGION_SETS[interestRegion]) {
       selectedKey = interestRegion;
       selectedSource = `interest(${interestKey})${isMediterranean ? '+med-guard' : ''}`;
       if (process.env.NODE_ENV !== 'production') {
         console.info('[image-lookup]', { destination, country, selectedKey, selectedSource });
       }
-      return REGION_IMAGES[interestRegion];
+      return pick(interestRegion);
     }
   }
 
@@ -299,7 +374,7 @@ export function getDestinationImage(destination, fallbackUrl, country = null, op
         destination, country, selectedKey, selectedSource,
       });
     }
-    return REGION_IMAGES.mediterranean;
+    return pick('mediterranean');
   }
 
   // 6. Dev warning, then passed fallback
@@ -314,5 +389,5 @@ export function getDestinationImage(destination, fallbackUrl, country = null, op
     });
   }
 
-  return fallbackUrl || REGION_IMAGES.nature;
+  return fallbackUrl || pick('nature');
 }

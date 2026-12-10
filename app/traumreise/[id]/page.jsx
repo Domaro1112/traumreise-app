@@ -132,6 +132,7 @@ export default async function TravelResultPage({ params }) {
           budget={budget ?? null}
           needsEmailGate={!session.email_submitted_at}
           funnelType={session.funnel_type ?? null}
+          season={season ?? null}
         />
       </main>
       <Footer />

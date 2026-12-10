@@ -1,8 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { generateAffiliateUrl, injectAffiliateParam, isAllowedAffiliateUrl, cleanCheck24Url } from '@/lib/affiliate';
 import { AFFILIATE_PROVIDERS } from '@/lib/affiliate-config';
 import { getCachedAffiliateSettings } from '@/repositories/affiliate-settings';
 import { createServerClient } from '@/lib/supabase/server';
+import {
+  classifyUserAgent, visitorHash, clientIp,
+  DUPLICATE_WINDOW_MS, BURST_WINDOW_MS, BURST_MIN_CLICKS,
+} from '@/lib/click-filter';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,19 +55,47 @@ export async function GET(
 
   console.log('[GO_REDIRECT_HIT]', { provider, targetUrl, finalUrl, changed: finalUrl !== targetUrl });
 
-  // Klick-Tracking: echter Fire-and-Forget via async IIFE mit try/catch
-  void (async () => {
+  // Klick-Tracking nach der Weiterleitung (blockiert den Nutzer nicht)
+  const ua       = request.headers.get('user-agent') ?? '';
+  const referrer = request.headers.get('referer') ?? null;
+  const isAdmin  = request.cookies.getAll().some(c => c.name.startsWith('sb-'));
+  const hash     = visitorHash(clientIp(request.headers), ua);
+
+  after(async () => {
     try {
-      await createServerClient()
-        .from('affiliate_clicks')
-        .insert({
-          provider,
-          affiliate_url: finalUrl,
-          user_agent:    request.headers.get('user-agent') ?? null,
-          referrer:      request.headers.get('referer')    ?? null,
-        });
+      const supabase = createServerClient();
+      const { device, bot } = classifyUserAgent(ua);
+      let reason: string | null = bot ? 'bot' : isAdmin ? 'admin' : null;
+
+      if (!reason) {
+        const since = new Date(Date.now() - BURST_WINDOW_MS).toISOString();
+        const { data: recent } = await supabase
+          .from('affiliate_clicks')
+          .select('id, provider, created_at, is_bot')
+          .eq('visitor_hash', hash)
+          .gte('created_at', since);
+        const list = recent ?? [];
+        const dupSince = Date.now() - DUPLICATE_WINDOW_MS;
+        if (list.some(r => r.provider === provider && new Date(r.created_at).getTime() >= dupSince)) {
+          reason = 'doppelklick';
+        } else if (list.length + 1 >= BURST_MIN_CLICKS) {
+          reason = 'serie';
+          // die vorherigen Klicks dieser Serie ebenfalls markieren
+          const ids = list.filter(r => !r.is_bot).map(r => r.id);
+          if (ids.length) {
+            await supabase.from('affiliate_clicks').update({ is_bot: true, bot_reason: 'serie' }).in('id', ids);
+          }
+        }
+      }
+
+      const base = { provider, affiliate_url: finalUrl, user_agent: ua || null, referrer };
+      const { error } = await supabase.from('affiliate_clicks').insert({
+        ...base, device, visitor_hash: hash, is_bot: Boolean(reason), bot_reason: reason,
+      });
+      // Falls die neuen Spalten noch nicht angelegt sind: wie bisher speichern
+      if (error) await supabase.from('affiliate_clicks').insert(base);
     } catch { /* non-blocking */ }
-  })();
+  });
 
   const response = NextResponse.redirect(finalUrl, { status: 302 });
   response.headers.set('Cache-Control', 'no-store');

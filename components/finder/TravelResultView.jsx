@@ -568,7 +568,7 @@ const HOTEL_PROVIDERS = [
     getUrl: r => r.holidaycheckUrl || `https://www.holidaycheck.de/hotel-search?countryId=0&terms=${encodeURIComponent(r.destination||'')}` },
 ];
 
-export default function TravelResultView({ earning = [], packingListHref = null, results, personality, interests, packingList, surprise, duration, budget, phase2Loading, onReset, onEmail, renderAfterHero = null, showHotelSection = true }) {
+export default function TravelResultView({ earning = [], packingListHref = null, results, personality, interests, packingList, surprise, duration, budget, phase2Loading, onReset, onEmail, renderAfterHero = null, showHotelSection = true, season = null }) {
   const [idx, setIdxRaw]                        = useState(0);
   const [showShare, setShowShare]               = useState(false);
   const [openPackCategory, setOpenPackCategory] = useState(null);
@@ -581,12 +581,24 @@ export default function TravelResultView({ earning = [], packingListHref = null,
   const realHotels = Array.isArray(cur?.hotels) ? cur.hotels.filter(isRealHotelRecommendation) : [];
 
 
+  // 1. Titelbild des Reiseziels aus dem Admin, 2. eigenes Bild passend zu Region und
+  // Jahreszeit – innerhalb der Ergebnisliste ohne doppelte Bilder.
+  const destImages = (() => {
+    const used = new Set();
+    return results.map((r, i) => {
+      if (r.ownImage) { used.add(r.ownImage); return r.ownImage; }
+      const moodId   = interests[i % Math.max(interests.length, 1)];
+      const heroMood = moodOptions.find(m => m.id === moodId) || moodOptions[0];
+      const img = getDestinationImage(r.destination, heroMood.imageUrl, r.country, {
+        interest: moodId, catalogId: r.catalogId, season, avoid: used, resultType: 'travel-finder',
+      });
+      used.add(img);
+      return img;
+    });
+  })();
+
   function getDestImage(r, i) {
-    const moodId   = interests[i % Math.max(interests.length, 1)];
-    const heroMood = moodOptions.find(m => m.id === moodId) || moodOptions[0];
-    // 1. Titelbild des Reiseziels aus dem Admin, 2. eigenes Bild passend zur Region/Stimmung
-    if (r.ownImage) return r.ownImage;
-    return getDestinationImage(r.destination, heroMood.imageUrl, r.country, { interest: moodId, resultType: 'travel-finder' });
+    return destImages[i] ?? destImages[0];
   }
 
 
@@ -621,11 +633,11 @@ export default function TravelResultView({ earning = [], packingListHref = null,
       ════════════════════════════════════════════════════════════════════════ */}
       <section
         aria-label={`${cur.destination} – Empfehlung`}
-        style={{ position: 'relative', height: 'clamp(280px,42vw,460px)', borderRadius: '24px', overflow: 'hidden', marginBottom: '14px' }}
+        style={{ position: 'relative', minHeight: 'clamp(280px,42vw,460px)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', borderRadius: '24px', overflow: 'hidden', marginBottom: '14px' }}
       >
         <div style={{ position: 'absolute', inset: 0, backgroundImage: `url(${getDestImage(cur, idx)})`, backgroundSize: 'cover', backgroundPosition: 'center', transition: 'opacity 0.5s ease' }} />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(160deg,rgba(0,0,0,0.06) 0%,rgba(0,0,0,0.35) 35%,rgba(0,0,0,0.84) 100%)' }} />
-        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 'clamp(18px,4vw,36px)' }}>
+        <div style={{ position: 'relative', padding: 'clamp(56px,8vw,72px) clamp(18px,4vw,36px) clamp(18px,4vw,36px)' }}>
           <div style={{ marginBottom: '10px' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '5px 13px', borderRadius: '20px', background: match.color + 'dd', fontSize: '12px', fontWeight: 700, color: '#fff', backdropFilter: 'blur(6px)' }}>
               <Award size={11} strokeWidth={2.5} /> {match.pct}% Übereinstimmung
@@ -634,10 +646,10 @@ export default function TravelResultView({ earning = [], packingListHref = null,
           <h1 style={{ margin: '0 0 5px', fontSize: 'clamp(26px,5vw,52px)', fontWeight: 900, color: '#FFFFFF', fontFamily: 'var(--font-heading)', lineHeight: 1.05, textShadow: '0 2px 24px rgba(0,0,0,0.6)' }}>
             {cur.destination}
           </h1>
-          <div style={{ fontSize: 'clamp(12px,1.8vw,15px)', color: 'rgba(255,255,255,0.78)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ fontSize: 'clamp(12px,1.8vw,15px)', color: 'rgba(255,255,255,0.9)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', textShadow: '0 1px 6px rgba(0,0,0,0.65)' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><MapPin size={11} strokeWidth={2.5} />{cur.country}</span>
-            {cur.flightTime && <span style={{ opacity: 0.7 }}>· {cur.flightTime}</span>}
-            {cur.weather && <span style={{ opacity: 0.7 }}>· {cur.weather}</span>}
+            {cur.flightTime && <span style={{ opacity: 0.85 }}>· {cur.flightTime}</span>}
+            {cur.weather && <span style={{ opacity: 0.85 }}>· {cur.weather}</span>}
           </div>
           {cur.tagline && (
             <p style={{ margin: '0 0 18px', fontSize: 'clamp(13px,1.8vw,16px)', color: 'rgba(255,255,255,0.88)', lineHeight: 1.65, fontWeight: 500, maxWidth: '580px', fontStyle: 'italic', textShadow: '0 1px 8px rgba(0,0,0,0.4)' }}>

@@ -20,29 +20,37 @@ export async function GET(request: NextRequest) {
     const start30d = new Date(now);
     start30d.setDate(now.getDate() - 30);
 
+    // Nur echte Klicks zählen, sobald der Klick-Filter (is_bot) angelegt ist
+    const probe = await supabase.from('affiliate_clicks').select('is_bot').limit(1);
+    const filterReady = !probe.error;
+    const clicks = () => {
+      const q: any = supabase.from('affiliate_clicks'); // eslint-disable-line @typescript-eslint/no-explicit-any
+      return {
+        select: (cols: string, opts?: { count?: 'exact'; head?: boolean }) => {
+          const b = q.select(cols, opts);
+          return filterReady ? b.eq('is_bot', false) : b;
+        },
+      };
+    };
+
     const [todayRes, weekRes, monthRes, providerRes, destRes] = await Promise.all([
-      supabase
-        .from('affiliate_clicks')
+      clicks()
         .select('id', { count: 'exact', head: true })
         .gte('created_at', startOfToday.toISOString()),
 
-      supabase
-        .from('affiliate_clicks')
+      clicks()
         .select('id', { count: 'exact', head: true })
         .gte('created_at', start7d.toISOString()),
 
-      supabase
-        .from('affiliate_clicks')
+      clicks()
         .select('id', { count: 'exact', head: true })
         .gte('created_at', start30d.toISOString()),
 
-      supabase
-        .from('affiliate_clicks')
+      clicks()
         .select('provider')
         .gte('created_at', start30d.toISOString()),
 
-      supabase
-        .from('affiliate_clicks')
+      clicks()
         .select('destination_name')
         .gte('created_at', start30d.toISOString())
         .not('destination_name', 'is', null),

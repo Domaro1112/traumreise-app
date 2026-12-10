@@ -9,7 +9,7 @@ const PERIODS = [
   { value: 'all',   label: 'Alle' },
 ];
 
-export default function AffiliateClicksFilters({ period, provider, providers }) {
+export default function AffiliateClicksFilters({ period, provider, providers, showSuspicious = false, suspiciousTotal = 0, filterReady = true }) {
   const router      = useRouter();
   const pathname    = usePathname();
   const searchParams = useSearchParams();
@@ -64,6 +64,19 @@ export default function AffiliateClicksFilters({ period, provider, providers }) 
             <option key={p} value={p}>{p}</option>
           ))}
         </select>
+      )}
+
+      {/* Aussortierte Klicks einblenden */}
+      {filterReady && (
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#475569', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={showSuspicious}
+            onChange={e => update('verdaechtig', e.target.checked ? '1' : '')}
+            style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+          />
+          Aussortierte anzeigen{suspiciousTotal ? ` (${suspiciousTotal})` : ''}
+        </label>
       )}
     </div>
   );

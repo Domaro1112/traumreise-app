@@ -27,16 +27,17 @@ async function loadImage(src) {
 
 export default async function Image({ params }) {
   const { id } = await params;
-  let dest = null, others = [], moods = [];
+  let dest = null, others = [], moods = [], season = null;
   try {
     const session = await getSession(id);
     const list = session?.generated_destinations?.destinations ?? [];
     dest = list[0] ?? null;
     others = list.slice(1, 3).map(d => d.destination);
     moods = session?.mood_selection ?? [];
+    season = session?.season ?? null;
   } catch { /* unbekannte Reise: allgemeines Bild */ }
 
-  const photo = dest ? await loadImage(await getResultImage(dest, moods)) : null;
+  const photo = dest ? await loadImage(await getResultImage(dest, moods, season)) : null;
   const fallback = photo ? null : await loadImage('/og/traumreise.jpg');
   const logo = await loadImage('/images/logo/apearound-logo-hell.png');
   const tagline = String(dest?.tagline ?? '').replace(/^["„“]+|["“”]+$/g, '');

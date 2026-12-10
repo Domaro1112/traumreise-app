@@ -2,12 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { trackAffiliateClick } from '@/repositories/travel-funnel';
 import { buildProviderUrl, buildDestinationSearchQuery, AFFILIATE_PROVIDERS } from '@/lib/affiliate-config';
 import { generateAffiliateUrl } from '@/lib/affiliate';
+import { getDestinationCheck24Url } from '@/repositories/destinations-cms';
 
 interface DestinationPayload {
   name:                  string;
   country?:              string;
   region?:               string;
   affiliateSearchIntent?: string;
+  slug?:                 string;
 }
 
 interface RequestBody {
@@ -34,7 +36,16 @@ export async function POST(request: NextRequest) {
 
     // Build URL and search query server-side — client never constructs these
     const searchQuery = buildDestinationSearchQuery(destination);
-    const baseUrl = buildProviderUrl(provider, destination);
+    let baseUrl = buildProviderUrl(provider, destination);
+
+    // CHECK24: im Admin hinterlegter Suchlink des Reiseziels (serverseitig per Slug gelesen,
+    // nur check24.de-Adressen – der Browser kann keine eigene Ziel-URL unterschieben)
+    if (provider === 'check24' && destination.slug) {
+      const stored = await getDestinationCheck24Url(String(destination.slug));
+      if (stored && /^https:\/\/([a-z0-9-]+\.)*check24\.de\//i.test(stored.trim())) {
+        baseUrl = stored.trim();
+      }
+    }
 
     if (!baseUrl) {
       return NextResponse.json({ error: 'URL konnte nicht gebaut werden.' }, { status: 500 });

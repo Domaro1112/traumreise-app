@@ -118,6 +118,11 @@ export function CampingRegions({ media = {} }) {
                     <a href={goLink('pincamp', r.url)} target="_blank" rel="sponsored noopener noreferrer" className="camp-region-btn">
                       Campingplätze ansehen <ArrowRight size={14} strokeWidth={2.5} />
                     </a>
+                    {r.campinginfoUrl && (
+                      <a href={goLink('campinginfo', r.campinginfoUrl)} target="_blank" rel="sponsored noopener noreferrer" className="camp-region-link">
+                        Bewertungen bei camping.info
+                      </a>
+                    )}
                     {m.slug && (
                       <Link href={`/reiseziele/${m.slug}`} className="camp-region-link">Reiseziel ansehen</Link>
                     )}
@@ -126,6 +131,15 @@ export function CampingRegions({ media = {} }) {
               </article>
             );
           })}
+        </div>
+        <div className="camp-more">
+          <div>
+            <p className="camp-more-title">Noch mehr Auswahl mit echten Bewertungen</p>
+            <p className="camp-more-text">Über 23.000 Campingplätze in Europa – mit Bewertungen anderer Camper und Auszeichnungen für die beliebtesten Plätze.</p>
+          </div>
+          <a href={CAMPING_HERO.reviewsUrl} target="_blank" rel="sponsored noopener noreferrer" className="camp-more-btn">
+            Zu camping.info <ArrowRight size={14} strokeWidth={2.5} />
+          </a>
         </div>
         <p style={{ textAlign: 'center', fontSize: '12px', color: '#94A3B8', margin: '22px 0 0' }}>
           Weiterleitung zu einem Buchungsportal · Für dich kostenlos · Bei einer Buchung erhalten wir ggf. eine Provision.
@@ -149,6 +163,12 @@ export function CampingRegions({ media = {} }) {
         .camp-region-link { font-size: 13px; font-weight: 700; color: #0284C7; text-decoration: none; }
         .camp-region-link:hover { text-decoration: underline; }
         @media (max-width: 560px) { .camp-region-img { aspect-ratio: 16 / 9; } }
+        .camp-more { margin-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 20px 24px; border-radius: 18px; background: #F0FDF4; border: 1.5px solid #BBF7D0; }
+        .camp-more-title { margin: 0 0 4px; font-family: var(--font-heading); font-size: 17px; font-weight: 800; color: #0F172A; }
+        .camp-more-text { margin: 0; font-size: 14px; color: #475569; line-height: 1.6; max-width: 620px; }
+        .camp-more-btn { display: inline-flex; align-items: center; gap: 6px; padding: 11px 18px; border-radius: 12px; background: #16A34A; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+        .camp-more-btn:hover { background: #15803D; }
+        @media (max-width: 560px) { .camp-more { padding: 18px; } .camp-more-btn { width: 100%; justify-content: center; } }
       `}</style>
     </section>
   );

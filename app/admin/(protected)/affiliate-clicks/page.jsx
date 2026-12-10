@@ -4,6 +4,9 @@ import { Suspense } from 'react';
 import AffiliateClicksFilters from '@/components/admin/AffiliateClicksFilters';
 import { berlinStartOfDay } from '@/lib/berlin-time';
 
+const SUSPICIOUS_LABELS = { bot: 'Bot', doppelklick: 'Doppelklick', serie: 'Klick-Serie', admin: 'Eigener Klick' };
+const DEVICE_LABELS = { mobil: '📱 Handy', tablet: '📱 Tablet', computer: '💻 Computer', bot: '🤖 Bot' };
+
 export const metadata = {
   title: 'Affiliate-Klicks | ApeAround Admin',
 };
@@ -58,6 +61,7 @@ export default async function AffiliateClicksPage({ searchParams }) {
   const params  = await searchParams;
   const period   = params?.period  || 'all';
   const provider = params?.provider || '';
+  const showSuspicious = params?.verdaechtig === '1';
 
   const supabase = createServerClient();
   const now = new Date();
@@ -80,18 +84,32 @@ export default async function AffiliateClicksPage({ searchParams }) {
   let totalClicks = 0, todayClicks = 0, weekClicks = 0, monthClicks = 0;
   let topProviders = [];
 
+  // Nur echte Klicks zählen (ohne Bots, Doppelklicks, Serien, eigene Klicks).
+  // Fehlen die Filter-Spalten noch (SQL nicht ausgeführt), wird ungefiltert gezählt.
+  let filterReady = true;
+  let suspiciousTotal = 0;
+  const base = () => supabase.from('affiliate_clicks');
+  async function run(build) {
+    const r = await build(base()).eq('is_bot', false);
+    if (r.error) { filterReady = false; return build(base()); }
+    return r;
+  }
   try {
     const [totRes, dayRes, wkRes, moRes, provRes] = await Promise.all([
-      supabase.from('affiliate_clicks').select('*', { count: 'exact', head: true }),
-      supabase.from('affiliate_clicks').select('*', { count: 'exact', head: true }).gte('created_at', todayStart.toISOString()),
-      supabase.from('affiliate_clicks').select('*', { count: 'exact', head: true }).gte('created_at', week7Start.toISOString()),
-      supabase.from('affiliate_clicks').select('*', { count: 'exact', head: true }).gte('created_at', month30Start.toISOString()),
-      supabase.from('affiliate_clicks').select('provider').gte('created_at', month30Start.toISOString()),
+      run(q => q.select('*', { count: 'exact', head: true })),
+      run(q => q.select('*', { count: 'exact', head: true }).gte('created_at', todayStart.toISOString())),
+      run(q => q.select('*', { count: 'exact', head: true }).gte('created_at', week7Start.toISOString())),
+      run(q => q.select('*', { count: 'exact', head: true }).gte('created_at', month30Start.toISOString())),
+      run(q => q.select('provider').gte('created_at', month30Start.toISOString())),
     ]);
     totalClicks = totRes.count ?? 0;
     todayClicks = dayRes.count ?? 0;
     weekClicks  = wkRes.count  ?? 0;
     monthClicks = moRes.count  ?? 0;
+    if (filterReady) {
+      const { count } = await base().select('*', { count: 'exact', head: true }).eq('is_bot', true);
+      suspiciousTotal = count ?? 0;
+    }
 
     const provMap = {};
     for (const row of provRes.data ?? []) {
@@ -107,17 +125,21 @@ export default async function AffiliateClicksPage({ searchParams }) {
   let rows = [];
   let allProviders = [];
   try {
-    let q = supabase
-      .from('affiliate_clicks')
-      .select('id, created_at, provider, affiliate_url, referrer, destination_name, destination_country')
-      .order('created_at', { ascending: false })
-      .limit(200);
-
-    if (fromDate) q = q.gte('created_at', fromDate.toISOString());
-    if (provider) q = q.eq('provider', provider);
-
-    const { data } = await q;
-    rows = data ?? [];
+    const build = (cols) => {
+      let q = supabase
+        .from('affiliate_clicks')
+        .select(cols)
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (fromDate) q = q.gte('created_at', fromDate.toISOString());
+      if (provider) q = q.eq('provider', provider);
+      return q;
+    };
+    const res = filterReady
+      ? await (showSuspicious ? build('id, created_at, provider, affiliate_url, referrer, destination_name, destination_country, device, is_bot, bot_reason')
+                              : build('id, created_at, provider, affiliate_url, referrer, destination_name, destination_country, device, is_bot, bot_reason').eq('is_bot', false))
+      : await build('id, created_at, provider, affiliate_url, referrer, destination_name, destination_country');
+    rows = res.data ?? [];
 
     // Unique providers for filter dropdown
     const { data: provData } = await supabase
@@ -147,14 +169,20 @@ export default async function AffiliateClicksPage({ searchParams }) {
           Affiliate-Klicks
         </h2>
         <p style={{ fontSize: '14px', color: '#64748B', margin: 0 }}>
-          Klicks auf Affiliate-Links via /go/[provider] — gespeichert in <code>affiliate_clicks</code>.
+          Klicks auf Affiliate-Links via /go/[provider]. Gezählt werden nur echte Klicks – Bots, Doppelklicks,
+          Klick-Serien und deine eigenen Klicks (als Admin angemeldet) werden aussortiert.
         </p>
+        {!filterReady && (
+          <p style={{ margin: '10px 0 0', padding: '10px 14px', borderRadius: '10px', background: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E', fontSize: '13px' }}>
+            Der Klick-Filter ist noch nicht aktiv: Bitte <code>supabase/klick-filter.sql</code> in Supabase ausführen. Bis dahin werden alle Klicks gezählt.
+          </p>
+        )}
       </div>
 
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '12px', marginBottom: '24px' }}>
         {[
-          { label: 'Klicks gesamt', value: totalClicks },
+          { label: 'Echte Klicks gesamt', value: totalClicks },
           { label: 'Heute',         value: todayClicks },
           { label: '7 Tage',        value: weekClicks  },
           { label: '30 Tage',       value: monthClicks },
@@ -195,7 +223,7 @@ export default async function AffiliateClicksPage({ searchParams }) {
 
       {/* Filters */}
       <Suspense fallback={null}>
-        <AffiliateClicksFilters period={period} provider={provider} providers={allProviders} />
+        <AffiliateClicksFilters period={period} provider={provider} providers={allProviders} showSuspicious={showSuspicious} suspiciousTotal={suspiciousTotal} filterReady={filterReady} />
       </Suspense>
 
       {/* Table */}
@@ -220,7 +248,7 @@ export default async function AffiliateClicksPage({ searchParams }) {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid #F1F5F9' }}>
-                  {['Datum', 'Provider', 'Ziel-URL', 'Referrer', 'Reiseziel'].map(col => (
+                  {['Datum', 'Provider', ...(showSuspicious ? ['Status'] : []), 'Gerät', 'Ziel-URL', 'Referrer', 'Reiseziel'].map(col => (
                     <th key={col} style={{
                       padding: '10px 14px', textAlign: 'left', fontSize: '11px',
                       fontWeight: 700, color: '#94A3B8', letterSpacing: '0.05em',
@@ -237,6 +265,20 @@ export default async function AffiliateClicksPage({ searchParams }) {
                     </td>
                     <td style={{ padding: '9px 14px' }}>
                       <ProviderBadge provider={row.provider} />
+                    </td>
+                    {showSuspicious && (
+                      <td style={{ padding: '9px 14px', whiteSpace: 'nowrap' }}>
+                        {row.is_bot ? (
+                          <span style={{ padding: '2px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, background: '#FEF2F2', color: '#B91C1C' }}>
+                            {SUSPICIOUS_LABELS[row.bot_reason] ?? 'Verdächtig'}
+                          </span>
+                        ) : (
+                          <span style={{ padding: '2px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, background: '#F0FDF4', color: '#15803D' }}>Echt</span>
+                        )}
+                      </td>
+                    )}
+                    <td style={{ padding: '9px 14px', color: '#475569', whiteSpace: 'nowrap' }}>
+                      {DEVICE_LABELS[row.device] ?? '–'}
                     </td>
                     <td style={{ padding: '9px 14px', maxWidth: '260px' }}>
                       {row.affiliate_url ? (

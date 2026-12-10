@@ -98,6 +98,15 @@ export default async function AdminDashboard() {
     contactCount    = ciCount  ?? 0;
     affiliateTotal  = affAll   ?? 0;
     affiliateToday  = affDay   ?? 0;
+    // Nur echte Klicks (ohne Bots, Doppelklicks, eigene Klicks) – falls der Klick-Filter aktiv ist
+    const [realAll, realDay] = await Promise.all([
+      supabase.from('affiliate_clicks').select('*', { count: 'exact', head: true }).eq('is_bot', false),
+      supabase.from('affiliate_clicks').select('*', { count: 'exact', head: true }).eq('is_bot', false).gte('created_at', todayISO),
+    ]);
+    if (!realAll.error && !realDay.error) {
+      affiliateTotal = realAll.count ?? 0;
+      affiliateToday = realDay.count ?? 0;
+    }
     funnelTotal     = fsAll    ?? 0;
     funnelToday     = fsDay    ?? 0;
     funnelSingle    = fsSingle ?? 0;

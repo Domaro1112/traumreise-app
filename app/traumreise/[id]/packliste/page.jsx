@@ -49,7 +49,7 @@ export default async function PacklistePage({ params }) {
   const dest = analysis?.destinations?.[0];
   if (!list || !dest) notFound();
 
-  const photo = await getResultImage(dest, session.mood_selection ?? []);
+  const photo = await getResultImage(dest, session.mood_selection ?? [], session.season ?? null);
   const cats = CATS.map(c => ({ ...c, items: (list[c.key] || []).slice(0, 9) })).filter(c => c.items.length);
   const resultUrl = `${SITE_URL.replace(/^https?:\/\//, '')}/traumreise/${id}`;
 

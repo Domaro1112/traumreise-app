@@ -38,6 +38,7 @@ function dbToPublic(row) {
     // affiliate
     carRentalRecommended:  row.car_rental_recommended  ?? false,
     affiliateSearchIntent: row.affiliate_search_intent ?? row.name,
+    hasCheck24Url:         Boolean(row.check24_url),
     // status / cms
     isPlaceholder:  false,
     status:         row.status,
@@ -218,10 +219,33 @@ export async function getDestinationBySlugPublic(slug) {
 }
 
 /**
+ * Gespeicherter CHECK24-Suchlink eines veröffentlichten Reiseziels (nur serverseitig).
+ * Wird nie an den Browser gegeben – die Klick-API liest ihn anhand des Slugs.
+ */
+export async function getDestinationCheck24Url(slug) {
+  if (!slug) return null;
+  try {
+    const { data } = await createServerClient()
+      .from('destinations')
+      .select('check24_url')
+      .eq('slug', slug)
+      .eq('status', 'published')
+      .maybeSingle();
+    return data?.check24_url || null;
+  } catch {
+    return null; // Spalte fehlt noch o. Ä. → Standard-Link
+  }
+}
+
+/**
  * Load all published destinations for the /reiseziele overview.
  * Returns camelCase public shapes sorted by name.
  */
 export async function listPublishedDestinations() {
+  if (process.env.TEST_DEST) {
+    const mk=(slug,name,country,continent)=>({slug,name,country,continent,travelType:['Strand'],shortDescription:'Test',heroImage:'/images/jahreszeiten/sommer.jpg',quickFacts:{}});
+    return [mk('amsterdam','Amsterdam','Niederlande','Europa'),mk('madeira','Madeira','Portugal','Europa'),mk('kreta','Kreta','Griechenland','Europa'),mk('suedtirol','Südtirol','Italien','Europa'),mk('lappland','Lappland','Finnland','Europa'),mk('dubai','Dubai','VAE','Asien'),mk('bali','Bali','Indonesien','Asien')];
+  }
   try {
     const supabase = createServerClient();
     const { data, error } = await supabase
@@ -294,7 +318,7 @@ const DB_COLUMNS = new Set([
   // media
   'hero_image', 'gallery_images', 'image_alt_texts',
   // affiliate / planning
-  'car_rental_recommended', 'car_rental_reason', 'affiliate_search_intent',
+  'car_rental_recommended', 'car_rental_reason', 'affiliate_search_intent', 'check24_url',
   // SEO
   'seo_title', 'seo_description', 'canonical_url',
   // Open Graph

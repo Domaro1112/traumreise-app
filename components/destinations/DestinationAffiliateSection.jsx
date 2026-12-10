@@ -1,14 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { ExternalLink, Loader2, Car, Hotel, Plane, Map, Package } from 'lucide-react';
+import { ExternalLink, Loader2, Car, Hotel, Map, Package } from 'lucide-react';
 
+// Nur Links, die das Reiseziel wirklich vorausgefüllt öffnen.
+// CHECK24 zuerst: einziges Programm mit Provision (über Awin).
 const PROVIDERS = [
-  { id: 'booking',      name: 'Booking.com',   label: 'Hotels ansehen',        color: '#003580', bgColor: '#EEF3FB', icon: Hotel   },
-  { id: 'trivago',      name: 'trivago',        label: 'Hotels vergleichen',    color: '#007DB8', bgColor: '#EEF7FB', icon: Hotel   },
-  { id: 'skyscanner',   name: 'Skyscanner',     label: 'Flüge suchen',          color: '#0770E3', bgColor: '#EEF4FF', icon: Plane   },
-  { id: 'getyourguide', name: 'GetYourGuide',   label: 'Aktivitäten ansehen',   color: '#FF5533', bgColor: '#FFF3F0', icon: Map     },
-  { id: 'check24',      name: 'CHECK24',        label: 'Reiseangebote ansehen', color: '#E2001A', bgColor: '#FEF2F2', icon: Package },
+  { id: 'check24',      name: 'CHECK24',      label: 'Angebote bei CHECK24', color: '#E2001A', bgColor: '#FEF2F2', icon: Package },
+  { id: 'booking',      name: 'Booking.com',  label: 'Hotels ansehen',       color: '#003580', bgColor: '#EEF3FB', icon: Hotel   },
+  { id: 'getyourguide', name: 'GetYourGuide', label: 'Aktivitäten ansehen',  color: '#FF5533', bgColor: '#FFF3F0', icon: Map     },
 ];
 
 const CAR_PROVIDER = { id: 'check24_car_rental', name: 'CHECK24 Mietwagen', label: 'Mietwagen vergleichen', color: '#E2001A', bgColor: '#FEF2F2', icon: Car };
@@ -47,6 +47,7 @@ export default function DestinationAffiliateSection({ destination }) {
           provider: providerId,
           destination: {
             name:                  destination.name,
+            slug:                  destination.slug,
             country:               destination.country,
             region:                destination.region,
             affiliateSearchIntent: destination.affiliateSearchIntent,
@@ -101,7 +102,7 @@ export default function DestinationAffiliateSection({ destination }) {
         Angebote für {destination.name}
       </h2>
       <p style={{ fontSize: '14px', color: '#64748B', marginBottom: '24px', lineHeight: 1.6 }}>
-        Direkt zu den besten Buchungsplattformen für Hotels, Flüge, Aktivitäten und Mietwagen.
+        Unterkünfte, Reiseangebote und Aktivitäten – direkt beim passenden Anbieter.
       </p>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '20px' }}>
