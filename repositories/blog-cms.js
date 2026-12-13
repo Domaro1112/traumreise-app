@@ -149,12 +149,14 @@ export async function updateBlogArticle(id, fields) {
   return data;
 }
 
-/** Set status = 'published' and record published_at timestamp. */
+/** Set status = 'published'. published_at is only set the first time, so re-publishing keeps the position in the blog. */
 export async function publishBlogArticle(id) {
   const supabase = createServerClient();
+  const { data: current } = await supabase.from('blog_articles').select('published_at').eq('id', id).maybeSingle();
+  const now = new Date().toISOString();
   const { data, error } = await supabase
     .from('blog_articles')
-    .update({ status: 'published', published_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .update({ status: 'published', published_at: current?.published_at ?? now, updated_at: now })
     .eq('id', id)
     .select('id, slug, status, published_at')
     .single();
@@ -285,6 +287,8 @@ export async function listPublishedBlogArticles({ limit } = {}) {
       .from('blog_articles')
       .select('*')
       .eq('status', 'published')
+      // Sortiert nach dem sichtbaren Erscheinungsdatum, damit aktualisierte Artikel nicht nach oben springen
+      .order('date', { ascending: false, nullsFirst: false })
       .order('published_at', { ascending: false });
     if (limit) query = query.limit(limit);
     const { data, error } = await query;

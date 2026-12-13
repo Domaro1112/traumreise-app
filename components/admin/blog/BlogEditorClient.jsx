@@ -216,7 +216,8 @@ export default function BlogEditorClient({ isNew, initialData }) {
       tags:            normalized.tags,
       author:          normalized.author,
       reading_time:    readingTime || prev.reading_time,
-      date:            normalized.date,
+      // Bestehender Artikel: Erscheinungsdatum behalten, sonst springt er im Blog nach oben
+      date:            !isNew && prev.date ? prev.date : normalized.date,
       destination:     normalized.destination,
       country:         normalized.country,
       featured:        normalized.featured,

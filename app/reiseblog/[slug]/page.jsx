@@ -8,6 +8,7 @@ import ArticleHero from '@/components/blog/ArticleHero';
 import ArticleContent from '@/components/blog/ArticleContent';
 import ArticleKeyTakeaways from '@/components/blog/ArticleKeyTakeaways';
 import ArticleFAQ from '@/components/blog/ArticleFAQ';
+import ArticleDisclaimer from '@/components/blog/ArticleDisclaimer';
 import ArticleSidebar from '@/components/blog/ArticleSidebar';
 import DestinationGallery from '@/components/destinations/DestinationGallery';
 import RelatedArticles from '@/components/blog/RelatedArticles';
@@ -133,6 +134,7 @@ export default async function ArticlePage({ params }) {
                   </section>
                 )}
                 <ArticleFAQ faq={article.faq} destination={article.destination} />
+                <ArticleDisclaimer lastUpdated={article.lastUpdated} date={article.date} />
                 <RelatedArticles
                   articles={relatedArticleData}
                   relatedSlugs={article.relatedArticles}

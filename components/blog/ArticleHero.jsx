@@ -10,6 +10,12 @@ const CATEGORY_COLORS = {
   Familienurlaub:      { bg: '#FFF1F2', border: '#FECDD3', color: '#BE123C' },
 };
 
+function formatGermanDate(value) {
+  const d = new Date(value);
+  if (!value || Number.isNaN(d.getTime())) return value;
+  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });
+}
+
 export default function ArticleHero({ article }) {
   const catStyle = CATEGORY_COLORS[article.category] ?? { bg: '#F8FAFF', border: '#E2E8F0', color: '#475569' };
 
@@ -224,7 +230,7 @@ export default function ArticleHero({ article }) {
           </p>
           {article.lastUpdated && (
             <div style={{ marginTop: '12px', fontSize: '12px', color: '#94A3B8', fontWeight: 500 }}>
-              Zuletzt aktualisiert: {article.lastUpdated}
+              Zuletzt aktualisiert: {formatGermanDate(article.lastUpdated)}
             </div>
           )}
         </div>
