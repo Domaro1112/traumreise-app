@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { MapPin, Calendar, Car, ChevronDown, Shield, CheckCircle, Tag } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { MapPin, Calendar, Car, ChevronDown, Shield, CheckCircle, Tag, Plane, Building2, TrainFront } from 'lucide-react';
 import LandingPageHero from '@/components/layout/LandingPageHero';
-import { buildCheck24CarRentalUrl } from '@/lib/car-rental-config';
+import { buildCheck24CarRentalUrl, resolveCarRentalPickup } from '@/lib/car-rental-config';
 
 const HERO_IMAGE = '/images/mietwagen/mietwagen-hero.jpg';
 
@@ -52,11 +52,71 @@ export default function CarRentalHero({ focus }) {
   const [pickupDate,     setPickupDate]     = useState('');
   const [returnDate,     setReturnDate]     = useState('');
   const [driverAge,      setDriverAge]      = useState('25');
+  const [pickup,         setPickup]         = useState(null);   // gewählter CHECK24-Ort { id, name }
+  const [suggestions,    setSuggestions]    = useState([]);
+  const [open,           setOpen]           = useState(false);
+  const [active,         setActive]         = useState(-1);
+  const [error,          setError]          = useState('');
+  const boxRef = useRef(null);
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+  // Ortsvorschläge (CHECK24-Ortssuche über unsere API), leicht verzögert
+  useEffect(() => {
+    const q = pickupLocation.trim();
+    if (pickup && pickup.name === q) return undefined;
+    if (q.length < 2) { setSuggestions([]); return undefined; }
+    const ctrl = new AbortController();
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/car-rental/suggest?q=${encodeURIComponent(q)}`, { signal: ctrl.signal });
+        const data = await res.json();
+        setSuggestions(Array.isArray(data.results) ? data.results : []);
+        setActive(-1);
+      } catch (_) { /* abgebrochen oder offline */ }
+    }, 220);
+    return () => { clearTimeout(t); ctrl.abort(); };
+  }, [pickupLocation, pickup]);
+
+  useEffect(() => {
+    const onDown = e => { if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, []);
+
+  const choose = (s) => {
+    setPickup(s);
+    setPickupLocation(s.name);
+    setSuggestions([]);
+    setOpen(false);
+    setError('');
+  };
+
+  const onLocationKey = (e) => {
+    if (!open || !suggestions.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(i => Math.min(i + 1, suggestions.length - 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(i => Math.max(i - 1, 0)); }
+    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); choose(suggestions[active]); }
+    else if (e.key === 'Escape') setOpen(false);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const loc = pickupLocation.trim();
+    if (!loc) { setError('Bitte gib einen Abholort ein.'); return; }
+    if (pickupDate && returnDate && returnDate < pickupDate) { setError('Das Rückgabedatum liegt vor dem Abholdatum.'); return; }
+    setError('');
+
+    // Ohne Auswahl aus der Liste: bekannter Ort oder erster Vorschlag
+    let chosen = pickup && pickup.name === loc ? pickup : null;
+    if (!chosen) {
+      const known = resolveCarRentalPickup(loc);
+      if (known) chosen = { id: known.id, name: known.label };
+      else if (suggestions[0]) chosen = suggestions[0];
+    }
+
     const carUrl = buildCheck24CarRentalUrl({
-      pickupLocation: pickupLocation.trim() || undefined,
+      pickupId:       chosen?.id,
+      pickupLocation: loc,
       pickupDate:     pickupDate  || undefined,
       returnDate:     returnDate  || undefined,
       driverAge:      driverAge   || undefined,
@@ -64,7 +124,10 @@ export default function CarRentalHero({ focus }) {
     const url = `/go/check24?url=${encodeURIComponent(carUrl)}`;
     const win = window.open(url, '_blank');
     if (win) { try { win.opener = null; } catch (_) {} }
+    else window.location.href = url;
   };
+
+  const typeIcon = t => (t === 'airport' ? Plane : t === 'railway' ? TrainFront : Building2);
 
   return (
     <LandingPageHero
@@ -117,20 +180,51 @@ export default function CarRentalHero({ focus }) {
             marginBottom: '20px',
           }}>
             {/* Abholort */}
-            <div>
-              <label style={labelStyle}>Abholort</label>
+            <div ref={boxRef} style={{ position: 'relative' }}>
+              <label htmlFor="cr-pickup" style={labelStyle}>Abholort</label>
               <div style={{ position: 'relative' }}>
                 <MapPin size={16} strokeWidth={2} color="#94A3B8" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                 <input
+                  id="cr-pickup"
                   type="text"
                   placeholder="z.B. Mallorca, Miami…"
                   value={pickupLocation}
-                  onChange={e => setPickupLocation(e.target.value)}
-                  style={inputBase}
-                  onFocus={onFocusInput}
+                  onChange={e => { setPickupLocation(e.target.value); setPickup(null); setOpen(true); }}
+                  onKeyDown={onLocationKey}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="search"
+                  role="combobox"
+                  aria-expanded={open && suggestions.length > 0}
+                  aria-controls="cr-pickup-list"
+                  aria-autocomplete="list"
+                  style={{ ...inputBase, fontSize: '16px' }}
+                  onFocus={e => { onFocusInput(e); setOpen(true); }}
                   onBlur={onBlurInput}
                 />
               </div>
+              {open && suggestions.length > 0 && (
+                <ul id="cr-pickup-list" role="listbox" className="cr-suggest">
+                  {suggestions.map((s, i) => {
+                    const Icon = typeIcon(s.type);
+                    return (
+                      <li key={s.id} role="option" aria-selected={i === active}>
+                        <button
+                          type="button"
+                          className={i === active ? 'is-active' : ''}
+                          onPointerDown={e => e.preventDefault()}
+                          onClick={() => choose(s)}
+                        >
+                          <Icon size={16} strokeWidth={2} aria-hidden="true" />
+                          <span className="cr-s-name">{s.name}{s.iata ? ` (${s.iata})` : ''}</span>
+                          {s.country && <span className="cr-s-country">{s.country}</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
 
             {/* Abholdatum */}
@@ -140,9 +234,11 @@ export default function CarRentalHero({ focus }) {
                 <Calendar size={16} strokeWidth={2} color="#94A3B8" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', zIndex: 1 }} />
                 <input
                   type="date"
+                  aria-label="Abholdatum"
+                  min={today}
                   value={pickupDate}
-                  onChange={e => setPickupDate(e.target.value)}
-                  style={inputBase}
+                  onChange={e => { setPickupDate(e.target.value); if (returnDate && e.target.value && returnDate < e.target.value) setReturnDate(''); }}
+                  style={{ ...inputBase, fontSize: '16px', minHeight: '50px' }}
                   onFocus={onFocusInput}
                   onBlur={onBlurInput}
                 />
@@ -156,9 +252,11 @@ export default function CarRentalHero({ focus }) {
                 <Calendar size={16} strokeWidth={2} color="#94A3B8" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', zIndex: 1 }} />
                 <input
                   type="date"
+                  aria-label="Rückgabedatum"
+                  min={pickupDate || today}
                   value={returnDate}
                   onChange={e => setReturnDate(e.target.value)}
-                  style={inputBase}
+                  style={{ ...inputBase, fontSize: '16px', minHeight: '50px' }}
                   onFocus={onFocusInput}
                   onBlur={onBlurInput}
                 />
@@ -172,7 +270,8 @@ export default function CarRentalHero({ focus }) {
                 <select
                   value={driverAge}
                   onChange={e => setDriverAge(e.target.value)}
-                  style={{ ...inputBase, paddingLeft: '16px', appearance: 'none', WebkitAppearance: 'none', cursor: 'pointer' }}
+                  aria-label="Fahreralter"
+                  style={{ ...inputBase, fontSize: '16px', paddingLeft: '16px', appearance: 'none', WebkitAppearance: 'none', cursor: 'pointer' }}
                   onFocus={onFocusInput}
                   onBlur={onBlurInput}
                 >
@@ -184,6 +283,10 @@ export default function CarRentalHero({ focus }) {
               </div>
             </div>
           </div>
+
+          {error && (
+            <p role="alert" style={{ margin: '-6px 0 14px', fontSize: '14px', fontWeight: 600, color: '#B91C1C' }}>{error}</p>
+          )}
 
           <button
             type="submit"
@@ -214,9 +317,11 @@ export default function CarRentalHero({ focus }) {
           </button>
 
           <p style={{ textAlign: 'center', fontSize: '11px', color: '#94A3B8', marginTop: '12px', marginBottom: 0, lineHeight: 1.6 }}>
+            CHECK24 öffnet sich mit deinem Abholort und Zeitraum und zeigt direkt die Angebote.<br />
             Hinweis: Bei einer Weiterleitung zu CHECK24 kann ApeAround eine Provision erhalten. Für dich entstehen keine zusätzlichen Kosten.{' '}
             <a href="/affiliate-hinweis" style={{ color: '#94A3B8', textDecoration: 'underline' }}>Mehr erfahren</a>
           </p>
+          <style>{SUGGEST_CSS}</style>
         </form>
 
         {/* Trust badges */}
@@ -232,3 +337,12 @@ export default function CarRentalHero({ focus }) {
     </LandingPageHero>
   );
 }
+
+const SUGGEST_CSS = `
+.cr-suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;list-style:none;margin:0;padding:6px;background:#fff;border:1px solid #E2E8F0;border-radius:14px;box-shadow:0 18px 40px rgba(15,23,42,.18);max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch;min-width:min(340px,calc(100vw - 64px))}
+.cr-suggest button{width:100%;display:flex;align-items:center;gap:10px;padding:11px 10px;min-height:46px;border:0;background:none;border-radius:10px;text-align:left;cursor:pointer;font:inherit;color:#0F172A;-webkit-tap-highlight-color:transparent}
+.cr-suggest button svg{color:#64748B;flex-shrink:0}
+.cr-suggest button:hover,.cr-suggest button.is-active{background:#F0F9FF}
+.cr-s-name{flex:1;font-size:14.5px;font-weight:600;line-height:1.3}
+.cr-s-country{font-size:12.5px;color:#64748B;white-space:nowrap}
+`;

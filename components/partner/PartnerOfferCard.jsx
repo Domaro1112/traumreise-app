@@ -1,9 +1,11 @@
 import { Luggage, Car, ArrowUpRight } from 'lucide-react';
+import { buildCheck24CarRentalUrl } from '@/lib/car-rental-config';
 
 // ── Dezente CHECK24-Hinweise im ApeAround-Stil ───────────────────────────────
 // Kein Banner und nichts, was von Awin geladen wird: Die Karte ist ein normaler
 // Link über /go/check24 (Klick wird gezählt, Awin-Kennung wird dort ergänzt).
-// CHECK24 füllt das Reiseziel nicht vor – der Text verspricht das deshalb nicht.
+// Pauschalreisen: CHECK24 füllt das Reiseziel nicht vor. Mietwagen: Abholort und
+// Zeitraum werden mitgegeben, CHECK24 startet die Suche direkt.
 
 export const PARTNER_OFFERS = {
   package: {
@@ -17,8 +19,11 @@ export const PARTNER_OFFERS = {
     icon: Car,
     images: ['/images/partner/mietwagen.jpg'],
     title: 'Vor Ort mobil sein?',
-    text: name => `Mietwagen-Preise${name ? ` für ${name}` : ''} vergleichen und flexibel die Gegend erkunden. Abholort dort eingeben.`,
+    text: name => name
+      ? `Mietwagen-Preise für ${name} vergleichen – die Suche startet direkt, Zeitraum anpassbar.`
+      : 'Mietwagen-Preise vergleichen und flexibel die Gegend erkunden.',
     target: 'https://www.check24.net/mietwagen-preisvergleich/',
+    targetFor: name => (name ? buildCheck24CarRentalUrl({ pickupLocation: name }) : null),
   },
 };
 
@@ -31,14 +36,18 @@ function pickImage(list, key) {
   return list[(str ? h : Math.floor(Math.random() * 1000)) % list.length];
 }
 
-export const partnerHref = kind => `/go/check24?url=${encodeURIComponent(PARTNER_OFFERS[kind].target)}`;
+export const partnerHref = (kind, destinationName) => {
+  const o = PARTNER_OFFERS[kind] ?? PARTNER_OFFERS.package;
+  const target = (o.targetFor && o.targetFor(destinationName)) || o.target;
+  return `/go/check24?url=${encodeURIComponent(target)}`;
+};
 
 export default function PartnerOfferCard({ kind = 'package', destinationName, compact = false }) {
   const o = PARTNER_OFFERS[kind] ?? PARTNER_OFFERS.package;
   const Icon = o.icon;
   return (
     <a
-      href={partnerHref(kind)}
+      href={partnerHref(kind, destinationName)}
       target="_blank"
       rel="sponsored noopener"
       className={`partner-card${compact ? ' partner-card-compact' : ''}`}
