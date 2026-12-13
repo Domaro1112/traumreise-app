@@ -1,0 +1,73 @@
+import { Luggage, Car, ArrowUpRight } from 'lucide-react';
+
+// ── Dezente CHECK24-Hinweise im ApeAround-Stil ───────────────────────────────
+// Kein Banner und nichts, was von Awin geladen wird: Die Karte ist ein normaler
+// Link über /go/check24 (Klick wird gezählt, Awin-Kennung wird dort ergänzt).
+// CHECK24 füllt das Reiseziel nicht vor – der Text verspricht das deshalb nicht.
+
+export const PARTNER_OFFERS = {
+  package: {
+    icon: Luggage,
+    image: '/images/regionen/strand-1.jpg', // wird gegen /images/partner/pauschalreise.jpg getauscht
+    title: 'Pauschalreise finden',
+    text: name => `Flug und Hotel${name ? ` für ${name}` : ''} bei vielen Reiseveranstaltern auf einen Blick vergleichen. Reiseziel dort einfach eingeben.`,
+    target: 'https://www.check24.net/pauschalreisen-vergleich/',
+  },
+  car: {
+    icon: Car,
+    image: '/images/regionen/atlantik-2.jpg', // wird gegen /images/partner/mietwagen.jpg getauscht
+    title: 'Vor Ort mobil sein?',
+    text: name => `Mietwagen-Preise${name ? ` für ${name}` : ''} vergleichen und flexibel die Gegend erkunden. Abholort dort eingeben.`,
+    target: 'https://www.check24.net/mietwagen-preisvergleich/',
+  },
+};
+
+export const partnerHref = kind => `/go/check24?url=${encodeURIComponent(PARTNER_OFFERS[kind].target)}`;
+
+export default function PartnerOfferCard({ kind = 'package', destinationName, compact = false }) {
+  const o = PARTNER_OFFERS[kind] ?? PARTNER_OFFERS.package;
+  const Icon = o.icon;
+  return (
+    <a
+      href={partnerHref(kind)}
+      target="_blank"
+      rel="sponsored noopener"
+      className={`partner-card${compact ? ' partner-card-compact' : ''}`}
+      aria-label={`${o.title} – bei CHECK24 vergleichen (Anzeige, öffnet in neuem Tab)`}
+    >
+      <style>{CSS}</style>
+      <span className="partner-card-img">
+        <img src={o.image} alt="" loading="lazy" />
+        <span className="partner-card-ad">Anzeige</span>
+      </span>
+      <span className="partner-card-body">
+        <span className="partner-card-title"><Icon size={17} strokeWidth={2} aria-hidden="true" />{o.title}</span>
+        <span className="partner-card-text">{o.text(destinationName)}</span>
+        <span className="partner-card-btn">Bei CHECK24 vergleichen<ArrowUpRight size={15} strokeWidth={2.4} aria-hidden="true" /></span>
+      </span>
+    </a>
+  );
+}
+
+const CSS = `
+.partner-card{display:flex;flex-direction:column;background:#fff;border:1px solid #E2E8F0;border-radius:18px;overflow:hidden;text-decoration:none;color:#0F172A;margin-bottom:16px;transition:border-color .15s,box-shadow .15s}
+.partner-card:hover{border-color:#BAE6FD;box-shadow:0 10px 24px rgba(15,23,42,.07)}
+.partner-card-img{position:relative;display:block;aspect-ratio:16/9;background:#E2E8F0}
+.partner-card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.partner-card-ad{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.94);color:#475569;font-size:11px;font-weight:600;border-radius:6px;padding:2px 7px}
+.partner-card-body{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px}
+.partner-card-title{display:flex;align-items:center;gap:8px;font-family:var(--font-heading,Poppins),sans-serif;font-size:16px;font-weight:700}
+.partner-card-title svg{color:#0369A1;flex-shrink:0}
+.partner-card-text{font-size:13.5px;line-height:1.55;color:#475569}
+.partner-card-btn{margin-top:6px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;background:#0F172A;color:#fff;font-size:14px;font-weight:700;padding:0 14px;text-align:center}
+.partner-card:hover .partner-card-btn{background:#1E293B}
+@media (max-width:959px){
+  .partner-card-compact{flex-direction:row;align-items:stretch}
+  .partner-card-compact .partner-card-img{aspect-ratio:auto;width:34%;min-width:110px;flex-shrink:0}
+  .partner-card-compact .partner-card-body{padding:14px 16px 16px}
+}
+@media (max-width:420px){
+  .partner-card-compact{flex-direction:column}
+  .partner-card-compact .partner-card-img{width:100%;aspect-ratio:16/9}
+}
+`;

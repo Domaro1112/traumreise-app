@@ -9,6 +9,7 @@ import ArticleContent from '@/components/blog/ArticleContent';
 import ArticleKeyTakeaways from '@/components/blog/ArticleKeyTakeaways';
 import ArticleFAQ from '@/components/blog/ArticleFAQ';
 import ArticleDisclaimer from '@/components/blog/ArticleDisclaimer';
+import ArticleTravelCta from '@/components/blog/ArticleTravelCta';
 import ArticleSidebar from '@/components/blog/ArticleSidebar';
 import DestinationGallery from '@/components/destinations/DestinationGallery';
 import RelatedArticles from '@/components/blog/RelatedArticles';
@@ -19,7 +20,7 @@ import {
   listPublishedBlogArticles,
 } from '@/repositories/blog-cms';
 import { SITE_URL } from '@/lib/site-config';
-import { getDestinationsBySlugsBatch } from '@/repositories/destinations-cms';
+import { getDestinationsBySlugsBatch, listPublishedDestinations } from '@/repositories/destinations-cms';
 import BlogArticleViewTracker from '@/components/blog/BlogArticleViewTracker';
 import { ogImagesFrom } from '@/lib/seo/og';
 
@@ -93,6 +94,15 @@ export default async function ArticlePage({ params }) {
         .map(a => ({ slug: a.slug, title: a.title, category: a.category, readingTime: a.readingTime, imageUrl: /unsplash\.com/i.test(a.imageUrl ?? '') ? '' : a.imageUrl }))
     : [];
 
+  // Abschluss-Box: passende Reiseziel-Seite zum Ziel des Artikels (per Name oder Slug)
+  let destinationHref = null;
+  if (article.destination) {
+    const wanted = article.destination.trim().toLowerCase();
+    const match = (await listPublishedDestinations().catch(() => []))
+      .find(d => d.name?.trim().toLowerCase() === wanted || d.slug === wanted);
+    if (match) destinationHref = `/reiseziele/${match.slug}`;
+  }
+
   // Enrich related destination slugs with DB names (published only).
   // Falls back to slug-derived name for slugs not found in DB.
   const rawSlugs = (article.relatedArticles ?? []).slice(0, 3);
@@ -134,6 +144,11 @@ export default async function ArticlePage({ params }) {
                   </section>
                 )}
                 <ArticleFAQ faq={article.faq} destination={article.destination} />
+                <ArticleTravelCta
+                  destinationName={article.destination}
+                  destinationHref={destinationHref}
+                  image={article.heroImageUrl || article.coverImageUrl || null}
+                />
                 <ArticleDisclaimer lastUpdated={article.lastUpdated} date={article.date} />
                 <RelatedArticles
                   articles={relatedArticleData}

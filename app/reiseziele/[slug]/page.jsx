@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import ArticleDisclaimer from '@/components/blog/ArticleDisclaimer';
+import PartnerOfferCard from '@/components/partner/PartnerOfferCard';
 import Link from 'next/link';
 import { ChevronRight, MapPin, Clock, Calendar, Globe, Lightbulb, Star, Plane, ArrowRight, Info } from 'lucide-react';
 import Header from '@/components/layout/Header';
@@ -351,6 +352,8 @@ export default async function DestinationPage({ params }) {
               .dest-qf-grid > .dest-qf-row + .dest-qf-row { border-top: 1px solid #EEF2F7; }
               /* Unter 960 px gibt es keine Seitenleiste – dann stehen die Quick Facts im Inhalt, zweispaltig */
               .dest-qf-inline { display: none; }
+              .dest-partner-inline { display: none; }
+              @media (max-width: 959px) { .dest-partner-inline { display: block; margin-bottom: 40px; } }
               @media (max-width: 959px) {
                 .dest-qf-inline { display: block; }
                 .dest-qf-inline .dest-qf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); column-gap: 20px; }
@@ -504,6 +507,12 @@ export default async function DestinationPage({ params }) {
                   </div>
                 )}
 
+                {/* CHECK24-Hinweise – nur unter 960 px (darüber stehen sie in der Seitenleiste) */}
+                <div className="dest-partner-inline">
+                  <PartnerOfferCard kind="package" destinationName={dest.name} compact />
+                  {dest.carRentalRecommended && <PartnerOfferCard kind="car" destinationName={dest.name} compact />}
+                </div>
+
                 {/* Insider tips */}
                 {dest.insiderTips?.length > 0 && (
                   <div style={{ marginBottom: '40px' }}>
@@ -596,6 +605,10 @@ export default async function DestinationPage({ params }) {
 
                 {/* Quick Facts */}
                 <QuickFacts facts={dest.quickFacts} />
+
+                {/* CHECK24-Hinweise */}
+                <PartnerOfferCard kind="package" destinationName={dest.name} />
+                {dest.carRentalRecommended && <PartnerOfferCard kind="car" destinationName={dest.name} />}
 
                 {/* Finder CTA */}
                 <div

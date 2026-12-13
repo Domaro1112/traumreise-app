@@ -243,10 +243,6 @@ export async function getDestinationCheck24Url(slug) {
  * Returns camelCase public shapes sorted by name.
  */
 export async function listPublishedDestinations() {
-  if (process.env.TEST_DEST) {
-    const mk=(slug,name,country,continent)=>({slug,name,country,continent,travelType:['Strand'],shortDescription:'Test',heroImage:'/images/jahreszeiten/sommer.jpg',quickFacts:{}});
-    return [mk('amsterdam','Amsterdam','Niederlande','Europa'),mk('madeira','Madeira','Portugal','Europa'),mk('kreta','Kreta','Griechenland','Europa'),mk('suedtirol','Südtirol','Italien','Europa'),mk('lappland','Lappland','Finnland','Europa'),mk('dubai','Dubai','VAE','Asien'),mk('bali','Bali','Indonesien','Asien')];
-  }
   try {
     const supabase = createServerClient();
     const { data, error } = await supabase
