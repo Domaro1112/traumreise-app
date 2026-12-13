@@ -8,14 +8,14 @@ import { Luggage, Car, ArrowUpRight } from 'lucide-react';
 export const PARTNER_OFFERS = {
   package: {
     icon: Luggage,
-    image: '/images/regionen/strand-1.jpg', // wird gegen /images/partner/pauschalreise.jpg getauscht
+    image: '/images/partner/pauschalreise.jpg',
     title: 'Pauschalreise finden',
     text: name => `Flug und Hotel${name ? ` für ${name}` : ''} bei vielen Reiseveranstaltern auf einen Blick vergleichen. Reiseziel dort einfach eingeben.`,
     target: 'https://www.check24.net/pauschalreisen-vergleich/',
   },
   car: {
     icon: Car,
-    image: '/images/regionen/atlantik-2.jpg', // wird gegen /images/partner/mietwagen.jpg getauscht
+    image: '/images/partner/mietwagen.jpg',
     title: 'Vor Ort mobil sein?',
     text: name => `Mietwagen-Preise${name ? ` für ${name}` : ''} vergleichen und flexibel die Gegend erkunden. Abholort dort eingeben.`,
     target: 'https://www.check24.net/mietwagen-preisvergleich/',
