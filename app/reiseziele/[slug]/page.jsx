@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import ArticleDisclaimer from '@/components/blog/ArticleDisclaimer';
 import Link from 'next/link';
 import { ChevronRight, MapPin, Clock, Calendar, Globe, Lightbulb, Star, Plane, ArrowRight, Info } from 'lucide-react';
 import Header from '@/components/layout/Header';
@@ -585,6 +586,8 @@ export default async function DestinationPage({ params }) {
 
                 {/* FAQ (client accordion) */}
                 <DestinationFAQ faq={dest.faq} destinationName={dest.name} />
+
+                <ArticleDisclaimer lastUpdated={dest.updatedAt} />
 
               </div>
 

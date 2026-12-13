@@ -1,6 +1,6 @@
 import { Info } from 'lucide-react';
 
-// Hinweis unter jedem Blogartikel: Angaben ohne Gewähr, Leser prüft selbst.
+// Hinweis unter Blogartikeln und Reisezielen: Angaben ohne Gewähr, Leser prüft selbst.
 function formatStand(value) {
   if (!value) return null;
   const d = new Date(value);
@@ -23,7 +23,7 @@ export default function ArticleDisclaimer({ lastUpdated, date }) {
       <Info size={18} strokeWidth={2} aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px', color: '#64748B' }} />
       <p style={{ margin: 0 }}>
         <strong style={{ color: '#0F172A' }}>Hinweis:</strong>{' '}
-        Wir recherchieren unsere Artikel sorgfältig. Preise, Öffnungszeiten, Einreise- und Sicherheitsbestimmungen
+        Wir recherchieren unsere Inhalte sorgfältig. Preise, Öffnungszeiten, Einreise- und Sicherheitsbestimmungen
         können sich aber ändern. Alle Angaben ohne Gewähr{stand ? `, Stand: ${stand}` : ''}. Prüfe vor deiner Reise die
         aktuellen{' '}
         <a href="https://www.auswaertiges-amt.de/de/reiseundsicherheit" target="_blank" rel="noopener noreferrer" style={{ color: '#0369A1', fontWeight: 600 }}>
