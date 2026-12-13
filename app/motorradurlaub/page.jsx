@@ -2,8 +2,11 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import MotorcycleHero           from '@/components/motorradurlaub/MotorcycleHero';
 import MotorcycleIntro          from '@/components/motorradurlaub/MotorcycleIntro';
-import MotorcycleBenefits       from '@/components/motorradurlaub/MotorcycleBenefits';
-import MotorcycleTripTypes      from '@/components/motorradurlaub/MotorcycleTripTypes';
+import MotorcycleTrustBar       from '@/components/motorradurlaub/MotorcycleTrustBar';
+import MotorcycleRoutes         from '@/components/motorradurlaub/MotorcycleRoutes';
+import MotorcycleRideStyles     from '@/components/motorradurlaub/MotorcycleRideStyles';
+import MotorcyclePlannerCta     from '@/components/motorradurlaub/MotorcyclePlannerCta';
+import MotorcycleStays          from '@/components/motorradurlaub/MotorcycleStays';
 import MotorcyclePlanningGuide  from '@/components/motorradurlaub/MotorcyclePlanningGuide';
 import MotorcycleInternalLinks  from '@/components/motorradurlaub/MotorcycleInternalLinks';
 import MotorcycleFAQ            from '@/components/motorradurlaub/MotorcycleFAQ';
@@ -61,9 +64,12 @@ export default async function MotorradUrlaubPage() {
       <Header />
       <main style={{ minHeight: '100vh', background: '#FFFFFF' }}>
         <MotorcycleHero focus={await getHeroFocus('motorradurlaub')} />
+        <MotorcycleTrustBar />
+        <MotorcycleRoutes />
+        <MotorcycleRideStyles />
+        <MotorcyclePlannerCta />
         <MotorcycleIntro />
-        <MotorcycleBenefits />
-        <MotorcycleTripTypes />
+        <MotorcycleStays />
         <MotorcyclePlanningGuide />
         <MotorcycleInternalLinks />
         <MotorcycleFAQ />

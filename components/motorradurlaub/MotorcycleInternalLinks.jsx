@@ -24,13 +24,12 @@ const LINKS = [
   {
     href: '/motorradurlaub/planen',
     label: 'Motorradurlaub planen',
-    text: 'Bald verfügbar: der ApeAround-Planungsbereich speziell für Motorradreisende.',
+    text: 'Der Motorrad-Planer: sechs Fragen, passende Regionen, Strecken-Tipps und Packliste.',
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M3 17l4-8 4 4 4-6 4 10" /><path d="M21 17H3" />
       </svg>
     ),
-    comingSoon: true,
   },
 ];
 
