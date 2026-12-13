@@ -8,19 +8,28 @@ import { Luggage, Car, ArrowUpRight } from 'lucide-react';
 export const PARTNER_OFFERS = {
   package: {
     icon: Luggage,
-    image: '/images/partner/pauschalreise.jpg',
+    images: ['/images/partner/pauschalreise-1.jpg', '/images/partner/pauschalreise.jpg', '/images/partner/pauschalreise-3.jpg'],
     title: 'Pauschalreise finden',
     text: name => `Flug und Hotel${name ? ` für ${name}` : ''} bei vielen Reiseveranstaltern auf einen Blick vergleichen. Reiseziel dort einfach eingeben.`,
     target: 'https://www.check24.net/pauschalreisen-vergleich/',
   },
   car: {
     icon: Car,
-    image: '/images/partner/mietwagen.jpg',
+    images: ['/images/partner/mietwagen.jpg'],
     title: 'Vor Ort mobil sein?',
     text: name => `Mietwagen-Preise${name ? ` für ${name}` : ''} vergleichen und flexibel die Gegend erkunden. Abholort dort eingeben.`,
     target: 'https://www.check24.net/mietwagen-preisvergleich/',
   },
 };
+
+// Bild je Reiseziel fest gewählt (gleiche Seite = gleiches Bild, verschiedene Ziele = Abwechslung)
+function pickImage(list, key) {
+  if (list.length === 1) return list[0];
+  const str = String(key || '');
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return list[(str ? h : Math.floor(Math.random() * 1000)) % list.length];
+}
 
 export const partnerHref = kind => `/go/check24?url=${encodeURIComponent(PARTNER_OFFERS[kind].target)}`;
 
@@ -37,7 +46,7 @@ export default function PartnerOfferCard({ kind = 'package', destinationName, co
     >
       <style>{CSS}</style>
       <span className="partner-card-img">
-        <img src={o.image} alt="" loading="lazy" />
+        <img src={pickImage(o.images, destinationName)} alt="" loading="lazy" />
         <span className="partner-card-ad">Anzeige</span>
       </span>
       <span className="partner-card-body">
