@@ -317,7 +317,7 @@ export default function CarRentalHero({ focus }) {
           </button>
 
           <p style={{ textAlign: 'center', fontSize: '11px', color: '#94A3B8', marginTop: '12px', marginBottom: 0, lineHeight: 1.6 }}>
-            CHECK24 öffnet sich mit deinem Abholort und Zeitraum und zeigt direkt die Angebote.<br />
+            Bei CHECK24 sind Abholort, Zeitraum und Fahreralter schon eingetragen. Startet die Suche nicht von selbst, dort auf „Mietwagen finden“ klicken.<br />
             Hinweis: Bei einer Weiterleitung zu CHECK24 kann ApeAround eine Provision erhalten. Für dich entstehen keine zusätzlichen Kosten.{' '}
             <a href="/affiliate-hinweis" style={{ color: '#94A3B8', textDecoration: 'underline' }}>Mehr erfahren</a>
           </p>

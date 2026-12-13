@@ -6,6 +6,7 @@ import CarRentalProsCons from '@/components/mietwagen/CarRentalProsCons';
 import CarRentalTips from '@/components/mietwagen/CarRentalTips';
 import CarRentalBookingHints from '@/components/mietwagen/CarRentalBookingHints';
 import CarRentalFAQ from '@/components/mietwagen/CarRentalFAQ';
+import CarRentalDisclaimer from '@/components/mietwagen/CarRentalDisclaimer';
 import { CAR_RENTAL_FAQ } from '@/lib/car-rental-config';
 import { getHeroFocus } from '@/repositories/hero-images';
 import { listPublishedDestinations } from '@/repositories/destinations-cms';
@@ -79,6 +80,7 @@ export default async function MietwagenPage() {
         <CarRentalTips />
         <CarRentalBookingHints />
         <CarRentalFAQ />
+        <CarRentalDisclaimer />
       </main>
       <Footer />
     </>

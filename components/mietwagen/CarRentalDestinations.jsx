@@ -68,7 +68,7 @@ export default function CarRentalDestinations({ media = {} }) {
         </div>
 
         <p style={{ textAlign: 'center', fontSize: '12px', color: '#94A3B8', margin: '22px 0 0' }}>
-          „Mietwagen suchen“ führt zu unserem Partner CHECK24 (Affiliate-Link) – für dich bleibt der Preis gleich.
+          „Mietwagen suchen“ öffnet CHECK24 mit passendem Abholort und Zeitraum (in 3 Wochen, 7 Tage, bei CHECK24 änderbar). Falls die Suche nicht von selbst startet, einfach auf „Mietwagen finden“ klicken. Affiliate-Link – für dich bleibt der Preis gleich.
         </p>
       </div>
 
