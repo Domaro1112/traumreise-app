@@ -3,6 +3,7 @@ import { trackAffiliateClick } from '@/repositories/travel-funnel';
 import { buildProviderUrl, buildDestinationSearchQuery, AFFILIATE_PROVIDERS } from '@/lib/affiliate-config';
 import { generateAffiliateUrl } from '@/lib/affiliate';
 import { getDestinationCheck24Url } from '@/repositories/destinations-cms';
+import { check24PackageUrl } from '@/lib/travel/affiliateUrls';
 
 interface DestinationPayload {
   name:                  string;
@@ -40,10 +41,13 @@ export async function POST(request: NextRequest) {
 
     // CHECK24: im Admin hinterlegter Suchlink des Reiseziels (serverseitig per Slug gelesen,
     // nur check24.de-Adressen – der Browser kann keine eigene Ziel-URL unterschieben)
-    if (provider === 'check24' && destination.slug) {
-      const stored = await getDestinationCheck24Url(String(destination.slug));
+    if (provider === 'check24') {
+      const stored = destination.slug ? await getDestinationCheck24Url(String(destination.slug)) : null;
       if (stored && /^https:\/\/([a-z0-9-]+\.)*check24\.de\//i.test(stored.trim())) {
         baseUrl = stored.trim();
+      } else {
+        // Sonst die passende Pauschalreisen-Seite (Region bzw. Land), nicht die allgemeine Startseite
+        baseUrl = check24PackageUrl({ catalogId: destination.slug, country: destination.country });
       }
     }
 
