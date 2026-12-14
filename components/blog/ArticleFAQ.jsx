@@ -1,4 +1,5 @@
 import { HelpCircle } from 'lucide-react';
+import { parseInlineLinks } from '@/lib/inline-links';
 
 export default function ArticleFAQ({ faq, destination }) {
   if (!faq?.length) return null;
@@ -105,7 +106,7 @@ export default function ArticleFAQ({ faq, destination }) {
                 paddingTop: '16px',
               }}
             >
-              {item.answer}
+              {parseInlineLinks(item.answer)}
             </div>
           </details>
         ))}

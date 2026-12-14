@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { parseInlineLinks } from '@/lib/inline-links';
 
 export default function DestinationFAQ({ faq, destinationName }) {
   const [openIndex, setOpenIndex] = useState(null);
@@ -74,7 +75,7 @@ export default function DestinationFAQ({ faq, destinationName }) {
               {isOpen && (
                 <div style={{ padding: '0 18px 18px' }}>
                   <p style={{ fontSize: '14px', color: '#475569', lineHeight: 1.75, margin: 0 }}>
-                    {item.answer}
+                    {parseInlineLinks(item.answer)}
                   </p>
                 </div>
               )}

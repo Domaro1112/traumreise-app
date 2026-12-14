@@ -28,10 +28,8 @@ const STATIC_ROUTES = [
   { path: '/partner-werden',                               priority: 0.5, changeFrequency: 'monthly' },
   { path: '/creator-werden',                               priority: 0.5, changeFrequency: 'monthly' },
   { path: '/kontakt',                                      priority: 0.4, changeFrequency: 'yearly' },
-  { path: '/impressum',                                    priority: 0.2, changeFrequency: 'yearly' },
-  { path: '/datenschutz',                                  priority: 0.2, changeFrequency: 'yearly' },
-  { path: '/agb',                                          priority: 0.2, changeFrequency: 'yearly' },
-  { path: '/affiliate-hinweis',                            priority: 0.2, changeFrequency: 'yearly' },
+  // Rechtstexte (Impressum, Datenschutz, AGB, Affiliate-Hinweis) bewusst nicht in der Sitemap:
+  // Sie bleiben erreichbar und verlinkt, Google soll seine Zeit aber für Reiseziele und Artikel nutzen.
 ];
 
 const CONTENT_PATH = { guide: 'reiseguides', tip: 'reisetipps', route: 'reiserouten' };

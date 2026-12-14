@@ -7,6 +7,7 @@ import { buildAutoValues } from '@/lib/validate-destination-import';
 import ImageUploader from '@/components/admin/media/ImageUploader';
 import GalleryEditor from '@/components/admin/media/GalleryEditor';
 import FocusPicker from '@/components/admin/media/FocusPicker';
+import { LinkableField } from '@/components/admin/shared/LinkAssist';
 
 // ── Predefined options ────────────────────────────────────────────────────────
 const TRAVEL_TYPES   = ['Strand', 'Stadt', 'Natur', 'Abenteuer', 'Familie', 'Luxus', 'Kultur', 'Wandern', 'Roadtrip'];
@@ -139,7 +140,19 @@ function TextInput({ value, onChange, placeholder, monospace }) {
   );
 }
 
-function TextArea({ value, onChange, placeholder, rows = 4 }) {
+function TextArea({ value, onChange, placeholder, rows = 4, linkPath }) {
+  if (linkPath !== undefined) {
+    return (
+      <LinkableField
+        currentPath={linkPath}
+        value={value ?? ''}
+        onChange={onChange}
+        placeholder={placeholder}
+        rows={rows}
+        style={ta}
+      />
+    );
+  }
   return (
     <textarea
       value={value ?? ''}
@@ -152,7 +165,7 @@ function TextArea({ value, onChange, placeholder, rows = 4 }) {
 }
 
 // Simple list of text strings ─────────────────────────────────────────────────
-function SimpleListEditor({ value = [], onChange, placeholder = 'Eintrag hinzufügen…', monospace }) {
+function SimpleListEditor({ value = [], onChange, placeholder = 'Eintrag hinzufügen…', monospace, linkPath }) {
   const add    = () => onChange([...value, '']);
   const remove = i => onChange(value.filter((_, idx) => idx !== i));
   const update = (i, v) => { const n = [...value]; n[i] = v; onChange(n); };
@@ -160,13 +173,27 @@ function SimpleListEditor({ value = [], onChange, placeholder = 'Eintrag hinzuf�
     <div>
       {value.map((item, i) => (
         <div key={i} style={{ display: 'flex', gap: '6px', marginBottom: '6px' }}>
-          <input
-            type="text"
-            value={item}
-            onChange={e => update(i, e.target.value)}
-            placeholder={placeholder}
-            style={{ ...inp, flex: 1, fontFamily: monospace ? 'monospace' : 'inherit' }}
-          />
+          {linkPath !== undefined ? (
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <LinkableField
+                as="input"
+                type="text"
+                currentPath={linkPath}
+                value={item}
+                onChange={v => update(i, v)}
+                placeholder={placeholder}
+                style={{ ...inp, width: '100%' }}
+              />
+            </div>
+          ) : (
+            <input
+              type="text"
+              value={item}
+              onChange={e => update(i, e.target.value)}
+              placeholder={placeholder}
+              style={{ ...inp, flex: 1, fontFamily: monospace ? 'monospace' : 'inherit' }}
+            />
+          )}
           <button type="button" onClick={() => remove(i)} style={btnDanger}>
             <Trash2 size={13} strokeWidth={2} />
           </button>
@@ -180,7 +207,7 @@ function SimpleListEditor({ value = [], onChange, placeholder = 'Eintrag hinzuf�
 }
 
 // FAQ editor – [{question, answer}] ──────────────────────────────────────────
-function FaqEditor({ value = [], onChange }) {
+function FaqEditor({ value = [], onChange, linkPath }) {
   const add    = () => onChange([...value, { question: '', answer: '' }]);
   const remove = i => onChange(value.filter((_, idx) => idx !== i));
   const update = (i, key, v) => {
@@ -201,9 +228,10 @@ function FaqEditor({ value = [], onChange }) {
             placeholder="Frage…"
             style={{ ...inp, marginBottom: '8px' }}
           />
-          <textarea
+          <LinkableField
+            currentPath={linkPath}
             value={item.answer}
-            onChange={e => update(i, 'answer', e.target.value)}
+            onChange={v => update(i, 'answer', v)}
             placeholder="Antwort…"
             rows={3}
             style={ta}
@@ -502,10 +530,10 @@ export default function DestinationEditorClient({ initialData, isNew }) {
           <TextArea value={form.short_description} onChange={v => set('short_description', v)} rows={2} />
         </Field>
         <Field label="Langbeschreibung" hint="Ausführlicher Fließtext für die Detailseite.">
-          <TextArea value={form.long_description} onChange={v => set('long_description', v)} rows={8} />
+          <TextArea value={form.long_description} onChange={v => set('long_description', v)} rows={8} linkPath={form.slug ? `/reiseziele/${form.slug}` : ''} />
         </Field>
         <Field label="Kurzfassung" hint="Kompakter Absatz mit zitierbaren Kurzfakten – wird als „ApeAround Zusammenfassung“ angezeigt.">
-          <TextArea value={form.ai_summary} onChange={v => set('ai_summary', v)} rows={4} />
+          <TextArea value={form.ai_summary} onChange={v => set('ai_summary', v)} rows={4} linkPath={form.slug ? `/reiseziele/${form.slug}` : ''} />
         </Field>
         <div style={grid2}>
           <Field label="Beste Reisezeit">
@@ -538,10 +566,10 @@ export default function DestinationEditorClient({ initialData, isNew }) {
           <SimpleListEditor value={form.highlights} onChange={v => set('highlights', v)} placeholder="z.B. Tramuntana-Gebirge" />
         </Field>
         <Field label="Insider-Tipps" hint="Praktische Tipps für Reisende.">
-          <SimpleListEditor value={form.insider_tips} onChange={v => set('insider_tips', v)} placeholder="z.B. Mietwagen früh buchen…" />
+          <SimpleListEditor value={form.insider_tips} onChange={v => set('insider_tips', v)} placeholder="z.B. Mietwagen früh buchen…" linkPath={form.slug ? `/reiseziele/${form.slug}` : ''} />
         </Field>
         <Field label="FAQ" hint="Häufige Fragen mit Antworten – optimiert für Google FAQPage und Antwortboxen.">
-          <FaqEditor value={form.faq} onChange={v => set('faq', v)} />
+          <FaqEditor value={form.faq} onChange={v => set('faq', v)} linkPath={form.slug ? `/reiseziele/${form.slug}` : ''} />
         </Field>
       </div>
     );

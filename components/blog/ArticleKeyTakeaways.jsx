@@ -1,3 +1,5 @@
+import { parseInlineLinks } from '@/lib/inline-links';
+
 export default function ArticleKeyTakeaways({ takeaways }) {
   if (!Array.isArray(takeaways) || takeaways.length === 0) return null;
 
@@ -105,7 +107,7 @@ export default function ArticleKeyTakeaways({ takeaways }) {
                   fontWeight: 450,
                 }}
               >
-                {text}
+                {parseInlineLinks(text)}
               </span>
             </li>
           );

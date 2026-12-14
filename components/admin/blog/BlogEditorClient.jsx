@@ -16,6 +16,7 @@ import FocusPicker     from '@/components/admin/media/FocusPicker';
 import { splitFocus, joinFocus } from '@/lib/image-focus';
 import { generateTocFromSections, calcReadingTime } from '@/lib/blog-content-utils';
 import { SITE_URL, SITE_HOST } from '@/lib/site-config';
+import { LinkableField } from '@/components/admin/shared/LinkAssist';
 
 function uid() {
   try { return crypto.randomUUID(); } catch { return `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
@@ -706,10 +707,12 @@ export default function BlogEditorClient({ isNew, initialData }) {
             />
           </Field>
 
-          <Field label="Inhaltsbereiche (JSON)" hint="Array von contentSection-Objekten – gleiche Struktur wie in data/blogArticles.js">
-            <textarea
+          <Field label="Inhaltsbereiche (JSON)" hint="Tipp: Text innerhalb eines Absatzes markieren → interne Verlinkung erscheint darunter.">
+            <LinkableField
+              jsonMode
+              currentPath={f.slug ? `/reiseblog/${f.slug}` : undefined}
               value={f.content_sections}
-              onChange={e => set('content_sections', e.target.value)}
+              onChange={v => set('content_sections', v)}
               style={{ ...textareaStyle, minHeight: '320px', fontFamily: 'monospace', fontSize: '13px' }}
               placeholder='[
   {
@@ -723,9 +726,11 @@ export default function BlogEditorClient({ isNew, initialData }) {
           </Field>
 
           <Field label="FAQ (JSON)" hint='Array von { "question": "...", "answer": "..." }'>
-            <textarea
+            <LinkableField
+              jsonMode
+              currentPath={f.slug ? `/reiseblog/${f.slug}` : undefined}
               value={f.faq}
-              onChange={e => set('faq', e.target.value)}
+              onChange={v => set('faq', v)}
               style={{ ...textareaStyle, minHeight: '160px', fontFamily: 'monospace', fontSize: '13px' }}
               placeholder='[
   { "question": "Wann ist die beste Reisezeit?", "answer": "..." }

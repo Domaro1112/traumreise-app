@@ -21,6 +21,7 @@ export default async function CreatorHubPage({ params }) {
   let profile = null;
   let submissions = [];
   let programs = [];
+  let linkTargets = { destinations: [], articles: [] };
 
   try {
     const supabase = createServerClient();
@@ -73,6 +74,17 @@ export default async function CreatorHubPage({ params }) {
         .filter(p => p.active && shareFor(profile, p.key) !== null)
         .map(p => ({ key: p.key, label: p.label, share: shareFor(profile, p.key) }));
     }
+    // Fertige Themen-Links: veröffentlichte Reiseziele und Blogartikel
+    if (profile.partner_enabled) {
+      const [d, a] = await Promise.all([
+        supabase.from('destinations').select('slug, name, country').eq('status', 'published').order('name'),
+        supabase.from('blog_articles').select('slug, title, published_at').eq('status', 'published').order('published_at', { ascending: false, nullsFirst: false }),
+      ]);
+      linkTargets = {
+        destinations: (d.data ?? []).filter(x => x.slug && x.name).map(x => ({ slug: x.slug, name: x.name, country: x.country ?? '' })),
+        articles: (a.data ?? []).filter(x => x.slug && x.title).map(x => ({ slug: x.slug, title: x.title })),
+      };
+    }
   } catch {
     notFound();
   }
@@ -92,6 +104,7 @@ export default async function CreatorHubPage({ params }) {
       token={token}
       programs={programs}
       siteUrl={SITE_URL}
+      linkTargets={linkTargets}
     />
   );
 }

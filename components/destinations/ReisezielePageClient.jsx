@@ -10,6 +10,7 @@ import {
   Zap, Star, Building2, Mountain, Compass, Users, Sun,
 } from 'lucide-react';
 import { focusVars } from '@/lib/image-focus';
+import { stripInlineLinks } from '@/lib/inline-links';
 
 // ── Static editorial data ──────────────────────────────────────────────────────
 
@@ -85,8 +86,8 @@ function makeSearchText(d) {
     d.continent,
     d.region,
     d.shortDescription,
-    d.longDescription,
-    d.aiSummary,
+    stripInlineLinks(d.longDescription),
+    stripInlineLinks(d.aiSummary),
     d.bestTravelTime,
     d.idealDuration,
     d.seoTitle,
@@ -94,7 +95,7 @@ function makeSearchText(d) {
     d.affiliateSearchIntent,
     ...(Array.isArray(d.travelType)   ? d.travelType   : []),
     ...(Array.isArray(d.highlights)   ? d.highlights   : []),
-    ...(Array.isArray(d.insiderTips)  ? d.insiderTips  : []),
+    ...(Array.isArray(d.insiderTips)  ? d.insiderTips.map(stripInlineLinks)  : []),
     d.quickFacts?.language,
     d.quickFacts?.bestMonths,
     d.quickFacts?.visa,

@@ -48,7 +48,7 @@ export async function generateMetadata({ params }) {
   return {
     title: article.seoTitle,
     description: article.seoDescription,
-    keywords: [...article.tags, article.destination, article.country, 'Reiseguide', 'Traumreise'],
+    keywords: [...article.tags, article.destination, article.country, 'Reiseguide', 'ApeAround'],
     authors: [{ name: article.author }],
     openGraph: {
       title: article.seoTitle,
@@ -60,13 +60,13 @@ export async function generateMetadata({ params }) {
       authors: [article.author],
       siteName: 'ApeAround',
       locale: 'de_DE',
-      images: ogImagesFrom(article.imageUrl, article.title, 'reiseblog'),
+      images: ogImagesFrom(article.heroImageUrl || article.imageUrl, article.title, 'reiseblog'),
     },
     twitter: {
       card: 'summary_large_image',
       title: article.seoTitle,
       description: article.seoDescription,
-      images: ogImagesFrom(article.imageUrl, article.title, 'reiseblog').map(i => i.url),
+      images: ogImagesFrom(article.heroImageUrl || article.imageUrl, article.title, 'reiseblog').map(i => i.url),
     },
     alternates: {
       canonical: `${SITE_URL}/reiseblog/${slug}`,

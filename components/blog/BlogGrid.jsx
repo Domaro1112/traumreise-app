@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Container from '@/components/layout/Container';
 import SectionTitle from '@/components/ui/SectionTitle';
 import { focusVars } from '@/lib/image-focus';
+import { formatGermanDate, readingTimeShort } from '@/lib/format-date';
 
 const CATEGORY_COLORS = {
   Spartipps:           { bg: '#FFF7ED', border: '#FED7AA', color: '#C2410C' },
@@ -105,7 +106,7 @@ function BlogCard({ article }) {
           }}
         >
           <Clock size={11} strokeWidth={2.5} />
-          {article.readingTime}
+          {readingTimeShort(article.readingTime)}
         </div>
       </div>
 
@@ -133,7 +134,7 @@ function BlogCard({ article }) {
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <CalendarDays size={12} strokeWidth={2} />
-            {article.date}
+            {formatGermanDate(article.date)}
           </span>
           <span style={{ color: '#CBD5E1' }}>·</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>

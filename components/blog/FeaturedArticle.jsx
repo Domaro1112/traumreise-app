@@ -5,6 +5,7 @@ import { Clock, CalendarDays, ArrowRight, Crown, MapPin, User } from 'lucide-rea
 import Link from 'next/link';
 import Container from '@/components/layout/Container';
 import { focusVars } from '@/lib/image-focus';
+import { formatGermanDate, readingTimeLabel } from '@/lib/format-date';
 
 const CATEGORY_COLORS = {
   Spartipps:         { bg: '#FFF7ED', border: '#FED7AA', color: '#C2410C' },
@@ -217,12 +218,12 @@ export default function FeaturedArticle({ article }) {
             >
               <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <Clock size={13} strokeWidth={2} color="#94A3B8" />
-                {article.readingTime} Lesezeit
+                {readingTimeLabel(article.readingTime)}
               </span>
               <span style={{ color: '#CBD5E1' }}>·</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <CalendarDays size={13} strokeWidth={2} color="#94A3B8" />
-                {article.date}
+                {formatGermanDate(article.date)}
               </span>
               <span style={{ color: '#CBD5E1' }}>·</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>

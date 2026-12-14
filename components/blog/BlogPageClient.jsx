@@ -9,6 +9,7 @@ import {
   Star, MapPin, BookOpen, Compass, CheckSquare, Users, Globe,
 } from 'lucide-react';
 import { focusVars } from '@/lib/image-focus';
+import { formatGermanDate, readingTimeShort } from '@/lib/format-date';
 
 // ── Category filter definitions ─────────────────────────────────────────────
 const BLOG_FILTERS = [
@@ -108,13 +109,13 @@ function ArticleCard({ article }) {
             background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(4px)',
             fontSize: '10px', fontWeight: 600, color: '#475569',
           }}>
-            <Clock size={10} strokeWidth={2.5} /> {article.readingTime}
+            <Clock size={10} strokeWidth={2.5} /> {readingTimeShort(article.readingTime)}
           </span>
         </div>
         {/* Content */}
         <div style={{ padding: '16px 18px 18px', flex: 1, display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#94A3B8', marginBottom: '8px' }}>
-            <CalendarDays size={11} strokeWidth={2} /> {article.date}
+            <CalendarDays size={11} strokeWidth={2} /> {formatGermanDate(article.date)}
           </div>
           <h3 style={{
             fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
@@ -212,10 +213,10 @@ function FeaturedCard({ article }) {
               </p>
               <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px', fontSize: '12px', color: '#94A3B8', flexWrap: 'wrap' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <CalendarDays size={12} strokeWidth={2} /> {article.date}
+                  <CalendarDays size={12} strokeWidth={2} /> {formatGermanDate(article.date)}
                 </span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <Clock size={12} strokeWidth={2} /> {article.readingTime}
+                  <Clock size={12} strokeWidth={2} /> {readingTimeShort(article.readingTime)}
                 </span>
               </div>
               <div>

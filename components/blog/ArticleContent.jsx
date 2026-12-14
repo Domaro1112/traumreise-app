@@ -1,5 +1,6 @@
 import { Lightbulb } from 'lucide-react';
 import Link from 'next/link';
+import { parseInlineLinks } from '@/lib/inline-links';
 
 // Must match the toId() in blog-content-utils.js so TOC anchors align
 function toId(str) {
@@ -34,37 +35,6 @@ function computeSectionIds(sections) {
     }
     return id;
   });
-}
-
-// Parses [linktext](/internal/path) syntax → <Link> components.
-// Only matches internal paths that start with /.
-// Multiple links per string are supported; plain text passes through unchanged.
-function parseInlineLinks(text) {
-  if (!text || !text.includes('[')) return text;
-  const re = /\[([^\]]+)\]\((\/[^)]+)\)/g;
-  const nodes = [];
-  let last = 0;
-  let m;
-  while ((m = re.exec(text)) !== null) {
-    if (m.index > last) nodes.push(text.slice(last, m.index));
-    nodes.push(
-      <Link
-        key={m.index}
-        href={m[2]}
-        style={{
-          color: '#0EA5E9',
-          textDecoration: 'underline',
-          textUnderlineOffset: '3px',
-          fontWeight: 600,
-        }}
-      >
-        {m[1]}
-      </Link>
-    );
-    last = re.lastIndex;
-  }
-  if (last < text.length) nodes.push(text.slice(last));
-  return nodes.length ? nodes : text;
 }
 
 export default function ArticleContent({ sections, internalLinks }) {

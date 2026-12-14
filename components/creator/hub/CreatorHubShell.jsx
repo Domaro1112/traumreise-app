@@ -7,6 +7,7 @@ import {
   MousePointerClick, Luggage, Percent, ShieldCheck, Info, Plane, Tent, House, Globe, Lock, ArrowRight,
 } from 'lucide-react';
 import CreatorHub from '@/components/creator/CreatorHub';
+import ThemeLinks from '@/components/creator/hub/ThemeLinks';
 
 // ── Hilfsfunktionen ──────────────────────────────────────────────────────────
 const eur = n => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(Number(n || 0));
@@ -224,7 +225,7 @@ function TermsCard({ token, share, onAccepted }) {
 }
 
 // ── Hauptkomponente ──────────────────────────────────────────────────────────
-export default function CreatorHubShell({ profile, initialSubmissions, token, programs, siteUrl }) {
+export default function CreatorHubShell({ profile, initialSubmissions, token, programs, siteUrl, linkTargets }) {
   const [section, setSection] = useState('overview');
   const [days, setDays] = useState(30);
   const [stats, setStats] = useState(null);
@@ -462,7 +463,8 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
             <header className="ch-head"><div className="ch-stack" style={{ gap: 6 }}><h1 className="ch-h1">Meine Links</h1><p className="ch-muted">Jeder Link enthält deinen Code. Teile ihn in Bio, Story, Video-Beschreibung oder Newsletter.</p></div></header>
             {!enabled ? gate : (
               <>
-                <section className="ch-card ch-pad"><LinkGenerator presets={presets} siteUrl={siteUrl} code={code} /></section>
+                <section className="ch-card ch-pad"><ThemeLinks siteUrl={siteUrl} code={code} destinations={linkTargets?.destinations ?? []} articles={linkTargets?.articles ?? []} /></section>
+                <section className="ch-card ch-pad"><h2 className="ch-h2" style={{ marginBottom: 14 }}>Eigenen Link erstellen</h2><LinkGenerator presets={presets} siteUrl={siteUrl} code={code} /></section>
                 <section className="ch-card ch-pad ch-stack" style={{ gap: 12 }}>
                   <h2 className="ch-h2">So funktioniert es</h2>
                   <ol className="ch-steps">

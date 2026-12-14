@@ -11,6 +11,7 @@ import DestinationFAQ from '@/components/destinations/DestinationFAQ';
 import DestinationGallery from '@/components/destinations/DestinationGallery';
 import { getDestinationBySlugPublic, listPublishedSlugs } from '@/repositories/destinations-cms';
 import { ogImagesFrom } from '@/lib/seo/og';
+import { parseInlineLinks, stripInlineLinks } from '@/lib/inline-links';
 
 const BASE_URL = 'https://apearound.de';
 
@@ -89,6 +90,11 @@ export async function generateMetadata({ params }) {
 // ── JSON-LD builder ───────────────────────────────────────────────────────────
 function buildJsonLd(dest) {
   const url = `${BASE_URL}/reiseziele/${dest.slug}`;
+  // Bilder für Google: vollständige URL, ohne Ausschnitt-Angabe (#fd=…), Hero zuerst
+  const images = [...new Set([dest.heroImage, dest.openGraphImage, ...(dest.galleryImages ?? []).slice(0, 3)]
+    .map(u => String(u || '').split('#')[0].trim())
+    .filter(u => u && !/unsplash\.com/i.test(u))
+    .map(u => (u.startsWith('/') ? `${BASE_URL}${u}` : u)))];
 
   const breadcrumb = {
     '@context': 'https://schema.org',
@@ -109,8 +115,11 @@ function buildJsonLd(dest) {
     name: `${dest.name} Urlaub – Tipps, beste Reisezeit & Angebote`,
     description: dest.shortDescription,
     inLanguage: 'de-DE',
-    isPartOf: { '@type': 'WebSite', '@id': BASE_URL, name: 'ApeAround', url: BASE_URL },
+    isPartOf: { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, name: 'ApeAround', url: BASE_URL },
     breadcrumb: { '@id': url + '#breadcrumb' },
+    ...(images.length ? { primaryImageOfPage: { '@type': 'ImageObject', url: images[0] } } : {}),
+    ...(dest.updatedAt ? { dateModified: dest.updatedAt } : {}),
+    publisher: { '@type': 'Organization', '@id': `${BASE_URL}/#organization`, name: 'ApeAround', url: BASE_URL },
   };
 
   const touristDestination = {
@@ -118,9 +127,9 @@ function buildJsonLd(dest) {
     '@type': 'TouristDestination',
     '@id': url + '#destination',
     name: dest.name,
-    description: dest.shortDescription || dest.aiSummary,
+    description: stripInlineLinks(dest.shortDescription || dest.aiSummary),
     url,
-    image: dest.heroImage ? [dest.heroImage] : undefined,
+    image: images.length ? images : undefined,
     touristType: dest.travelType?.length
       ? dest.travelType.map(t => ({ '@type': 'Audience', audienceType: t }))
       : undefined,
@@ -138,7 +147,7 @@ function buildJsonLd(dest) {
       mainEntity: dest.faq.map(item => ({
         '@type': 'Question',
         name: item.question,
-        acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        acceptedAnswer: { '@type': 'Answer', text: stripInlineLinks(item.answer) },
       })),
     };
     schemas.push(faqPage);
@@ -245,13 +254,13 @@ export default async function DestinationPage({ params }) {
 
         {/* ── HERO ── */}
         <section
-          className="dest-hero hero-full hero-focus-bg"
+          className="dest-hero hero-full"
           style={{
             '--focus-d': dest.imageAltTexts?.hero_focus || '50% 50%',
             '--focus-m': dest.imageAltTexts?.hero_focus_mobile || dest.imageAltTexts?.hero_focus || '50% 50%',
-            backgroundImage: `url('${dest.heroImage}'), ${dest.heroGradient}`,
-            backgroundSize: 'cover, cover',
-            backgroundPosition: 'center, center',
+            backgroundImage: dest.heroGradient,
+            backgroundSize: 'cover',
+            overflow: 'hidden',
             paddingTop: 'clamp(48px, 7vw, 88px)',
             paddingBottom: 'clamp(48px, 6vw, 80px)',
             position: 'relative',
@@ -259,6 +268,18 @@ export default async function DestinationPage({ params }) {
             alignItems: 'flex-end',
           }}
         >
+          {/* Hero-Bild als echtes <img>: nur so kann Google es als Vorschaubild in der Suche nutzen */}
+          {dest.heroImage && (
+            <img
+              src={dest.heroImage}
+              alt={dest.imageAltTexts?.hero || `${dest.name} Urlaub`}
+              className="hero-focus-img"
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+            />
+          )}
           <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(10,20,40,0.48) 0%, rgba(10,20,40,0.16) 55%, rgba(10,20,40,0) 80%), linear-gradient(to top, rgba(10,20,40,0.55) 0%, rgba(10,20,40,0) 55%)', pointerEvents: 'none' }} />
           <Container style={{ position: 'relative', zIndex: 1, width: '100%' }}>
 
@@ -414,7 +435,7 @@ export default async function DestinationPage({ params }) {
                       </span>
                     </div>
                     <p itemProp="description" style={{ fontSize: '15px', color: '#0F172A', lineHeight: 1.8, margin: '0 0 16px' }}>
-                      {dest.aiSummary}
+                      {parseInlineLinks(dest.aiSummary)}
                     </p>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px' }}>
                       {dest.bestTravelTime && (
@@ -454,7 +475,7 @@ export default async function DestinationPage({ params }) {
                     <SectionLabel>Über das Reiseziel</SectionLabel>
                     <SectionHeading>Warum {dest.name}?</SectionHeading>
                     <p style={{ fontSize: '16px', color: '#374151', lineHeight: 1.85, margin: 0 }}>
-                      {dest.longDescription}
+                      {parseInlineLinks(dest.longDescription)}
                     </p>
                   </div>
                 )}
@@ -533,7 +554,7 @@ export default async function DestinationPage({ params }) {
                           }}
                         >
                           <Lightbulb size={15} strokeWidth={2} color="#D97706" style={{ flexShrink: 0, marginTop: '2px' }} />
-                          <p style={{ fontSize: '14px', color: '#374151', lineHeight: 1.65, margin: 0 }}>{tip}</p>
+                          <p style={{ fontSize: '14px', color: '#374151', lineHeight: 1.65, margin: 0 }}>{parseInlineLinks(tip)}</p>
                         </div>
                       ))}
                     </div>

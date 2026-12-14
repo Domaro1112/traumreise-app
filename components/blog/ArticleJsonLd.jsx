@@ -1,8 +1,21 @@
 import { SITE_URL } from '@/lib/site-config';
+import { stripInlineLinks } from '@/lib/inline-links';
+
+/** Artikelbilder für Google: das sichtbare Hero-Bild zuerst, ohne Ausschnitt-Angabe (#fd=…). */
+export function articleImageUrls(article, baseUrl = SITE_URL) {
+  const list = [article.heroImageUrl, article.coverImageUrl, article.imageUrl]
+    .map(u => String(u || '').split('#')[0].trim())
+    .filter(u => u && !/unsplash\.com/i.test(u))
+    .map(u => (u.startsWith('/') ? `${baseUrl}${u}` : u));
+  return [...new Set(list)];
+}
 
 export default function ArticleJsonLd({ article }) {
   const baseUrl = SITE_URL;
   const articleUrl = `${baseUrl}/reiseblog/${article.slug}`;
+  const images = articleImageUrls(article, baseUrl);
+  const published = article.date || undefined;
+  const modified = article.lastUpdated || article.date || undefined;
 
   const schema = {
     '@context': 'https://schema.org',
@@ -14,35 +27,36 @@ export default function ArticleJsonLd({ article }) {
         headline: article.title,
         description: article.excerpt,
         url: articleUrl,
-        datePublished: article.date,
-        dateModified: article.lastUpdated,
-        author: {
-          '@type': 'Person',
-          name: article.author,
-          description: article.authorBio,
-        },
+        mainEntityOfPage: { '@id': `${articleUrl}#webpage` },
+        datePublished: published,
+        dateModified: modified,
+        author: article.author
+          ? {
+              '@type': 'Person',
+              name: article.author,
+              ...(article.authorBio ? { description: article.authorBio } : {}),
+            }
+          : { '@id': `${baseUrl}/#organization` },
         publisher: {
           '@type': 'Organization',
-          name: 'Traumreise',
+          '@id': `${baseUrl}/#organization`,
+          name: 'ApeAround',
           url: baseUrl,
           logo: {
             '@type': 'ImageObject',
             url: `${baseUrl}/images/logo/apearound-logo.png`,
           },
         },
-        image: {
-          '@type': 'ImageObject',
-          url: (article.imageUrl || '').split('#')[0],
-          width: 1200,
-          height: 800,
-        },
+        // Alle Artikelbilder, das sichtbare Hero-Bild zuerst. Keine festen Maße:
+        // falsche width/height-Angaben schaden mehr, als fehlende.
+        ...(images.length ? { image: images } : {}),
         keywords: article.tags.join(', '),
         articleSection: article.category,
         inLanguage: 'de-DE',
         isPartOf: {
           '@type': 'Blog',
           '@id': `${baseUrl}/reiseblog#blog`,
-          name: 'Traumreise Reiseblog',
+          name: 'ApeAround Reiseblog',
           url: `${baseUrl}/reiseblog`,
         },
         about: {
@@ -73,7 +87,7 @@ export default function ArticleJsonLd({ article }) {
                 name: item.question,
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: item.answer,
+                  text: stripInlineLinks(item.answer),
                 },
               })),
             },
@@ -83,6 +97,7 @@ export default function ArticleJsonLd({ article }) {
       /* ── BreadcrumbList ────────────────────────────────────────────────────── */
       {
         '@type': 'BreadcrumbList',
+        '@id': `${articleUrl}#breadcrumb`,
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: baseUrl },
           { '@type': 'ListItem', position: 2, name: 'Reiseblog', item: `${baseUrl}/reiseblog` },
@@ -98,10 +113,11 @@ export default function ArticleJsonLd({ article }) {
         name: article.seoTitle,
         description: article.seoDescription,
         inLanguage: 'de-DE',
-        isPartOf: { '@id': baseUrl },
-        primaryImageOfPage: { '@type': 'ImageObject', url: (article.imageUrl || '').split('#')[0] },
-        datePublished: article.date,
-        dateModified: article.lastUpdated,
+        isPartOf: { '@type': 'WebSite', '@id': `${baseUrl}/#website`, url: baseUrl, name: 'ApeAround' },
+        breadcrumb: { '@id': `${articleUrl}#breadcrumb` },
+        ...(images.length ? { primaryImageOfPage: { '@type': 'ImageObject', url: images[0] } } : {}),
+        datePublished: published,
+        dateModified: modified,
       },
 
       /* ── Place / TouristDestination ────────────────────────────────────────── */

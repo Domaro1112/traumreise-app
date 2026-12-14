@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { Clock, CalendarDays, User, Tag, ChevronRight } from 'lucide-react';
+import { Clock, CalendarDays, User, ChevronRight } from 'lucide-react';
 import { focusVars } from '@/lib/image-focus';
+import { readingTimeLabel } from '@/lib/format-date';
 
 const CATEGORY_COLORS = {
   Spartipps:           { bg: '#FFF7ED', border: '#FED7AA', color: '#C2410C' },
@@ -131,27 +132,8 @@ export default function ArticleHero({ article }) {
             >
               {article.category}
             </span>
-            {article.tags.slice(0, 2).map((tag) => (
-              <span
-                key={tag}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  padding: '4px 12px',
-                  borderRadius: '20px',
-                  background: 'rgba(255,255,255,0.15)',
-                  border: '1px solid rgba(255,255,255,0.30)',
-                  color: 'rgba(255,255,255,0.85)',
-                  fontSize: '11px',
-                  fontWeight: 500,
-                  backdropFilter: 'blur(4px)',
-                }}
-              >
-                <Tag size={10} strokeWidth={2.5} />
-                {tag}
-              </span>
-            ))}
+            {/* Schlagwörter (Tags) bewusst nicht im Hero: sie sahen aus wie Buttons, waren aber nicht klickbar.
+                Für Google stehen sie weiterhin in den Seitendaten (keywords). */}
           </div>
 
           {/* Title */}
@@ -190,12 +172,12 @@ export default function ArticleHero({ article }) {
             <span style={{ color: 'rgba(255,255,255,0.35)' }}>·</span>
             <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               <CalendarDays size={13} strokeWidth={2} />
-              {article.date}
+              {formatGermanDate(article.date)}
             </span>
             <span style={{ color: 'rgba(255,255,255,0.35)' }}>·</span>
             <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               <Clock size={13} strokeWidth={2} />
-              {article.readingTime} Lesezeit
+              {readingTimeLabel(article.readingTime)}
             </span>
           </div>
         </div>
