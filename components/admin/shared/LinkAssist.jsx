@@ -29,7 +29,13 @@ const norm = s => String(s || '')
   .replace(/\s+/g, ' ')
   .trim();
 
-const STOP = new Set(['der', 'die', 'das', 'und', 'in', 'im', 'am', 'an', 'auf', 'mit', 'fuer', 'von', 'zu', 'zum', 'zur', 'den', 'dem', 'ein', 'eine', 'nach', 'urlaub', 'reise']);
+const STOP = new Set([
+  'der', 'die', 'das', 'und', 'oder', 'in', 'im', 'am', 'an', 'auf', 'mit', 'fuer', 'von', 'vom', 'zu', 'zum', 'zur',
+  'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines', 'ist', 'sind', 'war', 'wird', 'werden',
+  'es', 'sie', 'er', 'du', 'ich', 'wir', 'ihr', 'man', 'nicht', 'auch', 'als', 'wie', 'was', 'wann', 'wo', 'wer',
+  'bei', 'aus', 'nach', 'ueber', 'unter', 'vor', 'so', 'sehr', 'mehr', 'beste', 'besten', 'ideale', 'tipps',
+  'urlaub', 'reise', 'reisen',
+]);
 
 function score(target, words, phrase) {
   const t = norm(`${target.title} ${target.sub} ${target.path.replace(/[/-]/g, ' ')}`);
@@ -89,7 +95,7 @@ export function LinkableField({
     }
   };
 
-  const words = useMemo(() => norm(query).split(' ').filter(w => w && !STOP.has(w)), [query]);
+  const words = useMemo(() => norm(query).split(' ').filter(w => w.length > 2 && !STOP.has(w)), [query]);
   const results = useMemo(() => {
     const phrase = norm(query);
     return targets
