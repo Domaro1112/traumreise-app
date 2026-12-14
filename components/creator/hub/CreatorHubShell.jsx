@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import CreatorHub from '@/components/creator/CreatorHub';
 import ThemeLinks from '@/components/creator/hub/ThemeLinks';
+import StoryTemplates from '@/components/creator/hub/StoryTemplates';
 
 // ── Hilfsfunktionen ──────────────────────────────────────────────────────────
 const eur = n => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(Number(n || 0));
@@ -464,6 +465,7 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
             {!enabled ? gate : (
               <>
                 <section className="ch-card ch-pad"><ThemeLinks siteUrl={siteUrl} code={code} destinations={linkTargets?.destinations ?? []} articles={linkTargets?.articles ?? []} /></section>
+                <section className="ch-card ch-pad"><StoryTemplates siteUrl={siteUrl} code={code} name={profile.display_name} destinations={linkTargets?.destinations ?? []} /></section>
                 <section className="ch-card ch-pad"><h2 className="ch-h2" style={{ marginBottom: 14 }}>Eigenen Link erstellen</h2><LinkGenerator presets={presets} siteUrl={siteUrl} code={code} /></section>
                 <section className="ch-card ch-pad ch-stack" style={{ gap: 12 }}>
                   <h2 className="ch-h2">So funktioniert es</h2>
