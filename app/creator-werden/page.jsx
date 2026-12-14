@@ -3,6 +3,7 @@ import Footer from '@/components/layout/Footer';
 import CreatorApplicationForm from '@/components/creator/CreatorApplicationForm';
 import { withOg } from '@/lib/seo/og';
 import HeroBadge from '@/components/ui/HeroBadge';
+import { parseInlineLinks } from '@/lib/inline-links';
 
 export const metadata = withOg({
   title: 'Creator werden | ApeAround',
@@ -239,6 +240,7 @@ const FAQ = [
   { q: 'Welche Inhalte werden gesucht?', a: 'Echte Reisetipps, Fotos, Videos, Erfahrungsberichte. Besonders gefragt: Familien, Camper, Hundebesitzer, Alleinerziehende.' },
   { q: 'Wie lange dauert die Prüfung?', a: 'Wir melden uns, wenn dein Profil passt. Aufgrund der Bewerbungen kann es einige Tage dauern.' },
   { q: 'Gibt es Affiliate-Links?', a: 'Ja. Im Creator-Bereich erstellst du deine persönlichen Links und siehst Klicks, Buchungen und deine Provision. Alle Links werden nach den gesetzlichen Anforderungen gekennzeichnet.' },
+  { q: 'Wo finde ich die Teilnahmebedingungen?', a: 'Alle Regeln zu Vergütung, Auszahlung, Kennzeichnung und Kündigung stehen in den [Teilnahmebedingungen für das Creator-Programm](/creator-programm/bedingungen). Du stimmst ihnen erst im Creator-Bereich zu, nachdem wir dich freigeschaltet haben.' },
 ];
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
@@ -678,7 +680,7 @@ export default function CreatorWerdenPage() {
                     {item.q}
                   </h3>
                   <p style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.65, margin: 0 }}>
-                    {item.a}
+                    {parseInlineLinks(item.a)}
                   </p>
                 </div>
               ))}

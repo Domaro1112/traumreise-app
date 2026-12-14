@@ -26,7 +26,7 @@ export const footerNav = {
     { label: 'Impressum', href: '/impressum' },
     { label: 'AGB', href: '/agb' },
     { label: 'Affiliate-Hinweis', href: '/affiliate-hinweis' },
-    { label: 'Cookie-Einstellungen', href: '#cookies' },
+    { label: 'Creator-Bedingungen', href: '/creator-programm/bedingungen' },
   ],
   unternehmen: [
     { label: 'Über uns', href: '/ueber-uns' },
