@@ -2,6 +2,8 @@
 
 import { useState, useRef } from 'react';
 import { Info } from 'lucide-react';
+import { uploadWithProgress } from '@/lib/upload-progress';
+import UploadProgress from '@/components/creator/UploadProgress';
 
 /**
  * Galerie-Uploader für Creator.
@@ -28,6 +30,7 @@ export default function CreatorGalleryUploader({
   disabledHint = '',
 }) {
   const [uploading, setUploading] = useState(false);
+  const [progress,  setProgress]  = useState({ index: 0, total: 0, percent: 0 });
   const [error,     setError]     = useState('');
   const [dragging,  setDragging]  = useState(false);
   const inputRef = useRef(null);
@@ -42,10 +45,9 @@ export default function CreatorGalleryUploader({
     fd.append('galleryIndex', String(index));
     if (submissionId) fd.append('submissionId', submissionId);
 
-    const res  = await fetch('/api/creator-media/upload', { method: 'POST', body: fd });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(json.error ?? `Upload fehlgeschlagen (${res.status}).`);
-    return json.url;
+    const res = await uploadWithProgress('/api/creator-media/upload', fd, percent => setProgress(p => ({ ...p, percent })));
+    if (!res.ok) throw new Error(res.json.error ?? `Upload fehlgeschlagen (${res.status}).`);
+    return res.json.url;
   }
 
   async function handleFiles(files) {
@@ -63,16 +65,21 @@ export default function CreatorGalleryUploader({
       return;
     }
 
+    const tooBig = Array.from(files).filter(f => f.size > 5 * 1024 * 1024).length;
+    if (tooBig) setError(`${tooBig === 1 ? '1 Bild ist' : `${tooBig} Bilder sind`} größer als 5 MB und wurde${tooBig === 1 ? '' : 'n'} übersprungen.`);
     const allowed = valid.slice(0, maxImages - images.length);
     setUploading(true);
+    const newUrls = [];
     try {
-      const newUrls = [];
       for (let i = 0; i < allowed.length; i++) {
+        setProgress({ index: i + 1, total: allowed.length, percent: 0 });
         const url = await uploadFile(allowed[i], images.length + i);
         newUrls.push(url);
       }
       onChange([...images, ...newUrls]);
     } catch (e) {
+      // Bereits hochgeladene Bilder behalten
+      if (newUrls.length) onChange([...images, ...newUrls]);
       setError(e.message);
     } finally {
       setUploading(false);
@@ -131,7 +138,12 @@ export default function CreatorGalleryUploader({
         }}
       >
         {uploading ? (
-          <p style={{ margin: 0, fontSize: '13px', color: '#0EA5E9', fontWeight: 600 }}>Wird hochgeladen…</p>
+          <UploadProgress
+            percent={progress.percent}
+            label={progress.total > 1
+              ? `${progress.percent >= 100 ? 'Wird verarbeitet' : 'Wird hochgeladen'} – Bild ${progress.index} von ${progress.total}`
+              : undefined}
+          />
         ) : images.length >= maxImages ? (
           <p style={{ margin: 0, fontSize: '13px', color: '#94A3B8' }}>Maximum erreicht ({maxImages} Bilder)</p>
         ) : (

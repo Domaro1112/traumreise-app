@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import { uploadWithProgress } from '@/lib/upload-progress';
+import UploadProgress from '@/components/creator/UploadProgress';
 
 /**
  * Einfacher Bild-Uploader für Creator (kein Admin).
@@ -27,6 +29,7 @@ export default function CreatorImageUploader({
   aspectRatio = '16/7',
 }) {
   const [uploading, setUploading] = useState(false);
+  const [progress,  setProgress]  = useState(0);
   const [error,     setError]     = useState('');
   const [dragging,  setDragging]  = useState(false);
   const inputRef = useRef(null);
@@ -42,6 +45,7 @@ export default function CreatorImageUploader({
     }
 
     setError('');
+    setProgress(0);
     setUploading(true);
     try {
       const fd = new FormData();
@@ -51,10 +55,9 @@ export default function CreatorImageUploader({
       if (submissionId)  fd.append('submissionId',  submissionId);
       if (stationIndex != null) fd.append('stationIndex', String(stationIndex));
 
-      const res  = await fetch('/api/creator-media/upload', { method: 'POST', body: fd });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error ?? `Upload fehlgeschlagen (${res.status}).`);
-      onChange(json.url);
+      const res = await uploadWithProgress('/api/creator-media/upload', fd, setProgress);
+      if (!res.ok) throw new Error(res.json.error ?? `Upload fehlgeschlagen (${res.status}).`);
+      onChange(res.json.url);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -90,6 +93,11 @@ export default function CreatorImageUploader({
             style={{ width: '100%', aspectRatio, objectFit: 'cover', display: 'block' }}
             onError={e => { e.currentTarget.style.opacity = '0.3'; }}
           />
+          {uploading && (
+            <div style={{ position: 'absolute', left: '10px', right: '10px', bottom: '10px', background: 'rgba(255,255,255,0.95)', borderRadius: '10px', padding: '8px 10px', boxShadow: '0 4px 14px rgba(15,23,42,0.15)' }}>
+              <UploadProgress percent={progress} compact />
+            </div>
+          )}
           {/* Overlay */}
           <div style={{ position: 'absolute', top: '8px', right: '8px', display: 'flex', gap: '6px' }}>
             <button
@@ -126,7 +134,7 @@ export default function CreatorImageUploader({
           }}
         >
           {uploading ? (
-            <p style={{ margin: 0, fontSize: '13px', color: '#0EA5E9', fontWeight: 600 }}>⟳ Wird hochgeladen…</p>
+            <UploadProgress percent={progress} />
           ) : (
             <>
               <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 10px', fontSize: '18px' }}>

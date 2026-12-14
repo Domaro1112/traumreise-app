@@ -240,7 +240,8 @@ export async function renderCampaign(campaign: Campaign, opts: { preview?: boole
 
   const subject = String(campaign.subject ?? '').trim() || '(ohne Betreff)';
   const preheader = String(campaign.preheader ?? '').trim();
-  const logo = `${SITE_URL}/images/newsletter/mail-logo.png`;
+  // Logo mit eigenem weißem Hintergrund: bleibt auch im Dunkelmodus von Mail-Apps lesbar
+  const logo = `${SITE_URL}/images/newsletter/mail-logo-hell-bg.png`;
   const footerLinks = [
     `<a href="${UNSUB_PLACEHOLDER}" style="color:${C.muted};text-decoration:underline;">Vom Newsletter abmelden</a>`,
     `<a href="${SITE_URL}/impressum" style="color:${C.muted};text-decoration:underline;">Impressum</a>`,

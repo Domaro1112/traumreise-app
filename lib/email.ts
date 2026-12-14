@@ -270,7 +270,8 @@ export async function sendCreatorContentSubmittedNotification(
 // Gleiche Optik wie die Newsletter (lib/newsletter/render.ts): Logo oben,
 // Fußzeile mit Impressum, Datenschutz und Anbieterangaben.
 
-const MAIL_LOGO       = `${SITE_URL}/images/newsletter/mail-logo.png`;
+// Logo mit eigenem weißem Hintergrund: bleibt auch im Dunkelmodus von Mail-Apps (z. B. WEB.DE, Gmail) lesbar
+const MAIL_LOGO       = `${SITE_URL}/images/newsletter/mail-logo-hell-bg.png`;
 const MAIL_LOGO_LIGHT = `${SITE_URL}/images/logo/apearound-logo-hell.png`;
 const MAIL_FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
@@ -321,7 +322,7 @@ function buildHtml(confirmUrl: string, _unsubUrl: string): string {
     <table role="presentation" class="nl-card" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#FFFFFF;border-radius:18px;overflow:hidden;">
       <tr><td style="height:5px;background:#0EA5E9;line-height:5px;font-size:0;">&nbsp;</td></tr>
       <tr><td align="center" style="padding:28px 32px 8px;">
-        <a href="${SITE_URL}/"><img src="${MAIL_LOGO}" width="220" alt="ApeAround – Dein Urlaub beginnt mit einer Idee" style="display:block;width:220px;height:auto;border:0;"></a>
+        <a href="${SITE_URL}/"><img src="${MAIL_LOGO}" width="240" alt="ApeAround – Dein Urlaub beginnt mit einer Idee" style="display:block;width:240px;height:auto;border:0;"></a>
       </td></tr>
       <tr><td style="padding:20px 32px 32px;font-family:${MAIL_FONT};">
         <h1 style="margin:0 0 14px;font-size:24px;font-weight:800;color:#0F172A;line-height:1.3;">Fast geschafft!</h1>
@@ -379,7 +380,7 @@ function brandedMail(opts: { title: string; preheader: string; bodyHtml: string;
     <table role="presentation" class="nl-card" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#FFFFFF;border-radius:18px;overflow:hidden;">
       <tr><td style="height:5px;background:#0EA5E9;line-height:5px;font-size:0;">&nbsp;</td></tr>
       <tr><td align="center" style="padding:28px 32px 8px;">
-        <a href="${SITE_URL}/"><img src="${MAIL_LOGO}" width="220" alt="ApeAround – Dein Urlaub beginnt mit einer Idee" style="display:block;width:220px;height:auto;border:0;"></a>
+        <a href="${SITE_URL}/"><img src="${MAIL_LOGO}" width="240" alt="ApeAround – Dein Urlaub beginnt mit einer Idee" style="display:block;width:240px;height:auto;border:0;"></a>
       </td></tr>
       <tr><td style="padding:20px 32px 32px;font-family:${MAIL_FONT};">${opts.bodyHtml}</td></tr>
       ${legalFooterHtml(opts.footerNote)}

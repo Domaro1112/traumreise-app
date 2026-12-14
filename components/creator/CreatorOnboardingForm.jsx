@@ -129,9 +129,15 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
   if (done) {
     return (
       <PageShell>
-        <div style={{ maxWidth: '540px', margin: '0 auto', textAlign: 'center', padding: '80px 24px' }}>
-          <div style={{ fontSize: '56px', marginBottom: '24px' }}>🎉</div>
-          <h1 style={headingStyle}>Danke, {form.display_name}!</h1>
+        <div style={{ maxWidth: '540px', margin: '0 auto', textAlign: 'center', padding: '48px 24px 80px' }}>
+          <img
+            src="/images/creator/creator-danke.jpg"
+            alt="Der ApeAround-Affe freut sich und wirft Konfetti"
+            width={260}
+            height={260}
+            style={{ width: 'clamp(170px, 46vw, 230px)', height: 'auto', display: 'block', margin: '0 auto 20px', borderRadius: '28px' }}
+          />
+          <h1 style={headingStyle}>Danke, {String(form.display_name || '').trim().split(/\s+/)[0]}!</h1>
           <p style={{ fontSize: '16px', color: '#64748B', lineHeight: 1.7, margin: '0 0 32px' }}>
             Dein Profil wurde zur Prüfung eingereicht. ApeAround prüft deine Angaben und meldet sich bei dir, sobald dein Profil freigegeben wurde.
           </p>
