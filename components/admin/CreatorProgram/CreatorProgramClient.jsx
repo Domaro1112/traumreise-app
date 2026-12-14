@@ -476,7 +476,21 @@ function ProgramCard({ program, busy, onSave }) {
       <div className="cpa-row cpa-between">
         <span className="cpa-row" style={{ gap: 10 }}><Icon size={20} aria-hidden="true" style={{ color: '#0369A1' }} /><strong>{program.label}</strong></span>
         <label className="cpa-row" style={{ gap: 8, minHeight: 44 }}>
-          <input type="checkbox" className="cpa-check" checked={row.active} onChange={e => setRow(r => ({ ...r, active: e.target.checked }))} />
+          <input
+            type="checkbox"
+            className="cpa-check"
+            checked={row.active}
+            disabled={busy}
+            aria-label={`${program.label} aktiv`}
+            onChange={async e => {
+              // Schalter speichert sofort – vorher ging die Änderung beim Neuladen verloren
+              const active = e.target.checked;
+              const next = { ...row, active };
+              setRow(next);
+              const ok = await onSave(next);
+              if (!ok) setRow(r => ({ ...r, active: !active }));
+            }}
+          />
           <span className={`cpa-pill ${row.active ? 'is-approved' : 'is-rejected'}`}>{row.active ? 'aktiv' : 'aus'}</span>
         </label>
       </div>
