@@ -10,12 +10,30 @@ export function articleImageUrls(article, baseUrl = SITE_URL) {
   return [...new Set(list)];
 }
 
+/** Google erwartet Datum mit Uhrzeit und Zeitzone (ISO 8601), z. B. 2026-12-13T00:00:00+01:00 */
+function isoDateTime(value) {
+  if (!value) return undefined;
+  const v = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    let offset = '+01:00';
+    try {
+      const tz = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Berlin', timeZoneName: 'longOffset' })
+        .formatToParts(new Date(`${v}T12:00:00Z`)).find(p => p.type === 'timeZoneName')?.value;
+      const m = tz && tz.match(/GMT([+-]\d{2}:\d{2})/);
+      if (m) offset = m[1];
+    } catch {}
+    return `${v}T00:00:00${offset}`;
+  }
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+}
+
 export default function ArticleJsonLd({ article }) {
   const baseUrl = SITE_URL;
   const articleUrl = `${baseUrl}/reiseblog/${article.slug}`;
   const images = articleImageUrls(article, baseUrl);
-  const published = article.date || undefined;
-  const modified = article.lastUpdated || article.date || undefined;
+  const published = isoDateTime(article.date || article.publishedAt);
+  const modified = isoDateTime(article.lastUpdated) || published;
 
   const schema = {
     '@context': 'https://schema.org',
@@ -34,6 +52,7 @@ export default function ArticleJsonLd({ article }) {
           ? {
               '@type': 'Person',
               name: article.author,
+              url: `${baseUrl}/ueber-uns`,
               ...(article.authorBio ? { description: article.authorBio } : {}),
             }
           : { '@id': `${baseUrl}/#organization` },
