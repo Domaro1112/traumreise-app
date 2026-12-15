@@ -184,7 +184,7 @@ export default async function InspirationPage() {
                     <div style={{ fontSize: 'clamp(20px, 2.5vw, 28px)', fontWeight: 900, color: '#38BDF8', fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', letterSpacing: '-0.02em' }}>
                       {number}
                     </div>
-                    <div style={{ fontSize: '12px', color: '#64748B', marginTop: '3px' }}>{label}</div>
+                    <div style={{ fontSize: '13px', color: 'rgba(226,232,240,0.85)', marginTop: '3px', textShadow: '0 1px 6px rgba(0,0,0,0.4)' }}>{label}</div>
                   </div>
                 ))}
               </div>

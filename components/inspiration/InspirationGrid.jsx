@@ -120,7 +120,7 @@ export default function InspirationGrid({ items = [] }) {
 
 const CSS = `
 .ig-filter-wrap{position:sticky;top:81px;z-index:5;margin:0 -8px 32px;padding:10px 8px;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.ig-filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ig-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .ig-filters::-webkit-scrollbar{display:none}
 .ig-filter{flex-shrink:0;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid #E2E8F0;background:#fff;color:#334155;font:600 14px/1 var(--font-heading,Poppins),sans-serif;cursor:pointer;transition:all .2s ease}
 .ig-filter:hover{border-color:#7DD3FC}
@@ -163,7 +163,8 @@ const CSS = `
 
 @media (max-width:1024px){.ig-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
 @media (max-width:640px){
-  .ig-filter-wrap{top:81px;margin:0 -16px 22px;padding:10px 16px}
+  .ig-filter-wrap{top:81px;margin:0 -16px 22px;padding:10px 0}
+  .ig-filters{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 16px;scroll-padding-left:16px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
   .ig-grid{grid-template-columns:1fr;gap:16px}
   .ig-tile{aspect-ratio:4/4.6;border-radius:22px}
   .ig-tile.is-featured{min-height:0;aspect-ratio:3/4;margin-bottom:16px}
