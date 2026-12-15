@@ -68,10 +68,10 @@ const MASCOTS = [
 
 const LINKS = [
   { Icon: Map, title: 'Reiseziele', text: 'Guides mit Reisezeit, Highlights und Tipps.', href: '/reiseziele', img: '/images/regionen/mittelmeer-2.jpg' },
-  { Icon: BookOpen, title: 'Reiseblog', text: 'Geschichten, Spartipps und Checklisten.', href: '/reiseblog', img: '/images/tipps/geheimtipps.jpg' },
+  { Icon: BookOpen, title: 'Reiseblog', text: 'Geschichten, Spartipps und Checklisten.', href: '/reiseblog', img: '/images/tipps/geheimtipps.jpg', pos: 'center 15%' },
   { Icon: Lightbulb, title: 'Inspiration', text: 'Ideen und Angebote zum Träumen.', href: '/inspiration', img: '/images/regionen/tropen-1.jpg' },
   { Icon: Tent, title: 'Campingurlaub', text: 'Campingplätze und Ideen für draußen.', href: '/campingurlaub', img: '/images/camping/art-meer.jpg' },
-  { Icon: Users, title: 'Creator-Programm', text: 'Für Reise-Creator: zeig deine Reisen bei uns.', href: '/creator-programm', img: '/images/creator/creator-hero.jpg' },
+  { Icon: Users, title: 'Creator-Programm', text: 'Für Reise-Creator: zeig deine Reisen bei uns.', href: '/creator-programm', img: '/images/creator/creator-hero.jpg', pos: 'center 0%' },
 ];
 
 const PARTNERS = ['CHECK24', 'Eurocamp', 'camping.info', 'Amazon'];
@@ -216,15 +216,15 @@ export default function UeberUns() {
                   </div>
                 </div>
                 <p className="ab-founder-text">
-                  ApeAround ist mein Projekt. Ich habe es gestartet, weil ich selbst zu oft mehr Zeit mit
-                  Vergleichen als mit Vorfreude verbracht habe. Von der ersten Idee bis zu den Reiseguides
-                  entsteht hier alles mit viel Liebe zum Detail – aus dem Siegerland für Reisende überall.
+                  Die Idee zu ApeAround entstand aus einer einfachen Frage: Warum ist Urlaub planen oft
+                  anstrengender als der Urlaub selbst? Seitdem entstehen hier Reiseguides, Blogartikel und
+                  der Reisefinder – mit dem Ziel, dass du schneller zu einer Reise findest, die wirklich zu dir passt.
                 </p>
                 <ul className="ab-founder-facts">
                   <li><MapPin size={15} strokeWidth={2.2} aria-hidden="true" />Freudenberg im Siegerland</li>
                   <li><PenLine size={15} strokeWidth={2.2} aria-hidden="true" />Autor der Reiseblog-Artikel</li>
                 </ul>
-                <Link href="/kontakt" className="ab-founder-link">Schreib mir<ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" /></Link>
+                <Link href="/kontakt" className="ab-founder-link">Kontakt aufnehmen<ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" /></Link>
               </article>
 
               <div className="ab-mascots">
@@ -263,9 +263,9 @@ export default function UeberUns() {
                   <span className="ab-tile-cta">Reisefinder starten<ArrowRight size={16} strokeWidth={2.6} aria-hidden="true" /></span>
                 </span>
               </Link>
-              {LINKS.map(({ Icon, title, text, href, img }) => (
+              {LINKS.map(({ Icon, title, text, href, img, pos }) => (
                 <Link key={title} href={href} className="ab-tile">
-                  <Image src={img} alt="" fill sizes="(max-width: 640px) 50vw, 33vw" className="ab-tile-img" />
+                  <Image src={img} alt="" fill sizes="(max-width: 640px) 50vw, 33vw" className="ab-tile-img" style={pos ? { objectPosition: pos } : undefined} />
                   <span className="ab-tile-shade" aria-hidden="true" />
                   <span className="ab-tile-body">
                     <span className="ab-tile-ic"><Icon size={18} strokeWidth={2.2} aria-hidden="true" /></span>
