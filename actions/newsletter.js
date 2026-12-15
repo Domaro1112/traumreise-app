@@ -16,7 +16,8 @@ export async function subscribeToNewsletter(prevState, formData) {
     const ip = (h.get('x-forwarded-for') ?? h.get('x-real-ip') ?? '').split(',')[0].trim() || null;
     const result = await startDoubleOptIn({
       email,
-      source: 'landing_page',
+      // Herkunft der Anmeldung (nur bekannte Werte)
+      source: ['inspiration', 'blog'].includes(formData.get('source')?.toString()) ? formData.get('source').toString() : 'landing_page',
       ip,
       userAgent: h.get('user-agent'),
     });

@@ -177,7 +177,7 @@ export default async function InspirationPage() {
               }}>
                 {[
                   { number: `${items.length}+`, label: 'Reiseideen' },
-                  { number: '8+', label: 'Anbieter & Partner' },
+                  { number: `${new Set(items.map(i => i.category).filter(Boolean)).size}`, label: 'Kategorien' },
                   { number: '100%', label: 'kostenlos' },
                 ].map(({ number, label }) => (
                   <div key={label}>
@@ -217,7 +217,7 @@ export default async function InspirationPage() {
                 </span>
               </h2>
               <p style={{ fontSize: '16px', color: '#64748B', lineHeight: 1.6, maxWidth: '560px', margin: '0 auto' }}>
-                Filtere nach Kategorie und entdecke das perfekte Reiseziel für dein nächstes Abenteuer.
+                Wähle eine Kategorie und finde die Idee, die zu deinem nächsten Urlaub passt – mit direktem Weg zu passenden Angeboten.
               </p>
             </div>
 
