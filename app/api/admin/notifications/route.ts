@@ -46,7 +46,11 @@ export async function GET(request: NextRequest) {
     count('partner_inquiries',    q => q.eq('status', 'new')),
     count('creator_applications', q => q.eq('status', 'new')),
     count('creator_profiles',     q => q.eq('status', 'submitted')),
-    count('creator_submissions',  q => q.eq('status', 'submitted')),
+    // Eingereichte Inhalte: Guides/Tipps/Routen und Videos zusammen
+    Promise.all([
+      count('creator_submissions', q => q.eq('status', 'submitted')),
+      count('creator_videos',      q => q.eq('status', 'submitted')),
+    ]).then(([a, b]) => a + b),
     count('newsletter_subscribers', q => q.eq('status', 'confirmed').gt('confirmed_at', s.newsletter)),
     count('travel_leads',         q => q.gt('created_at', s.leads)),
     count('travel_funnel_sessions', q => q.gt('created_at', s.funnel)),
@@ -61,6 +65,8 @@ export async function GET(request: NextRequest) {
         r => ({ source: 'profile', title: r.display_name, at: r.updated_at, href: `/admin/creator-profiles/${r.id}` })),
       latest('creator_submissions', 'title, created_at, updated_at', q => q.eq('status', 'submitted').order('updated_at', { ascending: false }),
         r => ({ source: 'submission', title: r.title, at: r.updated_at ?? r.created_at, href: '/admin/creator-submissions' })),
+      latest('creator_videos', 'title, submitted_at', q => q.eq('status', 'submitted').order('submitted_at', { ascending: false }),
+        r => ({ source: 'submission', title: `Video: ${r.title}`, at: r.submitted_at, href: '/admin/creator-submissions#videos' })),
       latest('newsletter_subscribers', 'email, confirmed_at', q => q.eq('status', 'confirmed').gt('confirmed_at', s.newsletter).order('confirmed_at', { ascending: false }),
         r => ({ source: 'newsletter', title: r.email, at: r.confirmed_at, href: '/admin/newsletter' })),
       latest('travel_leads', 'email, created_at', q => q.gt('created_at', s.leads).order('created_at', { ascending: false }),

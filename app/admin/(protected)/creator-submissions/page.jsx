@@ -1,11 +1,14 @@
 import { createServerClient } from '@/lib/supabase/server';
 import CreatorSubmissionsListClient from '@/components/admin/CreatorSubmissions/CreatorSubmissionsListClient';
+import CreatorVideosAdminClient from '@/components/admin/CreatorSubmissions/CreatorVideosAdminClient';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Creator-Inhalte | ApeAround Admin' };
 
 export default async function AdminCreatorSubmissionsPage() {
   let submissions = [];
+  let videos = [];
+  let destinations = [];
   try {
     const supabase = createServerClient();
     const { data } = await supabase
@@ -26,6 +29,19 @@ export default async function AdminCreatorSubmissionsPage() {
       return 0;
     });
   } catch {}
+
+  try {
+    const supabase = createServerClient();
+    const [v, d] = await Promise.all([
+      supabase.from('creator_videos')
+        .select('id, platform, url, video_id, orientation, title, destination_slug, cover_image_url, status, rejection_reason, submitted_at, published_at, creator_profiles!creator_profile_id(id, display_name, slug)')
+        .order('submitted_at', { ascending: false }),
+      supabase.from('destinations').select('slug, name').order('name'),
+    ]);
+    videos = (v.data ?? []).sort((a, b) => (a.status === 'submitted' ? 0 : 1) - (b.status === 'submitted' ? 0 : 1));
+    destinations = d.data ?? [];
+  } catch {}
+  const videosWaiting = videos.filter(v => v.status === 'submitted').length;
 
   const counts = {
     all:       submissions.length,
@@ -91,7 +107,23 @@ export default async function AdminCreatorSubmissionsPage() {
         </div>
       )}
 
+      {videosWaiting > 0 && (
+        <a href="#videos" style={{ display: 'block', background: 'rgba(219,39,119,0.06)', border: '1.5px solid rgba(219,39,119,0.25)', borderRadius: '14px', padding: '12px 18px', marginBottom: '20px', color: '#BE185D', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>
+          🎬 {videosWaiting === 1 ? '1 Video wartet auf Prüfung' : `${videosWaiting} Videos warten auf Prüfung`} – zu den Videos ↓
+        </a>
+      )}
+
       <CreatorSubmissionsListClient initialSubmissions={submissions} />
+
+      <section id="videos" style={{ marginTop: '40px', scrollMarginTop: '80px' }}>
+        <h2 style={{ fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', fontSize: 'clamp(17px, 2.2vw, 21px)', fontWeight: 800, color: '#0F172A', margin: '0 0 6px' }}>
+          Creator-Videos
+        </h2>
+        <p style={{ fontSize: '14px', color: '#64748B', margin: '0 0 16px' }}>
+          Eingebettete Reels, TikToks und YouTube-Videos. Vor der Freigabe über „Ansehen“ prüfen: eigener Inhalt, Reisebezug, Werbung gekennzeichnet.
+        </p>
+        <CreatorVideosAdminClient initialVideos={videos} destinations={destinations} />
+      </section>
     </div>
   );
 }

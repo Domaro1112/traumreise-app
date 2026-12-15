@@ -12,6 +12,9 @@ import DestinationGallery from '@/components/destinations/DestinationGallery';
 import { getDestinationBySlugPublic, listPublishedSlugs } from '@/repositories/destinations-cms';
 import { ogImagesFrom } from '@/lib/seo/og';
 import { parseInlineLinks, stripInlineLinks } from '@/lib/inline-links';
+import CreatorVideos from '@/components/creator/CreatorVideos';
+import { campingInfoFor } from '@/lib/camping-config';
+import { loadPublishedVideos, videoJsonLd } from '@/lib/creator-videos-server';
 
 const BASE_URL = 'https://apearound.de';
 
@@ -228,7 +231,9 @@ export default async function DestinationPage({ params }) {
   const dest = await resolveDestination(slug);
   if (!dest) notFound();
 
-  const schemas = buildJsonLd(dest);
+  const camping = campingInfoFor(dest);
+  const videos = await loadPublishedVideos({ destinationSlug: dest.slug || slug, limit: 12 });
+  const schemas = [...buildJsonLd(dest), ...videoJsonLd(videos)];
 
   // Resolve similar destination slugs → {slug, name} objects.
   // Only uses slug-to-name formatting; the link will 404 if the slug isn't published,
@@ -532,6 +537,7 @@ export default async function DestinationPage({ params }) {
                 <div className="dest-partner-inline">
                   <PartnerOfferCard kind="package" destinationName={dest.name} compact />
                   {dest.carRentalRecommended && <PartnerOfferCard kind="car" destinationName={dest.name} compact />}
+                  {camping && <PartnerOfferCard kind="camping" destinationName={dest.name} targetUrl={camping.url} placeLabel={camping.label} compact />}
                 </div>
 
                 {/* Insider tips */}
@@ -572,6 +578,15 @@ export default async function DestinationPage({ params }) {
                         alt: dest.imageAltTexts?.[`gallery_${i}`] || `${dest.name} ${i + 1}`,
                       }))}
                     />
+                  </div>
+                )}
+
+                {/* Videos von Creatorn (Player lädt erst nach Klick) */}
+                {videos.length > 0 && (
+                  <div style={{ marginBottom: '40px' }} id="videos">
+                    <SectionLabel>Videos</SectionLabel>
+                    <SectionHeading>{dest.name} im Video – von unseren Creatorn</SectionHeading>
+                    <CreatorVideos videos={videos} showCreator />
                   </div>
                 )}
 
@@ -630,6 +645,7 @@ export default async function DestinationPage({ params }) {
                 {/* CHECK24-Hinweise */}
                 <PartnerOfferCard kind="package" destinationName={dest.name} />
                 {dest.carRentalRecommended && <PartnerOfferCard kind="car" destinationName={dest.name} />}
+                {camping && <PartnerOfferCard kind="camping" destinationName={dest.name} targetUrl={camping.url} placeLabel={camping.label} />}
 
                 {/* Finder CTA */}
                 <div

@@ -173,6 +173,8 @@ interface ContentSubmittedPayload {
   destination:   string | null;
   submission_id: string;
   submitted_at:  string;
+  /** Optionaler Admin-Pfad (z. B. für Videos), sonst die Inhalts-Prüfung */
+  admin_path?:   string;
 }
 
 export async function sendCreatorContentSubmittedNotification(
@@ -190,21 +192,25 @@ export async function sendCreatorContentSubmittedNotification(
     return { sent: false, error: 'RESEND_API_KEY not configured' };
   }
 
-  const adminUrl = `${SITE_URL}/admin/creator-submissions/${payload.submission_id}`;
+  const adminUrl = payload.admin_path
+    ? `${SITE_URL}${payload.admin_path}`
+    : `${SITE_URL}/admin/creator-submissions/${payload.submission_id}`;
   const submittedAt = new Date(payload.submitted_at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin',
     day: '2-digit', month: '2-digit', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
   });
 
   const typeLabel = payload.content_type === 'guide' ? 'Reiseguide'
-    : payload.content_type === 'tip' ? 'Reisetipp' : 'Reiseroute';
+    : payload.content_type === 'tip' ? 'Reisetipp'
+    : payload.content_type === 'video' ? 'Video' : 'Reiseroute';
+  const neu = payload.content_type === 'video' ? 'Neues' : 'Neuer';
 
   try {
     const resend = new Resend(key);
     const { data, error } = await resend.emails.send({
       from:    FROM_ADDRESS,
       to:      notifyMail,
-      subject: `Neuer ${typeLabel} wartet auf Prüfung`,
+      subject: `${neu} ${typeLabel} wartet auf Prüfung`,
       html:    `<!DOCTYPE html>
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:#F8FAFC;font-family:system-ui,-apple-system,sans-serif;">
@@ -216,20 +222,20 @@ export async function sendCreatorContentSubmittedNotification(
           <p style="margin:10px 0 0;color:#38BDF8;font-weight:700;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;">Admin</p>
         </td></tr>
         <tr><td style="padding:32px 32px 24px;">
-          <h1 style="margin:0 0 8px;font-size:20px;font-weight:800;color:#0F172A;">Neuer ${typeLabel} zur Prüfung</h1>
-          <p style="margin:0 0 24px;color:#475569;font-size:15px;line-height:1.6;">${payload.creator_name} hat einen neuen Inhalt eingereicht.</p>
+          <h1 style="margin:0 0 8px;font-size:20px;font-weight:800;color:#0F172A;">${neu} ${typeLabel} zur Prüfung</h1>
+          <p style="margin:0 0 24px;color:#475569;font-size:15px;line-height:1.6;">${esc(payload.creator_name)} hat einen neuen Inhalt eingereicht.</p>
           <table width="100%" cellpadding="0" cellspacing="0" style="background:#F8FAFC;border-radius:12px;border:1px solid #E2E8F0;overflow:hidden;margin:0 0 24px;">
             <tr><td style="padding:14px 18px;border-bottom:1px solid #E2E8F0;">
               <p style="margin:0;font-size:12px;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;font-weight:700;">Titel</p>
-              <p style="margin:4px 0 0;font-size:15px;color:#0F172A;font-weight:700;">${payload.title}</p>
+              <p style="margin:4px 0 0;font-size:15px;color:#0F172A;font-weight:700;">${esc(payload.title)}</p>
             </td></tr>
             <tr><td style="padding:14px 18px;border-bottom:1px solid #E2E8F0;">
               <p style="margin:0;font-size:12px;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;font-weight:700;">Creator</p>
-              <p style="margin:4px 0 0;font-size:14px;color:#0F172A;">${payload.creator_name}</p>
+              <p style="margin:4px 0 0;font-size:14px;color:#0F172A;">${esc(payload.creator_name)}</p>
             </td></tr>
             ${payload.destination ? `<tr><td style="padding:14px 18px;border-bottom:1px solid #E2E8F0;">
               <p style="margin:0;font-size:12px;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;font-weight:700;">Ziel</p>
-              <p style="margin:4px 0 0;font-size:14px;color:#0F172A;">${payload.destination}</p>
+              <p style="margin:4px 0 0;font-size:14px;color:#0F172A;">${esc(payload.destination)}</p>
             </td></tr>` : ''}
             <tr><td style="padding:14px 18px;">
               <p style="margin:0;font-size:12px;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;font-weight:700;">Eingereicht am</p>

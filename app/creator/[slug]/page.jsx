@@ -5,6 +5,8 @@ import Footer from '@/components/layout/Footer';
 import { createServerClient } from '@/lib/supabase/server';
 import { ogImagesFrom } from '@/lib/seo/og';
 import { getDestinationImage } from '@/data/destinationImages';
+import CreatorVideos from '@/components/creator/CreatorVideos';
+import { loadPublishedVideos, videoJsonLd } from '@/lib/creator-videos-server';
 import { BadgeCheck, Compass, MapPin, Heart, BookOpen, Route, Lightbulb, ArrowRight, Info, Globe } from 'lucide-react';
 
 export const revalidate = 300;
@@ -95,6 +97,7 @@ export default async function CreatorProfilePage({ params }) {
   let profile = null;
   let publishedContent = [];
   let destRows = [];
+  let videos = [];
   try {
     const supabase = createServerClient();
     const { data } = await supabase
@@ -107,7 +110,7 @@ export default async function CreatorProfilePage({ params }) {
 
     if (data) {
       const names = (data.destinations ?? []).filter(Boolean);
-      const [contentRes, destRes] = await Promise.all([
+      const [contentRes, destRes, videoRows] = await Promise.all([
         supabase
           .from('creator_submissions')
           .select('id, type, title, slug, excerpt, destination, images, content')
@@ -118,7 +121,9 @@ export default async function CreatorProfilePage({ params }) {
         names.length
           ? supabase.from('destinations').select('slug, name, country, hero_image').eq('status', 'published')
           : Promise.resolve({ data: [] }),
+        loadPublishedVideos({ profileId: data.id, limit: 30 }),
       ]);
+      videos = videoRows;
       publishedContent = contentRes.data ?? [];
       destRows = destRes.data ?? [];
     }
@@ -162,6 +167,9 @@ export default async function CreatorProfilePage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(profile) }}
       />
+      {videoJsonLd(videos).map((ld, i) => (
+        <script key={`v${i}`} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
+      ))}
       <Header />
       <style>{CSS}</style>
 
@@ -280,6 +288,16 @@ export default async function CreatorProfilePage({ params }) {
                 );
               })}
             </div>
+          </section>
+        )}
+
+        {/* ── Videos ─────────────────────────────────────────────────── */}
+        {videos.length > 0 && (
+          <section className="cp-wrap cp-section" id="videos">
+            <div className="cp-sechead">
+              <div className="cp-stack"><span className="cp-eyebrow">VIDEOS</span><h2 className="cp-h2">Unterwegs mit {first} – im Video</h2></div>
+            </div>
+            <CreatorVideos videos={videos} bleed={20} />
           </section>
         )}
 

@@ -17,6 +17,7 @@ import { splitFocus, joinFocus } from '@/lib/image-focus';
 import { generateTocFromSections, calcReadingTime } from '@/lib/blog-content-utils';
 import { SITE_URL, SITE_HOST } from '@/lib/site-config';
 import { LinkableField } from '@/components/admin/shared/LinkAssist';
+import { SectionsEditor, FaqJsonEditor, jsonProblem } from '@/components/admin/blog/StructuredJsonEditors';
 
 function uid() {
   try { return crypto.randomUUID(); } catch { return `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
@@ -153,7 +154,7 @@ export default function BlogEditorClient({ isNew, initialData }) {
 
   function showToast(msg, type = 'success') {
     setToast({ msg, type });
-    setTimeout(() => setToast(null), 3500);
+    setTimeout(() => setToast(null), type === 'error' ? 9000 : 3500);
   }
 
   // ── Auto-generate TOC from content_sections ────────────────────────────────
@@ -282,10 +283,15 @@ export default function BlogEditorClient({ isNew, initialData }) {
       seo_description: f.seo_description.trim() || undefined,
       canonical_url:   f.canonical_url.trim()   || undefined,
     };
-    try { if (f.table_of_contents.trim()) payload.table_of_contents = JSON.parse(f.table_of_contents); } catch {}
-    try { if (f.content_sections.trim())  payload.content_sections  = JSON.parse(f.content_sections);  } catch {}
-    try { if (f.faq.trim())               payload.faq               = JSON.parse(f.faq);               } catch {}
-    try { if (f.key_takeaways?.trim())    payload.key_takeaways     = JSON.parse(f.key_takeaways);     } catch {}
+    // Fehlerhaftes JSON wird nicht mehr still übergangen (sonst wirkt „Speichern“, ändert aber nichts)
+    if (f.table_of_contents.trim()) payload.table_of_contents = JSON.parse(f.table_of_contents);
+    if (f.content_sections.trim()) {
+      payload.content_sections = JSON.parse(f.content_sections).map(s => (
+        Array.isArray(s?.highlights) ? { ...s, highlights: s.highlights.map(h => String(h).trim()).filter(Boolean) } : s
+      ));
+    }
+    if (f.faq.trim())            payload.faq           = JSON.parse(f.faq);
+    if (f.key_takeaways?.trim()) payload.key_takeaways = JSON.parse(f.key_takeaways);
     return payload;
   }
 
@@ -293,6 +299,14 @@ export default function BlogEditorClient({ isNew, initialData }) {
   async function handleSave() {
     if (!f.title.trim() || !f.slug.trim()) {
       showToast('Titel und Slug sind Pflichtfelder.', 'error');
+      return;
+    }
+    const problem = jsonProblem(f.content_sections, 'Inhaltsbereiche')
+      || jsonProblem(f.faq, 'FAQ')
+      || jsonProblem(f.table_of_contents, 'Inhaltsverzeichnis')
+      || jsonProblem(f.key_takeaways, 'Kernaussagen');
+    if (problem) {
+      showToast(`Nicht gespeichert – ${problem}`, 'error');
       return;
     }
     setIsSaving(true);
@@ -707,13 +721,11 @@ export default function BlogEditorClient({ isNew, initialData }) {
             />
           </Field>
 
-          <Field label="Inhaltsbereiche (JSON)" hint="Tipp: Text innerhalb eines Absatzes markieren → interne Verlinkung erscheint darunter.">
-            <LinkableField
-              jsonMode
+          <Field label="Inhaltsbereiche" hint="Text direkt in den Feldern ändern. Text markieren → interne Verlinkung erscheint darunter.">
+            <SectionsEditor
               currentPath={f.slug ? `/reiseblog/${f.slug}` : undefined}
               value={f.content_sections}
               onChange={v => set('content_sections', v)}
-              style={{ ...textareaStyle, minHeight: '320px', fontFamily: 'monospace', fontSize: '13px' }}
               placeholder='[
   {
     "id": "einleitung",
@@ -725,13 +737,11 @@ export default function BlogEditorClient({ isNew, initialData }) {
             />
           </Field>
 
-          <Field label="FAQ (JSON)" hint='Array von { "question": "...", "answer": "..." }'>
-            <LinkableField
-              jsonMode
+          <Field label="FAQ" hint="Fragen und Antworten direkt in den Feldern bearbeiten.">
+            <FaqJsonEditor
               currentPath={f.slug ? `/reiseblog/${f.slug}` : undefined}
               value={f.faq}
               onChange={v => set('faq', v)}
-              style={{ ...textareaStyle, minHeight: '160px', fontFamily: 'monospace', fontSize: '13px' }}
               placeholder='[
   { "question": "Wann ist die beste Reisezeit?", "answer": "..." }
 ]'

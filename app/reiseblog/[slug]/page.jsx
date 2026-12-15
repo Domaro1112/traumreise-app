@@ -143,10 +143,11 @@ export default async function ArticlePage({ params }) {
                     <DestinationGallery images={galleryImages} />
                   </section>
                 )}
-                <ArticleFAQ faq={article.faq} destination={article.destination} />
+                <ArticleFAQ faq={article.faq} destination={article.destination} topicText={[article.title, article.category, ...(article.tags ?? [])].join(' ')} />
                 <ArticleTravelCta
                   destinationName={article.destination}
                   destinationHref={destinationHref}
+                  topicText={[article.title, article.category, ...(article.tags ?? [])].join(' ')}
                   image={article.heroImageUrl || article.coverImageUrl || null}
                 />
                 <ArticleDisclaimer lastUpdated={article.lastUpdated} date={article.date} />
@@ -270,7 +271,7 @@ export default async function ArticlePage({ params }) {
                   letterSpacing: '-0.02em',
                 }}
               >
-                Jetzt deine Reise{' '}
+                Jetzt deine{' '}
                 <span
                   style={{
                     background: 'linear-gradient(135deg, #67E8F9 0%, #A5F3FC 100%)',
@@ -279,9 +280,9 @@ export default async function ArticlePage({ params }) {
                     backgroundClip: 'text',
                   }}
                 >
-                  {article.destination}
+                  Traumreise
                 </span>{' '}
-                personalisieren
+                finden
               </h2>
 
               <p
@@ -314,7 +315,7 @@ export default async function ArticlePage({ params }) {
                 }}
               >
                 <Plane size={18} strokeWidth={2.5} />
-                {article.destination} jetzt planen
+                Reisefinder starten
                 <ArrowRight size={16} strokeWidth={2.5} />
               </Link>
 

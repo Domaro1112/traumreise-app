@@ -12,6 +12,7 @@ const VALID_TARGET_TYPES = new Set([
   'profile', 'hero', 'gallery',          // Profilbilder
   'submission',                           // Submission-Bilder (Guide/Tipp/Route)
   'routeStation',                         // Stations-Bilder einer Route
+  'videoCover',                           // Titelbild eines Creator-Videos
 ]);
 
 async function resolveProfile(token: string) {
@@ -48,7 +49,8 @@ export async function POST(request: NextRequest) {
     const profile = await resolveProfile(token);
     if (!profile)                     return NextResponse.json({ error: 'Link nicht gefunden.' },  { status: 404 });
     if (profile.status === 'archived') return NextResponse.json({ error: 'Profil archiviert.' },   { status: 410 });
-    if (!profile.onboarding_token_expires_at || new Date(profile.onboarding_token_expires_at) < new Date()) {
+    // Freigegebene Creator behalten ihren Zugang (wie im Creator-Bereich)
+    if (profile.status !== 'published' && (!profile.onboarding_token_expires_at || new Date(profile.onboarding_token_expires_at) < new Date())) {
       return NextResponse.json({ error: 'Link abgelaufen.' }, { status: 410 });
     }
 
@@ -82,6 +84,8 @@ export async function POST(request: NextRequest) {
         targetType as 'profile' | 'hero',
         0,
       );
+    } else if (targetType === 'videoCover') {
+      result = await uploadCreatorProfileImage(file, profile.id, 'video', 0);
     } else if (targetType === 'gallery') {
       result = await uploadCreatorProfileImage(file, profile.id, 'gallery', galleryIndex);
     } else if (targetType === 'submission') {

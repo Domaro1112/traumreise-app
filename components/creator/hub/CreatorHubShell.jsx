@@ -9,6 +9,7 @@ import {
 import CreatorHub from '@/components/creator/CreatorHub';
 import ThemeLinks from '@/components/creator/hub/ThemeLinks';
 import StoryTemplates from '@/components/creator/hub/StoryTemplates';
+import CreatorVideosManager from '@/components/creator/hub/CreatorVideosManager';
 
 // ── Hilfsfunktionen ──────────────────────────────────────────────────────────
 const eur = n => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(Number(n || 0));
@@ -226,7 +227,7 @@ function TermsCard({ token, share, onAccepted }) {
 }
 
 // ── Hauptkomponente ──────────────────────────────────────────────────────────
-export default function CreatorHubShell({ profile, initialSubmissions, token, programs, siteUrl, linkTargets }) {
+export default function CreatorHubShell({ profile, initialSubmissions, token, programs, siteUrl, linkTargets, videoDestinations = [] }) {
   const [section, setSection] = useState('overview');
   const [days, setDays] = useState(30);
   const [stats, setStats] = useState(null);
@@ -482,7 +483,10 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
         )}
 
         {section === 'content' && (
-          <div className="ch-embed"><CreatorHub profile={profile} initialSubmissions={initialSubmissions} token={token} embedded /></div>
+          <>
+            <CreatorVideosManager token={token} destinations={videoDestinations} profileSlug={profile.slug} />
+            <div className="ch-embed ch-embed-after"><CreatorHub profile={profile} initialSubmissions={initialSubmissions} token={token} embedded /></div>
+          </>
         )}
 
         {section === 'payouts' && (
@@ -628,6 +632,7 @@ const CSS = `
 .ch-tile:hover{border-color:#BAE6FD}
 .ch-iconbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.08);color:#fff}
 .ch-embed{margin:-8px -16px 0}
+.ch-embed.ch-embed-after{margin-top:0}
 .ch-chart-m,.ch-show-s{display:none}
 @media (max-width:1240px){.ch-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:960px){
@@ -645,6 +650,7 @@ const CSS = `
   .ch-hide-m{display:none}
   .ch-head{align-items:flex-start}
   .ch-embed{margin:-20px -16px 0}
+  .ch-embed.ch-embed-after{margin-top:-8px}
 }
 @media (max-width:520px){
   .ch-kpi{padding:14px;gap:8px}

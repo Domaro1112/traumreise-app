@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { startNavProgress } from '@/components/layout/NavigationProgress';
 import TravelResultView from '@/components/finder/TravelResultView';
 import TravelOfferQuickLinks from '@/components/finder/TravelOfferQuickLinks';
 import EmailGate from '@/components/funnel/EmailGate';
@@ -166,7 +167,7 @@ export default function ResultPageClient({
         duration={duration}
         budget={budget}
         phase2Loading={false}
-        onReset={() => router.push('/')}
+        onReset={() => { startNavProgress(); router.push('/'); }}
         onEmail={() => setShowEmail(true)}
         renderAfterHero={<TravelOfferQuickLinks results={results} />}
         showHotelSection={false}

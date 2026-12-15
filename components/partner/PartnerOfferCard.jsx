@@ -1,11 +1,11 @@
-import { Luggage, Car, ArrowUpRight } from 'lucide-react';
+import { Luggage, Car, Tent, ArrowUpRight } from 'lucide-react';
 import { buildCheck24CarRentalUrl } from '@/lib/car-rental-config';
 
 // ── Dezente CHECK24-Hinweise im ApeAround-Stil ───────────────────────────────
 // Kein Banner und nichts, was von Awin geladen wird: Die Karte ist ein normaler
 // Link über /go/check24 (Klick wird gezählt, Awin-Kennung wird dort ergänzt).
 // Pauschalreisen: CHECK24 füllt das Reiseziel nicht vor. Mietwagen: Abholort und
-// Zeitraum werden mitgegeben, CHECK24 startet die Suche direkt.
+// Zeitraum werden mitgegeben und sind bei CHECK24 vorausgefüllt.
 
 export const PARTNER_OFFERS = {
   package: {
@@ -20,10 +20,20 @@ export const PARTNER_OFFERS = {
     images: ['/images/partner/mietwagen.jpg'],
     title: 'Vor Ort mobil sein?',
     text: name => name
-      ? `Mietwagen-Preise für ${name} vergleichen – die Suche startet direkt, Zeitraum anpassbar.`
+      ? `Mietwagen-Preise für ${name} vergleichen. Abholort und Zeitraum sind bei CHECK24 schon eingetragen.`
       : 'Mietwagen-Preise vergleichen und flexibel die Gegend erkunden.',
     target: 'https://www.check24.net/mietwagen-preisvergleich/',
     targetFor: name => (name ? buildCheck24CarRentalUrl({ pickupLocation: name }) : null),
+  },
+  // camping.info: Ziel-URL (Land/Region) kommt als targetUrl, Ortsname als placeLabel
+  camping: {
+    icon: Tent,
+    provider: 'campinginfo',
+    partner: 'camping.info',
+    images: ['/images/camping/art-meer.jpg', '/images/camping/art-glamping.jpg', '/images/camping/art-kinder.jpg'],
+    title: 'Lieber campen?',
+    text: name => `Campingplätze${name ? ` in ${name}` : ''} mit Bewertungen, Fotos und Preisen vergleichen – vom Stellplatz bis zum Mobilheim.`,
+    target: 'https://www.camping.info/de',
   },
 };
 
@@ -36,22 +46,23 @@ function pickImage(list, key) {
   return list[(str ? h : Math.floor(Math.random() * 1000)) % list.length];
 }
 
-export const partnerHref = (kind, destinationName) => {
+export const partnerHref = (kind, destinationName, targetUrl) => {
   const o = PARTNER_OFFERS[kind] ?? PARTNER_OFFERS.package;
-  const target = (o.targetFor && o.targetFor(destinationName)) || o.target;
-  return `/go/check24?url=${encodeURIComponent(target)}`;
+  const target = targetUrl || (o.targetFor && o.targetFor(destinationName)) || o.target;
+  return `/go/${o.provider ?? 'check24'}?url=${encodeURIComponent(target)}`;
 };
 
-export default function PartnerOfferCard({ kind = 'package', destinationName, compact = false }) {
+export default function PartnerOfferCard({ kind = 'package', destinationName, targetUrl, placeLabel, compact = false }) {
   const o = PARTNER_OFFERS[kind] ?? PARTNER_OFFERS.package;
   const Icon = o.icon;
+  const partner = o.partner ?? 'CHECK24';
   return (
     <a
-      href={partnerHref(kind, destinationName)}
+      href={partnerHref(kind, destinationName, targetUrl)}
       target="_blank"
       rel="sponsored noopener"
       className={`partner-card${compact ? ' partner-card-compact' : ''}`}
-      aria-label={`${o.title} – bei CHECK24 vergleichen (Anzeige, öffnet in neuem Tab)`}
+      aria-label={`${o.title} – bei ${partner} vergleichen (Anzeige, öffnet in neuem Tab)`}
     >
       <style>{CSS}</style>
       <span className="partner-card-img">
@@ -60,8 +71,8 @@ export default function PartnerOfferCard({ kind = 'package', destinationName, co
       </span>
       <span className="partner-card-body">
         <span className="partner-card-title"><Icon size={17} strokeWidth={2} aria-hidden="true" />{o.title}</span>
-        <span className="partner-card-text">{o.text(destinationName)}</span>
-        <span className="partner-card-btn">Bei CHECK24 vergleichen<ArrowUpRight size={15} strokeWidth={2.4} aria-hidden="true" /></span>
+        <span className="partner-card-text">{o.text(placeLabel ?? destinationName)}</span>
+        <span className="partner-card-btn">Bei {partner} vergleichen<ArrowUpRight size={15} strokeWidth={2.4} aria-hidden="true" /></span>
       </span>
     </a>
   );

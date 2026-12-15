@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { startNavProgress } from '@/components/layout/NavigationProgress';
 import {
   Sparkles, Plane, ChevronRight, ChevronLeft, ShieldCheck,
 } from 'lucide-react';
@@ -309,6 +310,7 @@ export default function HomeTravelWizard() {
       }
 
       const { id } = await res.json();
+      startNavProgress();
       router.push(`/traumreise/${id}`);
     } catch (err) {
       console.error('[HomeTravelWizard] fetch error:', err);

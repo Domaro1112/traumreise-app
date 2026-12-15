@@ -1,7 +1,8 @@
+import { faqHeading } from '@/lib/blog-topic';
 import { HelpCircle } from 'lucide-react';
 import { parseInlineLinks } from '@/lib/inline-links';
 
-export default function ArticleFAQ({ faq, destination }) {
+export default function ArticleFAQ({ faq, destination, topicText = '' }) {
   if (!faq?.length) return null;
 
   return (
@@ -49,7 +50,7 @@ export default function ArticleFAQ({ faq, destination }) {
               letterSpacing: '-0.02em',
             }}
           >
-            Häufige Fragen zu {destination}
+            {faqHeading(topicText, destination)}
           </h2>
         </div>
       </div>

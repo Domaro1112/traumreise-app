@@ -230,6 +230,8 @@ const TEST_CASES = [
   { provider: 'topparken',    label: 'TopParken (AWIN)',                     url: 'https://www.topparken.de/' },
   { provider: 'sunparks',     label: 'Sunparks (AWIN)',                      url: 'https://www.sunparks.de/ferienparks/' },
   { provider: 'eurocamp',     label: 'Eurocamp – Camping (AWIN)',            url: 'https://www.eurocamp.de/campingplatze/' },
+  { provider: 'campinginfo',  label: 'camping.info – Campingplätze Kroatien (AWIN)', url: 'https://www.camping.info/de/land/kroatien' },
+  { provider: 'roadsurfer',   label: 'roadsurfer – Camper mieten (AWIN)',    url: 'https://roadsurfer.com/de/' },
   { provider: 'novasol',      label: 'NOVASOL – Ferienhaus (AWIN)',          url: 'https://www.novasol.de/ferienhaeuser' },
 ];
 

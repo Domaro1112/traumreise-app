@@ -9,6 +9,7 @@ import HowItWorksSection from '@/components/landing/HowItWorksSection';
 import NewsletterSection from '@/components/landing/NewsletterSection';
 import LatestBlogArticles from '@/components/landing/LatestBlogArticles';
 import SpecialTeaserGrid from '@/components/landing/SpecialTeaserGrid';
+import CampingTeaser from '@/components/landing/CampingTeaser';
 import { listActiveSuggestions } from '@/repositories/homepage-suggestions';
 import { FALLBACK_SUGGESTIONS } from '@/lib/homepage-suggestions';
 import { getHeroFocus } from '@/repositories/hero-images';
@@ -40,6 +41,7 @@ export default async function LandingPage() {
         <HomeTravelWizard />
         <FeatureStrip />
         <DestinationCards suggestions={suggestions} />
+        <CampingTeaser />
         <PartnerTrustSection />
         <LatestBlogArticles />
         <SpecialTeaserGrid />

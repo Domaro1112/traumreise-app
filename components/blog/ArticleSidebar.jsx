@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { List, Plane, Sparkles, ArrowRight, Images } from 'lucide-react';
 import DestinationGallery from '@/components/destinations/DestinationGallery';
 
-// Sammelbegriffe wie „Weltweit“ sind kein Reiseziel – dann allgemein formulieren
-const GENERIC_DESTINATIONS = /^(weltweit|welt|international|global|europa|allgemein|diverse|verschiedene|mehrere|alle|überall|reisen)$/i;
-const isSpecificDestination = d => typeof d === 'string' && d.trim().length > 1 && !GENERIC_DESTINATIONS.test(d.trim());
+import { specificPlace } from '@/lib/blog-topic';
+
+// Sammelbegriffe wie „Weltweit“ oder „Europa“ sind kein Reiseziel – dann allgemein formulieren
+const GENERIC_DESTINATIONS = /^(global|allgemein|diverse|verschiedene|mehrere|alle|überall|reisen)$/i;
+const isSpecificDestination = d => typeof d === 'string' && d.trim().length > 1 && !!specificPlace(d) && !GENERIC_DESTINATIONS.test(d.trim());
 
 // Bildergalerie: auf dem Computer hier in der Seitenleiste unter „Passende Reiseziele“,
 // auf Handy/Tablet im Artikel selbst (die Seitenleiste erscheint erst ab 1024 px).

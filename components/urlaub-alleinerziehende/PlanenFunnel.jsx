@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { startNavProgress } from '@/components/layout/NavigationProgress';
 import Container from '@/components/layout/Container';
 
 
@@ -440,6 +441,7 @@ export default function PlanenFunnel() {
         // intentionally ignored — redirect still proceeds
       }
 
+      startNavProgress();
       router.push('/traumreise/' + data.id);
     } catch {
       setErrorMsg('Verbindungsfehler. Bitte prüfe deine Internetverbindung und versuche es erneut.');

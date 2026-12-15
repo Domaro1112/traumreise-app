@@ -6,6 +6,8 @@ import { ogImages } from "@/lib/seo/og";
 import JsonLd from "@/components/seo/JsonLd";
 import MaintenanceBanner from "@/components/layout/MaintenanceBanner";
 import RefCarry from "@/components/creator/RefCarry";
+import NavigationProgress from "@/components/layout/NavigationProgress";
+import { Suspense } from "react";
 import { buildOrganizationJsonLd, buildWebsiteJsonLd } from "@/lib/seo/jsonLd";
 
 const poppins = Poppins({
@@ -67,6 +69,7 @@ export default function RootLayout({
         <JsonLd data={[buildOrganizationJsonLd(), buildWebsiteJsonLd()]} />
         <MaintenanceBanner />
         <RefCarry />
+        <Suspense fallback={null}><NavigationProgress /></Suspense>
         {children}
       </body>
     </html>
