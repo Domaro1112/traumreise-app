@@ -1,7 +1,7 @@
 ﻿import Image from 'next/image';
 import Link from 'next/link';
 import {
-  Zap, UserCheck, Heart, Compass, Map, BookOpen, Lightbulb, Tent, Users,
+  Zap, UserCheck, Heart, Compass, Map, BookOpen, Lightbulb, Tent, Users, MapPin, PenLine,
   CheckCircle2, ShieldCheck, Plane, ArrowRight, Search, MousePointerClick, Mail,
 } from 'lucide-react';
 import Header from '@/components/layout/Header';
@@ -60,25 +60,27 @@ const VALUES = [
   { Icon: Heart, title: 'Ehrlichkeit', text: 'Wir sagen offen, wie wir uns finanzieren, und empfehlen nur, was wir selbst sinnvoll finden.' },
 ];
 
-const TEAM = [
-  { Icon: Compass, role: 'Der Entdecker', desc: 'Immer auf der Suche nach dem nächsten unvergesslichen Reisemoment. Liebt spontane Routen, neue Kulturen und den ersten Kaffee mit Meeresblick.' },
-  { Icon: Map, role: 'Der Planer', desc: 'Findet das passende Hotel, den besten Zeitpunkt und den richtigen Campingplatz – bevor du überhaupt weißt, dass du verreisen willst.' },
+// Die beiden Reiseaffen sind Maskottchen, keine Gründer.
+const MASCOTS = [
+  { Icon: Compass, role: 'Der Entdecker', desc: 'Will spontan los, liebt neue Routen, fremde Küchen und den ersten Kaffee mit Meeresblick.' },
+  { Icon: Map, role: 'Der Planer', desc: 'Findet das passende Hotel, den besten Zeitpunkt und den richtigen Campingplatz – mit Ruhe und Überblick.' },
 ];
 
 const LINKS = [
-  { Icon: Compass, title: 'Reisefinder', text: 'Dein passendes Reiseziel in wenigen Minuten.', href: '/#reiseplaner' },
-  { Icon: Map, title: 'Reiseziele', text: 'Guides mit Reisezeit, Highlights und Tipps.', href: '/reiseziele' },
-  { Icon: BookOpen, title: 'Reiseblog', text: 'Geschichten, Spartipps und Checklisten.', href: '/reiseblog' },
-  { Icon: Lightbulb, title: 'Inspiration', text: 'Lass dich von Ideen und Angeboten überraschen.', href: '/inspiration' },
-  { Icon: Tent, title: 'Campingurlaub', text: 'Campingplätze und Ideen für draußen.', href: '/campingurlaub' },
-  { Icon: Users, title: 'Creator-Programm', text: 'Für Reise-Creator: zeig deine Reisen bei uns.', href: '/creator-programm' },
+  { Icon: Map, title: 'Reiseziele', text: 'Guides mit Reisezeit, Highlights und Tipps.', href: '/reiseziele', img: '/images/regionen/mittelmeer-2.jpg' },
+  { Icon: BookOpen, title: 'Reiseblog', text: 'Geschichten, Spartipps und Checklisten.', href: '/reiseblog', img: '/images/tipps/geheimtipps.jpg' },
+  { Icon: Lightbulb, title: 'Inspiration', text: 'Ideen und Angebote zum Träumen.', href: '/inspiration', img: '/images/regionen/tropen-1.jpg' },
+  { Icon: Tent, title: 'Campingurlaub', text: 'Campingplätze und Ideen für draußen.', href: '/campingurlaub', img: '/images/camping/art-meer.jpg' },
+  { Icon: Users, title: 'Creator-Programm', text: 'Für Reise-Creator: zeig deine Reisen bei uns.', href: '/creator-programm', img: '/images/creator/creator-hero.jpg' },
 ];
+
+const PARTNERS = ['CHECK24', 'Eurocamp', 'camping.info', 'Amazon'];
 
 const TRUST = [
   'Kostenlose Nutzung – kein Abo, kein Haken.',
   'Keine Anmeldung nötig für Reisevorschläge.',
   'Kein Cookie-Banner nötig: Wir setzen keine Werbe-Cookies.',
-  'Buchung direkt bei Partnern wie CHECK24, Eurocamp, camping.info und Amazon.',
+  'Buchung direkt bei bekannten Partnern – du schließt den Vertrag mit ihnen ab.',
   'Klar gekennzeichnete Empfehlungslinks – ohne Mehrkosten für dich.',
 ];
 
@@ -112,7 +114,7 @@ export default function UeberUns() {
               <div className="ab-hero-media">
                 <Image
                   src={TEAM_IMAGE}
-                  alt="Die beiden ApeAround-Reiseaffen beim Planen der nächsten Reise"
+                  alt="Die ApeAround-Maskottchen beim Planen einer Reise"
                   width={1672}
                   height={941}
                   priority
@@ -197,25 +199,47 @@ export default function UeberUns() {
           </Container>
         </section>
 
-        {/* ── Team ────────────────────────────────────────────── */}
+        {/* ── Wer dahintersteckt ─────────────────────────────── */}
         <section className="ab-team">
           <Container>
             <div className="ab-head">
-              <span className="ab-kicker is-dark">Das Team</span>
-              <h2 className="ab-h2 is-light">Zwei Reiseaffen mit einer Idee</h2>
-              <p className="ab-sub is-light">
-                Hinter ApeAround steht die Idee, Reiseplanung persönlicher und greifbarer zu machen:
-                weniger Suchen, mehr Vorfreude.
-              </p>
+              <span className="ab-kicker is-dark">Wer dahintersteckt</span>
+              <h2 className="ab-h2 is-light">Ein Gründer, zwei Reiseaffen</h2>
             </div>
             <div className="ab-team-grid">
-              {TEAM.map(({ Icon, role, desc }) => (
-                <div key={role} className="ab-team-card">
-                  <span className="ab-ic is-dark"><Icon size={22} strokeWidth={2} aria-hidden="true" /></span>
-                  <h3 className="ab-h3 is-light">{role}</h3>
-                  <p>{desc}</p>
+              <article className="ab-founder">
+                <div className="ab-founder-top">
+                  <span className="ab-mono" aria-hidden="true">DR</span>
+                  <div>
+                    <h3 className="ab-founder-name">Dominik Markus Rothke</h3>
+                    <p className="ab-founder-role">Gründer von ApeAround · Autor</p>
+                  </div>
                 </div>
-              ))}
+                <p className="ab-founder-text">
+                  ApeAround ist mein Projekt. Ich habe es gestartet, weil ich selbst zu oft mehr Zeit mit
+                  Vergleichen als mit Vorfreude verbracht habe. Von der ersten Idee bis zu den Reiseguides
+                  entsteht hier alles mit viel Liebe zum Detail – aus dem Siegerland für Reisende überall.
+                </p>
+                <ul className="ab-founder-facts">
+                  <li><MapPin size={15} strokeWidth={2.2} aria-hidden="true" />Freudenberg im Siegerland</li>
+                  <li><PenLine size={15} strokeWidth={2.2} aria-hidden="true" />Autor der Reiseblog-Artikel</li>
+                </ul>
+                <Link href="/kontakt" className="ab-founder-link">Schreib mir<ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" /></Link>
+              </article>
+
+              <div className="ab-mascots">
+                <p className="ab-mascots-h">Unsere Maskottchen</p>
+                <p className="ab-mascots-sub">Die zwei Reiseaffen stehen für zwei Seiten, die in fast jedem Reisenden stecken. ApeAround soll beiden helfen.</p>
+                {MASCOTS.map(({ Icon, role, desc }) => (
+                  <div key={role} className="ab-mascot">
+                    <span className="ab-ic is-dark"><Icon size={22} strokeWidth={2} aria-hidden="true" /></span>
+                    <div>
+                      <h3 className="ab-h3 is-light">{role}</h3>
+                      <p>{desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </Container>
         </section>
@@ -224,18 +248,31 @@ export default function UeberUns() {
         <section className="ab-sec">
           <Container>
             <div className="ab-head">
+              <span className="ab-kicker">Entdecken</span>
               <h2 className="ab-h2">Starte deine Reise mit <span className="ab-grad">ApeAround</span></h2>
-              <p className="ab-sub">Alles an einem Ort – von der Idee bis zur Buchung.</p>
+              <p className="ab-sub">Alles an einem Ort – von der ersten Idee bis zur Buchung.</p>
             </div>
-            <div className="ab-links">
-              {LINKS.map(({ Icon, title, text, href }) => (
-                <Link key={title} href={href} className="ab-link">
-                  <span className="ab-ic"><Icon size={20} strokeWidth={2} aria-hidden="true" /></span>
-                  <span className="ab-link-body">
-                    <span className="ab-link-title">{title}</span>
-                    <span className="ab-link-text">{text}</span>
+            <div className="ab-bento">
+              <Link href="/#reiseplaner" className="ab-tile ab-tile-main">
+                <Image src="/images/reisefinder.jpg" alt="" fill sizes="(max-width: 640px) 100vw, 66vw" className="ab-tile-img" />
+                <span className="ab-tile-shade" aria-hidden="true" />
+                <span className="ab-tile-body">
+                  <span className="ab-tile-badge"><Compass size={14} strokeWidth={2.4} aria-hidden="true" />Reisefinder</span>
+                  <span className="ab-tile-title">Finde in wenigen Minuten dein passendes Reiseziel</span>
+                  <span className="ab-tile-text">Ein paar Fragen zu Stimmung, Budget und Reisezeit – kostenlos und ohne Anmeldung.</span>
+                  <span className="ab-tile-cta">Reisefinder starten<ArrowRight size={16} strokeWidth={2.6} aria-hidden="true" /></span>
+                </span>
+              </Link>
+              {LINKS.map(({ Icon, title, text, href, img }) => (
+                <Link key={title} href={href} className="ab-tile">
+                  <Image src={img} alt="" fill sizes="(max-width: 640px) 50vw, 33vw" className="ab-tile-img" />
+                  <span className="ab-tile-shade" aria-hidden="true" />
+                  <span className="ab-tile-body">
+                    <span className="ab-tile-ic"><Icon size={18} strokeWidth={2.2} aria-hidden="true" /></span>
+                    <span className="ab-tile-title">{title}</span>
+                    <span className="ab-tile-text">{text}</span>
                   </span>
-                  <ArrowRight size={18} strokeWidth={2.4} className="ab-link-arrow" aria-hidden="true" />
+                  <ArrowRight size={18} strokeWidth={2.4} className="ab-tile-arrow" aria-hidden="true" />
                 </Link>
               ))}
             </div>
@@ -253,6 +290,10 @@ export default function UeberUns() {
                   ApeAround finanziert sich über Empfehlungslinks. Buchst du über einen solchen Link, erhalten wir
                   eventuell eine kleine Provision. Für dich ändert sich am Preis nichts.
                 </p>
+                <p className="ab-partners-h">Unsere Partner</p>
+                <ul className="ab-partners">
+                  {PARTNERS.map(p => <li key={p}>{p}</li>)}
+                </ul>
                 <p className="ab-trust-links">
                   <Link href="/affiliate-hinweis" className="ab-textlink"><ShieldCheck size={16} strokeWidth={2.2} aria-hidden="true" />Affiliate-Hinweis</Link>
                   <Link href="/kontakt" className="ab-textlink"><Mail size={16} strokeWidth={2.2} aria-hidden="true" />Kontakt</Link>
@@ -339,19 +380,51 @@ const CSS = `
 .ab-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .ab-card{padding:30px 26px;border-radius:22px;background:#fff;border:1.5px solid #E2E8F0;box-shadow:0 4px 20px rgba(15,23,42,.05)}
 
-.ab-team{padding:clamp(56px,8vw,96px) 0;background:linear-gradient(135deg,#0A1628 0%,#0E2246 50%,#0B2D5E 100%)}
-.ab-team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:900px;margin:0 auto}
-.ab-team-card{padding:32px 28px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
-.ab-team-card p{margin:0;color:rgba(255,255,255,.7);font-size:15px;line-height:1.75}
+.ab-team{padding:clamp(56px,8vw,96px) 0;background:radial-gradient(900px 420px at 15% 0%,rgba(14,165,233,.18),transparent 60%),linear-gradient(135deg,#0A1628 0%,#0E2246 50%,#0B2D5E 100%)}
+.ab-team-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;max-width:1080px;margin:0 auto;align-items:stretch}
+.ab-founder{display:flex;flex-direction:column;gap:18px;padding:clamp(26px,3.5vw,40px);border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.ab-founder-top{display:flex;align-items:center;gap:16px}
+.ab-mono{flex-shrink:0;display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#38BDF8,#06B6D4 55%,#FBBF24);color:#0B1730;font:800 22px/1 var(--font-heading,Poppins),sans-serif;box-shadow:0 0 0 4px rgba(255,255,255,.12)}
+.ab-founder-name{margin:0;color:#fff;font:800 clamp(19px,2.2vw,23px)/1.2 var(--font-heading,Poppins),sans-serif}
+.ab-founder-role{margin:4px 0 0;color:#7DD3FC;font-size:14px;font-weight:600}
+.ab-founder-text{margin:0;color:rgba(255,255,255,.8);font-size:16px;line-height:1.75}
+.ab-founder-facts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.ab-founder-facts li{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.85);font-size:13px}
+.ab-founder-facts svg{color:#7DD3FC}
+.ab-founder-link{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:13px;background:#fff;color:#0F172A;font:700 14.5px/1 var(--font-heading,Poppins),sans-serif;text-decoration:none;transition:transform .2s}
+.ab-founder-link:hover{transform:translateY(-2px)}
+.ab-mascots{display:flex;flex-direction:column;gap:14px;padding:clamp(22px,3vw,32px);border-radius:26px;background:rgba(255,255,255,.04);border:1px dashed rgba(125,211,252,.35)}
+.ab-mascots-h{margin:0;color:#7DD3FC;font:800 12px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.ab-mascots-sub{margin:0 0 4px;color:rgba(255,255,255,.7);font-size:14.5px;line-height:1.65}
+.ab-mascot{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.ab-mascot .ab-ic{margin:0}
+.ab-mascot p{margin:0;color:rgba(255,255,255,.7);font-size:14.5px;line-height:1.65}
+.ab-mascot .ab-h3{margin-bottom:4px;font-size:16.5px}
 
-.ab-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.ab-link{display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:18px;background:#fff;border:1.5px solid #E2E8F0;text-decoration:none;color:inherit;transition:border-color .2s,box-shadow .2s,transform .2s}
-.ab-link .ab-ic{margin:0;width:44px;height:44px}
-.ab-link:hover{border-color:#7DD3FC;box-shadow:0 10px 28px rgba(14,165,233,.14);transform:translateY(-2px)}
-.ab-link-body{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
-.ab-link-title{font:700 16px/1.3 var(--font-heading,Poppins),sans-serif;color:#0F172A}
-.ab-link-text{color:#64748B;font-size:13.5px;line-height:1.5}
-.ab-link-arrow{color:#0EA5E9;flex-shrink:0}
+.ab-bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(200px,auto);gap:16px}
+.ab-tile{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:200px;border-radius:22px;overflow:hidden;color:#fff;text-decoration:none;background:#0F172A;box-shadow:0 6px 22px rgba(15,23,42,.1);transition:transform .3s ease,box-shadow .3s ease}
+.ab-tile:hover{transform:translateY(-4px);box-shadow:0 18px 42px rgba(15,23,42,.2)}
+.ab-tile-main{grid-column:span 2;grid-row:span 2;min-height:416px}
+.ab-tile-img{object-fit:cover;z-index:-2;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.ab-tile:hover .ab-tile-img{transform:scale(1.06)}
+.ab-tile-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,6,23,0) 30%,rgba(2,6,23,.55) 62%,rgba(2,6,23,.9) 100%)}
+.ab-tile-main .ab-tile-shade{background:linear-gradient(180deg,rgba(2,6,23,0) 20%,rgba(2,6,23,.5) 55%,rgba(2,6,23,.92) 100%)}
+.ab-tile-body{display:flex;flex-direction:column;gap:6px;padding:20px 22px;width:100%}
+.ab-tile-main .ab-tile-body{padding:clamp(22px,3vw,34px);gap:10px;max-width:620px}
+.ab-tile-ic{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);margin-bottom:4px}
+.ab-tile-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#F59E0B;color:#1F1300;font:800 12px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.ab-tile-title{font:700 18px/1.25 var(--font-heading,Poppins),sans-serif;text-shadow:0 1px 10px rgba(0,0,0,.3)}
+.ab-tile-main .ab-tile-title{font-size:clamp(24px,3vw,34px);font-weight:800;line-height:1.12;letter-spacing:-.02em}
+.ab-tile-text{color:rgba(241,245,249,.86);font-size:13.5px;line-height:1.5}
+.ab-tile-main .ab-tile-text{font-size:16px}
+.ab-tile-cta{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:13px 20px;border-radius:14px;background:#fff;color:#0F172A;font:700 15px/1 var(--font-heading,Poppins),sans-serif;transition:background .25s,color .25s}
+.ab-tile-main:hover .ab-tile-cta{background:linear-gradient(135deg,#0EA5E9,#06B6D4);color:#fff}
+.ab-tile-arrow{position:absolute;top:16px;right:16px;width:36px;height:36px;padding:9px;border-radius:50%;background:rgba(255,255,255,.92);color:#0F172A;transition:transform .25s}
+.ab-tile:hover .ab-tile-arrow{transform:translateX(3px)}
+
+.ab-partners-h{margin:22px 0 10px;color:#0F172A;font:700 13px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.ab-partners{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.ab-partners li{padding:9px 14px;border-radius:12px;background:#fff;border:1px solid #E2E8F0;color:#0F172A;font:700 14px/1 var(--font-heading,Poppins),sans-serif;box-shadow:0 2px 8px rgba(15,23,42,.04)}
 
 .ab-trust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:center}
 .ab-trust-links{display:flex;gap:20px;flex-wrap:wrap;margin:18px 0 0}
@@ -363,21 +436,34 @@ const CSS = `
 .ab-final-box{text-align:center;padding:clamp(36px,6vw,64px) clamp(20px,4vw,48px);border-radius:28px;background:linear-gradient(135deg,#0C4A6E 0%,#0284C7 55%,#06B6D4 100%);box-shadow:0 24px 60px rgba(2,132,199,.28)}
 
 @media (max-width:1000px){
-  .ab-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ab-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ab-tile-main{grid-column:span 2;grid-row:span 1;min-height:380px}
+  .ab-bento > .ab-tile:last-child{grid-column:span 2}
 }
 @media (max-width:900px){
-  .ab-hero-grid,.ab-story,.ab-trust{grid-template-columns:1fr}
+  .ab-hero-grid,.ab-story,.ab-trust,.ab-team-grid{grid-template-columns:1fr}
   .ab-steps,.ab-values{grid-template-columns:1fr}
   .ab-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
   .ab-ctas .ab-btn{flex:1 1 100%}
   .ab-slogan{left:12px;bottom:-16px;font-size:13px;padding:9px 13px}
-  .ab-team-grid,.ab-links{grid-template-columns:1fr}
+  .ab-bento{gap:12px;grid-auto-rows:minmax(170px,auto)}
+  .ab-tile{min-height:170px;border-radius:18px}
+  .ab-tile-main{min-height:440px}
+  .ab-tile-body{padding:14px}
+  .ab-tile:not(.ab-tile-main) .ab-tile-text{display:none}
+  .ab-tile:not(.ab-tile-main) .ab-tile-title{font-size:15.5px}
+  .ab-tile-arrow{top:10px;right:10px;width:30px;height:30px;padding:7px}
+  .ab-tile-cta{width:100%;justify-content:center}
+  .ab-founder-top{gap:12px}
+  .ab-mono{width:56px;height:56px;font-size:19px}
+  .ab-founder-link{align-self:stretch;justify-content:center}
+  .ab-mascot{padding:14px}
   .ab-prose p{font-size:16px}
   .ab-step,.ab-card{padding:24px 20px}
   .ab-step-n{font-size:34px}
   .ab-final-box .ab-btn{width:100%}
 }
-@media (hover:none){.ab-link:hover,.ab-btn:hover{transform:none}}
+@media (hover:none){.ab-tile:hover,.ab-btn:hover,.ab-founder-link:hover{transform:none}.ab-tile:hover .ab-tile-img{transform:none}}
 `;
