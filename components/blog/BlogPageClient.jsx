@@ -1,600 +1,295 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+// Reiseblog-Übersicht:
+// 1. kompakter Kopfbereich
+// 2. Highlight: großer Aufmacher + drei neueste Artikel daneben
+// 3. Artikel mit Seitenleiste (Suche, Kategorien, Themen, Newsletter, Reisefinder);
+//    auf dem Handy stehen Suche und Kategorien oben, die Seitenleiste darunter
+// 4. Checklisten & Tipps
+
+import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Container from '@/components/layout/Container';
 import { focusStyle } from '@/lib/hero-config';
-import {
-  Search, X, Clock, CalendarDays, ArrowRight, Plane,
-  Star, MapPin, BookOpen, Compass, CheckSquare, Users, Globe,
-} from 'lucide-react';
+import { Search, X, Clock, CalendarDays, ArrowRight, BookOpen, Compass, CheckSquare, Sparkles, Hash, Flame } from 'lucide-react';
 import { focusVars } from '@/lib/image-focus';
 import { formatGermanDate, readingTimeShort } from '@/lib/format-date';
+import NewsletterInline from '@/components/newsletter/NewsletterInline';
 
-// ── Category filter definitions ─────────────────────────────────────────────
-const BLOG_FILTERS = [
-  { id: 'all',            label: 'Alle Artikel',   match: () => true },
-  { id: 'reisetipps',     label: 'Reisetipps',     match: a => a.category === 'Spartipps' || a.tags?.some(t => t.toLowerCase().includes('tipp')) },
-  { id: 'inspiration',    label: 'Inspiration',    match: a => a.category === 'Geheimtipps' || a.featured === true },
-  { id: 'strandurlaub',   label: 'Strandurlaub',   match: a => a.tags?.some(t => ['Strand', 'Beach', 'Bali', 'Malediven', 'Thailand', 'Kreta', 'Mallorca', 'Santorini'].some(s => t.includes(s))) },
-  { id: 'staedtereisen',  label: 'Städtereisen',   match: a => a.category === 'Städtereisen' },
-  { id: 'familienurlaub', label: 'Familienurlaub', match: a => a.category === 'Familienurlaub' },
-  { id: 'budget',         label: 'Budget',         match: a => a.category === 'Spartipps' || a.tags?.some(t => ['budget', 'günstig', 'sparen', 'billig'].some(k => t.toLowerCase().includes(k))) },
-  { id: 'roadtrips',      label: 'Roadtrips',      match: a => a.tags?.some(t => t.toLowerCase().includes('roadtrip') || t.toLowerCase().includes('rundreise')) },
-];
+const PAGE_SIZE = 12;
 
-const CATEGORY_COLORS = {
-  Spartipps:           { bg: '#FFF7ED', border: '#FED7AA', color: '#C2410C' },
-  Geheimtipps:         { bg: '#F0FDF4', border: '#BBF7D0', color: '#15803D' },
-  Städtereisen:        { bg: '#F5F3FF', border: '#DDD6FE', color: '#6D28D9' },
-  'Natur & Abenteuer': { bg: '#ECFEFF', border: '#A5F3FC', color: '#0E7490' },
-  Familienurlaub:      { bg: '#FFF1F2', border: '#FECDD3', color: '#BE123C' },
-};
-
-// ── Static editorial data ────────────────────────────────────────────────────
-const PLANUNG_KARTEN = [
-  { Icon: Plane,   title: 'Günstig fliegen',    desc: 'Timing, Buchungstools und Insider-Tricks für günstige Flüge.', href: '/reiseblog', cta: 'Budget-Tipps lesen' },
-  { Icon: MapPin,  title: 'Ziel finden',         desc: 'Das richtige Reiseziel für deinen Stil – in wenigen Klicks.',  href: '/#reiseplaner',    cta: 'Zum Reisefinder' },
-  { Icon: Users,   title: 'Familienurlaub',      desc: 'Die besten Reiseziele und wie du sie stressfrei planst.',        href: '/reiseziele', cta: 'Reiseziele entdecken' },
-  { Icon: Globe,   title: 'Visum & Einreise',    desc: 'Einreisebestimmungen und Reisedokumente im Überblick.',          href: '/reiseblog', cta: 'Mehr erfahren' },
-];
-
-// Bilder liegen unter public/images/tipps/. Fehlt ein Bild, zeigt die Kachel
-// einen Farbverlauf. Klick → passender Artikel (Stichwort im Titel/Tags),
-// sonst Suche nach dem Stichwort in der Artikelliste.
+// Bilder unter public/images/tipps/. Klick → passender Artikel, sonst Suche nach dem Stichwort.
 const CHECKLISTEN = [
-  { title: 'Packliste Strand',    desc: 'Was du für den perfekten Strandurlaub wirklich brauchst.',   image: '/images/tipps/packliste.jpg',      fallback: 'linear-gradient(135deg,#BAE6FD,#7DD3FC)', keywords: ['packliste', 'koffer packen', 'packen'],          search: 'Packliste' },
-  { title: 'Unterkunft wählen',   desc: 'Hotel, Hostel oder Airbnb? So findest du die beste Option.', image: '/images/tipps/unterkunft.jpg',     fallback: 'linear-gradient(135deg,#FDE68A,#FCD34D)', keywords: ['unterkunft', 'hotel', 'hostel', 'airbnb', 'ferienwohnung'], search: 'Unterkunft' },
-  { title: 'Reisebudget planen',  desc: 'Tagesbudgets nach Reiseziel – realistisch und praktisch.',   image: '/images/tipps/budget.jpg',         fallback: 'linear-gradient(135deg,#BBF7D0,#86EFAC)', keywords: ['reisebudget', 'budget', 'sparen', 'kosten'],     search: 'Budget' },
-  { title: 'Reiseversicherung',   desc: 'Was du brauchst und was überflüssig ist – ehrlich erklärt.', image: '/images/tipps/versicherung.jpg',   fallback: 'linear-gradient(135deg,#DDD6FE,#C4B5FD)', keywords: ['reiseversicherung', 'versicherung', 'krankenversicherung'], search: 'Versicherung' },
+  { title: 'Packliste Strand',   desc: 'Was du für den perfekten Strandurlaub wirklich brauchst.',   image: '/images/tipps/packliste.jpg',    keywords: ['packliste', 'koffer packen', 'packen'], search: 'Packliste' },
+  { title: 'Unterkunft wählen',  desc: 'Hotel, Hostel oder Ferienwohnung? So findest du die beste Option.', image: '/images/tipps/unterkunft.jpg', keywords: ['unterkunft', 'hotel', 'hostel', 'ferienwohnung'], search: 'Unterkunft' },
+  { title: 'Reisebudget planen', desc: 'Tagesbudgets nach Reiseziel – realistisch und praktisch.',   image: '/images/tipps/budget.jpg',       keywords: ['reisebudget', 'budget', 'sparen', 'kosten'], search: 'Budget' },
+  { title: 'Reiseversicherung',  desc: 'Was du brauchst und was überflüssig ist – ehrlich erklärt.', image: '/images/tipps/versicherung.jpg', keywords: ['reiseversicherung', 'versicherung', 'krankenversicherung'], search: 'Versicherung' },
 ];
 
+const lower = v => String(v ?? '').toLowerCase();
 function findTipArticle(articles, keywords) {
-  const lower = (v) => String(v ?? '').toLowerCase();
   for (const k of keywords) {
-    const hit = articles.find(a => lower(a.title).includes(k))
-             || articles.find(a => (a.tags ?? []).some(t => lower(t).includes(k)));
+    const hit = articles.find(a => lower(a.title).includes(k)) || articles.find(a => (a.tags ?? []).some(t => lower(t).includes(k)));
     if (hit) return hit;
   }
   return null;
 }
+const byDate = (a, b) => String(b.date ?? '').localeCompare(String(a.date ?? ''));
 
-// ── Article card ─────────────────────────────────────────────────────────────
-function ArticleCard({ article }) {
-  const catStyle = CATEGORY_COLORS[article.category] ?? { bg: '#F8FAFF', border: '#E2E8F0', color: '#475569' };
+function Meta({ a, light = false }) {
   return (
-    <Link
-      href={`/reiseblog/${article.slug}`}
-      style={{ textDecoration: 'none', display: 'block', height: '100%' }}
-    >
-      <article
-        onMouseEnter={e => {
-          e.currentTarget.style.transform = 'translateY(-4px)';
-          e.currentTarget.style.boxShadow = '0 16px 48px rgba(14,165,233,0.14)';
-          e.currentTarget.style.borderColor = '#BAE6FD';
-          e.currentTarget.querySelector('img').style.transform = 'scale(1.05)';
-        }}
-        onMouseLeave={e => {
-          e.currentTarget.style.transform = 'none';
-          e.currentTarget.style.boxShadow = '0 2px 14px rgba(15,23,42,0.07)';
-          e.currentTarget.style.borderColor = '#E2E8F0';
-          e.currentTarget.querySelector('img').style.transform = 'scale(1)';
-        }}
-        style={{
-          borderRadius: '18px', overflow: 'hidden', background: '#FFFFFF',
-          border: '1.5px solid #E2E8F0', boxShadow: '0 2px 14px rgba(15,23,42,0.07)',
-          transition: 'all 0.25s ease', height: '100%', display: 'flex', flexDirection: 'column',
-        }}
-      >
-        {/* Image */}
-        <div style={{ height: '190px', overflow: 'hidden', position: 'relative', flexShrink: 0 }}>
-          <img
-            src={article.imageUrl} className="hero-focus-img" alt={article.title} loading="lazy"
-            style={{ ...focusVars(article.imageUrl), width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease' }}
-          />
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.06), transparent 40%, rgba(0,0,0,0.18))' }} />
-          <span style={{
-            position: 'absolute', top: '12px', left: '12px',
-            padding: '4px 10px', borderRadius: '20px',
-            background: catStyle.bg, border: `1px solid ${catStyle.border}`, color: catStyle.color,
-            fontSize: '10px', fontWeight: 700, letterSpacing: '0.5px', textTransform: 'uppercase',
-            fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-          }}>
-            {article.category}
-          </span>
-          <span style={{
-            position: 'absolute', bottom: '10px', right: '10px',
-            display: 'flex', alignItems: 'center', gap: '3px',
-            padding: '3px 9px', borderRadius: '20px',
-            background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(4px)',
-            fontSize: '10px', fontWeight: 600, color: '#475569',
-          }}>
-            <Clock size={10} strokeWidth={2.5} /> {readingTimeShort(article.readingTime)}
-          </span>
-        </div>
-        {/* Content */}
-        <div style={{ padding: '16px 18px 18px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#94A3B8', marginBottom: '8px' }}>
-            <CalendarDays size={11} strokeWidth={2} /> {formatGermanDate(article.date)}
-          </div>
-          <h3 style={{
-            fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-            fontSize: '15px', fontWeight: 700, color: '#0F172A', lineHeight: 1.35, marginBottom: '8px', flex: 1,
-          }}>
-            {article.title}
-          </h3>
-          <p style={{
-            fontSize: '12.5px', color: '#64748B', lineHeight: 1.6, marginBottom: '14px',
-            display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
-          }}>
-            {article.excerpt}
-          </p>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700, color: '#0EA5E9' }}>
-            Artikel lesen <ArrowRight size={11} strokeWidth={2.5} />
-          </div>
-        </div>
-      </article>
+    <span className={`bp-meta${light ? ' is-light' : ''}`}>
+      {a.date && <span><CalendarDays size={12} strokeWidth={2.2} aria-hidden="true" />{formatGermanDate(a.date)}</span>}
+      {a.readingTime && <span><Clock size={12} strokeWidth={2.2} aria-hidden="true" />{readingTimeShort(a.readingTime)}</span>}
+    </span>
+  );
+}
+
+function Card({ a }) {
+  return (
+    <Link href={`/reiseblog/${a.slug}`} className="bp-card">
+      <span className="bp-card-img">
+        <img src={a.imageUrl} className="hero-focus-img" alt="" loading="lazy" decoding="async" style={focusVars(a.imageUrl)} />
+        {a.category && <span className="bp-cat">{a.category}</span>}
+      </span>
+      <span className="bp-card-body">
+        <Meta a={a} />
+        <span className="bp-card-title">{a.title}</span>
+        {a.excerpt && <span className="bp-card-ex">{a.excerpt}</span>}
+        <span className="bp-more">Weiterlesen<ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" /></span>
+      </span>
     </Link>
   );
 }
 
-// ── Featured (large 2-col) card ──────────────────────────────────────────────
-function FeaturedCard({ article }) {
-  const catStyle = CATEGORY_COLORS[article.category] ?? { bg: '#F8FAFF', border: '#E2E8F0', color: '#475569' };
+function Highlight({ lead, side }) {
   return (
-    <section style={{ background: '#FFFFFF', padding: 'clamp(28px, 4vw, 44px) 0' }}>
+    <section className="bp-hl" aria-label="Highlights">
       <Container>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '18px' }}>
-          <Star size={13} strokeWidth={2} color="#F59E0B" />
-          <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', color: '#F59E0B' }}>
-            Featured
-          </span>
-        </div>
-        <Link href={`/reiseblog/${article.slug}`} style={{ textDecoration: 'none', display: 'block' }}>
-          <article
-            onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 24px 64px rgba(14,165,233,0.18)'; }}
-            onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 6px 28px rgba(15,23,42,0.10)'; }}
-            style={{
-              borderRadius: '24px', overflow: 'hidden', background: '#FFFFFF',
-              border: '1.5px solid #E2E8F0', boxShadow: '0 6px 28px rgba(15,23,42,0.10)',
-              display: 'flex', flexWrap: 'wrap', transition: 'box-shadow 0.3s ease',
-            }}
-          >
-            {/* Image side */}
-            <div style={{ flex: '1 1 320px', minHeight: '320px', position: 'relative', overflow: 'hidden' }}>
-              <img
-                src={article.imageUrl} className="hero-focus-img" alt={article.title} loading="eager"
-                style={{ ...focusVars(article.imageUrl), width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }}
-              />
-              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(135deg, rgba(12,26,58,0.40) 0%, rgba(0,0,0,0.08) 100%)' }} />
-              <div style={{
-                position: 'absolute', top: '18px', left: '18px',
-                display: 'flex', alignItems: 'center', gap: '5px',
-                padding: '5px 12px', borderRadius: '20px',
-                background: 'rgba(245,158,11,0.90)', backdropFilter: 'blur(4px)',
-              }}>
-                <Star size={11} strokeWidth={2} color="#FFFFFF" />
-                <span style={{ fontSize: '10px', fontWeight: 700, color: '#FFFFFF', letterSpacing: '0.5px' }}>TOP GUIDE</span>
-              </div>
-              {article.destination && (
-                <div style={{
-                  position: 'absolute', bottom: '18px', left: '18px',
-                  display: 'flex', alignItems: 'center', gap: '4px',
-                  padding: '5px 12px', borderRadius: '20px',
-                  background: 'rgba(255,255,255,0.18)', backdropFilter: 'blur(8px)',
-                  border: '1px solid rgba(255,255,255,0.30)',
-                }}>
-                  <MapPin size={11} strokeWidth={2} color="rgba(255,255,255,0.90)" />
-                  <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.90)' }}>{article.destination}</span>
-                </div>
-              )}
-            </div>
-
-            {/* Content side */}
-            <div style={{ flex: '1 1 320px', padding: 'clamp(24px, 4vw, 44px)', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-              <span style={{
-                display: 'inline-block', padding: '5px 12px', borderRadius: '20px',
-                background: catStyle.bg, border: `1px solid ${catStyle.border}`, color: catStyle.color,
-                fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px',
-                marginBottom: '16px', fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                alignSelf: 'flex-start',
-              }}>
-                {article.category}
+        <div className="bp-hl-grid">
+          <Link href={`/reiseblog/${lead.slug}`} className="bp-lead">
+            <img src={lead.imageUrl} className="hero-focus-img" alt="" decoding="async" style={focusVars(lead.imageUrl)} />
+            <span className="bp-lead-shade" aria-hidden="true" />
+            <span className="bp-lead-body">
+              <span className="bp-lead-tags">
+                <span className="bp-lead-badge"><Flame size={13} strokeWidth={2.4} aria-hidden="true" />{lead.featured ? 'Highlight' : 'Neu'}</span>
+                {lead.category && <span className="bp-lead-cat">{lead.category}</span>}
               </span>
-              <h2 style={{
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                fontSize: 'clamp(18px, 2.5vw, 28px)', fontWeight: 800, color: '#0F172A',
-                lineHeight: 1.25, marginBottom: '12px', letterSpacing: '-0.02em',
-              }}>
-                {article.title}
-              </h2>
-              <p style={{ fontSize: 'clamp(13px, 1.4vw, 15px)', color: '#64748B', lineHeight: 1.7, marginBottom: '22px' }}>
-                {article.excerpt}
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px', fontSize: '12px', color: '#94A3B8', flexWrap: 'wrap' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <CalendarDays size={12} strokeWidth={2} /> {formatGermanDate(article.date)}
-                </span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <Clock size={12} strokeWidth={2} /> {readingTimeShort(article.readingTime)}
-                </span>
-              </div>
-              <div>
-                <span style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '7px',
-                  padding: '11px 22px', borderRadius: '12px',
-                  background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%)',
-                  color: '#FFFFFF', fontSize: '14px', fontWeight: 700,
-                  fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                  boxShadow: '0 4px 16px rgba(14,165,233,0.30)',
-                }}>
-                  Artikel lesen <ArrowRight size={14} strokeWidth={2.5} />
-                </span>
-              </div>
+              <span className="bp-lead-title">{lead.title}</span>
+              {lead.excerpt && <span className="bp-lead-ex">{lead.excerpt}</span>}
+              <span className="bp-lead-foot">
+                <span className="bp-lead-cta">Artikel lesen<ArrowRight size={16} strokeWidth={2.6} aria-hidden="true" /></span>
+                <Meta a={lead} light />
+              </span>
+            </span>
+          </Link>
+
+          {side.length > 0 && (
+            <div className="bp-side-list">
+              <p className="bp-side-head"><Sparkles size={14} strokeWidth={2.4} aria-hidden="true" />Neu im Blog</p>
+              {side.map(a => (
+                <Link key={a.slug} href={`/reiseblog/${a.slug}`} className="bp-mini">
+                  <span className="bp-mini-img"><img src={a.imageUrl} className="hero-focus-img" alt="" loading="lazy" style={focusVars(a.imageUrl)} /></span>
+                  <span className="bp-mini-body">
+                    {a.category && <span className="bp-mini-cat">{a.category}</span>}
+                    <span className="bp-mini-title">{a.title}</span>
+                    <Meta a={a} />
+                  </span>
+                </Link>
+              ))}
             </div>
-          </article>
-        </Link>
+          )}
+        </div>
       </Container>
     </section>
   );
 }
 
-// ── Main component ───────────────────────────────────────────────────────────
-// Note: 'categories' prop accepted for backwards compat but not used (replaced by BLOG_FILTERS)
-export default function BlogPageClient({ articles, categories: _ignored, heroFocus }) {
-  const [activeFilter, setActiveFilter] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
+export default function BlogPageClient({ articles, heroFocus }) {
+  const [category, setCategory] = useState('Alle');
+  const [query, setQuery] = useState('');
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const listRef = useRef(null);
 
-  const featured = useMemo(() => articles.find(a => a.featured), [articles]);
-  const isFiltering = searchQuery.trim() !== '' || activeFilter !== 'all';
+  const sorted = useMemo(() => [...articles].sort(byDate), [articles]);
+  const lead = useMemo(() => sorted.find(a => a.featured) ?? sorted[0], [sorted]);
+  const side = useMemo(() => sorted.filter(a => a !== lead).slice(0, 3), [sorted, lead]);
 
-  const filtered = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
-    const filterDef = BLOG_FILTERS.find(f => f.id === activeFilter) ?? BLOG_FILTERS[0];
-    return articles.filter(a => {
-      if (!isFiltering && a.slug === featured?.slug) return false;
-      const matchCat = filterDef.id === 'all' || filterDef.match(a);
-      const matchSearch = !q || [a.title, a.destination ?? '', a.country ?? '', a.category, ...(a.tags ?? []), a.excerpt ?? ''].join(' ').toLowerCase().includes(q);
-      return matchCat && matchSearch;
+  // Kategorien und häufigste Themen aus den echten Artikeln
+  const categories = useMemo(() => {
+    const c = {};
+    articles.forEach(a => { if (a.category) c[a.category] = (c[a.category] ?? 0) + 1; });
+    return Object.entries(c).sort((x, y) => y[1] - x[1]);
+  }, [articles]);
+  const topics = useMemo(() => {
+    const t = {};
+    articles.forEach(a => (a.tags ?? []).forEach(tag => { const k = String(tag).trim(); if (k && k.length < 24) t[k] = (t[k] ?? 0) + 1; }));
+    return Object.entries(t).filter(([, n]) => n > 1).sort((x, y) => y[1] - x[1]).slice(0, 12).map(([k]) => k);
+  }, [articles]);
+
+  const q = query.trim().toLowerCase();
+  const filtering = q !== '' || category !== 'Alle';
+  // Bei wenigen Artikeln die Highlight-Artikel unten nicht ausblenden, sonst bliebe die Liste leer
+  const hideTop = !filtering && articles.length > 8;
+  const shown = useMemo(() => {
+    const top = new Set([lead, ...side].filter(Boolean).map(a => a.slug));
+    return sorted.filter(a => {
+      if (hideTop && top.has(a.slug)) return false; // stehen schon im Highlight
+      if (category !== 'Alle' && a.category !== category) return false;
+      if (!q) return true;
+      return [a.title, a.destination, a.country, a.category, ...(a.tags ?? []), a.excerpt].join(' ').toLowerCase().includes(q);
     });
-  }, [articles, activeFilter, searchQuery, featured, isFiltering]);
+  }, [sorted, lead, side, hideTop, category, q]);
 
-  const popularGuides = useMemo(() => articles.slice(0, 4), [articles]);
+  const scrollToList = () => setTimeout(() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+  const pickCategory = c => { setCategory(c); setVisible(PAGE_SIZE); scrollToList(); };
+  const pickTopic = t => { setCategory('Alle'); setQuery(t); setVisible(PAGE_SIZE); scrollToList(); };
+  const reset = () => { setCategory('Alle'); setQuery(''); setVisible(PAGE_SIZE); };
 
-  const searchTip = (q) => {
-    setActiveFilter('all');
-    setSearchQuery(q);
-    setTimeout(() => document.getElementById('blog-artikel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-  };
+  // Als Funktion (nicht als Komponente), damit das Feld beim Tippen den Fokus behält
+  const searchBox = id => (
+    <form className="bp-search" role="search" onSubmit={e => { e.preventDefault(); scrollToList(); }}>
+      <label htmlFor={id} className="bp-sr">Artikel durchsuchen</label>
+      <Search size={17} strokeWidth={2.2} aria-hidden="true" className="bp-search-ic" />
+      <input id={id} type="search" value={query} onChange={e => { setQuery(e.target.value); setVisible(PAGE_SIZE); }}
+        placeholder="Ziel, Thema oder Stichwort…" autoComplete="off" enterKeyHint="search" />
+      {query && <button type="button" onClick={() => setQuery('')} aria-label="Suche löschen" className="bp-search-x"><X size={15} /></button>}
+    </form>
+  );
 
   return (
     <>
-      {/* ══ HERO IMAGE ════════════════════════════════════════════════════════ */}
-      <section
-        className="hero-focus-bg"
-        style={{
-          ...focusStyle(heroFocus),
-          backgroundImage: `url('/images/blog/reiseblog-hero.jpg'), linear-gradient(135deg, #0C1A3A 0%, #0B3D6B 40%, #0EA5E9 100%)`,
-          backgroundSize: 'cover, cover',
-          backgroundPosition: 'center 35%, center',
-          minHeight: 'clamp(320px, 40vw, 560px)',
-          paddingTop: 'clamp(48px, 7vw, 88px)',
-          paddingBottom: 'clamp(40px, 5vw, 64px)',
-          position: 'relative',
-          display: 'flex',
-          alignItems: 'flex-end',
-        }}
-      >
-        {/* Overlay: darker left (text area) → transparent right */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'absolute', inset: 0,
-            background: 'linear-gradient(90deg, rgba(12,26,58,0.55) 0%, rgba(12,26,58,0.28) 45%, rgba(12,26,58,0.08) 100%)',
-            pointerEvents: 'none',
-          }}
-        />
+      <style>{CSS}</style>
 
-        <Container style={{ position: 'relative', zIndex: 1, width: '100%' }}>
-          <div style={{ maxWidth: '680px' }}>
-            {/* Badge */}
-            <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: '6px',
-              background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.30)',
-              borderRadius: '20px', padding: '5px 14px', marginBottom: '18px',
-              backdropFilter: 'blur(6px)',
-            }}>
-              <BookOpen size={12} strokeWidth={2} color="#BAE6FD" />
-              <span style={{
-                fontSize: '11px', fontWeight: 700, color: '#BAE6FD',
-                letterSpacing: '1.5px', textTransform: 'uppercase',
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              }}>
-                Reiseblog
-              </span>
-            </div>
-
-            {/* H1 */}
-            <h1 style={{
-              fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              fontSize: 'clamp(28px, 5vw, 54px)', fontWeight: 900, color: '#FFFFFF',
-              lineHeight: 1.08, marginBottom: '12px', letterSpacing: '-0.03em',
-              textShadow: '0 4px 20px rgba(0,0,0,0.30)',
-            }}>
-              Reise-Guides &amp;{' '}
-              <span style={{
-                background: 'linear-gradient(135deg, #67E8F9 0%, #A5F3FC 100%)',
-                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-              }}>
-                Insider-Tipps
-              </span>
-            </h1>
-
-            {/* Subtitle */}
-            <p style={{
-              fontSize: 'clamp(14px, 1.8vw, 17px)', color: 'rgba(255,255,255,0.80)',
-              lineHeight: 1.65, marginBottom: '28px', maxWidth: '520px',
-            }}>
-              Inspirationen, Tipps und ehrliche Guides für deine nächste Reise.
-            </p>
-
-            {/* Search bar */}
-            <form
-              onSubmit={e => e.preventDefault()}
-              style={{
-                display: 'flex', background: '#FFFFFF', borderRadius: '14px',
-                border: 'none', boxShadow: '0 8px 32px rgba(0,0,0,0.28)',
-                overflow: 'hidden', maxWidth: '520px',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', paddingLeft: '14px', color: '#94A3B8', flexShrink: 0 }}>
-                <Search size={16} strokeWidth={2} />
-              </div>
-              <input
-                type="search"
-                placeholder="Ziel, Thema oder Reiseart suchen…"
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                style={{ flex: 1, padding: '13px 10px', border: 'none', outline: 'none', fontSize: '14px', fontFamily: 'inherit', background: 'transparent', color: '#0F172A' }}
-              />
-              {searchQuery && (
-                <button type="button" onClick={() => setSearchQuery('')} style={{ background: 'none', border: 'none', padding: '0 10px', cursor: 'pointer', color: '#94A3B8', flexShrink: 0 }}>
-                  <X size={14} strokeWidth={2} />
-                </button>
-              )}
-              <button type="submit" style={{ background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%)', border: 'none', padding: '0 20px', color: '#fff', fontWeight: 700, fontSize: '13px', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }}>
-                Suchen
-              </button>
-            </form>
-
-            {/* Stats */}
-            <div style={{ display: 'flex', gap: '28px', marginTop: '24px', flexWrap: 'wrap' }}>
-              {[
-                { v: String(articles.length) || '0', l: 'Artikel' },
-                { v: 'Ehrliche', l: 'Guides' },
-                { v: '100%', l: 'Kostenlos' },
-              ].map(s => (
-                <div key={s.l}>
-                  <div style={{ fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', fontSize: '22px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.02em', textShadow: '0 2px 8px rgba(0,0,0,0.25)' }}>{s.v}</div>
-                  <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.65)', fontWeight: 500 }}>{s.l}</div>
-                </div>
-              ))}
+      {/* ── Kopfbereich ───────────────────────────────────────────────── */}
+      <section className="bp-hero hero-focus-bg" style={{ ...focusStyle(heroFocus), backgroundImage: `linear-gradient(90deg, rgba(8,15,30,.78) 0%, rgba(8,15,30,.45) 45%, rgba(8,15,30,.1) 100%), url('/images/blog/reiseblog-hero.jpg'), linear-gradient(135deg, #0C1A3A 0%, #0B3D6B 40%, #0EA5E9 100%)`, backgroundSize: 'cover' }}>
+        <Container>
+          <div className="bp-hero-in">
+            <span className="bp-eyebrow"><BookOpen size={13} strokeWidth={2.2} aria-hidden="true" />Reiseblog</span>
+            <h1 className="bp-h1">Reise-Guides & <span>Insider-Tipps</span></h1>
+            <p className="bp-lede">Ehrliche Guides, Spartipps und Inspiration für deinen nächsten Urlaub – recherchiert und kostenlos.</p>
+            <div className="bp-stats">
+              <span><b>{articles.length}</b> Artikel</span>
+              <span><b>{categories.length}</b> Themen</span>
+              <span><b>100 %</b> kostenlos</span>
             </div>
           </div>
         </Container>
       </section>
 
-      {/* ══ CATEGORY FILTER BAR ═══════════════════════════════════════════════ */}
-      <div style={{ background: '#FFFFFF', borderBottom: '1px solid #E2E8F0', boxShadow: '0 2px 12px rgba(15,23,42,0.05)', position: 'sticky', top: '80px', zIndex: 50 }}>
-        <Container>
-          <div style={{ overflowX: 'auto', display: 'flex', gap: '6px', padding: '14px 0', scrollbarWidth: 'none' }}>
-            {BLOG_FILTERS.map(f => (
-              <button
-                key={f.id}
-                onClick={() => setActiveFilter(f.id)}
-                style={{
-                  flexShrink: 0, padding: '7px 16px', borderRadius: '10px', border: '1.5px solid',
-                  borderColor: activeFilter === f.id ? '#0EA5E9' : '#E2E8F0',
-                  background: activeFilter === f.id ? '#EFF6FF' : '#FAFAFA',
-                  color: activeFilter === f.id ? '#0284C7' : '#64748B',
-                  fontSize: '13px', fontWeight: activeFilter === f.id ? 700 : 500,
-                  cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.15s', whiteSpace: 'nowrap',
-                }}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        </Container>
-      </div>
+      {/* ── Highlight ─────────────────────────────────────────────────── */}
+      {lead && <Highlight lead={lead} side={side} />}
 
-      {/* ══ FEATURED ARTICLE ══════════════════════════════════════════════════ */}
-      {featured && !isFiltering && <FeaturedCard article={featured} />}
-
-      {/* ══ NEUESTE ARTIKEL ═══════════════════════════════════════════════════ */}
-      <section id="blog-artikel" style={{ background: '#FFFFFF', padding: 'clamp(36px, 5vw, 60px) 0', scrollMarginTop: '80px' }}>
+      {/* ── Artikel + Seitenleiste ────────────────────────────────────── */}
+      <section className="bp-main" id="blog-artikel" ref={listRef}>
         <Container>
-          {/* Section header */}
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
-            <div>
-              <h2 style={{
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                fontSize: 'clamp(18px, 2.5vw, 26px)', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em',
-              }}>
-                {isFiltering ? `${filtered.length} Artikel gefunden` : 'Neueste Artikel'}
-              </h2>
-              {!isFiltering && (
-                <p style={{ fontSize: '14px', color: '#64748B', margin: '4px 0 0' }}>
-                  Handverlesene Reise-Guides und Insider-Tipps.
-                </p>
-              )}
+          {/* Handy: Suche + Kategorien oben */}
+          <div className="bp-mobile-tools">
+            {searchBox('bp-q-m')}
+            <div className="bp-chips" role="tablist" aria-label="Kategorien">
+              {[['Alle', articles.length], ...categories].map(([c, n]) => (
+                <button key={c} type="button" role="tab" aria-selected={category === c} className={`bp-chip${category === c ? ' is-on' : ''}`} onClick={() => pickCategory(c)}>
+                  {c}<span>{n}</span>
+                </button>
+              ))}
             </div>
-            {isFiltering && (
-              <button
-                onClick={() => { setActiveFilter('all'); setSearchQuery(''); }}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '7px 14px', borderRadius: '9px', border: '1.5px solid #E2E8F0', background: '#FAFAFA', fontSize: '12px', fontWeight: 600, color: '#64748B', cursor: 'pointer', fontFamily: 'inherit' }}
-              >
-                <X size={12} strokeWidth={2.5} /> Filter zurücksetzen
-              </button>
-            )}
           </div>
 
-          {/* Grid or empty state */}
-          {filtered.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '60px 20px', background: '#F8FAFF', borderRadius: '18px', border: '1.5px solid #E2E8F0' }}>
-              <Compass size={32} strokeWidth={1.2} color="#CBD5E1" style={{ marginBottom: '12px' }} />
-              {articles.length === 0 ? (
-                <>
-                  <p style={{ fontSize: '16px', fontWeight: 700, color: '#64748B', margin: '0 0 6px' }}>Noch keine Blogartikel vorhanden.</p>
-                  <p style={{ fontSize: '13px', color: '#94A3B8', margin: 0 }}>Neue Artikel erscheinen bald.</p>
-                </>
+          <div className="bp-layout">
+            <div className="bp-content">
+              <div className="bp-content-head">
+                <h2 className="bp-h2">{filtering ? (category !== 'Alle' ? category : 'Suchergebnisse') : 'Alle Artikel'}</h2>
+                <p className="bp-count">
+                  {shown.length} {shown.length === 1 ? 'Artikel' : 'Artikel'}{q ? <> für „{query.trim()}“</> : null}
+                  {filtering && <button type="button" className="bp-reset" onClick={reset}><X size={13} />Filter zurücksetzen</button>}
+                </p>
+              </div>
+
+              {shown.length === 0 ? (
+                <div className="bp-empty">
+                  <Compass size={34} strokeWidth={1.4} aria-hidden="true" />
+                  <p>Keine Artikel gefunden. Versuch ein anderes Stichwort oder eine andere Kategorie.</p>
+                  <button type="button" className="bp-btn" onClick={reset}>Alle Artikel zeigen</button>
+                </div>
               ) : (
                 <>
-                  <p style={{ fontSize: '16px', fontWeight: 700, color: '#64748B', margin: '0 0 6px' }}>Keine Artikel gefunden.</p>
-                  <p style={{ fontSize: '13px', color: '#94A3B8', margin: '0 0 18px' }}>Versuche einen anderen Suchbegriff oder wähle eine andere Kategorie.</p>
-                  <button
-                    onClick={() => { setActiveFilter('all'); setSearchQuery(''); }}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '9px 18px', borderRadius: '10px', border: '1.5px solid #E2E8F0', background: '#FFFFFF', fontSize: '13px', fontWeight: 600, color: '#334155', cursor: 'pointer', fontFamily: 'inherit' }}
-                  >
-                    <X size={12} strokeWidth={2.5} /> Zurücksetzen
-                  </button>
+                  <div className="bp-grid">
+                    {shown.slice(0, visible).map(a => <Card key={a.slug} a={a} />)}
+                  </div>
+                  {shown.length > visible && (
+                    <div className="bp-loadmore">
+                      <button type="button" className="bp-btn" onClick={() => setVisible(v => v + PAGE_SIZE)}>
+                        Weitere Artikel laden <span>({shown.length - visible})</span>
+                      </button>
+                    </div>
+                  )}
                 </>
               )}
             </div>
-          ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
-              {filtered.map(a => <ArticleCard key={a.slug} article={a} />)}
-            </div>
-          )}
+
+            <aside className="bp-aside" aria-label="Blog durchsuchen und filtern">
+              <div className="bp-box bp-desk-only">
+                <p className="bp-box-h">Suche</p>
+                {searchBox('bp-q-d')}
+              </div>
+
+              <div className="bp-box bp-desk-only">
+                <p className="bp-box-h">Kategorien</p>
+                <ul className="bp-cats">
+                  {[['Alle', articles.length], ...categories].map(([c, n]) => (
+                    <li key={c}>
+                      <button type="button" className={category === c ? 'is-on' : ''} onClick={() => pickCategory(c)} aria-pressed={category === c}>
+                        <span>{c === 'Alle' ? 'Alle Artikel' : c}</span><span className="bp-n">{n}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {topics.length > 0 && (
+                <div className="bp-box">
+                  <p className="bp-box-h"><Hash size={14} strokeWidth={2.4} aria-hidden="true" />Beliebte Themen</p>
+                  <div className="bp-tags">
+                    {topics.map(t => <button key={t} type="button" onClick={() => pickTopic(t)} className={lower(query) === lower(t) ? 'is-on' : ''}>{t}</button>)}
+                  </div>
+                </div>
+              )}
+
+              <NewsletterInline source="blog" compact title="Reisetipps per Mail" text="Neue Artikel, Spartipps und Angebote – einmal im Monat, kostenlos und jederzeit abbestellbar." />
+
+              <Link href="/#reiseplaner" className="bp-finder">
+                <Compass size={22} strokeWidth={2} aria-hidden="true" />
+                <span><b>Noch kein Ziel?</b><br />Der Reisefinder schlägt dir in 2 Minuten passende Reiseziele vor.</span>
+                <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+              </Link>
+            </aside>
+          </div>
         </Container>
       </section>
 
-      {/* ══ BELIEBTE GUIDES ═══════════════════════════════════════════════════ */}
-      {!isFiltering && popularGuides.length > 0 && (
-        <section style={{ background: '#F8FAFF', padding: 'clamp(36px, 5vw, 60px) 0' }}>
+      {/* ── Checklisten & Tipps ───────────────────────────────────────── */}
+      {!filtering && (
+        <section className="bp-tips">
           <Container>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-              <Star size={13} strokeWidth={2} color="#F59E0B" />
-              <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', color: '#F59E0B' }}>Empfehlungen</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
-              <h2 style={{ fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', fontSize: 'clamp(18px, 2.5vw, 26px)', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
-                Beliebte Guides
-              </h2>
-              <Link href="/reiseblog" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '13px', fontWeight: 700, color: '#0EA5E9', textDecoration: 'none' }}>
-                Alle Artikel <ArrowRight size={13} strokeWidth={2.5} />
-              </Link>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '16px' }}>
-              {popularGuides.map(a => <ArticleCard key={a.slug} article={a} />)}
-            </div>
-          </Container>
-        </section>
-      )}
-
-      {/* ══ REISEPLANUNG LEICHT GEMACHT ═══════════════════════════════════════ */}
-      {!isFiltering && (
-        <section style={{ background: '#FFFFFF', padding: 'clamp(36px, 5vw, 60px) 0' }}>
-          <Container>
-            <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-              <h2 style={{ fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', fontSize: 'clamp(20px, 2.8vw, 28px)', fontWeight: 800, color: '#0F172A', margin: '0 0 8px', letterSpacing: '-0.02em' }}>
-                Reiseplanung leicht gemacht
-              </h2>
-              <p style={{ fontSize: '15px', color: '#64748B', margin: 0 }}>
-                Alles was du für deine nächste Reise wissen musst – übersichtlich und praktisch.
-              </p>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '16px' }}>
-              {PLANUNG_KARTEN.map(({ Icon, title, desc, href, cta }) => (
-                <div key={title} style={{ background: '#F8FAFF', border: '1.5px solid #E2E8F0', borderRadius: '16px', padding: '22px' }}>
-                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px' }}>
-                    <Icon size={18} strokeWidth={2} color="#0EA5E9" />
-                  </div>
-                  <h3 style={{ fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', fontSize: '15px', fontWeight: 700, color: '#0F172A', margin: '0 0 6px' }}>
-                    {title}
-                  </h3>
-                  <p style={{ fontSize: '13px', color: '#64748B', lineHeight: 1.6, margin: '0 0 16px' }}>{desc}</p>
-                  <Link href={href} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700, color: '#0EA5E9', textDecoration: 'none' }}>
-                    {cta} <ArrowRight size={11} strokeWidth={2.5} />
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </Container>
-        </section>
-      )}
-
-      {/* ══ CHECKLISTEN & TIPPS ═══════════════════════════════════════════════ */}
-      {!isFiltering && (
-        <section style={{ background: '#F8FAFF', padding: 'clamp(36px, 5vw, 60px) 0' }}>
-          <Container>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-              <CheckSquare size={13} strokeWidth={2} color="#0EA5E9" />
-              <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', color: '#0EA5E9' }}>Hilfreiche Tools</span>
-            </div>
-            <h2 style={{ fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', fontSize: 'clamp(18px, 2.5vw, 26px)', fontWeight: 800, color: '#0F172A', margin: '0 0 24px', letterSpacing: '-0.02em' }}>
-              Checklisten &amp; Tipps
-            </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '14px' }}>
+            <p className="bp-kicker"><CheckSquare size={14} strokeWidth={2.4} aria-hidden="true" />Hilfreiche Tools</p>
+            <h2 className="bp-h2">Checklisten & Tipps</h2>
+            <div className="bp-tip-grid">
               {CHECKLISTEN.map(c => {
-                const article = findTipArticle(articles, c.keywords);
+                const art = findTipArticle(articles, c.keywords);
                 const inner = (
                   <>
-                    <div style={{ overflow: 'hidden' }}>
-                      <div className="tip-card-img" style={{ aspectRatio: '16 / 10', backgroundImage: `url('${c.image}'), ${c.fallback}`, backgroundSize: 'cover, cover', backgroundPosition: 'center, center' }} />
-                    </div>
-                    <div style={{ padding: '14px 18px 18px' }}>
-                      <h3 style={{ fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', fontSize: '14.5px', fontWeight: 700, color: '#0F172A', margin: '0 0 6px' }}>
-                        {c.title}
-                      </h3>
-                      <p style={{ fontSize: '12.5px', color: '#64748B', lineHeight: 1.6, margin: '0 0 10px' }}>{c.desc}</p>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12.5px', fontWeight: 700, color: '#0EA5E9' }}>
-                        {article ? 'Zum Artikel' : 'Artikel ansehen'} <ArrowRight size={13} strokeWidth={2.5} />
-                      </span>
-                    </div>
+                    <span className="bp-tip-img"><img src={c.image} alt="" loading="lazy" /></span>
+                    <span className="bp-tip-body">
+                      <span className="bp-tip-title">{c.title}</span>
+                      <span className="bp-tip-desc">{c.desc}</span>
+                      <span className="bp-more">{art ? 'Zum Artikel' : 'Artikel suchen'}<ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" /></span>
+                    </span>
                   </>
                 );
-                const cardStyle = { background: '#FFFFFF', border: '1.5px solid #E2E8F0', borderRadius: '14px', overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', textDecoration: 'none', textAlign: 'left', padding: 0, margin: 0, color: 'inherit', cursor: 'pointer', fontFamily: 'inherit', width: '100%' };
-                return article ? (
-                  <Link key={c.title} href={`/reiseblog/${article.slug}`} className="tip-card" style={cardStyle}>{inner}</Link>
-                ) : (
-                  <button key={c.title} type="button" onClick={() => searchTip(c.search)} className="tip-card" style={cardStyle}>{inner}</button>
-                );
+                return art
+                  ? <Link key={c.title} href={`/reiseblog/${art.slug}`} className="bp-tip">{inner}</Link>
+                  : <button key={c.title} type="button" className="bp-tip" onClick={() => pickTopic(c.search)}>{inner}</button>;
               })}
-            </div>
-          </Container>
-        </section>
-      )}
-
-      {/* ══ CTA: TRAUMREISE-FINDER ════════════════════════════════════════════ */}
-      {!isFiltering && (
-        <section style={{ background: 'linear-gradient(135deg, #0C1A3A 0%, #0B3D6B 45%, #0EA5E9 100%)', padding: 'clamp(48px, 6vw, 72px) 0' }}>
-          <Container>
-            <div style={{ textAlign: 'center', maxWidth: '560px', margin: '0 auto' }}>
-              <div style={{
-                display: 'inline-flex', alignItems: 'center', gap: '7px',
-                padding: '5px 16px', borderRadius: '20px',
-                background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.22)',
-                fontSize: '11px', fontWeight: 700, color: '#BAE6FD', letterSpacing: '1px', textTransform: 'uppercase',
-                marginBottom: '20px', fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              }}>
-                <Plane size={12} strokeWidth={2} /> Reiseplanung
-              </div>
-              <h2 style={{ fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', fontSize: 'clamp(22px, 3.5vw, 36px)', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.2, marginBottom: '14px', letterSpacing: '-0.02em' }}>
-                Finde dein perfektes{' '}
-                <span style={{ background: 'linear-gradient(135deg, #67E8F9 0%, #A5F3FC 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-                  Reiseziel
-                </span>
-              </h2>
-              <p style={{ fontSize: 'clamp(14px, 1.8vw, 17px)', color: 'rgba(255,255,255,0.72)', lineHeight: 1.65, marginBottom: '30px' }}>
-                Finde in 2 Minuten das Reiseziel, das zu dir passt – kostenlos und persönlich.
-              </p>
-              <Link href="/#reiseplaner" style={{ display: 'inline-flex', alignItems: 'center', gap: '9px', padding: '15px 30px', borderRadius: '14px', background: '#FFFFFF', color: '#0284C7', fontSize: '15px', fontWeight: 800, fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', textDecoration: 'none', boxShadow: '0 8px 32px rgba(0,0,0,0.20)' }}>
-                <Plane size={16} strokeWidth={2.5} />
-                Traumurlaub finden
-                <ArrowRight size={15} strokeWidth={2.5} />
-              </Link>
-              <p style={{ marginTop: '12px', fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>Kostenlos · Keine Anmeldung · Sofortige Ergebnisse</p>
             </div>
           </Container>
         </section>
@@ -602,3 +297,144 @@ export default function BlogPageClient({ articles, categories: _ignored, heroFoc
     </>
   );
 }
+
+const CSS = `
+.bp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Kopf */
+.bp-hero{background-size:cover;background-color:#0B1730;padding:clamp(56px,7vw,96px) 0 clamp(48px,6vw,80px);color:#fff}
+.bp-hero-in{max-width:640px}
+.bp-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;background:rgba(12,26,58,.55);border:1px solid rgba(56,189,248,.5);color:#BAE6FD;font:700 12px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
+.bp-h1{margin:0 0 14px;color:#fff;font-family:var(--font-heading,Poppins),sans-serif;font-weight:800;font-size:clamp(32px,5vw,56px);line-height:1.05;letter-spacing:-.03em;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.bp-h1 span{background:linear-gradient(120deg,#67E8F9,#38BDF8 50%,#FBBF24);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bp-lede{margin:0;color:rgba(226,232,240,.9);font-size:clamp(15px,1.8vw,18px);line-height:1.6;max-width:540px}
+.bp-stats{display:flex;gap:24px;flex-wrap:wrap;margin-top:24px;color:rgba(226,232,240,.85);font-size:14px}
+.bp-stats b{display:block;color:#fff;font:800 22px/1.1 var(--font-heading,Poppins),sans-serif}
+
+/* Highlight */
+.bp-hl{padding:clamp(28px,4vw,48px) 0 0;background:linear-gradient(180deg,#F1F5FF 0%,#FFFFFF 100%)}
+.bp-hl-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:22px;margin-top:calc(-1 * clamp(48px,6vw,80px))}
+.bp-lead{position:relative;display:block;min-height:clamp(380px,40vw,500px);border-radius:28px;overflow:hidden;isolation:isolate;color:#fff;text-decoration:none;box-shadow:0 26px 60px rgba(15,23,42,.28)}
+.bp-lead img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.bp-lead:hover img{transform:scale(1.06)}
+.bp-lead-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,6,23,.15) 0%,rgba(2,6,23,0) 30%,rgba(2,6,23,.6) 62%,rgba(2,6,23,.92) 100%)}
+.bp-lead-body{position:absolute;left:0;right:0;bottom:0;padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;gap:10px}
+.bp-lead-tags{display:flex;gap:8px;flex-wrap:wrap}
+.bp-lead-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#F59E0B;color:#1F1300;font:800 12px/1 var(--font-heading,Poppins),sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.bp-lead-cat{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 12.5px/1 var(--font-heading,Poppins),sans-serif}
+.bp-lead-title{font-family:var(--font-heading,Poppins),sans-serif;font-weight:800;font-size:clamp(26px,3.2vw,40px);line-height:1.1;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.bp-lead-ex{color:rgba(241,245,249,.9);font-size:15.5px;line-height:1.55;max-width:60ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bp-lead-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:4px}
+.bp-lead-cta{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:14px;background:#fff;color:#0F172A;font:700 14.5px/1 var(--font-heading,Poppins),sans-serif;transition:background .25s,color .25s}
+.bp-lead:hover .bp-lead-cta{background:linear-gradient(135deg,#0EA5E9,#06B6D4);color:#fff}
+.bp-side-list{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:24px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 18px 44px rgba(15,23,42,.08)}
+.bp-side-head{display:flex;align-items:center;gap:7px;margin:0 0 4px;color:#0EA5E9;font:800 12px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.bp-mini{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;padding:8px;margin:0 -8px;border-radius:16px;text-decoration:none;color:inherit;transition:background .2s}
+.bp-mini:hover{background:#F0F9FF}
+.bp-mini-img{position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#E2E8F0}
+.bp-mini-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bp-mini-body{display:flex;flex-direction:column;gap:5px;min-width:0}
+.bp-mini-cat{color:#0284C7;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.bp-mini-title{font-family:var(--font-heading,Poppins),sans-serif;font-weight:700;font-size:15px;line-height:1.3;color:#0F172A;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+.bp-meta{display:flex;gap:12px;flex-wrap:wrap;color:#64748B;font-size:12.5px}
+.bp-meta span{display:inline-flex;align-items:center;gap:4px}
+.bp-meta.is-light{color:rgba(226,232,240,.85)}
+
+/* Hauptbereich */
+.bp-main{padding:clamp(40px,5vw,64px) 0 clamp(48px,6vw,80px);scroll-margin-top:90px}
+.bp-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:36px;align-items:start}
+.bp-content-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.bp-h2{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-weight:800;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em;color:#0F172A}
+.bp-count{margin:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#64748B;font-size:14px}
+.bp-reset{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:9px;border:1px solid #E2E8F0;background:#fff;color:#0F172A;font-size:13px;font-weight:600;cursor:pointer}
+.bp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.bp-card{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#fff;border:1px solid #E2E8F0;text-decoration:none;color:inherit;box-shadow:0 2px 14px rgba(15,23,42,.06);transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+.bp-card:hover{transform:translateY(-4px);box-shadow:0 18px 44px rgba(14,165,233,.16);border-color:#BAE6FD}
+.bp-card-img{position:relative;aspect-ratio:16/10;overflow:hidden;background:#E2E8F0}
+.bp-card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.bp-card:hover .bp-card-img img{transform:scale(1.05)}
+.bp-cat{position:absolute;top:12px;left:12px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.94);color:#0F172A;font:700 11px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.bp-card-body{display:flex;flex-direction:column;gap:8px;padding:18px 20px 20px;flex:1}
+.bp-card-title{font-family:var(--font-heading,Poppins),sans-serif;font-weight:700;font-size:18px;line-height:1.3;color:#0F172A}
+.bp-card-ex{color:#475569;font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bp-more{display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding-top:6px;color:#0284C7;font-weight:700;font-size:14px}
+.bp-loadmore{display:flex;justify-content:center;margin-top:32px}
+.bp-btn{min-height:48px;padding:0 24px;border-radius:14px;border:1.5px solid #CBD5E1;background:#fff;color:#0F172A;font:700 14.5px/1 var(--font-heading,Poppins),sans-serif;cursor:pointer}
+.bp-btn span{color:#64748B;font-weight:600}
+.bp-btn:hover{border-color:#0EA5E9}
+.bp-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 20px;border:1.5px dashed #CBD5E1;border-radius:20px;text-align:center;color:#64748B}
+
+/* Seitenleiste */
+.bp-aside{position:sticky;top:96px;display:flex;flex-direction:column;gap:18px}
+.bp-box{padding:20px;border-radius:20px;background:#F8FAFC;border:1px solid #E2E8F0}
+.bp-box-h{display:flex;align-items:center;gap:6px;margin:0 0 12px;font:800 13px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0F172A}
+.bp-search{position:relative;display:flex;align-items:center}
+.bp-search-ic{position:absolute;left:14px;color:#64748B;pointer-events:none}
+.bp-search input{width:100%;min-height:48px;padding:0 40px 0 42px;border-radius:14px;border:1.5px solid #CBD5E1;background:#fff;font-size:16px;font-family:inherit;color:#0F172A}
+.bp-search input:focus{outline:3px solid rgba(14,165,233,.3);border-color:#0EA5E9}
+.bp-search input::-webkit-search-cancel-button{display:none}
+.bp-search-x{position:absolute;right:8px;width:32px;height:32px;border-radius:9px;border:0;background:#F1F5F9;color:#475569;display:grid;place-items:center;cursor:pointer}
+.bp-cats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.bp-cats button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:42px;padding:0 12px;border-radius:11px;border:0;background:transparent;color:#334155;font-size:14.5px;font-weight:600;cursor:pointer;text-align:left}
+.bp-cats button:hover{background:#EFF6FF}
+.bp-cats button.is-on{background:#0F172A;color:#fff}
+.bp-n{min-width:26px;height:22px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;background:#E2E8F0;color:#475569;font-size:12px}
+.bp-cats button.is-on .bp-n{background:rgba(255,255,255,.2);color:#fff}
+.bp-tags{display:flex;flex-wrap:wrap;gap:7px}
+.bp-tags button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #E2E8F0;background:#fff;color:#334155;font-size:13px;font-weight:600;cursor:pointer}
+.bp-tags button:hover,.bp-tags button.is-on{border-color:#0EA5E9;color:#0284C7;background:#F0F9FF}
+.bp-finder{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:18px;border-radius:20px;background:linear-gradient(135deg,#FEF3C7,#FDE68A);color:#422006;text-decoration:none;font-size:13.5px;line-height:1.45}
+.bp-finder b{font-size:15px}
+.bp-finder:hover{filter:brightness(.98)}
+
+/* Handy-Werkzeuge */
+.bp-mobile-tools{display:none}
+.bp-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px 4px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.bp-chips::-webkit-scrollbar{display:none}
+.bp-chip{flex-shrink:0;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #E2E8F0;background:#fff;color:#334155;font:600 13.5px/1 var(--font-heading,Poppins),sans-serif;cursor:pointer}
+.bp-chip span{color:#94A3B8;font-size:12px}
+.bp-chip.is-on{background:#0F172A;border-color:#0F172A;color:#fff}
+.bp-chip.is-on span{color:rgba(255,255,255,.7)}
+
+/* Checklisten */
+.bp-tips{padding:clamp(48px,6vw,72px) 0;background:#F8FAFF}
+.bp-kicker{display:flex;align-items:center;gap:6px;margin:0 0 6px;color:#0EA5E9;font:800 12px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.bp-tip-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:22px}
+.bp-tip{display:flex;flex-direction:column;padding:0;border-radius:18px;overflow:hidden;background:#fff;border:1px solid #E2E8F0;text-decoration:none;color:inherit;text-align:left;font:inherit;cursor:pointer;transition:transform .3s,box-shadow .3s}
+.bp-tip:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(15,23,42,.1)}
+.bp-tip-img{aspect-ratio:16/10;overflow:hidden;background:linear-gradient(135deg,#BAE6FD,#7DD3FC)}
+.bp-tip-img img{width:100%;height:100%;object-fit:cover}
+.bp-tip-body{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;flex:1}
+.bp-tip-title{font-family:var(--font-heading,Poppins),sans-serif;font-weight:700;font-size:16px;color:#0F172A}
+.bp-tip-desc{color:#64748B;font-size:13.5px;line-height:1.55}
+
+@media (max-width:1100px){
+  .bp-layout{grid-template-columns:minmax(0,1fr) 280px;gap:28px}
+  .bp-grid{grid-template-columns:1fr}
+  .bp-tip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .bp-hl-grid{grid-template-columns:1fr}
+  .bp-layout{grid-template-columns:1fr}
+  .bp-aside{position:static}
+  .bp-desk-only{display:none}
+  .bp-mobile-tools{display:block;margin-bottom:22px}
+  .bp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .bp-hero{padding-bottom:84px}
+  .bp-hl-grid{margin-top:-64px;gap:16px}
+  .bp-lead{min-height:0;aspect-ratio:3/4;border-radius:22px}
+  .bp-lead-title{font-size:26px}
+  .bp-lead-ex{font-size:14.5px}
+  .bp-side-list{padding:16px;border-radius:20px}
+  .bp-mini{grid-template-columns:84px minmax(0,1fr)}
+  .bp-grid{grid-template-columns:1fr;gap:16px}
+  .bp-tip-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .bp-tip-body{padding:12px 14px 14px}
+  .bp-tip-title{font-size:14.5px}
+  .bp-tip-desc{display:none}
+}
+@media (hover:none){.bp-card:hover,.bp-tip:hover{transform:none}.bp-lead:hover img{transform:none}}
+@media (prefers-reduced-motion:reduce){.bp-card,.bp-card-img img,.bp-lead img,.bp-tip{transition:none}}
+`;

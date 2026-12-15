@@ -6,11 +6,11 @@
 import { Mail, CheckCircle2 } from 'lucide-react';
 import { useNewsletter } from '@/hooks/useNewsletter';
 
-export default function NewsletterInline({ source = 'inspiration', title = 'Neue Reiseideen direkt ins Postfach', text = 'Einmal im Monat: frische Inspiration, Spartipps und die besten Angebote. Kostenlos und jederzeit abbestellbar.' }) {
+export default function NewsletterInline({ source = 'inspiration', compact = false, title = 'Neue Reiseideen direkt ins Postfach', text = 'Einmal im Monat: frische Inspiration, Spartipps und die besten Angebote. Kostenlos und jederzeit abbestellbar.' }) {
   const { state, formAction, isPending, email, setEmail } = useNewsletter();
 
   return (
-    <aside className="nli" aria-label="Newsletter">
+    <aside className={`nli${compact ? ' is-compact' : ''}`} aria-label="Newsletter">
       <style>{CSS}</style>
       <span className="nli-ic" aria-hidden="true"><Mail size={22} strokeWidth={2.2} /></span>
       <div className="nli-main">
@@ -64,6 +64,13 @@ const CSS = `
 .nli-legal{margin:0;color:rgba(203,213,225,.7);font-size:11px;line-height:1.5}
 .nli-legal a{color:#BAE6FD}
 .nli-ok{grid-column:3;margin:0;display:flex;gap:8px;align-items:flex-start;color:#86EFAC;font-weight:600;font-size:14.5px;line-height:1.5}
+/* schmale Variante, z. B. Seitenleiste */
+.nli.is-compact{grid-template-columns:1fr;gap:12px;padding:22px}
+.nli.is-compact .nli-ic{width:44px;height:44px}
+.nli.is-compact .nli-title{font-size:17px}
+.nli.is-compact .nli-row{flex-direction:column}
+.nli.is-compact .nli-btn{width:100%}
+.nli.is-compact .nli-form,.nli.is-compact .nli-ok{grid-column:auto}
 @media (max-width:900px){
   .nli{grid-template-columns:auto minmax(0,1fr);padding:22px}
   .nli-form,.nli-ok{grid-column:1/-1}
