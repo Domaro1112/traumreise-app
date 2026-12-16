@@ -152,7 +152,13 @@ export async function POST(request: NextRequest) {
           sort: Number.isFinite(Number(body.sort)) ? Number(body.sort) : 99,
         };
         if (!row.providers.length) row.providers = [key];
-        const { data, error } = await supabase.from('creator_programs').upsert(row, { onConflict: 'key' }).select('*').single();
+        // Abrechnungsart: share = Beteiligung über ApeAround, direct = Creator rechnet mit eigener Awin-ID ab
+        const withSettlement = { ...row, settlement: body.settlement === 'direct' ? 'direct' : 'share' };
+        let { data, error } = await supabase.from('creator_programs').upsert(withSettlement, { onConflict: 'key' }).select('*').single();
+        if (error && /settlement/.test(error.message)) {
+          if (body.settlement === 'direct') return bad('Für die Direktabrechnung bitte zuerst supabase/creator-direktabrechnung.sql ausführen.');
+          ({ data, error } = await supabase.from('creator_programs').upsert(row, { onConflict: 'key' }).select('*').single());
+        }
         if (error) return bad(error.message, 500);
         clearProgramCache();
         return NextResponse.json({ program: data });

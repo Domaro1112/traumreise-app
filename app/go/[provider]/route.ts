@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse, after } from 'next/server';
-import { generateAffiliateUrl, injectAffiliateParam, isAllowedAffiliateUrl, cleanCheck24Url } from '@/lib/affiliate';
-import { AFFILIATE_PROVIDERS } from '@/lib/affiliate-config';
+import { generateAffiliateUrl, injectAffiliateParam, isAllowedAffiliateUrl, cleanCheck24Url, check24NetTarget } from '@/lib/affiliate';
+import { AFFILIATE_PROVIDERS, AWIN_MERCHANT_IDS, buildAwinDeeplink } from '@/lib/affiliate-config';
 import { getCachedAffiliateSettings } from '@/repositories/affiliate-settings';
 import { createServerClient } from '@/lib/supabase/server';
 import {
@@ -59,7 +59,28 @@ export async function GET(
   let creatorId: string | null = null;
   try {
     const match = await creatorForClick(refFromRequest(request.nextUrl.searchParams.get('ref'), request.headers.get('referer')), provider);
-    if (match) {
+    if (match?.mode === 'direct') {
+      // Direktabrechnung (z. B. CHECK24): Link läuft mit der Awin-ID des Creators,
+      // der Partner zahlt direkt an ihn. ApeAround wird daran nicht beteiligt.
+      const creatorAwinId = String(match.creator.awin_publisher_id ?? '').trim();
+      const u = new URL(finalUrl);
+      if (/(^|\.)awin1\.com$/.test(u.hostname)) {
+        u.searchParams.set('awinaffid', creatorAwinId);
+        u.searchParams.set('clickref', 'apearound');
+        u.searchParams.delete('clickref2');
+        finalUrl = u.toString();
+        creatorId = match.creator.id;
+      } else {
+        // Kein Awin-Link (z. B. eigene ID im Admin deaktiviert): Deeplink mit der ID des Creators bauen
+        const key = provider.startsWith('check24_') ? 'check24' : provider;
+        const mid = (AWIN_MERCHANT_IDS as Record<string, number>)[key];
+        if (mid) {
+          const target = key === 'check24' ? check24NetTarget(targetUrl) : targetUrl;
+          finalUrl = `${buildAwinDeeplink(mid, creatorAwinId, target)}&clickref=apearound`;
+          creatorId = match.creator.id;
+        }
+      }
+    } else if (match) {
       creatorId = match.creator.id;
       const u = new URL(finalUrl);
       // Nur Awin gibt clickref an uns zurück – damit kommt die Buchung beim richtigen Creator an

@@ -15,7 +15,7 @@ export default async function AdminCreatorProgramPage() {
   try {
     const supabase = createServerClient();
     const since = new Date(Date.now() - 30 * 864e5).toISOString();
-    const [profRes, commRes, payRes, clickRes, visitRes, progs] = await Promise.all([
+    const [profRes, commRes, payRes, clickRes, visitRes, progs, awinRes] = await Promise.all([
       supabase.from('creator_profiles')
         .select('id, slug, display_name, status, profile_image_url, contact_email, social_links, ref_code, partner_enabled, commission_share, program_shares, terms_accepted_at')
         .neq('status', 'archived').order('display_name'),
@@ -24,7 +24,10 @@ export default async function AdminCreatorProgramPage() {
       supabase.from('affiliate_clicks').select('creator_id').not('creator_id', 'is', null).eq('is_bot', false).gte('created_at', since).limit(50000),
       supabase.from('creator_visits').select('creator_id').gte('created_at', since).limit(50000),
       loadPrograms(true),
+      // Eigene Awin-ID (Direktabrechnung) – separat, falls die Spalten noch fehlen
+      supabase.from('creator_profiles').select('id, awin_publisher_id, awin_direct_programs'),
     ]);
+    const awin = new Map((awinRes.error ? [] : awinRes.data ?? []).map(a => [a.id, a]));
     if (profRes.error && /ref_code|partner_enabled/.test(profRes.error.message)) setupMissing = true;
     if (commRes.error) setupMissing = true;
 
@@ -42,6 +45,8 @@ export default async function AdminCreatorProgramPage() {
         ...p,
         commission_share: Number(p.commission_share ?? 0),
         program_shares: p.program_shares ?? {},
+        awin_publisher_id: awin.get(p.id)?.awin_publisher_id ?? null,
+        awin_direct_programs: awin.get(p.id)?.awin_direct_programs ?? [],
         clicks30: clicks.get(p.id) ?? 0,
         visits30: visits.get(p.id) ?? 0,
         pending: round2(mine.filter(c => c.status === 'pending').reduce((s, c) => s + Number(c.creator_amount), 0)),

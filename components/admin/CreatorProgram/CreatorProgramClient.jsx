@@ -300,7 +300,7 @@ export default function CreatorProgramClient({ initialCreators, initialCommissio
                             <Avatar c={c} />
                             <span style={{ minWidth: 0 }}>
                               <span className="cpa-name">{c.display_name}</span>
-                              <span className="cpa-sub">{c.ref_code ? `ref=${c.ref_code}` : 'kein Ref-Code'}{c.status !== 'published' ? ` · ${c.status}` : ''}{c.partner_enabled && !c.terms_accepted_at ? ' · Bedingungen offen' : ''}</span>
+                              <span className="cpa-sub">{c.ref_code ? `ref=${c.ref_code}` : 'kein Ref-Code'}{c.status !== 'published' ? ` · ${c.status}` : ''}{c.partner_enabled && !c.terms_accepted_at ? ' · Bedingungen offen' : ''}{c.awin_publisher_id ? ` · eigene Awin-ID ${c.awin_publisher_id}${c.awin_direct_programs?.length ? ` (${c.awin_direct_programs.join(', ')})` : ''}` : ''}</span>
                             </span>
                           </button>
                         </td>
@@ -497,6 +497,16 @@ function ProgramCard({ program, busy, onSave }) {
       <label className="cpa-field"><span>Name</span><input className="cpa-input" value={row.label} onChange={e => setRow(r => ({ ...r, label: e.target.value }))} /></label>
       <label className="cpa-field"><span>Anbieter in /go/…</span><input className="cpa-input" value={row.providers} onChange={e => setRow(r => ({ ...r, providers: e.target.value }))} /></label>
       <label className="cpa-field"><span>Awin-Merchant-IDs</span><input className="cpa-input" value={row.merchant_ids} onChange={e => setRow(r => ({ ...r, merchant_ids: e.target.value }))} placeholder="für den Abgleich" /></label>
+      <label className="cpa-field">
+        <span>Abrechnung mit Creatorn</span>
+        <select className="cpa-input" value={row.settlement === 'direct' ? 'direct' : 'share'} onChange={e => setRow(r => ({ ...r, settlement: e.target.value }))}>
+          <option value="share">Beteiligung über ApeAround</option>
+          <option value="direct">Creator rechnet mit eigener Awin-ID ab</option>
+        </select>
+      </label>
+      {row.settlement === 'direct' && (
+        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: '#64748B' }}>Klicks von Creatorn laufen mit deren eigener Awin-ID. Der Partner zahlt direkt an den Creator, ApeAround verdient an diesen Klicks nichts.</p>
+      )}
       <button type="button" className="cpa-btn cpa-btn-ghost" disabled={busy} onClick={() => onSave(row)}>{busy ? 'Speichert…' : 'Speichern'}</button>
     </div>
   );

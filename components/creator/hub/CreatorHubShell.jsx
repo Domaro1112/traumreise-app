@@ -10,6 +10,7 @@ import CreatorHub from '@/components/creator/CreatorHub';
 import ThemeLinks from '@/components/creator/hub/ThemeLinks';
 import StoryTemplates from '@/components/creator/hub/StoryTemplates';
 import CreatorVideosManager from '@/components/creator/hub/CreatorVideosManager';
+import AwinDirectCard from '@/components/creator/hub/AwinDirectCard';
 
 // ── Hilfsfunktionen ──────────────────────────────────────────────────────────
 const eur = n => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(Number(n || 0));
@@ -227,7 +228,7 @@ function TermsCard({ token, share, onAccepted }) {
 }
 
 // ── Hauptkomponente ──────────────────────────────────────────────────────────
-export default function CreatorHubShell({ profile, initialSubmissions, token, programs, siteUrl, linkTargets, videoDestinations = [] }) {
+export default function CreatorHubShell({ profile, initialSubmissions, token, programs, directPrograms = [], siteUrl, linkTargets, videoDestinations = [] }) {
   const [section, setSection] = useState('overview');
   const [days, setDays] = useState(30);
   const [stats, setStats] = useState(null);
@@ -472,11 +473,12 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
                   <h2 className="ch-h2">So funktioniert es</h2>
                   <ol className="ch-steps">
                     <li><strong>Link teilen.</strong> Jede Seite von ApeAround funktioniert – hänge einfach <code>?ref={code}</code> an oder nutze den Generator.</li>
-                    <li><strong>Besucher klickt auf einen Partner.</strong> Zum Beispiel CHECK24 oder camping.info. Solange er auf ApeAround bleibt, wissen wir, dass er von dir kam – ganz ohne Cookie.</li>
-                    <li><strong>Buchung wird bestätigt.</strong> Du bekommst {pct(profile.commission_share)} der Provision, die ApeAround vom Partner erhält.</li>
+                    <li><strong>Besucher klickt auf einen Partner.</strong> Zum Beispiel camping.info. Solange er auf ApeAround bleibt, wissen wir, dass er von dir kam – ganz ohne Cookie.</li>
+                    <li><strong>Buchung wird bestätigt.</strong> Du bekommst {pct(profile.commission_share)} der Provision, die ApeAround vom Partner erhält.{directPrograms.length > 0 && <> Bei {directPrograms.map(p => p.label).join(', ')} rechnest du mit deiner eigenen Awin-ID direkt ab – siehe unten.</>}</li>
                   </ol>
                   <p className="ch-hint">Bitte kennzeichne deine Beiträge mit „Werbung“ oder „Anzeige“, wenn du Links teilst, an denen du verdienst. Alle Regeln stehen in den <a href="/creator-programm/bedingungen" target="_blank" rel="noopener" style={{ color: '#0369A1', fontWeight: 600 }}>Teilnahmebedingungen</a>.</p>
                 </section>
+                <AwinDirectCard token={token} programs={directPrograms} initialId={profile.awin_publisher_id} initialDirect={profile.awin_direct_programs} />
               </>
             )}
           </>

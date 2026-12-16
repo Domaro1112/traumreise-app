@@ -3,7 +3,7 @@ import { createServerClient } from '@/lib/supabase/server';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CreatorHubShell from '@/components/creator/hub/CreatorHubShell';
-import { loadPrograms, shareFor } from '@/lib/creator-program';
+import { loadPrograms, shareFor, canSettleDirect } from '@/lib/creator-program';
 import { SITE_URL } from '@/lib/site-config';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +21,7 @@ export default async function CreatorHubPage({ params }) {
   let profile = null;
   let submissions = [];
   let programs = [];
+  let directPrograms = [];
   let linkTargets = { destinations: [], articles: [] };
   let videoDestinations = [];
 
@@ -35,6 +36,13 @@ export default async function CreatorHubPage({ params }) {
 
     if (!profileData) notFound();
     if (profileData.status === 'archived') notFound();
+
+    // Eigene Awin-ID (Direktabrechnung) – separat, falls die Spalten noch fehlen
+    {
+      const { data: aw, error: awErr } = await supabase.from('creator_profiles')
+        .select('awin_publisher_id, awin_direct_programs').eq('id', profileData.id).maybeSingle();
+      if (!awErr && aw) Object.assign(profileData, aw);
+    }
 
     const expires = profileData.onboarding_token_expires_at;
     // Nach der Freigabe bleibt der Creator-Bereich erreichbar
@@ -71,9 +79,11 @@ export default async function CreatorHubPage({ params }) {
     // Programme, an denen der Creator beteiligt ist
     if (profile.partner_enabled) {
       const all = await loadPrograms();
+      // Beteiligung über ApeAround (z. B. camping.info) – und Direktabrechnung mit eigener Awin-ID (z. B. CHECK24)
       programs = all
-        .filter(p => p.active && shareFor(profile, p.key) !== null)
-        .map(p => ({ key: p.key, label: p.label, share: shareFor(profile, p.key) }));
+        .filter(p => p.active && (p.settlement === 'direct' ? canSettleDirect(profile, p.key) : shareFor(profile, p.key) !== null))
+        .map(p => ({ key: p.key, label: p.label, share: p.settlement === 'direct' ? null : shareFor(profile, p.key), direct: p.settlement === 'direct' }));
+      directPrograms = all.filter(p => p.active && p.settlement === 'direct').map(p => ({ key: p.key, label: p.label }));
     }
     // Reiseziele für die Video-Zuordnung (für alle Creator)
     {
@@ -101,6 +111,8 @@ export default async function CreatorHubPage({ params }) {
     profile_image_url: profile.profile_image_url, status: profile.status,
     ref_code: profile.ref_code, partner_enabled: !!profile.partner_enabled, commission_share: Number(profile.commission_share ?? 0),
     terms_accepted_at: profile.terms_accepted_at ?? null,
+    awin_publisher_id: profile.awin_publisher_id ?? '',
+    awin_direct_programs: profile.awin_direct_programs ?? [],
   };
 
   return (
@@ -109,6 +121,7 @@ export default async function CreatorHubPage({ params }) {
       initialSubmissions={submissions}
       token={token}
       programs={programs}
+      directPrograms={directPrograms}
       siteUrl={SITE_URL}
       linkTargets={linkTargets}
       videoDestinations={videoDestinations}

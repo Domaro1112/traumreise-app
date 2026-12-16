@@ -47,6 +47,7 @@ export default function CreatorContentPage({ item, jsonLd, offers, destHref, mor
   const toc = blocks.filter(b => b.t === 'h2');
   const minutes = readingMinutes([body, ...stops.map(s => s.description)].join(' '));
   const refCode = c.partner_enabled && c.ref_code ? c.ref_code : null;
+  const credited = Boolean(refCode && offers.some(o => o.credit));
   const place = item.destination || item.country;
 
   return (
@@ -189,11 +190,11 @@ export default function CreatorContentPage({ item, jsonLd, offers, destHref, mor
                   <div className="ccx-offers">
                     <p className="ccx-aside-h">{place ? `${place} buchen` : 'Passende Angebote'}</p>
                     <p className="ccx-aside-sub">
-                      {refCode
-                        ? <>Buchst du über diese Links, unterstützt du {creator.name} und ApeAround – für dich ohne Mehrkosten.</>
+                      {credited
+                        ? <>Empfehlungslinks: Buchst du darüber, unterstützt du bei einigen Partnern {creator.name} – für dich ohne Mehrkosten.</>
                         : <>Empfehlungslinks: Buchst du darüber, erhalten wir eine Provision – für dich ohne Mehrkosten.</>}
                     </p>
-                    {offers.map(o => <PartnerOfferCard key={o.kind} {...o} refCode={refCode} compact />)}
+                    {offers.map(({ provider, credit, ...o }) => <PartnerOfferCard key={o.kind} {...o} refCode={credit ? refCode : undefined} compact />)}
                   </div>
                 )}
 

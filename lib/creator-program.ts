@@ -12,6 +12,8 @@ export const MIN_PAYOUT = 50;
 export const REF_CODE_RE = /^[a-z0-9-]{2,30}$/;
 
 export const isValidRefCode = (v: unknown): v is string => typeof v === 'string' && REF_CODE_RE.test(v);
+// Awin-Publisher-IDs sind rein numerisch (heute meist 6–7 Stellen)
+export const isValidAwinId = (v: unknown): v is string => typeof v === 'string' && /^\d{4,10}$/.test(v.trim());
 
 export function normalizeRefCode(v: unknown): string {
   return String(v ?? '')
@@ -24,11 +26,19 @@ export function normalizeRefCode(v: unknown): string {
 
 export type CreatorProgram = {
   key: string; label: string; network: string; providers: string[]; merchant_ids: string[]; active: boolean; sort: number;
+  /** share = Beteiligung über ApeAround, direct = Creator rechnet mit eigener Awin-ID ab */
+  settlement?: 'share' | 'direct';
 };
 export type ProgramShares = Record<string, { enabled?: boolean; share?: number | null }>;
 export type PartnerCreator = {
   id: string; ref_code: string; partner_enabled: boolean; commission_share: number; program_shares: ProgramShares;
+  awin_publisher_id?: string | null; awin_direct_programs?: string[] | null;
 };
+
+/** Darf dieser Creator das Programm mit eigener Awin-ID abrechnen? */
+export function canSettleDirect(creator: Pick<PartnerCreator, 'awin_publisher_id' | 'awin_direct_programs'>, programKey: string): boolean {
+  return isValidAwinId(creator.awin_publisher_id ?? '') && (creator.awin_direct_programs ?? []).includes(programKey);
+}
 
 // ── Programme (kurz zwischengespeichert) ──────────────────────────────────────
 let programCache: { at: number; list: CreatorProgram[] } | null = null;
@@ -74,11 +84,11 @@ export async function findPartnerCreator(code: string): Promise<PartnerCreator |
   let creator: PartnerCreator | null = null;
   try {
     const supabase = createServerClient();
-    const { data } = await supabase
-      .from('creator_profiles')
-      .select('id, ref_code, partner_enabled, commission_share, program_shares, status, terms_accepted_at')
-      .ilike('ref_code', code)
-      .maybeSingle();
+    const base = 'id, ref_code, partner_enabled, commission_share, program_shares, status, terms_accepted_at';
+    let { data, error } = await supabase.from('creator_profiles')
+      .select(`${base}, awin_publisher_id, awin_direct_programs`).ilike('ref_code', code).maybeSingle();
+    // Falls die Spalten für die Direktabrechnung noch nicht angelegt sind
+    if (error) ({ data } = await supabase.from('creator_profiles').select(base).ilike('ref_code', code).maybeSingle());
     if (data && data.partner_enabled && data.terms_accepted_at && data.status !== 'archived') creator = data as PartnerCreator;
   } catch { creator = null; }
   creatorCache.set(code, { at: Date.now(), creator });
@@ -93,8 +103,13 @@ export async function creatorForClick(code: string | undefined, provider: string
   const programs = await loadPrograms();
   const program = programForProvider(programs, provider);
   if (!program || !program.active) return null;
+  // Direktabrechnung: nur mit eigener Awin-ID und bestätigter Freischaltung beim Partner
+  if (program.settlement === 'direct') {
+    if (!canSettleDirect(creator, program.key)) return null;
+    return { creator, program, mode: 'direct' as const };
+  }
   if (shareFor(creator, program.key) === null) return null;
-  return { creator, program };
+  return { creator, program, mode: 'share' as const };
 }
 
 /** Ref-Code aus dem Link selbst oder aus der Adresse der Herkunftsseite. */
@@ -204,7 +219,9 @@ export const HUB_PROFILE_FIELDS = 'id, display_name, slug, creator_type, profile
 export async function profileByHubToken(token: string) {
   if (!token || token.length < 32) return null;
   const supabase = createServerClient();
-  const { data } = await supabase.from('creator_profiles').select(HUB_PROFILE_FIELDS).eq('onboarding_token', token).maybeSingle();
+  let { data, error } = await supabase.from('creator_profiles')
+    .select(`${HUB_PROFILE_FIELDS}, awin_publisher_id, awin_direct_programs`).eq('onboarding_token', token).maybeSingle();
+  if (error) ({ data } = await supabase.from('creator_profiles').select(HUB_PROFILE_FIELDS).eq('onboarding_token', token).maybeSingle());
   if (!data || data.status === 'archived') return null;
   const exp = data.onboarding_token_expires_at;
   if (data.status !== 'published' && (!exp || new Date(exp) < new Date())) return null;
