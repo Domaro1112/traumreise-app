@@ -8,6 +8,7 @@ import ImageUploader from '@/components/admin/media/ImageUploader';
 import GalleryEditor from '@/components/admin/media/GalleryEditor';
 import FocusPicker from '@/components/admin/media/FocusPicker';
 import { LinkableField } from '@/components/admin/shared/LinkAssist';
+import { check24RegionIdFrom } from '@/lib/check24-region';
 
 // ── Predefined options ────────────────────────────────────────────────────────
 const TRAVEL_TYPES   = ['Strand', 'Stadt', 'Natur', 'Abenteuer', 'Familie', 'Luxus', 'Kultur', 'Wandern', 'Roadtrip'];
@@ -805,12 +806,17 @@ export default function DestinationEditorClient({ initialData, isNew }) {
           <TextInput value={form.affiliate_search_intent} onChange={v => set('affiliate_search_intent', v)} placeholder="Mallorca Spanien" />
         </Field>
         <Field
-          label="CHECK24-Link (vorausgefüllte Suche)"
-          hint="So geht's: Auf hotel.check24.de (Hotels) oder urlaub.check24.de (Pauschalreisen) nach diesem Reiseziel suchen und die Adresse der Ergebnisseite hier einfügen. Der Button „Angebote bei CHECK24“ führt dann direkt zu dieser Suche – deine Partner-ID wird automatisch ergänzt. Leer lassen = CHECK24-Startseite."
+          label="CHECK24-Link (Reiseziel vorausfüllen)"
+          hint="So geht's: Auf check24.net/pauschalreisen-vergleich/ nach diesem Reiseziel suchen und die komplette Adresse der Ergebnisseite hier einfügen. Daraus wird die Reiseziel-Nummer gelesen – Besucher landen dann über „Pauschalreisen vergleichen“ direkt in den Ergebnissen für dieses Reiseziel (Reisedaten aus deiner Suche werden nicht übernommen). Leer lassen = Vergleich ohne Reiseziel."
         >
-          <TextInput value={form.check24_url ?? ''} onChange={v => set('check24_url', v)} placeholder="https://hotel.check24.de/search/Fehmarn-12345/…" />
-          {form.check24_url && !/^https:\/\/([a-z0-9-]+\.)*check24\.de\//i.test(form.check24_url.trim()) && (
-            <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#DC2626' }}>Bitte einen Link von check24.de einfügen (beginnt mit https://…check24.de/).</p>
+          <TextInput value={form.check24_url ?? ''} onChange={v => set('check24_url', v)} placeholder="https://www.check24.net/pauschalreisen-vergleich/?c24pp_region_id=546…" />
+          {form.check24_url && !/^https:\/\/([a-z0-9-]+\.)*check24\.(de|net)\//i.test(form.check24_url.trim()) && (
+            <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#DC2626' }}>Bitte einen Link von CHECK24 einfügen (beginnt mit https://www.check24.net/…).</p>
+          )}
+          {form.check24_url && /^https:\/\/([a-z0-9-]+\.)*check24\.(de|net)\//i.test(form.check24_url.trim()) && (
+            check24RegionIdFrom(form.check24_url)
+              ? <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#059669' }}>✓ Reiseziel-Nummer {check24RegionIdFrom(form.check24_url)} erkannt – das Reiseziel ist bei CHECK24 vorausgefüllt.</p>
+              : <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#B45309' }}>Keine Reiseziel-Nummer gefunden. Bitte auf check24.net erst „Suchen“ klicken und dann die Adresse der Ergebnisseite kopieren.</p>
           )}
         </Field>
         <div style={{ ...field }}>

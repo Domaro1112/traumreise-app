@@ -541,7 +541,7 @@ export default async function DestinationPage({ params }) {
 
                 {/* CHECK24-Hinweise – nur unter 960 px (darüber stehen sie in der Seitenleiste) */}
                 <div className="dest-partner-inline">
-                  <PartnerOfferCard kind="package" destinationName={dest.name} compact />
+                  <PartnerOfferCard kind="package" destinationName={dest.name} check24RegionId={dest.check24RegionId} compact />
                   {dest.carRentalRecommended && <PartnerOfferCard kind="car" destinationName={dest.name} compact />}
                   {camping && <PartnerOfferCard kind="camping" destinationName={dest.name} targetUrl={camping.url} placeLabel={camping.label} compact />}
                 </div>
@@ -661,7 +661,7 @@ export default async function DestinationPage({ params }) {
                 <QuickFacts facts={dest.quickFacts} />
 
                 {/* CHECK24-Hinweise */}
-                <PartnerOfferCard kind="package" destinationName={dest.name} />
+                <PartnerOfferCard kind="package" destinationName={dest.name} check24RegionId={dest.check24RegionId} />
                 {dest.carRentalRecommended && <PartnerOfferCard kind="car" destinationName={dest.name} />}
                 {camping && <PartnerOfferCard kind="camping" destinationName={dest.name} targetUrl={camping.url} placeLabel={camping.label} />}
 

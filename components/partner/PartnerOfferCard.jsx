@@ -1,11 +1,13 @@
 import { Luggage, Car, Tent, ArrowUpRight } from 'lucide-react';
 import { buildCheck24CarRentalUrl } from '@/lib/car-rental-config';
+import { check24PackageUrl } from '@/lib/check24-region';
 
 // ── Dezente CHECK24-Hinweise im ApeAround-Stil ───────────────────────────────
 // Kein Banner und nichts, was von Awin geladen wird: Die Karte ist ein normaler
 // Link über /go/check24 (Klick wird gezählt, Awin-Kennung wird dort ergänzt).
-// Pauschalreisen: CHECK24 füllt das Reiseziel nicht vor. Mietwagen: Abholort und
-// Zeitraum werden mitgegeben und sind bei CHECK24 vorausgefüllt.
+// Pauschalreisen: Ist im Admin ein CHECK24-Link hinterlegt (Reiseziel-Nummer),
+// landet der Besucher direkt in den Ergebnissen für das Reiseziel. Mietwagen:
+// Abholort und Zeitraum werden mitgegeben und sind bei CHECK24 vorausgefüllt.
 
 export const PARTNER_OFFERS = {
   package: {
@@ -13,6 +15,7 @@ export const PARTNER_OFFERS = {
     images: ['/images/partner/pauschalreise-1.jpg', '/images/partner/pauschalreise.jpg', '/images/partner/pauschalreise-3.jpg'],
     title: 'Pauschalreise finden',
     text: name => `Flug und Hotel${name ? ` für ${name}` : ''} bei vielen Reiseveranstaltern auf einen Blick vergleichen. Reiseziel dort einfach eingeben.`,
+    textPrefilled: name => `Flug und Hotel für ${name} bei vielen Reiseveranstaltern auf einen Blick vergleichen – ${name} ist bei CHECK24 schon eingetragen.`,
     target: 'https://www.check24.net/pauschalreisen-vergleich/',
   },
   car: {
@@ -54,10 +57,14 @@ export const partnerHref = (kind, destinationName, targetUrl, refCode) => {
   return `/go/${o.provider ?? 'check24'}?url=${encodeURIComponent(target)}${ref}`;
 };
 
-export default function PartnerOfferCard({ kind = 'package', destinationName, targetUrl, placeLabel, compact = false, refCode }) {
+// check24RegionId: Reiseziel-Nummer bei CHECK24 (nur Pauschalreisen) – füllt das Reiseziel vor
+export default function PartnerOfferCard({ kind = 'package', destinationName, targetUrl, placeLabel, compact = false, refCode, check24RegionId }) {
   const o = PARTNER_OFFERS[kind] ?? PARTNER_OFFERS.package;
   const Icon = o.icon;
   const partner = o.partner ?? 'CHECK24';
+  const prefilled = kind === 'package' && !targetUrl && check24RegionId && destinationName;
+  if (prefilled) targetUrl = check24PackageUrl(check24RegionId);
+  const text = prefilled && o.textPrefilled ? o.textPrefilled(placeLabel ?? destinationName) : o.text(placeLabel ?? destinationName);
   return (
     <a
       href={partnerHref(kind, destinationName, targetUrl, refCode)}
@@ -73,7 +80,7 @@ export default function PartnerOfferCard({ kind = 'package', destinationName, ta
       </span>
       <span className="partner-card-body">
         <span className="partner-card-title"><Icon size={17} strokeWidth={2} aria-hidden="true" />{o.title}</span>
-        <span className="partner-card-text">{o.text(placeLabel ?? destinationName)}</span>
+        <span className="partner-card-text">{text}</span>
         <span className="partner-card-btn">Bei {partner} vergleichen<ArrowUpRight size={15} strokeWidth={2.4} aria-hidden="true" /></span>
       </span>
     </a>

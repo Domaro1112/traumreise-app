@@ -1,5 +1,6 @@
 import 'server-only';
 import { createServerClient } from '@/lib/supabase/server';
+import { check24RegionIdFrom } from '@/lib/check24-region';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shape mapper: DB row (snake_case) → public destination shape (camelCase)
@@ -39,6 +40,8 @@ function dbToPublic(row) {
     carRentalRecommended:  row.car_rental_recommended  ?? false,
     affiliateSearchIntent: row.affiliate_search_intent ?? row.name,
     hasCheck24Url:         Boolean(row.check24_url),
+    // Reiseziel-Nummer für den CHECK24-Pauschalreise-Vergleich (aus dem gespeicherten Link)
+    check24RegionId:       check24RegionIdFrom(row.check24_url),
     // status / cms
     isPlaceholder:  false,
     status:         row.status,

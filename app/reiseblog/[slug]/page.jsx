@@ -98,11 +98,15 @@ export default async function ArticlePage({ params }) {
 
   // Abschluss-Box: passende Reiseziel-Seite zum Ziel des Artikels (per Name oder Slug)
   let destinationHref = null;
+  let check24RegionId = null;
   if (article.destination) {
     const wanted = article.destination.trim().toLowerCase();
     const match = (await listPublishedDestinations().catch(() => []))
       .find(d => d.name?.trim().toLowerCase() === wanted || d.slug === wanted);
-    if (match) destinationHref = `/reiseziele/${match.slug}`;
+    if (match) {
+      destinationHref = `/reiseziele/${match.slug}`;
+      check24RegionId = match.check24RegionId ?? null;
+    }
   }
 
   // Enrich related destination slugs with DB names (published only).
@@ -155,6 +159,7 @@ export default async function ArticlePage({ params }) {
                 <ArticleTravelCta
                   destinationName={article.destination}
                   destinationHref={destinationHref}
+                  check24RegionId={check24RegionId}
                   topicText={[article.title, article.category, ...(article.tags ?? [])].join(' ')}
                   image={article.heroImageUrl || article.coverImageUrl || null}
                 />

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { MapPin, Compass, ArrowUpRight, Tent, Car, Bike, Trees, Heart } from 'lucide-react';
 import { partnerHref } from '@/components/partner/PartnerOfferCard';
+import { check24PackageUrl } from '@/lib/check24-region';
 import { campingInfoFor, goLink, CAMPINGINFO_HOME } from '@/lib/camping-config';
 import { blogTopic, specificPlace } from '@/lib/blog-topic';
 
@@ -55,7 +56,7 @@ const TOPICS = [
   },
 ];
 
-export default function ArticleTravelCta({ destinationName, destinationHref, image, topicText = '' }) {
+export default function ArticleTravelCta({ destinationName, destinationHref, image, topicText = '', check24RegionId = null }) {
   const place = specificPlace(destinationName);
   const topicId = blogTopic(topicText);
   const topic = TOPICS.find(t => t.id === topicId);
@@ -78,7 +79,10 @@ export default function ArticleTravelCta({ destinationName, destinationHref, ima
       ? `Reisezeit, Highlights und Tipps findest du auf unserer Seite zu ${name}. Oder du vergleichst gleich passende Pauschalreisen.`
       : 'Finde mit unserem Reisefinder heraus, welche Reise zu dir passt. Oder du vergleichst gleich passende Pauschalreisen.';
     primary = destinationHref ? { href: destinationHref, label: `${name} ansehen` } : { href: '/finder', label: 'Reisefinder starten' };
-    partner = { href: partnerHref('package'), label: 'Pauschalreisen vergleichen', ad: 'Anzeige: Der Vergleich öffnet CHECK24. Reiseziel dort eingeben.' };
+    // Mit hinterlegter CHECK24-Reiseziel-Nummer ist das Reiseziel beim Vergleich schon eingetragen
+    partner = check24RegionId && name
+      ? { href: partnerHref('package', name, check24PackageUrl(check24RegionId)), label: 'Pauschalreisen vergleichen', ad: `Anzeige: Der Vergleich öffnet CHECK24 mit ${name} als Reiseziel.` }
+      : { href: partnerHref('package'), label: 'Pauschalreisen vergleichen', ad: 'Anzeige: Der Vergleich öffnet CHECK24. Reiseziel dort eingeben.' };
   }
 
   return (
