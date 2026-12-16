@@ -42,7 +42,7 @@ const faqJsonLd = {
       name: 'Bekomme ich Geld für meine Inhalte?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Ja, über das Creator-Programm. Freigeschaltete Creator bekommen persönliche Empfehlungslinks. Buchen Besucher über diese Links bei unseren Partnern, wirst du an der Provision beteiligt, die ApeAround erhält. Die Höhe der Beteiligung legen wir mit dir fest. Zusätzlich sind bezahlte Content-Aufträge möglich.',
+        text: 'Ja. Mit einem eigenen, kostenlosen Konto beim Partnernetzwerk Awin trägst du deine Awin-ID in deinem Creator-Bereich ein. Buchungslinks in deinen Beiträgen, zum Beispiel zu CHECK24, laufen dann über deine eigene ID – die Provision zahlt Awin direkt an dich. ApeAround liefert dafür die Reichweite. Zusätzlich sind bezahlte Content-Aufträge möglich.',
       },
     },
     {
@@ -66,7 +66,7 @@ const faqJsonLd = {
       name: 'Gibt es Affiliate-Links?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Ja. Nach der Freischaltung erstellst du in deinem Creator-Bereich eigene Links und siehst dort Klicks, Buchungen und deine Provision. Alle Affiliate-Links und Kooperationen werden entsprechend den gesetzlichen Vorgaben transparent gekennzeichnet.',
+        text: 'Ja. Nach der Freischaltung findest du in deinem Creator-Bereich deine Links und siehst dort deine Klicks. Mit eigener Awin-ID laufen Buchungslinks in deinen Beiträgen über dich, Buchungen und Provision siehst du dann direkt in deinem Awin-Konto. Alle Affiliate-Links und Kooperationen werden entsprechend den gesetzlichen Vorgaben transparent gekennzeichnet.',
       },
     },
   ],
@@ -190,7 +190,7 @@ const BENEFITS = [
   { icon: 'link',       label: 'Verlinkung zu deinem Kanal', desc: 'Direkte Links zu deinem Blog, Instagram, TikTok oder YouTube-Kanal.' },
   { icon: 'eye',        label: 'Sichtbarkeit im richtigen Kontext', desc: 'Deine Empfehlungen erscheinen bei passenden Reisezielen und Themen.' },
   { icon: 'globe',      label: 'Persönliche Empfehlungslinks', desc: 'Eigene Links, mit denen Nutzer deine Tipps direkt buchen können.' },
-  { icon: 'trending',   label: 'Beteiligung an Buchungen', desc: 'Nach der Freischaltung verdienst du an Buchungen mit, die über deine Empfehlungslinks entstehen.' },
+  { icon: 'trending',   label: 'Provision mit eigener Awin-ID', desc: 'Mit deinem eigenen Awin-Konto laufen Buchungslinks in deinen Beiträgen über dich – ApeAround bringt die Reichweite, Awin zahlt die Provision direkt an dich.' },
   { icon: 'briefcase',  label: 'Mögliche bezahlte Content-Aufträge', desc: 'Bei passender Zusammenarbeit sind vergütete Inhalte und Kampagnen möglich.' },
   { icon: 'users',      label: 'Teil einer wachsenden Plattform', desc: 'Wachse gemeinsam mit ApeAround und profitiere von einer steigenden Nutzerbasis.' },
   { icon: 'handshake',  label: 'Langfristige Partnerschaften', desc: 'Kein Einmal-Deal. Wir suchen Creator, mit denen wir nachhaltig zusammenarbeiten.' },
@@ -222,7 +222,7 @@ const STEPS = [
   },
   {
     num: '04', title: 'Wachsen gemeinsam',
-    desc: 'Bei passender Zusammenarbeit sind Empfehlungslinks, Affiliate-Beteiligungen oder bezahlte Aufträge der nächste Schritt.',
+    desc: 'Du veröffentlichst eigene Beiträge auf ApeAround, nutzt deine Awin-ID für Buchungslinks – und bei passender Zusammenarbeit sind bezahlte Aufträge möglich.',
   },
 ];
 
@@ -236,10 +236,10 @@ const TRANSPARENCY = [
 const FAQ = [
   { q: 'Wer kann Creator werden?', a: 'Alle, die echte Reiseerfahrungen teilen möchten – unabhängig von der Followerzahl. Entscheidend sind Authentizität und Mehrwert.' },
   { q: 'Brauche ich viele Follower?', a: 'Nein. Micro-Creator mit engagierter Community sind genauso willkommen wie größere Accounts.' },
-  { q: 'Bekomme ich eine Vergütung?', a: 'Ja. Freigeschaltete Creator werden an der Provision beteiligt, wenn über ihre Empfehlungslinks gebucht wird. Bezahlte Content-Aufträge sind zusätzlich möglich.' },
+  { q: 'Bekomme ich eine Vergütung?', a: 'Ja. Mit einem eigenen, kostenlosen Awin-Konto laufen Buchungslinks in deinen Beiträgen (z. B. zu CHECK24) über deine Awin-ID, und Awin zahlt die Provision direkt an dich. Bezahlte Content-Aufträge sind zusätzlich möglich.' },
   { q: 'Welche Inhalte werden gesucht?', a: 'Echte Reisetipps, Fotos, Videos, Erfahrungsberichte. Besonders gefragt: Familien, Camper, Hundebesitzer, Alleinerziehende.' },
   { q: 'Wie lange dauert die Prüfung?', a: 'Wir melden uns, wenn dein Profil passt. Aufgrund der Bewerbungen kann es einige Tage dauern.' },
-  { q: 'Gibt es Affiliate-Links?', a: 'Ja. Im Creator-Bereich erstellst du deine persönlichen Links und siehst Klicks, Buchungen und deine Provision. Alle Links werden nach den gesetzlichen Anforderungen gekennzeichnet.' },
+  { q: 'Gibt es Affiliate-Links?', a: 'Ja. Im Creator-Bereich trägst du deine Awin-ID ein und findest deine Links. Buchungen und Provision siehst du direkt in deinem Awin-Konto. Alle Links werden nach den gesetzlichen Anforderungen gekennzeichnet.' },
   { q: 'Wo finde ich die Teilnahmebedingungen?', a: 'Alle Regeln zu Vergütung, Auszahlung, Kennzeichnung und Kündigung stehen in den [Teilnahmebedingungen für das Creator-Programm](/creator-programm/bedingungen). Du stimmst ihnen erst im Creator-Bereich zu, nachdem wir dich freigeschaltet haben.' },
 ];
 
