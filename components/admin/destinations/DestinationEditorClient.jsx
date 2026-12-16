@@ -815,7 +815,7 @@ export default function DestinationEditorClient({ initialData, isNew }) {
           )}
           {form.check24_url && /^https:\/\/([a-z0-9-]+\.)*check24\.(de|net)\//i.test(form.check24_url.trim()) && (
             check24RegionIdFrom(form.check24_url)
-              ? <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#059669' }}>✓ Reiseziel-Nummer {check24RegionIdFrom(form.check24_url)} erkannt – das Reiseziel ist bei CHECK24 vorausgefüllt.</p>
+              ? <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#059669' }}>✓ {check24RegionIdFrom(form.check24_url).includes(',') ? `Reiseziel mit ${check24RegionIdFrom(form.check24_url).split(',').length} CHECK24-Regionen erkannt` : `Reiseziel-Nummer ${check24RegionIdFrom(form.check24_url)} erkannt`} – das Reiseziel ist bei CHECK24 vorausgefüllt.</p>
               : <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#B45309' }}>Keine Reiseziel-Nummer gefunden. Bitte auf check24.net erst „Suchen“ klicken und dann die Adresse der Ergebnisseite kopieren.</p>
           )}
         </Field>
