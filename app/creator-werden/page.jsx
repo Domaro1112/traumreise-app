@@ -398,6 +398,18 @@ export default function CreatorWerdenPage() {
                 <p className="cw-card-text">
                   Deine Beiträge erscheinen als „Von unseren Creatorn“ bei passenden Reisezielen und in unseren Blogartikeln – genau im richtigen Moment.
                 </p>
+                <div className="cw-peek" aria-hidden="true">
+                  <span className="cw-peek-kicker"><Icon d={ICONS.check} size={10} /> Von unseren Creatorn</span>
+                  {[
+                    { img: '/images/regionen/strand-1.jpg', type: 'Reisetipp', title: 'Der ruhigste Strand bei Matala' },
+                    { img: '/images/regionen/mittelmeer-6.jpg', type: 'Reiseguide', title: 'Kreta mit Kind: 10 Tage im Süden' },
+                  ].map(p => (
+                    <span key={p.title} className="cw-peek-row">
+                      <img src={p.img} alt="" loading="lazy" decoding="async" />
+                      <span><span className="cw-peek-type">{p.type}</span><span className="cw-peek-title">{p.title}</span></span>
+                    </span>
+                  ))}
+                </div>
               </article>
 
               {/* Provision (hervorgehoben) */}
@@ -407,6 +419,9 @@ export default function CreatorWerdenPage() {
                 <p className="cw-card-text">
                   Mit deinem kostenlosen Awin-Konto laufen Buchungslinks in deinen Beiträgen (z. B. zu CHECK24) über dich. ApeAround bringt die Reichweite – Awin zahlt die Provision direkt an dich.
                 </p>
+                <div className="cw-flow" aria-hidden="true">
+                  <span>Klick</span><i>→</i><span>Deine Awin-ID</span><i>→</i><span className="is-hl">Provision</span>
+                </div>
               </article>
             </div>
 
@@ -694,6 +709,17 @@ const CSS = `
 .cw-bento { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: 16px; }
 .cw-card { position: relative; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; padding: clamp(22px, 3vw, 30px); box-shadow: 0 2px 10px rgba(15,23,42,0.03); overflow: hidden; }
 .cw-card-lg { grid-row: span 2; display: flex; flex-direction: column; }
+.cw-bento > .cw-card:not(.cw-card-lg) { display: flex; flex-direction: column; }
+.cw-peek { margin-top: auto; padding-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+.cw-peek-kicker { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: linear-gradient(135deg, rgba(124,58,237,.12), rgba(14,165,233,.12)); color: #6D28D9; font: 800 10px/1 var(--font-heading, "Poppins", system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
+.cw-peek-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; padding: 7px; border-radius: 12px; background: #FFFFFF; border: 1px solid #EDE9FE; }
+.cw-peek-row img { width: 56px; height: 44px; border-radius: 8px; object-fit: cover; display: block; }
+.cw-peek-type { display: block; color: #6D28D9; font: 700 9.5px/1.2 var(--font-heading, "Poppins", system-ui, sans-serif); letter-spacing: .06em; text-transform: uppercase; }
+.cw-peek-title { display: block; margin-top: 2px; font: 700 13px/1.3 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw-flow { margin-top: auto; padding-top: 20px; display: flex; align-items: center; gap: 6px; }
+.cw-flow span { white-space: nowrap; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #E2E8F0; font-size: 12.5px; font-weight: 600; }
+.cw-flow span.is-hl { background: rgba(52,211,153,0.16); border-color: rgba(52,211,153,0.35); color: #6EE7B7; }
+.cw-flow i { font-style: normal; color: #7DD3FC; font-weight: 700; }
 .cw-card-dark { background: linear-gradient(145deg, #0C1A2E 0%, #0B3354 100%); border-color: #0B3354; }
 .cw-card-dark .cw-card-title { color: #F8FAFC; }
 .cw-card-dark .cw-card-text { color: #CBD5E1; }
@@ -703,8 +729,8 @@ const CSS = `
 .cw-card-text { margin: 0; font-size: 14.5px; line-height: 1.65; color: #475569; }
 .cw-tags { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .cw-tags li { padding: 6px 12px; border-radius: 999px; background: #F0F9FF; border: 1px solid #BAE6FD; color: #0369A1; font-size: 12.5px; font-weight: 600; }
-.cw-card-visual { position: relative; margin-top: 22px; flex: 1; min-height: 190px; border-radius: 16px; overflow: hidden; background: #E0F2FE; }
-.cw-card-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 8%; }
+.cw-card-visual { position: relative; margin-top: 22px; flex: 1; min-height: clamp(300px, 30vw, 380px); border-radius: 16px; overflow: hidden; background: #E0F2FE; }
+.cw-card-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 .cw-visual-badge { position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,0.95); color: #6D28D9; font: 800 11px/1 var(--font-heading, "Poppins", system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
 
 .cw-mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
@@ -858,7 +884,7 @@ details.cw-faq-item[open] > summary .cw-faq-plus { transform: none; }
   .cw-step:not(:last-child)::after { content: ''; position: absolute; left: 23px; top: 52px; bottom: 4px; width: 2px; background: #BAE6FD; }
   .cw-step-num { grid-row: span 2; margin: 0; box-shadow: none; }
   .cw-step-title { margin-top: 12px; }
-  .cw-card-visual { min-height: 170px; }
+  .cw-card-visual { min-height: 250px; }
   .cw-faq-item summary { padding: 16px 18px; font-size: 14.5px; }
   .cw-faq-item p { padding: 0 18px 18px; }
   .cw-cta .cw-btn { width: 100%; }
