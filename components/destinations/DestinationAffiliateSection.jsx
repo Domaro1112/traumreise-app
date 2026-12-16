@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { ExternalLink, Loader2, Car, Hotel, Map, Package } from 'lucide-react';
 
 // Nur Links, die das Reiseziel wirklich vorausgefüllt öffnen.
-// CHECK24 zuerst: einziges Programm mit Provision (über Awin).
+// Angezeigt werden nur Partner, die im Admin (Affiliate-Einstellungen) aktiviert
+// sind und eine Partner-ID haben. Booking.com und GetYourGuide erscheinen also
+// automatisch, sobald sie dort eingetragen und eingeschaltet werden.
 const PROVIDERS = [
   { id: 'check24',      name: 'CHECK24',      label: 'Angebote bei CHECK24', color: '#E2001A', bgColor: '#FEF2F2', icon: Package },
   { id: 'booking',      name: 'Booking.com',  label: 'Hotels ansehen',       color: '#003580', bgColor: '#EEF3FB', icon: Hotel   },
@@ -21,7 +23,7 @@ function track(event, params = {}) {
   } catch { /* analytics failure must never break the UI */ }
 }
 
-export default function DestinationAffiliateSection({ destination }) {
+export default function DestinationAffiliateSection({ destination, earningProviders }) {
   const [loadingProvider, setLoadingProvider] = useState(null);
 
   const handleClick = async (providerId) => {
@@ -74,9 +76,10 @@ export default function DestinationAffiliateSection({ destination }) {
     }
   };
 
-  const providers = destination.carRentalRecommended
-    ? [...PROVIDERS, CAR_PROVIDER]
-    : PROVIDERS;
+  const settingKey = id => (id.startsWith('check24') ? 'check24' : id);
+  const providers = (destination.carRentalRecommended ? [...PROVIDERS, CAR_PROVIDER] : PROVIDERS)
+    .filter(p => !Array.isArray(earningProviders) || earningProviders.includes(settingKey(p.id)));
+  if (providers.length === 0) return null;
 
   return (
     <section

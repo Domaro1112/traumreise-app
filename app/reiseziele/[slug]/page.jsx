@@ -17,6 +17,7 @@ import { campingInfoFor } from '@/lib/camping-config';
 import { loadPublishedVideos, videoJsonLd } from '@/lib/creator-videos-server';
 import CreatorContentPreview from '@/components/creator/CreatorContentPreview';
 import { loadCreatorContent } from '@/lib/creator-content-server';
+import { getEarningProviders } from '@/repositories/affiliate-settings';
 
 const BASE_URL = 'https://apearound.de';
 
@@ -234,6 +235,8 @@ export default async function DestinationPage({ params }) {
   if (!dest) notFound();
 
   const camping = campingInfoFor(dest);
+  // Buchungs-Buttons nur für Partner, die im Admin aktiviert sind und eine ID haben
+  const earningProviders = await getEarningProviders();
   const videos = await loadPublishedVideos({ destinationSlug: dest.slug || slug, limit: 12 });
   // Creator-Beiträge: passende als eigene Rubrik, die übrigen rechts als Vorschau
   const cc = await loadCreatorContent({ destination: dest.name, country: dest.country, limit: 6 });
@@ -641,11 +644,13 @@ export default async function DestinationPage({ params }) {
                   </div>
                 )}
 
-                {/* Affiliate section (client) */}
-                <div id="angebote">
-                  <SectionLabel>Buchung</SectionLabel>
-                  <DestinationAffiliateSection destination={dest} />
-                </div>
+                {/* Affiliate section (client) – nur wenn mindestens ein Partner aktiv ist */}
+                {earningProviders.some(p => ['check24', 'booking', 'getyourguide'].includes(p)) && (
+                  <div id="angebote">
+                    <SectionLabel>Buchung</SectionLabel>
+                    <DestinationAffiliateSection destination={dest} earningProviders={earningProviders} />
+                  </div>
+                )}
 
                 {/* FAQ (client accordion) */}
                 <DestinationFAQ faq={dest.faq} destinationName={dest.name} />
