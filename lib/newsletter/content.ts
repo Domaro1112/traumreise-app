@@ -42,11 +42,15 @@ export async function loadArticles(): Promise<NlArticle[]> {
     .eq('status', 'published')
     .order('published_at', { ascending: false });
   if (error) throw new Error(error.message);
-  return (data ?? []).map(r => ({
-    slug: r.slug,
-    title: r.title ?? r.slug,
-    excerpt: r.excerpt ?? '',
-    image: (r.cover_image_url || r.hero_image_url || '').split('#')[0], // ohne Bildausschnitt-Angabe
-    date: r.published_at ?? r.date ?? '',
-  }));
+  // Neueste zuerst – nach dem Artikeldatum wie im Reiseblog (published_at fehlt bei manchen Artikeln)
+  const when = (r: { date?: string | null; published_at?: string | null }) => String(r.date || r.published_at || '');
+  return (data ?? [])
+    .sort((a, b) => when(b).localeCompare(when(a)) || String(b.published_at ?? '').localeCompare(String(a.published_at ?? '')))
+    .map(r => ({
+      slug: r.slug,
+      title: r.title ?? r.slug,
+      excerpt: r.excerpt ?? '',
+      image: (r.cover_image_url || r.hero_image_url || '').split('#')[0], // ohne Bildausschnitt-Angabe
+      date: r.date ?? r.published_at ?? '',
+    }));
 }
