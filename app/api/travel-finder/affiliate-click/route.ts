@@ -40,10 +40,11 @@ export async function POST(request: NextRequest) {
     let baseUrl = buildProviderUrl(provider, destination);
 
     // CHECK24: im Admin hinterlegter Suchlink des Reiseziels (serverseitig per Slug gelesen,
-    // nur check24.de-Adressen – der Browser kann keine eigene Ziel-URL unterschieben)
+    // nur CHECK24-Adressen – der Browser kann keine eigene Ziel-URL unterschieben).
+    // check24.net-Links mit Reiseziel-Nummer füllen das Reiseziel beim Vergleich vor.
     if (provider === 'check24') {
       const stored = destination.slug ? await getDestinationCheck24Url(String(destination.slug)) : null;
-      if (stored && /^https:\/\/([a-z0-9-]+\.)*check24\.de\//i.test(stored.trim())) {
+      if (stored && /^https:\/\/([a-z0-9-]+\.)*check24\.(de|net)\//i.test(stored.trim())) {
         baseUrl = stored.trim();
       } else {
         // Sonst die passende Pauschalreisen-Seite (Region bzw. Land), nicht die allgemeine Startseite
