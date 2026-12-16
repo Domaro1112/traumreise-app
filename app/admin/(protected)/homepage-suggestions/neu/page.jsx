@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import { ChevronLeft, Sparkles } from 'lucide-react';
 import SuggestionFormClient from '@/components/admin/HomepageSuggestions/SuggestionFormClient';
+import { getEarningProviders } from '@/repositories/affiliate-settings';
 
 export const metadata = {
   title: 'Neue Karte anlegen | ApeAround Admin',
 };
 
-export default function AdminNewSuggestionPage() {
+export default async function AdminNewSuggestionPage() {
+  const earningProviders = await getEarningProviders();
   return (
     <div>
       <div style={{ marginBottom: '28px' }}>
@@ -39,7 +41,7 @@ export default function AdminNewSuggestionPage() {
         </p>
       </div>
 
-      <SuggestionFormClient />
+      <SuggestionFormClient earningProviders={earningProviders} />
     </div>
   );
 }

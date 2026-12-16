@@ -106,7 +106,7 @@ const EMPTY = {
   sort_order: 0,
   is_active: true,
   is_featured: false,
-  provider_key: 'booking',
+  provider_key: 'check24_urlaub',
   affiliate_target_url: '',
   search_query: '',
   link_mode: 'affiliate',
@@ -114,7 +114,7 @@ const EMPTY = {
   href: '',
 };
 
-export default function SuggestionFormClient({ initial }) {
+export default function SuggestionFormClient({ initial, earningProviders }) {
   const router = useRouter();
   const isEdit = !!initial?.id;
 
@@ -132,6 +132,12 @@ export default function SuggestionFormClient({ initial }) {
 
   const previewHref = buildHomepageSuggestionHref(form);
   const generatedTargetUrl = buildProviderTargetUrl(form.provider_key, form.search_query);
+
+  // Nur Partner anbieten, die im Admin unter Affiliate aktiviert sind und eine ID haben
+  // (ein schon gespeicherter Anbieter bleibt sichtbar, mit Hinweis).
+  const settingKey = v => (v.startsWith('check24') ? 'check24' : v);
+  const isEarning = v => !Array.isArray(earningProviders) || earningProviders.includes(settingKey(v));
+  const providerOptions = PROVIDER_OPTIONS.filter(p => isEarning(p.value) || p.value === form.provider_key);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -327,8 +333,8 @@ export default function SuggestionFormClient({ initial }) {
             <Field label="Anbieter">
               <select value={form.provider_key} onChange={set('provider_key')} style={FIELD_STYLE}>
                 <option value="">— kein Anbieter —</option>
-                {PROVIDER_OPTIONS.map(p => (
-                  <option key={p.value} value={p.value}>{p.label}</option>
+                {providerOptions.map(p => (
+                  <option key={p.value} value={p.value}>{p.label}{isEarning(p.value) ? '' : ' (nicht aktiv)'}</option>
                 ))}
               </select>
             </Field>

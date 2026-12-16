@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import InspirationFormClient from '@/components/admin/Inspiration/InspirationFormClient';
+import { getEarningProviders } from '@/repositories/affiliate-settings';
 import { getInspirationItem } from '@/repositories/inspiration-items';
 
 export const metadata = {
@@ -17,6 +18,7 @@ export default async function AdminInspirationEditPage({ params }) {
     notFound();
   }
   if (!item) notFound();
+  const earningProviders = await getEarningProviders();
 
   return (
     <div>
@@ -43,7 +45,7 @@ export default async function AdminInspirationEditPage({ params }) {
         </p>
       </div>
 
-      <InspirationFormClient initial={item} />
+      <InspirationFormClient earningProviders={earningProviders} initial={item} />
     </div>
   );
 }

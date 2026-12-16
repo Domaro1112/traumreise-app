@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronLeft, Sparkles } from 'lucide-react';
 import SuggestionFormClient from '@/components/admin/HomepageSuggestions/SuggestionFormClient';
+import { getEarningProviders } from '@/repositories/affiliate-settings';
 import { getSuggestion } from '@/repositories/homepage-suggestions';
 
 export const metadata = {
@@ -19,6 +20,7 @@ export default async function AdminEditSuggestionPage({ params }) {
   }
 
   if (!suggestion) notFound();
+  const earningProviders = await getEarningProviders();
 
   return (
     <div>
@@ -52,7 +54,7 @@ export default async function AdminEditSuggestionPage({ params }) {
         </p>
       </div>
 
-      <SuggestionFormClient initial={suggestion} />
+      <SuggestionFormClient initial={suggestion} earningProviders={earningProviders} />
     </div>
   );
 }

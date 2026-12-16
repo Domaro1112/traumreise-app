@@ -112,14 +112,14 @@ const EMPTY = {
   destination: '', country: '', region: '',
   badge: '', badge_tone: 'blue',
   image_url: '', image_alt: '',
-  provider_key: 'booking', affiliate_target_url: '',
+  provider_key: 'check24_urlaub', affiliate_target_url: '',
   search_query: '', link_mode: 'affiliate', open_in_new_tab: true,
   price_hint: '', duration_hint: '', travel_type: '', season_hint: '',
   sort_order: 0, is_active: true, is_featured: false, href: '',
   seo_title: '', seo_description: '', llmo_summary: '',
 };
 
-export default function InspirationFormClient({ initial }) {
+export default function InspirationFormClient({ initial, earningProviders }) {
   const router = useRouter();
   const isEdit = !!initial?.id;
 
@@ -145,6 +145,12 @@ export default function InspirationFormClient({ initial }) {
 
   const previewHref = buildInspirationHref(form);
   const generatedTargetUrl = buildProviderTargetUrl(form.provider_key, form.search_query);
+
+  // Nur Partner anbieten, die im Admin unter Affiliate aktiviert sind und eine ID haben
+  // (ein schon gespeicherter Anbieter bleibt sichtbar, mit Hinweis).
+  const settingKey = v => (v.startsWith('check24') ? 'check24' : v);
+  const isEarning = v => !Array.isArray(earningProviders) || earningProviders.includes(settingKey(v));
+  const providerOptions = PROVIDER_OPTIONS.filter(p => isEarning(p.value) || p.value === form.provider_key);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -337,7 +343,7 @@ export default function InspirationFormClient({ initial }) {
             <Field label="Anbieter">
               <select value={form.provider_key} onChange={set('provider_key')} style={FIELD_STYLE}>
                 <option value="">— kein Anbieter —</option>
-                {PROVIDER_OPTIONS.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
+                {providerOptions.map(p => <option key={p.value} value={p.value}>{p.label}{isEarning(p.value) ? '' : ' (nicht aktiv)'}</option>)}
               </select>
             </Field>
 

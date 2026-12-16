@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import InspirationFormClient from '@/components/admin/Inspiration/InspirationFormClient';
+import { getEarningProviders } from '@/repositories/affiliate-settings';
 
 export const metadata = {
   title: 'Neue Inspiration | ApeAround Admin',
 };
 
-export default function AdminInspirationNewPage() {
+export default async function AdminInspirationNewPage() {
+  const earningProviders = await getEarningProviders();
   return (
     <div>
       <div style={{ marginBottom: '28px' }}>
@@ -32,7 +34,7 @@ export default function AdminInspirationNewPage() {
         </p>
       </div>
 
-      <InspirationFormClient />
+      <InspirationFormClient earningProviders={earningProviders} />
     </div>
   );
 }
