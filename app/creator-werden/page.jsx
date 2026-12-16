@@ -692,7 +692,7 @@ const CSS = `
 .cw-tags { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .cw-tags li { padding: 6px 12px; border-radius: 999px; background: #F0F9FF; border: 1px solid #BAE6FD; color: #0369A1; font-size: 12.5px; font-weight: 600; }
 .cw-card-visual { position: relative; margin-top: 22px; flex: 1; min-height: 190px; border-radius: 16px; overflow: hidden; background: #E0F2FE; }
-.cw-card-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.cw-card-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 8%; }
 .cw-visual-badge { position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,0.95); color: #6D28D9; font: 800 11px/1 var(--font-heading, "Poppins", system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
 
 .cw-mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
@@ -732,7 +732,7 @@ const CSS = `
 
 /* Bewerbung */
 .cw-apply { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(32px, 5vw, 64px); align-items: start; }
-.cw-apply-info { position: sticky; top: 100px; }
+.cw-apply-info { padding-top: 8px; }
 .cw-apply-list { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .cw-apply-list li { display: flex; gap: 12px; align-items: center; font-size: 14.5px; color: #334155; }
 .cw-apply-note { margin: 0; padding: 14px 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E2E8F0; font-size: 13px; line-height: 1.6; color: #64748B; }
@@ -820,7 +820,6 @@ details.cw-faq-item[open] > summary .cw-faq-plus { transform: none; }
   .cw-card-lg { grid-row: auto; }
   .cw-mini-grid { grid-template-columns: 1fr; }
   .cw-split, .cw-trust, .cw-apply { grid-template-columns: 1fr; }
-  .cw-apply-info { position: static; }
   .cw-cta { flex-direction: column; align-items: flex-start; }
 }
 @media (max-width: 560px) {
