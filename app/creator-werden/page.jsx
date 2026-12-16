@@ -142,58 +142,28 @@ function SectionSubtitle({ children, center = false }) {
 }
 
 // ── Static data ─────────────────────────────────────────────────────────────
-const CREATOR_TYPES = [
-  {
-    icon: 'fileText', label: 'Reiseblogger',
-    desc: 'Du schreibst Erfahrungsberichte, Reisetipps oder Reiseführer und teilst dein Wissen mit anderen Reiseinteressierten.',
-    color: '#0EA5E9', bg: 'rgba(14,165,233,0.06)',
-  },
-  {
-    icon: 'users', label: 'Familienreise-Creator',
-    desc: 'Du reist mit Kindern und weißt, worauf es bei familienfreundlichen Unterkünften, Reisezielen und Aktivitäten ankommt.',
-    color: '#7C3AED', bg: 'rgba(124,58,237,0.06)',
-  },
-  {
-    icon: 'compass', label: 'Camper & Vanlife',
-    desc: 'Du lebst oder reist im Van oder Wohnmobil und teilst Routen, Stellplätze und praktische Tipps für die Straße.',
-    color: '#D97706', bg: 'rgba(217,119,6,0.06)',
-  },
-  {
-    icon: 'heart', label: 'Urlaub mit Hund',
-    desc: 'Du reist mit deinem Hund und kennst die besten hundefreundlichen Unterkünfte, Strände und Wanderrouten.',
-    color: '#EC4899', bg: 'rgba(236,72,153,0.06)',
-  },
-  {
-    icon: 'star', label: 'Paare & Kurztrip-Fans',
-    desc: 'Du planst Städtetrips, Wochenendausflüge oder Romantikurlaube und teilst Geheimtipps für zwei.',
-    color: '#F59E0B', bg: 'rgba(245,158,11,0.06)',
-  },
-  {
-    icon: 'camera', label: 'UGC Creator',
-    desc: 'Du produzierst authentische Fotos oder Videos von Reiseerlebnissen – für Marken, Plattformen oder eigene Kanäle.',
-    color: '#06B6D4', bg: 'rgba(6,182,212,0.06)',
-  },
-  {
-    icon: 'map', label: 'Lokale Reiseexperten',
-    desc: 'Du kennst deine Region oder ein bestimmtes Reiseziel besonders gut und teilst echte Insider-Tipps aus erster Hand.',
-    color: '#059669', bg: 'rgba(5,150,105,0.06)',
-  },
-  {
-    icon: 'mountain', label: 'Outdoor & Aktivurlaub',
-    desc: 'Wandern, Klettern, Surfen oder Radreisen – du teilst Erfahrungen aus dem Aktivurlaub und inspierst andere.',
-    color: '#10B981', bg: 'rgba(16,185,129,0.06)',
-  },
+const HIGHLIGHTS = [
+  { icon: 'sparkles', title: 'Kostenlos', text: 'Bewerbung und Teilnahme' },
+  { icon: 'users',    title: 'Ohne Mindest-Follower', text: 'Echte Erfahrung zählt' },
+  { icon: 'eye',      title: 'Eigene Creator-Seite', text: 'Profil und Beiträge' },
+  { icon: 'trending', title: 'Provision über Awin', text: 'Mit deiner eigenen ID' },
 ];
 
-const BENEFITS = [
-  { icon: 'sparkles',   label: 'Eigene Creator-Vorstellung', desc: 'Dein Profil, dein Thema und deine Geschichte auf ApeAround präsentiert.' },
-  { icon: 'link',       label: 'Verlinkung zu deinem Kanal', desc: 'Direkte Links zu deinem Blog, Instagram, TikTok oder YouTube-Kanal.' },
-  { icon: 'eye',        label: 'Sichtbarkeit im richtigen Kontext', desc: 'Deine Empfehlungen erscheinen bei passenden Reisezielen und Themen.' },
-  { icon: 'globe',      label: 'Persönliche Empfehlungslinks', desc: 'Eigene Links, mit denen Nutzer deine Tipps direkt buchen können.' },
-  { icon: 'trending',   label: 'Provision mit eigener Awin-ID', desc: 'Mit deinem eigenen Awin-Konto laufen Buchungslinks in deinen Beiträgen über dich – ApeAround bringt die Reichweite, Awin zahlt die Provision direkt an dich.' },
-  { icon: 'briefcase',  label: 'Mögliche bezahlte Content-Aufträge', desc: 'Bei passender Zusammenarbeit sind vergütete Inhalte und Kampagnen möglich.' },
-  { icon: 'users',      label: 'Teil einer wachsenden Plattform', desc: 'Wachse gemeinsam mit ApeAround und profitiere von einer steigenden Nutzerbasis.' },
-  { icon: 'handshake',  label: 'Langfristige Partnerschaften', desc: 'Kein Einmal-Deal. Wir suchen Creator, mit denen wir nachhaltig zusammenarbeiten.' },
+const CREATOR_TYPES = [
+  { icon: 'fileText', label: 'Reiseblogger', desc: 'Erfahrungsberichte, Reisetipps und Reiseführer.' },
+  { icon: 'users',    label: 'Familien-Creator', desc: 'Familienfreundliche Ziele, Unterkünfte und Ausflüge.' },
+  { icon: 'compass',  label: 'Camper & Vanlife', desc: 'Routen, Stellplätze und Tipps für unterwegs.' },
+  { icon: 'heart',    label: 'Urlaub mit Hund', desc: 'Hundefreundliche Unterkünfte, Strände und Wege.' },
+  { icon: 'star',     label: 'Paare & Kurztrips', desc: 'Städtetrips, Wochenenden und Geheimtipps zu zweit.' },
+  { icon: 'camera',   label: 'UGC Creator', desc: 'Authentische Fotos und Videos von Reiseerlebnissen.' },
+  { icon: 'map',      label: 'Lokale Experten', desc: 'Echte Insider-Tipps aus deiner Region.' },
+  { icon: 'mountain', label: 'Outdoor & Aktiv', desc: 'Wandern, Surfen, Klettern oder Radreisen.' },
+];
+
+const MORE_BENEFITS = [
+  { icon: 'link',      label: 'Verlinkung zu deinen Kanälen', desc: 'Blog, Instagram, TikTok oder YouTube – direkt auf deiner Creator-Seite.' },
+  { icon: 'briefcase', label: 'Bezahlte Content-Aufträge', desc: 'Bei passender Zusammenarbeit sind vergütete Inhalte und Kampagnen möglich.' },
+  { icon: 'handshake', label: 'Langfristige Partnerschaft', desc: 'Kein Einmal-Deal: Wir wachsen gemeinsam mit unseren Creatorn.' },
 ];
 
 const CONTENT_TYPES = [
@@ -201,36 +171,24 @@ const CONTENT_TYPES = [
   'Eigene Fotos oder Kurzvideos von Reisen',
   'Erfahrungsberichte zu Reisezielen, Unterkünften oder Aktivitäten',
   'Empfehlungen für Hotels, Campingplätze, Ferienwohnungen oder Ferienparks',
-  'Tipps für Ausflüge, Stadtführungen, lokale Restaurants oder Geheimtipps',
-  'Inhalte speziell für Familien, Alleinerziehende, Paare oder Hundebesitzer',
+  'Tipps für Ausflüge, Restaurants und echte Geheimtipps',
+  'Inhalte für Familien, Alleinerziehende, Paare oder Hundebesitzer',
   'Camper-Tipps, Vanlife-Erfahrungen oder Roadtrip-Routen',
   'Ehrliche Einschätzungen statt generischer Werbetexte',
 ];
 
 const STEPS = [
-  {
-    num: '01', title: 'Bewerbung ausfüllen',
-    desc: 'Fülle das kurze Formular auf dieser Seite aus. Name, E-Mail, dein Profil-Link und eine kurze Beschreibung genügen für den Anfang.',
-  },
-  {
-    num: '02', title: 'Prüfung durch ApeAround',
-    desc: 'Wir schauen uns dein Profil, deine Inhalte und deinen Themenbereich an und prüfen, ob die Zusammenarbeit sinnvoll ist.',
-  },
-  {
-    num: '03', title: 'Creator-Vorstellung oder erste Idee',
-    desc: 'Bei einem passenden Profil erhältst du eine Creator-Vorstellung auf ApeAround oder wir besprechen eine erste gemeinsame Content-Idee.',
-  },
-  {
-    num: '04', title: 'Wachsen gemeinsam',
-    desc: 'Du veröffentlichst eigene Beiträge auf ApeAround, nutzt deine Awin-ID für Buchungslinks – und bei passender Zusammenarbeit sind bezahlte Aufträge möglich.',
-  },
+  { num: '1', title: 'Bewerben', desc: 'Kurzes Formular ausfüllen: Name, E-Mail, Profil-Link und ein paar Sätze zu dir.' },
+  { num: '2', title: 'Prüfung', desc: 'Wir schauen uns deine Inhalte und dein Thema an und melden uns bei dir.' },
+  { num: '3', title: 'Freischaltung', desc: 'Du bekommst deinen Creator-Bereich, legst dein Profil an und trägst deine Awin-ID ein.' },
+  { num: '4', title: 'Veröffentlichen', desc: 'Du teilst Reiseguides, Tipps und Routen – sichtbar bei passenden Reisezielen und Artikeln.' },
 ];
 
 const TRANSPARENCY = [
-  { icon: 'check', text: 'Keine Fake-Bewertungen. Nur echte, eigene Erfahrungen.' },
-  { icon: 'check', text: 'Werbliche Inhalte und Affiliate-Links werden klar und transparent gekennzeichnet.' },
-  { icon: 'check', text: 'Keine übertriebenen Versprechen. Faire und realistische Erwartungen von Anfang an.' },
-  { icon: 'check', text: 'ApeAround setzt auf Vertrauen, Qualität und nachhaltige Partnerschaften.' },
+  'Keine Fake-Bewertungen – nur echte, eigene Erfahrungen.',
+  'Werbliche Inhalte und Affiliate-Links werden klar gekennzeichnet.',
+  'Keine übertriebenen Versprechen, sondern realistische Erwartungen.',
+  'Vertrauen, Qualität und nachhaltige Partnerschaften zuerst.',
 ];
 
 const FAQ = [
@@ -240,8 +198,16 @@ const FAQ = [
   { q: 'Welche Inhalte werden gesucht?', a: 'Echte Reisetipps, Fotos, Videos, Erfahrungsberichte. Besonders gefragt: Familien, Camper, Hundebesitzer, Alleinerziehende.' },
   { q: 'Wie lange dauert die Prüfung?', a: 'Wir melden uns, wenn dein Profil passt. Aufgrund der Bewerbungen kann es einige Tage dauern.' },
   { q: 'Gibt es Affiliate-Links?', a: 'Ja. Im Creator-Bereich trägst du deine Awin-ID ein und findest deine Links. Buchungen und Provision siehst du direkt in deinem Awin-Konto. Alle Links werden nach den gesetzlichen Anforderungen gekennzeichnet.' },
-  { q: 'Wo finde ich die Teilnahmebedingungen?', a: 'Alle Regeln zu Vergütung, Auszahlung, Kennzeichnung und Kündigung stehen in den [Teilnahmebedingungen für das Creator-Programm](/creator-programm/bedingungen). Du stimmst ihnen erst im Creator-Bereich zu, nachdem wir dich freigeschaltet haben.' },
+  { q: 'Wo finde ich die Teilnahmebedingungen?', a: 'Alle Regeln zu Vergütung, Kennzeichnung und Kündigung stehen in den [Teilnahmebedingungen für das Creator-Programm](/creator-programm/bedingungen). Du stimmst ihnen erst im Creator-Bereich zu, nachdem wir dich freigeschaltet haben.' },
 ];
+
+function Check({ size = 12, dark = false }) {
+  return (
+    <span className={`cw-check${dark ? ' is-dark' : ''}`} aria-hidden="true">
+      <Icon d={ICONS.check} size={size} />
+    </span>
+  );
+}
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function CreatorWerdenPage() {
@@ -250,19 +216,16 @@ export default function CreatorWerdenPage() {
     padding: '0 clamp(16px, 4vw, 32px)',
   };
 
-  const section = (bg = '#FFFFFF', py = 'clamp(60px, 8vw, 100px)') => ({
-    background: bg, padding: `${py} 0`,
-  });
-
   return (
     <>
       <Header />
-      <main style={{ paddingTop: '72px' }}>
+      <main style={{ paddingTop: '72px', background: '#F8FAFC' }}>
+        <style>{CSS}</style>
 
         {/* ── HERO ──────────────────────────────────────────────────────────── */}
-        <section style={{
+        <section className="cw-hero-sec" style={{
           background: 'linear-gradient(135deg, #0C1A2E 0%, #0D2744 50%, #0B3354 100%)',
-          padding: 'clamp(80px, 10vw, 130px) 0 clamp(70px, 9vw, 110px)',
+          padding: 'clamp(80px, 10vw, 130px) 0 clamp(150px, 16vw, 210px)',
           position: 'relative', overflow: 'hidden',
         }}>
           {/* Decorative circles */}
@@ -363,7 +326,11 @@ export default function CreatorWerdenPage() {
             </div>
           </div>
 
+          {/* Weicher Übergang in den hellen Seitenteil */}
+          <div className="cw-hero-fade" aria-hidden="true" />
+
           <style>{`
+            .cw-hero-fade { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(110px, 14vw, 190px); background: linear-gradient(180deg, rgba(248,250,252,0) 0%, rgba(248,250,252,0.55) 55%, #F8FAFC 100%); pointer-events: none; }
             .cw-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 48px; align-items: center; }
             .cw-hero-image { position: relative; justify-self: center; width: 100%; max-width: 400px; }
             .cw-hero-circle { width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden; border: 4px solid rgba(56,189,248,0.25); box-shadow: 0 24px 80px rgba(14,165,233,0.28), 0 0 0 12px rgba(14,165,233,0.06); background: #0D2744; }
@@ -381,279 +348,185 @@ export default function CreatorWerdenPage() {
           `}</style>
         </section>
 
-        {/* ── FÜR WEN ─────────────────────────────────────────────────────── */}
-        <section id="fuer-wen" style={section('#F8FAFC')}>
+        {/* ── KURZ-FAKTEN (überlappen den Hero-Übergang) ─────────────────────── */}
+        <div style={container}>
+          <ul className="cw-facts" aria-label="Das Creator-Programm auf einen Blick">
+            {HIGHLIGHTS.map(h => (
+              <li key={h.title} className="cw-fact">
+                <span className="cw-fact-icon"><Icon d={ICONS[h.icon]} size={18} /></span>
+                <span>
+                  <span className="cw-fact-title">{h.title}</span>
+                  <span className="cw-fact-text">{h.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* ── VORTEILE (Bento) ──────────────────────────────────────────────── */}
+        <section className="cw-sec" id="vorteile">
           <div style={container}>
-            <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-              <SectionLabel text="Der Creator Club" />
-              <SectionTitle center>Für wen ist der Creator Club?</SectionTitle>
+            <div className="cw-head">
+              <SectionLabel text="Deine Vorteile" />
+              <SectionTitle center>Was dir der Creator Club bringt</SectionTitle>
               <SectionSubtitle center>
-                ApeAround sucht Creator aus den unterschiedlichsten Reise-Bereichen. Entscheidend ist nicht die Reichweite, sondern die Authentizität und der echte Mehrwert für Reiseinteressierte.
+                Keine leeren Versprechen – sondern eine Plattform, auf der deine Reiseerfahrungen genau dort erscheinen, wo Menschen ihren Urlaub planen.
               </SectionSubtitle>
             </div>
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-              gap: '16px',
-            }}>
-              {CREATOR_TYPES.map(ct => (
-                <div key={ct.label} style={{
-                  background: ct.bg,
-                  border: `1.5px solid ${ct.color}22`,
-                  borderRadius: '16px', padding: '22px',
-                }}>
-                  <div style={{
-                    width: '44px', height: '44px', borderRadius: '12px',
-                    background: `${ct.color}18`, color: ct.color,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    marginBottom: '14px',
-                  }}>
-                    <Icon d={ICONS[ct.icon]} size={20} />
-                  </div>
-                  <h3 style={{
-                    fontSize: '15px', fontWeight: 700, color: '#0F172A',
-                    margin: '0 0 8px',
-                    fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                  }}>
-                    {ct.label}
-                  </h3>
-                  <p style={{ fontSize: '13px', color: '#475569', lineHeight: 1.6, margin: 0 }}>
-                    {ct.desc}
-                  </p>
+
+            <div className="cw-bento">
+              {/* Groß: eigene Creator-Seite */}
+              <article className="cw-card cw-card-lg">
+                <div className="cw-card-icon"><Icon d={ICONS.sparkles} size={20} /></div>
+                <h3 className="cw-card-title">Deine eigene Creator-Seite</h3>
+                <p className="cw-card-text">
+                  Dein Profil, dein Thema und deine Beiträge an einem Ort. Du veröffentlichst Reiseguides, Reisetipps und Reiserouten mit eigenen Fotos – als Creator gekennzeichnet und mit Link zu deinen Kanälen.
+                </p>
+                <ul className="cw-tags" aria-label="Beitragsarten">
+                  <li>Reiseguides</li><li>Reisetipps</li><li>Reiserouten</li><li>Fotos & Videos</li>
+                </ul>
+                <div className="cw-card-visual" aria-hidden="true">
+                  <img src="/images/creator/creator-hero.jpg" alt="" loading="lazy" decoding="async" />
+                  <span className="cw-visual-badge"><Icon d={ICONS.check} size={12} /> Creator</span>
+                </div>
+              </article>
+
+              {/* Sichtbarkeit */}
+              <article className="cw-card">
+                <div className="cw-card-icon"><Icon d={ICONS.eye} size={20} /></div>
+                <h3 className="cw-card-title">Sichtbar, wo Reisen geplant werden</h3>
+                <p className="cw-card-text">
+                  Deine Beiträge erscheinen als „Von unseren Creatorn“ bei passenden Reisezielen und in unseren Blogartikeln – genau im richtigen Moment.
+                </p>
+              </article>
+
+              {/* Provision (hervorgehoben) */}
+              <article className="cw-card cw-card-dark">
+                <div className="cw-card-icon is-light"><Icon d={ICONS.trending} size={20} /></div>
+                <h3 className="cw-card-title">Provision mit eigener Awin-ID</h3>
+                <p className="cw-card-text">
+                  Mit deinem kostenlosen Awin-Konto laufen Buchungslinks in deinen Beiträgen (z. B. zu CHECK24) über dich. ApeAround bringt die Reichweite – Awin zahlt die Provision direkt an dich.
+                </p>
+              </article>
+            </div>
+
+            <div className="cw-mini-grid">
+              {MORE_BENEFITS.map(b => (
+                <div key={b.label} className="cw-mini">
+                  <span className="cw-mini-icon"><Icon d={ICONS[b.icon]} size={18} /></span>
+                  <span>
+                    <span className="cw-mini-title">{b.label}</span>
+                    <span className="cw-mini-text">{b.desc}</span>
+                  </span>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ── WAS DU BEKOMMST ──────────────────────────────────────────────── */}
-        <section style={section('#FFFFFF')}>
+        {/* ── FÜR WEN ─────────────────────────────────────────────────────── */}
+        <section className="cw-sec cw-sec-white" id="fuer-wen">
           <div style={container}>
-            <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-              <SectionLabel text="Deine Vorteile" />
-              <SectionTitle center>Was du bekommst</SectionTitle>
+            <div className="cw-head">
+              <SectionLabel text="Für wen" />
+              <SectionTitle center>Für wen ist der Creator Club?</SectionTitle>
               <SectionSubtitle center>
-                ApeAround bietet keine leeren Versprechen. Hier sind die konkreten Möglichkeiten, die mit einer Creator-Partnerschaft verbunden sein können.
+                Entscheidend ist nicht die Reichweite, sondern echte Erfahrung und Mehrwert für Reiseinteressierte.
               </SectionSubtitle>
             </div>
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-              gap: '14px',
-            }}>
-              {BENEFITS.map(b => (
-                <div key={b.label} style={{
-                  background: '#F8FAFC', border: '1.5px solid #E2E8F0',
-                  borderRadius: '16px', padding: '22px',
-                }}>
-                  <div style={{
-                    width: '40px', height: '40px', borderRadius: '10px',
-                    background: 'rgba(14,165,233,0.10)', color: '#0EA5E9',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    marginBottom: '12px',
-                  }}>
-                    <Icon d={ICONS[b.icon]} size={18} />
-                  </div>
-                  <h3 style={{
-                    fontSize: '14px', fontWeight: 700, color: '#0F172A', margin: '0 0 6px',
-                    fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                  }}>
-                    {b.label}
-                  </h3>
-                  <p style={{ fontSize: '13px', color: '#64748B', lineHeight: 1.55, margin: 0 }}>
-                    {b.desc}
-                  </p>
-                </div>
+            <ul className="cw-types">
+              {CREATOR_TYPES.map(ct => (
+                <li key={ct.label} className="cw-type">
+                  <span className="cw-type-icon"><Icon d={ICONS[ct.icon]} size={18} /></span>
+                  <span className="cw-type-title">{ct.label}</span>
+                  <span className="cw-type-text">{ct.desc}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
 
         {/* ── WAS DU EINBRINGEN KANNST ──────────────────────────────────────── */}
-        <section style={section('#F0F9FF')}>
+        <section className="cw-sec">
           <div style={container}>
-            <div style={{
-              display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              gap: '48px', alignItems: 'center',
-            }}>
+            <div className="cw-split">
               <div>
                 <SectionLabel text="Dein Beitrag" />
                 <SectionTitle>Was du einbringen kannst</SectionTitle>
-                <p style={{ fontSize: '16px', color: '#475569', lineHeight: 1.7, margin: '0 0 28px' }}>
-                  ApeAround sucht keine perfekt inszenierten Hochglanz-Inhalte, sondern echte Erfahrungen. Wenn du reist, schreibst, fotografierst oder filmst – dann bist du bei uns richtig.
+                <p className="cw-lead">
+                  Wir suchen keine perfekt inszenierten Hochglanz-Inhalte, sondern echte Erfahrungen. Wenn du reist, schreibst, fotografierst oder filmst, bist du bei uns richtig.
                 </p>
-                <a
-                  href="#creator-form"
-                  style={{
-                    display: 'inline-block', padding: '13px 28px', borderRadius: '12px',
-                    background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%)',
-                    color: '#FFFFFF', fontWeight: 700, fontSize: '14px',
-                    textDecoration: 'none',
-                    fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                    boxShadow: '0 4px 16px rgba(14,165,233,0.30)',
-                  }}
-                >
-                  Jetzt bewerben
-                </a>
+                <a href="#creator-form" className="cw-btn">Jetzt bewerben</a>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <ul className="cw-checklist">
                 {CONTENT_TYPES.map(item => (
-                  <div key={item} style={{
-                    display: 'flex', alignItems: 'flex-start', gap: '12px',
-                    padding: '14px 18px', background: '#FFFFFF',
-                    borderRadius: '12px', border: '1.5px solid #E2E8F0',
-                  }}>
-                    <div style={{
-                      width: '22px', height: '22px', borderRadius: '50%',
-                      background: 'rgba(14,165,233,0.12)', color: '#0EA5E9',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      flexShrink: 0, marginTop: '1px',
-                    }}>
-                      <Icon d={ICONS.check} size={12} />
-                    </div>
-                    <span style={{ fontSize: '14px', color: '#374151', lineHeight: 1.5 }}>{item}</span>
-                  </div>
+                  <li key={item}><Check />{item}</li>
                 ))}
-              </div>
+              </ul>
             </div>
           </div>
         </section>
 
         {/* ── SO FUNKTIONIERT ES ────────────────────────────────────────────── */}
-        <section style={section('#FFFFFF')}>
+        <section className="cw-sec cw-sec-white">
           <div style={container}>
-            <div style={{ textAlign: 'center', marginBottom: '48px' }}>
+            <div className="cw-head">
               <SectionLabel text="Der Ablauf" />
-              <SectionTitle center>So funktioniert es</SectionTitle>
-              <SectionSubtitle center>
-                Der Weg zur Creator-Partnerschaft ist unkompliziert und transparent.
-              </SectionSubtitle>
+              <SectionTitle center>In vier Schritten zum Creator</SectionTitle>
+              <SectionSubtitle center>Unkompliziert, transparent und ohne Verpflichtung.</SectionSubtitle>
             </div>
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-              gap: '16px',
-            }}>
-              {STEPS.map((step, i) => (
-                <div key={step.num} style={{
-                  background: i % 2 === 0 ? '#F8FAFC' : 'rgba(14,165,233,0.04)',
-                  border: '1.5px solid #E2E8F0',
-                  borderRadius: '18px', padding: '28px 22px',
-                  position: 'relative',
-                }}>
-                  <div style={{
-                    fontSize: '32px', fontWeight: 900, color: '#E2E8F0',
-                    fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                    marginBottom: '12px', lineHeight: 1,
-                  }}>
-                    {step.num}
-                  </div>
-                  <h3 style={{
-                    fontSize: '16px', fontWeight: 700, color: '#0F172A', margin: '0 0 10px',
-                    fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                  }}>
-                    {step.title}
-                  </h3>
-                  <p style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.65, margin: 0 }}>
-                    {step.desc}
-                  </p>
-                </div>
+            <ol className="cw-steps">
+              {STEPS.map(step => (
+                <li key={step.num} className="cw-step">
+                  <span className="cw-step-num">{step.num}</span>
+                  <h3 className="cw-step-title">{step.title}</h3>
+                  <p className="cw-step-text">{step.desc}</p>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
         </section>
 
         {/* ── TRANSPARENZ ──────────────────────────────────────────────────── */}
-        <section style={section('#0F172A')}>
+        <section className="cw-sec">
           <div style={container}>
-            <div style={{
-              display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              gap: '48px', alignItems: 'center',
-            }}>
-              <div>
-                <div style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '8px',
-                  padding: '5px 12px', borderRadius: '20px',
-                  background: 'rgba(14,165,233,0.14)', marginBottom: '20px',
-                }}>
-                  <span style={{ fontSize: '11px', fontWeight: 700, color: '#38BDF8', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-                    Wichtig
-                  </span>
-                </div>
-                <h2 style={{
-                  fontSize: 'clamp(22px, 3vw, 32px)', fontWeight: 800, color: '#F8FAFC',
-                  margin: '0 0 16px', letterSpacing: '-0.02em',
-                  fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                }}>
-                  Ehrlichkeit und Transparenz kommen zuerst
-                </h2>
-                <p style={{ fontSize: '16px', color: '#94A3B8', lineHeight: 1.7, margin: 0 }}>
-                  ApeAround steht für authentische Reiseinspiration. Das gilt für Nutzer genauso wie für Creator-Partnerschaften. Wir setzen auf klare Spielregeln und echtes Vertrauen.
+            <div className="cw-trust">
+              <div className="cw-trust-text">
+                <span className="cw-trust-label"><Icon d={ICONS.shield} size={14} /> Unsere Spielregeln</span>
+                <h2 className="cw-trust-title">Ehrlichkeit und Transparenz kommen zuerst</h2>
+                <p className="cw-trust-lead">
+                  ApeAround steht für authentische Reiseinspiration – für Nutzer genauso wie für Creator. Wir setzen auf klare Regeln und echtes Vertrauen.
                 </p>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                {TRANSPARENCY.map(item => (
-                  <div key={item.text} style={{
-                    display: 'flex', alignItems: 'flex-start', gap: '14px',
-                    padding: '16px 20px', background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px',
-                  }}>
-                    <div style={{
-                      width: '24px', height: '24px', borderRadius: '50%',
-                      background: 'rgba(16,185,129,0.18)', color: '#10B981',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      flexShrink: 0,
-                    }}>
-                      <Icon d={ICONS.check} size={13} />
-                    </div>
-                    <span style={{ fontSize: '14px', color: '#CBD5E1', lineHeight: 1.6 }}>{item.text}</span>
-                  </div>
+              <ul className="cw-trust-list">
+                {TRANSPARENCY.map(t => (
+                  <li key={t}><Check dark />{t}</li>
                 ))}
-              </div>
+              </ul>
             </div>
           </div>
         </section>
 
         {/* ── BEWERBUNGSFORMULAR ────────────────────────────────────────────── */}
-        <section id="creator-form" style={section('#F8FAFC')}>
+        <section id="creator-form" className="cw-sec cw-sec-white">
           <div style={container}>
-            <div style={{
-              display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              gap: '60px', alignItems: 'start',
-            }}>
-              {/* Left: Info */}
-              <div style={{ paddingTop: '8px' }}>
+            <div className="cw-apply">
+              <div className="cw-apply-info">
                 <SectionLabel text="Bewerbung" />
                 <SectionTitle>Jetzt als Creator bewerben</SectionTitle>
-                <p style={{ fontSize: '16px', color: '#475569', lineHeight: 1.7, margin: '0 0 28px' }}>
-                  Fülle das Formular aus und beschreibe kurz, wer du bist und was du machst. Wir melden uns, wenn dein Profil zu ApeAround passt.
+                <p className="cw-lead">
+                  Erzähl uns kurz, wer du bist und worüber du schreibst oder filmst. Wir melden uns, wenn dein Profil zu ApeAround passt.
                 </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                  {[
-                    { icon: 'check', text: 'Kostenlos und unverbindlich bewerben' },
-                    { icon: 'check', text: 'Keine Mindest-Followeranzahl erforderlich' },
-                    { icon: 'check', text: 'Individuelle Absprache zur Zusammenarbeit' },
-                    { icon: 'check', text: 'Faire und transparente Konditionen' },
-                  ].map(item => (
-                    <div key={item.text} style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <div style={{
-                        width: '22px', height: '22px', borderRadius: '50%',
-                        background: 'rgba(14,165,233,0.12)', color: '#0EA5E9',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                      }}>
-                        <Icon d={ICONS.check} size={11} />
-                      </div>
-                      <span style={{ fontSize: '14px', color: '#374151' }}>{item.text}</span>
-                    </div>
+                <ul className="cw-apply-list">
+                  {['Kostenlos und unverbindlich bewerben', 'Keine Mindest-Followeranzahl', 'Persönliche Abstimmung zur Zusammenarbeit', 'Faire und transparente Bedingungen'].map(t => (
+                    <li key={t}><Check />{t}</li>
                   ))}
-                </div>
+                </ul>
+                <p className="cw-apply-note">
+                  Die <a href="/creator-programm/bedingungen">Teilnahmebedingungen</a> bestätigst du erst nach der Freischaltung in deinem Creator-Bereich.
+                </p>
               </div>
-
-              {/* Right: Form */}
-              <div style={{
-                background: '#FFFFFF', border: '1.5px solid #E2E8F0',
-                borderRadius: '20px', padding: 'clamp(24px, 4vw, 36px)',
-              }}>
+              <div className="cw-form-card">
                 <CreatorApplicationForm />
               </div>
             </div>
@@ -661,62 +534,36 @@ export default function CreatorWerdenPage() {
         </section>
 
         {/* ── FAQ ───────────────────────────────────────────────────────────── */}
-        <section style={section('#FFFFFF')}>
-          <div style={{ ...container, maxWidth: '780px' }}>
-            <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+        <section className="cw-sec">
+          <div style={{ ...container, maxWidth: '820px' }}>
+            <div className="cw-head">
               <SectionLabel text="FAQ" />
               <SectionTitle center>Häufige Fragen</SectionTitle>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {FAQ.map(item => (
-                <div key={item.q} style={{
-                  background: '#F8FAFC', border: '1.5px solid #E2E8F0',
-                  borderRadius: '14px', padding: '20px 24px',
-                }}>
-                  <h3 style={{
-                    fontSize: '15px', fontWeight: 700, color: '#0F172A', margin: '0 0 8px',
-                    fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                  }}>
-                    {item.q}
-                  </h3>
-                  <p style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.65, margin: 0 }}>
-                    {parseInlineLinks(item.a)}
-                  </p>
-                </div>
+            <div className="cw-faq">
+              {FAQ.map((item, i) => (
+                <details key={item.q} className="cw-faq-item" open={i === 0}>
+                  <summary>
+                    <span>{item.q}</span>
+                    <span className="cw-faq-plus" aria-hidden="true" />
+                  </summary>
+                  <p>{parseInlineLinks(item.a)}</p>
+                </details>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ── BOTTOM CTA ────────────────────────────────────────────────────── */}
-        <section style={{
-          background: 'linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%)',
-          padding: 'clamp(60px, 8vw, 90px) 0',
-          textAlign: 'center',
-        }}>
+        {/* ── ABSCHLUSS-CTA ─────────────────────────────────────────────────── */}
+        <section className="cw-sec cw-sec-last">
           <div style={container}>
-            <h2 style={{
-              fontSize: 'clamp(22px, 3vw, 34px)', fontWeight: 800, color: '#FFFFFF',
-              margin: '0 0 16px', letterSpacing: '-0.02em',
-              fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-            }}>
-              Bereit, Teil des Creator Clubs zu werden?
-            </h2>
-            <p style={{ fontSize: '17px', color: 'rgba(255,255,255,0.80)', margin: '0 0 32px', lineHeight: 1.6 }}>
-              Bewirb dich jetzt – kostenlos und unverbindlich.
-            </p>
-            <a
-              href="#creator-form"
-              style={{
-                display: 'inline-block', padding: '16px 40px', borderRadius: '14px',
-                background: '#FFFFFF', color: '#0284C7',
-                fontWeight: 800, fontSize: '16px', textDecoration: 'none',
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                boxShadow: '0 4px 24px rgba(0,0,0,0.15)',
-              }}
-            >
-              Jetzt als Creator bewerben
-            </a>
+            <div className="cw-cta">
+              <div>
+                <h2 className="cw-cta-title">Bereit, Teil des Creator Clubs zu werden?</h2>
+                <p className="cw-cta-text">Bewirb dich jetzt – kostenlos und unverbindlich.</p>
+              </div>
+              <a href="#creator-form" className="cw-btn cw-btn-white">Jetzt als Creator bewerben</a>
+            </div>
           </div>
         </section>
 
@@ -731,3 +578,146 @@ export default function CreatorWerdenPage() {
     </>
   );
 }
+
+const CSS = `
+.cw-sec { padding: clamp(64px, 8vw, 104px) 0; background: #F8FAFC; }
+.cw-sec-white { background: #FFFFFF; }
+.cw-sec-last { padding-top: 0; }
+.cw-head { text-align: center; margin-bottom: clamp(28px, 4vw, 44px); }
+.cw-head > p:last-child { margin-bottom: 0 !important; }
+.cw-lead { font-size: 16px; color: #475569; line-height: 1.7; margin: 0 0 28px; }
+
+.cw-check { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: rgba(14,165,233,0.12); color: #0284C7; margin-top: 1px; }
+.cw-check.is-dark { background: rgba(16,185,129,0.18); color: #34D399; }
+
+.cw-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 28px; border-radius: 12px; background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%); color: #FFFFFF; font: 700 15px/1 var(--font-heading, "Poppins", system-ui, sans-serif); text-decoration: none; box-shadow: 0 6px 20px rgba(14,165,233,0.30); transition: transform .2s, box-shadow .2s; }
+.cw-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(14,165,233,0.38); color: #FFFFFF; }
+.cw-btn-white { background: #FFFFFF; color: #0284C7; box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+.cw-btn-white:hover { color: #0369A1; }
+
+/* Kurz-Fakten */
+.cw-facts { list-style: none; margin: calc(-1 * clamp(96px, 11vw, 132px)) 0 0; padding: 10px; position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; box-shadow: 0 18px 50px rgba(15,23,42,0.10); }
+.cw-fact { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; }
+.cw-fact + .cw-fact { box-shadow: inset 1px 0 0 #EEF2F7; }
+.cw-fact-icon { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(14,165,233,0.14), rgba(6,182,212,0.10)); color: #0284C7; }
+.cw-fact-title { display: block; font: 700 14.5px/1.3 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; }
+.cw-fact-text { display: block; font-size: 13px; color: #64748B; margin-top: 2px; }
+
+/* Bento */
+.cw-bento { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: 16px; }
+.cw-card { position: relative; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; padding: clamp(22px, 3vw, 30px); box-shadow: 0 2px 10px rgba(15,23,42,0.03); overflow: hidden; }
+.cw-card-lg { grid-row: span 2; display: flex; flex-direction: column; }
+.cw-card-dark { background: linear-gradient(145deg, #0C1A2E 0%, #0B3354 100%); border-color: #0B3354; }
+.cw-card-dark .cw-card-title { color: #F8FAFC; }
+.cw-card-dark .cw-card-text { color: #CBD5E1; }
+.cw-card-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(14,165,233,0.10); color: #0284C7; margin-bottom: 16px; }
+.cw-card-icon.is-light { background: rgba(56,189,248,0.16); color: #7DD3FC; }
+.cw-card-title { margin: 0 0 8px; font: 800 clamp(17px, 1.8vw, 20px)/1.3 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; letter-spacing: -0.01em; }
+.cw-card-text { margin: 0; font-size: 14.5px; line-height: 1.65; color: #475569; }
+.cw-tags { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.cw-tags li { padding: 6px 12px; border-radius: 999px; background: #F0F9FF; border: 1px solid #BAE6FD; color: #0369A1; font-size: 12.5px; font-weight: 600; }
+.cw-card-visual { position: relative; margin-top: 22px; flex: 1; min-height: 190px; border-radius: 16px; overflow: hidden; background: #E0F2FE; }
+.cw-card-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.cw-visual-badge { position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,0.95); color: #6D28D9; font: 800 11px/1 var(--font-heading, "Poppins", system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+
+.cw-mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.cw-mini { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; }
+.cw-mini-icon { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #334155; }
+.cw-mini-title { display: block; font: 700 14.5px/1.35 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; margin-bottom: 3px; }
+.cw-mini-text { display: block; font-size: 13.5px; line-height: 1.55; color: #64748B; }
+
+/* Für wen */
+.cw-types { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.cw-type { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 16px; background: #F8FAFC; border: 1px solid #E2E8F0; transition: border-color .2s, background .2s; }
+.cw-type:hover { border-color: #BAE6FD; background: #F0F9FF; }
+.cw-type-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 1px solid #E2E8F0; color: #0284C7; margin-bottom: 6px; }
+.cw-type-title { font: 700 15px/1.3 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; }
+.cw-type-text { font-size: 13.5px; line-height: 1.55; color: #64748B; }
+
+/* Einbringen */
+.cw-split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 64px); align-items: center; }
+.cw-checklist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cw-checklist li { display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; font-size: 14px; line-height: 1.5; color: #334155; }
+
+/* Ablauf */
+.cw-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; position: relative; }
+.cw-steps::before { content: ''; position: absolute; top: 23px; left: 12.5%; right: 12.5%; height: 2px; background: linear-gradient(90deg, #BAE6FD, #0EA5E9, #BAE6FD); }
+.cw-step { position: relative; text-align: center; padding: 0 6px; }
+.cw-step-num { position: relative; z-index: 1; width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 2px solid #0EA5E9; color: #0284C7; font: 800 18px/1 var(--font-heading, "Poppins", system-ui, sans-serif); box-shadow: 0 0 0 6px #FFFFFF; }
+.cw-step-title { margin: 0 0 6px; font: 700 16px/1.3 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; }
+.cw-step-text { margin: 0; font-size: 14px; line-height: 1.6; color: #64748B; }
+
+/* Transparenz */
+.cw-trust { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; padding: clamp(28px, 5vw, 56px); border-radius: 24px; background: linear-gradient(145deg, #0C1A2E 0%, #0D2744 55%, #0B3354 100%); box-shadow: 0 24px 60px rgba(12,26,46,0.22); }
+.cw-trust-label { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: rgba(14,165,233,0.16); color: #7DD3FC; font: 700 11px/1 var(--font-heading, "Poppins", system-ui, sans-serif); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 18px; }
+.cw-trust-title { margin: 0 0 14px; font: 800 clamp(22px, 3vw, 30px)/1.2 var(--font-heading, "Poppins", system-ui, sans-serif); color: #F8FAFC; letter-spacing: -0.02em; }
+.cw-trust-lead { margin: 0; font-size: 15.5px; line-height: 1.7; color: #94A3B8; }
+.cw-trust-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.cw-trust-list li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: #E2E8F0; font-size: 14.5px; line-height: 1.55; }
+
+/* Bewerbung */
+.cw-apply { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(32px, 5vw, 64px); align-items: start; }
+.cw-apply-info { position: sticky; top: 100px; }
+.cw-apply-list { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.cw-apply-list li { display: flex; gap: 12px; align-items: center; font-size: 14.5px; color: #334155; }
+.cw-apply-note { margin: 0; padding: 14px 16px; border-radius: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; font-size: 13px; line-height: 1.6; color: #64748B; }
+.cw-apply-note a { color: #0284C7; font-weight: 600; }
+.cw-form-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 22px; padding: clamp(22px, 4vw, 36px); box-shadow: 0 20px 50px rgba(15,23,42,0.08); }
+
+/* FAQ */
+.cw-faq { display: flex; flex-direction: column; gap: 10px; }
+.cw-faq-item { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; transition: border-color .2s, box-shadow .2s; }
+.cw-faq-item[open] { border-color: #BAE6FD; box-shadow: 0 6px 18px rgba(14,165,233,0.08); }
+.cw-faq-item summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; font: 700 15px/1.4 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; }
+.cw-faq-item summary::-webkit-details-marker { display: none; }
+.cw-faq-plus { position: relative; width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; background: #F0F9FF; }
+.cw-faq-plus::before, .cw-faq-plus::after { content: ''; position: absolute; left: 7.5px; top: 12px; width: 11px; height: 2px; background: #0284C7; border-radius: 2px; }
+.cw-faq-plus::after { left: 12px; top: 7.5px; width: 2px; height: 11px; }
+.cw-faq-item[open] .cw-faq-plus::after { display: none; }
+details.cw-faq-item[open] > summary .cw-faq-plus { transform: none; }
+.cw-faq-item p { margin: 0; padding: 0 22px 20px; font-size: 14.5px; line-height: 1.7; color: #475569; }
+.cw-faq-item p a { color: #0284C7; font-weight: 600; }
+
+/* Abschluss */
+.cw-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(28px, 5vw, 48px); border-radius: 24px; background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%); box-shadow: 0 20px 50px rgba(2,132,199,0.25); }
+.cw-cta-title { margin: 0 0 6px; font: 800 clamp(21px, 2.8vw, 30px)/1.2 var(--font-heading, "Poppins", system-ui, sans-serif); color: #FFFFFF; letter-spacing: -0.02em; }
+.cw-cta-text { margin: 0; font-size: 16px; color: rgba(255,255,255,0.85); }
+
+@media (max-width: 980px) {
+  .cw-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cw-fact:nth-child(3) { box-shadow: none; }
+  .cw-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cw-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+  .cw-steps::before { display: none; }
+}
+@media (max-width: 860px) {
+  .cw-bento { grid-template-columns: 1fr; }
+  .cw-card-lg { grid-row: auto; }
+  .cw-mini-grid { grid-template-columns: 1fr; }
+  .cw-split, .cw-trust, .cw-apply { grid-template-columns: 1fr; }
+  .cw-apply-info { position: static; }
+  .cw-cta { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 560px) {
+  .cw-facts { grid-template-columns: 1fr 1fr; padding: 6px; gap: 0; }
+  .cw-fact { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 12px; border-radius: 0; }
+  .cw-fact + .cw-fact { box-shadow: none; }
+  .cw-fact:nth-child(n+3) { border-top: 1px solid #EEF2F7; }
+  .cw-fact:nth-child(even) { border-left: 1px solid #EEF2F7; }
+  .cw-fact-title { font-size: 13.5px; }
+  .cw-fact-text { font-size: 12.5px; }
+  .cw-types { grid-template-columns: 1fr; gap: 10px; }
+  .cw-type { display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; padding: 16px; }
+  .cw-type-icon { grid-row: span 2; margin: 0; }
+  .cw-checklist { grid-template-columns: 1fr; }
+  .cw-steps { grid-template-columns: 1fr; row-gap: 0; text-align: left; }
+  .cw-step { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 16px; text-align: left; padding: 0 0 24px; }
+  .cw-step:not(:last-child)::after { content: ''; position: absolute; left: 23px; top: 52px; bottom: 4px; width: 2px; background: #BAE6FD; }
+  .cw-step-num { grid-row: span 2; margin: 0; box-shadow: none; }
+  .cw-step-title { margin-top: 12px; }
+  .cw-card-visual { min-height: 170px; }
+  .cw-faq-item summary { padding: 16px 18px; font-size: 14.5px; }
+  .cw-faq-item p { padding: 0 18px 18px; }
+  .cw-cta .cw-btn { width: 100%; }
+}
+`;
