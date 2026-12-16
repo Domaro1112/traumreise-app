@@ -21,6 +21,7 @@ import {
 } from '@/repositories/blog-cms';
 import { SITE_URL } from '@/lib/site-config';
 import { getDestinationsBySlugsBatch, listPublishedDestinations } from '@/repositories/destinations-cms';
+import { check24RegionIdsForText } from '@/lib/check24-region';
 import BlogArticleViewTracker from '@/components/blog/BlogArticleViewTracker';
 import { ogImagesFrom } from '@/lib/seo/og';
 import CreatorContentPreview from '@/components/creator/CreatorContentPreview';
@@ -101,11 +102,14 @@ export default async function ArticlePage({ params }) {
   let check24RegionId = null;
   if (article.destination) {
     const wanted = article.destination.trim().toLowerCase();
-    const match = (await listPublishedDestinations().catch(() => []))
-      .find(d => d.name?.trim().toLowerCase() === wanted || d.slug === wanted);
+    const allDestinations = await listPublishedDestinations().catch(() => []);
+    const match = allDestinations.find(d => d.name?.trim().toLowerCase() === wanted || d.slug === wanted);
     if (match) {
       destinationHref = `/reiseziele/${match.slug}`;
       check24RegionId = match.check24RegionId ?? null;
+    } else {
+      // Kein eigenes Reiseziel (z. B. „Nordsee & Ostsee“): bekannte Ziele im Text suchen
+      check24RegionId = check24RegionIdsForText(article.destination, allDestinations);
     }
   }
 
