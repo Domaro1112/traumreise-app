@@ -424,8 +424,83 @@ export default function CreatorWerdenPage() {
           </div>
         </section>
 
+        {/* ── BEISPIEL-CREATOR-SEITE ────────────────────────────────────────── */}
+        <section className="cw-sec cw-sec-white" id="beispiel">
+          <div style={container}>
+            <div className="cw-head">
+              <SectionLabel text="Vorschau" />
+              <SectionTitle center>So könnte deine Creator-Seite aussehen</SectionTitle>
+              <SectionSubtitle center>
+                Ein Beispiel mit erfundenem Profil: deine Vorstellung, deine Kanäle und deine Beiträge – auf einer eigenen Seite bei ApeAround.
+              </SectionSubtitle>
+            </div>
+
+            <div className="cw-demo">
+              <figure className="cw-browser" aria-label="Beispielhafte Creator-Seite (Vorschau)">
+                <div className="cw-browser-bar" aria-hidden="true">
+                  <span className="cw-dots"><i /><i /><i /></span>
+                  <span className="cw-url">apearound.de/creator/lisa-wander</span>
+                </div>
+                <div className="cw-mock">
+                  <span className="cw-mock-ribbon">Beispiel</span>
+                  <div className="cw-mock-hero">
+                    <img src="/images/regionen/mittelmeer-3.jpg" alt="" loading="lazy" decoding="async" />
+                    <div className="cw-mock-shade" />
+                    <div className="cw-mock-id">
+                      <span className="cw-mock-avatar" aria-hidden="true">LW</span>
+                      <div>
+                        <span className="cw-mock-badge"><Icon d={ICONS.check} size={11} /> ApeAround Creator</span>
+                        <span className="cw-mock-name">Lisa Wander</span>
+                        <span className="cw-mock-bio">Familienreisen ans Mittelmeer – mit zwei Kindern und viel Gelassenheit.</span>
+                        <span className="cw-mock-socials" aria-hidden="true">
+                          <i><Icon d={ICONS.camera} size={12} /></i><i><Icon d={ICONS.globe} size={12} /></i><i><Icon d={ICONS.link} size={12} /></i>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="cw-mock-body">
+                    <div className="cw-mock-tags" aria-hidden="true"><span>Familienurlaub</span><span>Strand</span><span>Kreta</span><span>Mallorca</span></div>
+                    <span className="cw-mock-h">Beiträge von Lisa</span>
+                    <div className="cw-mock-posts">
+                      {[
+                        { img: '/images/regionen/mittelmeer-6.jpg', type: 'Reiseguide', title: 'Kreta mit Kind: 10 Tage im Süden' },
+                        { img: '/images/regionen/strand-1.jpg', type: 'Reisetipp', title: 'Der ruhigste Strand bei Matala' },
+                        { img: '/images/regionen/inseln-2.jpg', type: 'Reiseroute', title: 'Roadtrip Westkreta in 5 Tagen' },
+                      ].map(p => (
+                        <div key={p.title} className="cw-mock-post">
+                          <span className="cw-mock-post-img"><img src={p.img} alt="" loading="lazy" decoding="async" /></span>
+                          <span className="cw-mock-type">{p.type}</span>
+                          <span className="cw-mock-title">{p.title}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </figure>
+
+              <ol className="cw-callouts">
+                <li>
+                  <span className="cw-callout-num">1</span>
+                  <span><b>Deine Vorstellung</b>Titelbild, Profilfoto, Kurzbeschreibung und Creator-Abzeichen.</span>
+                </li>
+                <li>
+                  <span className="cw-callout-num">2</span>
+                  <span><b>Deine Kanäle</b>Links zu Instagram, TikTok, YouTube oder deinem Blog.</span>
+                </li>
+                <li>
+                  <span className="cw-callout-num">3</span>
+                  <span><b>Deine Beiträge</b>Reiseguides, Tipps und Routen – auch bei passenden Reisezielen und Blogartikeln sichtbar.</span>
+                </li>
+                <li className="cw-callout-cta">
+                  <a href="#creator-form" className="cw-btn">Eigene Seite sichern</a>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
         {/* ── FÜR WEN ─────────────────────────────────────────────────────── */}
-        <section className="cw-sec cw-sec-white" id="fuer-wen">
+        <section className="cw-sec" id="fuer-wen">
           <div style={container}>
             <div className="cw-head">
               <SectionLabel text="Für wen" />
@@ -447,7 +522,7 @@ export default function CreatorWerdenPage() {
         </section>
 
         {/* ── WAS DU EINBRINGEN KANNST ──────────────────────────────────────── */}
-        <section className="cw-sec">
+        <section className="cw-sec cw-sec-white">
           <div style={container}>
             <div className="cw-split">
               <div>
@@ -468,7 +543,7 @@ export default function CreatorWerdenPage() {
         </section>
 
         {/* ── SO FUNKTIONIERT ES ────────────────────────────────────────────── */}
-        <section className="cw-sec cw-sec-white">
+        <section className="cw-sec">
           <div style={container}>
             <div className="cw-head">
               <SectionLabel text="Der Ablauf" />
@@ -488,7 +563,7 @@ export default function CreatorWerdenPage() {
         </section>
 
         {/* ── TRANSPARENZ ──────────────────────────────────────────────────── */}
-        <section className="cw-sec">
+        <section className="cw-sec cw-sec-white">
           <div style={container}>
             <div className="cw-trust">
               <div className="cw-trust-text">
@@ -508,7 +583,7 @@ export default function CreatorWerdenPage() {
         </section>
 
         {/* ── BEWERBUNGSFORMULAR ────────────────────────────────────────────── */}
-        <section id="creator-form" className="cw-sec cw-sec-white">
+        <section id="creator-form" className="cw-sec">
           <div style={container}>
             <div className="cw-apply">
               <div className="cw-apply-info">
@@ -534,7 +609,7 @@ export default function CreatorWerdenPage() {
         </section>
 
         {/* ── FAQ ───────────────────────────────────────────────────────────── */}
-        <section className="cw-sec">
+        <section className="cw-sec cw-sec-white">
           <div style={{ ...container, maxWidth: '820px' }}>
             <div className="cw-head">
               <SectionLabel text="FAQ" />
@@ -555,7 +630,7 @@ export default function CreatorWerdenPage() {
         </section>
 
         {/* ── ABSCHLUSS-CTA ─────────────────────────────────────────────────── */}
-        <section className="cw-sec cw-sec-last">
+        <section className="cw-sec cw-sec-white cw-sec-last">
           <div style={container}>
             <div className="cw-cta">
               <div>
@@ -628,7 +703,7 @@ const CSS = `
 
 /* Für wen */
 .cw-types { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.cw-type { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 16px; background: #F8FAFC; border: 1px solid #E2E8F0; transition: border-color .2s, background .2s; }
+.cw-type { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E8F0; transition: border-color .2s, background .2s; }
 .cw-type:hover { border-color: #BAE6FD; background: #F0F9FF; }
 .cw-type-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 1px solid #E2E8F0; color: #0284C7; margin-bottom: 6px; }
 .cw-type-title { font: 700 15px/1.3 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; }
@@ -637,13 +712,13 @@ const CSS = `
 /* Einbringen */
 .cw-split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 64px); align-items: center; }
 .cw-checklist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.cw-checklist li { display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; font-size: 14px; line-height: 1.5; color: #334155; }
+.cw-checklist li { display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; font-size: 14px; line-height: 1.5; color: #334155; }
 
 /* Ablauf */
 .cw-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; position: relative; }
 .cw-steps::before { content: ''; position: absolute; top: 23px; left: 12.5%; right: 12.5%; height: 2px; background: linear-gradient(90deg, #BAE6FD, #0EA5E9, #BAE6FD); }
 .cw-step { position: relative; text-align: center; padding: 0 6px; }
-.cw-step-num { position: relative; z-index: 1; width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 2px solid #0EA5E9; color: #0284C7; font: 800 18px/1 var(--font-heading, "Poppins", system-ui, sans-serif); box-shadow: 0 0 0 6px #FFFFFF; }
+.cw-step-num { position: relative; z-index: 1; width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 2px solid #0EA5E9; color: #0284C7; font: 800 18px/1 var(--font-heading, "Poppins", system-ui, sans-serif); box-shadow: 0 0 0 6px #F8FAFC; }
 .cw-step-title { margin: 0 0 6px; font: 700 16px/1.3 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; }
 .cw-step-text { margin: 0; font-size: 14px; line-height: 1.6; color: #64748B; }
 
@@ -660,14 +735,14 @@ const CSS = `
 .cw-apply-info { position: sticky; top: 100px; }
 .cw-apply-list { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .cw-apply-list li { display: flex; gap: 12px; align-items: center; font-size: 14.5px; color: #334155; }
-.cw-apply-note { margin: 0; padding: 14px 16px; border-radius: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; font-size: 13px; line-height: 1.6; color: #64748B; }
+.cw-apply-note { margin: 0; padding: 14px 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E2E8F0; font-size: 13px; line-height: 1.6; color: #64748B; }
 .cw-apply-note a { color: #0284C7; font-weight: 600; }
 .cw-form-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 22px; padding: clamp(22px, 4vw, 36px); box-shadow: 0 20px 50px rgba(15,23,42,0.08); }
 
 /* FAQ */
 .cw-faq { display: flex; flex-direction: column; gap: 10px; }
-.cw-faq-item { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; transition: border-color .2s, box-shadow .2s; }
-.cw-faq-item[open] { border-color: #BAE6FD; box-shadow: 0 6px 18px rgba(14,165,233,0.08); }
+.cw-faq-item { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; transition: border-color .2s, box-shadow .2s; }
+.cw-faq-item[open] { background: #FFFFFF; border-color: #BAE6FD; box-shadow: 0 6px 18px rgba(14,165,233,0.08); }
 .cw-faq-item summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; font: 700 15px/1.4 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; }
 .cw-faq-item summary::-webkit-details-marker { display: none; }
 .cw-faq-plus { position: relative; width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; background: #F0F9FF; }
@@ -682,6 +757,56 @@ details.cw-faq-item[open] > summary .cw-faq-plus { transform: none; }
 .cw-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(28px, 5vw, 48px); border-radius: 24px; background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%); box-shadow: 0 20px 50px rgba(2,132,199,0.25); }
 .cw-cta-title { margin: 0 0 6px; font: 800 clamp(21px, 2.8vw, 30px)/1.2 var(--font-heading, "Poppins", system-ui, sans-serif); color: #FFFFFF; letter-spacing: -0.02em; }
 .cw-cta-text { margin: 0; font-size: 16px; color: rgba(255,255,255,0.85); }
+
+/* Beispiel-Creator-Seite */
+.cw-demo { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr); gap: clamp(24px, 4vw, 48px); align-items: center; }
+.cw-browser { margin: 0; border-radius: 18px; overflow: hidden; background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 30px 70px rgba(15,23,42,0.16), 0 4px 14px rgba(15,23,42,0.06); transform: perspective(1600px) rotateY(-3deg); transform-origin: left center; }
+.cw-browser-bar { display: flex; align-items: center; gap: 14px; padding: 11px 14px; background: #F1F5F9; border-bottom: 1px solid #E2E8F0; }
+.cw-dots { display: inline-flex; gap: 6px; }
+.cw-dots i { width: 10px; height: 10px; border-radius: 50%; background: #CBD5E1; }
+.cw-dots i:first-child { background: #F87171; } .cw-dots i:nth-child(2) { background: #FBBF24; } .cw-dots i:last-child { background: #34D399; }
+.cw-url { flex: 1; min-width: 0; padding: 5px 12px; border-radius: 8px; background: #FFFFFF; border: 1px solid #E2E8F0; font-size: 12px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw-mock { position: relative; }
+.cw-mock-ribbon { position: absolute; z-index: 3; top: 12px; right: 12px; padding: 5px 11px; border-radius: 999px; background: rgba(15,23,42,0.75); color: #FFFFFF; font: 700 11px/1 var(--font-heading, "Poppins", system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
+.cw-mock-hero { position: relative; height: clamp(190px, 24vw, 250px); }
+.cw-mock-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cw-mock-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,26,46,0) 25%, rgba(12,26,46,0.85) 100%); }
+.cw-mock-id { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; gap: 14px; padding: 18px 20px; }
+.cw-mock-avatar { width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #7C3AED, #0EA5E9); color: #FFFFFF; font: 800 20px/1 var(--font-heading, "Poppins", system-ui, sans-serif); box-shadow: 0 0 0 3px #FFFFFF; }
+.cw-mock-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,0.94); color: #6D28D9; font: 800 10px/1 var(--font-heading, "Poppins", system-ui, sans-serif); letter-spacing: .06em; text-transform: uppercase; }
+.cw-mock-name { display: block; margin-top: 6px; font: 800 clamp(18px, 2.2vw, 22px)/1.2 var(--font-heading, "Poppins", system-ui, sans-serif); color: #FFFFFF; }
+.cw-mock-bio { display: block; margin-top: 3px; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.85); }
+.cw-mock-socials { display: flex; gap: 6px; margin-top: 8px; }
+.cw-mock-socials i { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.16); color: #FFFFFF; }
+.cw-mock-body { padding: 16px 20px 20px; }
+.cw-mock-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.cw-mock-tags span { padding: 4px 10px; border-radius: 999px; background: #F1F5F9; color: #475569; font-size: 11.5px; font-weight: 600; }
+.cw-mock-h { display: block; margin-bottom: 10px; font: 800 14px/1.3 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; }
+.cw-mock-posts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.cw-mock-post { display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; border-radius: 12px; border: 1px solid #EDE9FE; background: #FFFFFF; overflow: hidden; }
+.cw-mock-post-img { display: block; position: relative; aspect-ratio: 16 / 10; background: #EDE9FE; }
+.cw-mock-post-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cw-mock-type { margin: 4px 10px 0; color: #6D28D9; font: 700 9.5px/1.2 var(--font-heading, "Poppins", system-ui, sans-serif); letter-spacing: .06em; text-transform: uppercase; }
+.cw-mock-title { margin: 0 10px; font: 700 12.5px/1.3 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; }
+.cw-callouts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.cw-callouts li { display: flex; gap: 14px; align-items: flex-start; }
+.cw-callouts li b { display: block; font: 700 15.5px/1.3 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; margin-bottom: 3px; }
+.cw-callouts li > span:last-child { font-size: 14px; line-height: 1.6; color: #64748B; }
+.cw-callout-num { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #7C3AED, #0EA5E9); color: #FFFFFF; font: 800 14px/1 var(--font-heading, "Poppins", system-ui, sans-serif); }
+.cw-callout-cta { padding-top: 6px; }
+@media (max-width: 860px) {
+  .cw-demo { grid-template-columns: 1fr; }
+  .cw-browser { transform: none; }
+}
+@media (max-width: 560px) {
+  .cw-mock-id { padding: 14px; gap: 10px; }
+  .cw-mock-avatar { width: 48px; height: 48px; font-size: 16px; }
+  .cw-mock-bio { font-size: 12px; }
+  .cw-mock-body { padding: 14px; }
+  .cw-mock-posts { grid-template-columns: 1fr 1fr; }
+  .cw-mock-post:nth-child(3) { display: none; }
+  .cw-callout-cta .cw-btn { width: 100%; }
+}
 
 @media (max-width: 980px) {
   .cw-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
