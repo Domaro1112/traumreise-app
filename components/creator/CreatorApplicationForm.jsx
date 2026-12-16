@@ -272,7 +272,7 @@ export default function CreatorApplicationForm() {
         Deine Angaben werden ausschließlich zur Prüfung deiner Creator-Bewerbung verwendet.{' '}
         Weitere Informationen in unserer{' '}
         <a href="/datenschutz" style={{ color: '#94A3B8', textDecoration: 'underline' }}>Datenschutzerklärung</a>.
-        {' '}Für die Beteiligung an Buchungen gelten die{' '}
+        {' '}Für das Creator-Programm gelten die{' '}
         <a href="/creator-programm/bedingungen" style={{ color: '#94A3B8', textDecoration: 'underline' }}>Teilnahmebedingungen</a>.
       </p>
     </form>

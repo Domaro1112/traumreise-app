@@ -600,6 +600,18 @@ export default function CreatorWerdenPage() {
                 <p className="cw-apply-note">
                   Die <a href="/creator-programm/bedingungen">Teilnahmebedingungen</a> bestätigst du erst nach der Freischaltung in deinem Creator-Bereich.
                 </p>
+
+                <div className="cw-next">
+                  <div className="cw-next-text">
+                    <span className="cw-next-h">Nach dem Absenden</span>
+                    <ol className="cw-next-list">
+                      <li><span>1</span>Du bekommst eine Bestätigung per E-Mail.</li>
+                      <li><span>2</span>Wir sehen uns dein Profil in Ruhe an.</li>
+                      <li><span>3</span>Passt es, schalten wir deinen Creator-Bereich frei.</li>
+                    </ol>
+                  </div>
+                  <img src="/images/creator/creator-danke.jpg" alt="Fröhlicher Reiseaffe mit Koffer und Daumen hoch" className="cw-next-img" loading="lazy" decoding="async" width={520} height={520} />
+                </div>
               </div>
               <div className="cw-form-card">
                 <CreatorApplicationForm />
@@ -737,6 +749,13 @@ const CSS = `
 .cw-apply-list li { display: flex; gap: 12px; align-items: center; font-size: 14.5px; color: #334155; }
 .cw-apply-note { margin: 0; padding: 14px 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E2E8F0; font-size: 13px; line-height: 1.6; color: #64748B; }
 .cw-apply-note a { color: #0284C7; font-weight: 600; }
+.cw-next { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: end; gap: 8px; padding: 20px 0 0 20px; border-radius: 18px; background: linear-gradient(160deg, #F0F9FF 0%, #EEF4FB 100%); border: 1px solid #DCEBFA; overflow: hidden; }
+.cw-next-text { padding-bottom: 20px; }
+.cw-next-h { display: block; margin-bottom: 12px; font: 800 15px/1.3 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; }
+.cw-next-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.cw-next-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.5; color: #475569; }
+.cw-next-list li span { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: #FFFFFF; border: 1.5px solid #7DD3FC; color: #0284C7; font: 800 11px/1 var(--font-heading, "Poppins", system-ui, sans-serif); }
+.cw-next-img { display: block; width: 150px; height: auto; mix-blend-mode: multiply; }
 .cw-form-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 22px; padding: clamp(22px, 4vw, 36px); box-shadow: 0 20px 50px rgba(15,23,42,0.08); }
 
 /* FAQ */
@@ -843,5 +862,7 @@ details.cw-faq-item[open] > summary .cw-faq-plus { transform: none; }
   .cw-faq-item summary { padding: 16px 18px; font-size: 14.5px; }
   .cw-faq-item p { padding: 0 18px 18px; }
   .cw-cta .cw-btn { width: 100%; }
+  .cw-next { grid-template-columns: minmax(0, 1fr) 104px; padding: 16px 0 0 16px; }
+  .cw-next-img { width: 104px; }
 }
 `;
