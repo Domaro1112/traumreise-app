@@ -20,7 +20,7 @@ export const revalidate = 60;
 export const metadata = withOg({
   title: 'ApeAround – Finde deine Traumreise',
   description:
-    'Beantworte ein paar Fragen und entdecke Reiseziele, die zu dir passen – inkl. Hotels, Flügen & Aktivitäten. 100% kostenlos.',
+    'Beantworte ein paar Fragen und entdecke Reiseziele, die zu dir passen – mit Reiseguides, Hotels, Pauschalreisen und Campingplätzen. Kostenlos & ohne Anmeldung.',
 }, 'startseite');
 
 export default async function LandingPage() {

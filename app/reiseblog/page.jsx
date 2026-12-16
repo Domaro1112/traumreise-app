@@ -1,4 +1,4 @@
-﻿import Link from 'next/link';
+import Link from 'next/link';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Container from '@/components/layout/Container';
@@ -16,6 +16,7 @@ import { getHeroFocus } from '@/repositories/hero-images';
 import { SITE_URL } from '@/lib/site-config';
 import { MapPin, ArrowRight } from 'lucide-react';
 import { withOg } from '@/lib/seo/og';
+import { loadCreatorContent } from '@/lib/creator-content-server';
 
 // Always render server-side so newly published articles appear immediately.
 export const dynamic = 'force-dynamic';
@@ -138,7 +139,7 @@ export default async function Reiseblog() {
 
       <main style={{ paddingTop: '80px', background: '#FFFFFF', minHeight: '100vh' }}>
         {/* Hero + Category Filter + Featured + Blog Grid (client-interactive) */}
-        <BlogPageClient articles={blogArticles} categories={blogCategories} heroFocus={heroFocus} />
+        <BlogPageClient articles={blogArticles} categories={blogCategories} heroFocus={heroFocus} creatorItems={(await loadCreatorContent({ limit: 3 })).items} />
 
         {/* ── Beliebte Reiseziele ─────────────────────────────────────────────── */}
         {popularDestinations.length > 0 && (

@@ -46,19 +46,21 @@ function pickImage(list, key) {
   return list[(str ? h : Math.floor(Math.random() * 1000)) % list.length];
 }
 
-export const partnerHref = (kind, destinationName, targetUrl) => {
+// refCode: Code eines Creators (z. B. auf seinen eigenen Beiträgen) – der Klick wird ihm zugeordnet
+export const partnerHref = (kind, destinationName, targetUrl, refCode) => {
   const o = PARTNER_OFFERS[kind] ?? PARTNER_OFFERS.package;
   const target = targetUrl || (o.targetFor && o.targetFor(destinationName)) || o.target;
-  return `/go/${o.provider ?? 'check24'}?url=${encodeURIComponent(target)}`;
+  const ref = refCode && /^[a-z0-9-]{2,30}$/.test(refCode) ? `&ref=${refCode}` : '';
+  return `/go/${o.provider ?? 'check24'}?url=${encodeURIComponent(target)}${ref}`;
 };
 
-export default function PartnerOfferCard({ kind = 'package', destinationName, targetUrl, placeLabel, compact = false }) {
+export default function PartnerOfferCard({ kind = 'package', destinationName, targetUrl, placeLabel, compact = false, refCode }) {
   const o = PARTNER_OFFERS[kind] ?? PARTNER_OFFERS.package;
   const Icon = o.icon;
   const partner = o.partner ?? 'CHECK24';
   return (
     <a
-      href={partnerHref(kind, destinationName, targetUrl)}
+      href={partnerHref(kind, destinationName, targetUrl, refCode)}
       target="_blank"
       rel="sponsored noopener"
       className={`partner-card${compact ? ' partner-card-compact' : ''}`}

@@ -15,6 +15,7 @@ import { Search, X, Clock, CalendarDays, ArrowRight, BookOpen, Compass, CheckSqu
 import { focusVars } from '@/lib/image-focus';
 import { formatGermanDate, readingTimeShort } from '@/lib/format-date';
 import NewsletterInline from '@/components/newsletter/NewsletterInline';
+import CreatorContentPreview from '@/components/creator/CreatorContentPreview';
 
 const PAGE_SIZE = 12;
 
@@ -105,7 +106,7 @@ function Highlight({ lead, side }) {
   );
 }
 
-export default function BlogPageClient({ articles, heroFocus }) {
+export default function BlogPageClient({ articles, heroFocus, creatorItems = [] }) {
   const [category, setCategory] = useState('Alle');
   const [query, setQuery] = useState('');
   const [visible, setVisible] = useState(PAGE_SIZE);
@@ -254,6 +255,8 @@ export default function BlogPageClient({ articles, heroFocus }) {
                   </div>
                 </div>
               )}
+
+              {creatorItems.length > 0 && <CreatorContentPreview items={creatorItems} title="Von unseren Creatorn" />}
 
               <NewsletterInline source="blog" compact title="Reisetipps per Mail" text="Neue Artikel, Spartipps und Angebote – einmal im Monat, kostenlos und jederzeit abbestellbar." />
 

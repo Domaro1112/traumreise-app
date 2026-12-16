@@ -12,7 +12,7 @@ const isSpecificDestination = d => typeof d === 'string' && d.trim().length > 1 
 
 // Bildergalerie: auf dem Computer hier in der Seitenleiste unter „Passende Reiseziele“,
 // auf Handy/Tablet im Artikel selbst (die Seitenleiste erscheint erst ab 1024 px).
-export default function ArticleSidebar({ tableOfContents, destination, relatedDestinations = [], galleryImages = [] }) {
+export default function ArticleSidebar({ tableOfContents, destination, relatedDestinations = [], galleryImages = [], creatorBox = null }) {
   const specific = isSpecificDestination(destination);
 
   return (
@@ -276,6 +276,9 @@ export default function ArticleSidebar({ tableOfContents, destination, relatedDe
         </div>
 
         {/* ── Passende Reiseziele ──────────────────────────────────────────── */}
+        {/* Creator-Beiträge als kleine Vorschau (auf Handy/Tablet im Artikel selbst) */}
+        {creatorBox}
+
         {relatedDestinations.length > 0 && (
           <div
             style={{

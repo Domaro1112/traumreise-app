@@ -449,10 +449,13 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
                 <textarea
                   value={form.content}
                   onChange={e => setForm(p => ({ ...p, content: e.target.value }))}
-                  placeholder="Schreibe hier deinen vollständigen Reiseguide…"
-                  rows={12}
+                  placeholder={'Schreibe hier deinen vollständigen Reiseguide…\n\n## Anreise\nSo kommst du am besten hin …\n\n## Meine Highlights\n- Erster Tipp\n- Zweiter Tipp\n\n> Mein Geheimtipp: …'}
+                  rows={14}
                   style={inp({ resize: 'vertical', lineHeight: '1.7' })}
                 />
+                <p style={{ margin: '8px 0 0', fontSize: '12.5px', lineHeight: 1.6, color: '#64748B' }}>
+                  Formatierung: <code>## Überschrift</code> · <code>- Aufzählung</code> · <code>1. Liste</code> · <code>&gt; Tipp-Kasten</code> · <code>**fett**</code> · <code>[Linktext](https://…)</code>. Leerzeile = neuer Absatz.
+                </p>
               </Field>
             </>
           )}

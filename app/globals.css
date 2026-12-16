@@ -610,7 +610,9 @@ input::placeholder { color: var(--color-text-muted); }
 /* Blog-Galerie: im Artikel nur auf Handy/Tablet, am Computer steht sie in der Seitenleiste */
 @media (min-width: 1024px) {
   .article-gallery-inline { display: none; }
+  .article-creator-inline { display: none; }
 }
+.article-creator-inline { margin: 0 0 36px; }
 @media (min-width: 1024px) {
   .article-sidebar-desktop {
     display: block;

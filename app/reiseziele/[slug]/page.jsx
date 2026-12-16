@@ -15,6 +15,8 @@ import { parseInlineLinks, stripInlineLinks } from '@/lib/inline-links';
 import CreatorVideos from '@/components/creator/CreatorVideos';
 import { campingInfoFor } from '@/lib/camping-config';
 import { loadPublishedVideos, videoJsonLd } from '@/lib/creator-videos-server';
+import CreatorContentPreview from '@/components/creator/CreatorContentPreview';
+import { loadCreatorContent } from '@/lib/creator-content-server';
 
 const BASE_URL = 'https://apearound.de';
 
@@ -233,6 +235,10 @@ export default async function DestinationPage({ params }) {
 
   const camping = campingInfoFor(dest);
   const videos = await loadPublishedVideos({ destinationSlug: dest.slug || slug, limit: 12 });
+  // Creator-Beiträge: passende als eigene Rubrik, die übrigen rechts als Vorschau
+  const cc = await loadCreatorContent({ destination: dest.name, country: dest.country, limit: 6 });
+  const creatorMatched = cc.items.slice(0, Math.min(cc.matched, 3));
+  const creatorOthers = cc.items.slice(cc.matched).slice(0, 3);
   const schemas = [...buildJsonLd(dest), ...videoJsonLd(videos)];
 
   // Resolve similar destination slugs → {slug, name} objects.
@@ -590,6 +596,18 @@ export default async function DestinationPage({ params }) {
                   </div>
                 )}
 
+                {/* Beiträge von Creatorn zu diesem Ziel */}
+                {creatorMatched.length > 0 && (
+                  <div id="creator">
+                    <CreatorContentPreview
+                      variant="section"
+                      items={creatorMatched}
+                      title={`${dest.name} – Tipps von unseren Creatorn`}
+                      subtitle="Echte Erfahrungen, Routen und Geheimtipps von Reisenden, die selbst dort waren."
+                    />
+                  </div>
+                )}
+
                 {/* Similar destinations */}
                 {similarDests.length > 0 && (
                   <div style={{ marginBottom: '40px' }}>
@@ -646,6 +664,13 @@ export default async function DestinationPage({ params }) {
                 <PartnerOfferCard kind="package" destinationName={dest.name} />
                 {dest.carRentalRecommended && <PartnerOfferCard kind="car" destinationName={dest.name} />}
                 {camping && <PartnerOfferCard kind="camping" destinationName={dest.name} targetUrl={camping.url} placeLabel={camping.label} />}
+
+                {/* Weitere Creator-Beiträge als kleine Vorschau */}
+                {creatorOthers.length > 0 && (
+                  <div style={{ marginBottom: '16px' }}>
+                    <CreatorContentPreview items={creatorOthers} title="Von unseren Creatorn" />
+                  </div>
+                )}
 
                 {/* Finder CTA */}
                 <div

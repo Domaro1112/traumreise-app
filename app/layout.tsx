@@ -26,9 +26,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  // Bestätigung der Website für Awin (Publisher-Konto)
+  other: { verification: "cc7c379370f8101d62125b12574ba4fb" },
   title: "ApeAround – Finde deine Traumreise",
   description:
-    "Beantworte ein paar Fragen und entdecke Reiseziele, die zu dir passen – mit Reiseprofil, Kostenüberblick und direkten Links zu Hotels, Flügen & Aktivitäten. Kostenlos & ohne Anmeldung.",
+    "Beantworte ein paar Fragen und entdecke Reiseziele, die zu dir passen – mit Reiseguides, Kostenüberblick und passenden Angeboten für Hotels, Pauschalreisen und Campingplätze. Kostenlos & ohne Anmeldung.",
   keywords: ["Reise", "Reisefinder", "Reiseplaner", "Traumreise", "Urlaub", "Reiseinspiration"],
   openGraph: {
     title: "ApeAround – Finde deine Traumreise",

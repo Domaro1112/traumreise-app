@@ -23,6 +23,8 @@ import { SITE_URL } from '@/lib/site-config';
 import { getDestinationsBySlugsBatch, listPublishedDestinations } from '@/repositories/destinations-cms';
 import BlogArticleViewTracker from '@/components/blog/BlogArticleViewTracker';
 import { ogImagesFrom } from '@/lib/seo/og';
+import CreatorContentPreview from '@/components/creator/CreatorContentPreview';
+import { loadCreatorContent } from '@/lib/creator-content-server';
 
 function slugToName(slug) {
   return slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
@@ -113,6 +115,12 @@ export default async function ArticlePage({ params }) {
     relatedDestinations = rawSlugs.map(s => ({ slug: s, name: nameMap[s] ?? slugToName(s) }));
   }
 
+  // Creator-Beiträge zum Ziel des Artikels (sonst die neuesten) – rechts als Vorschau
+  const creatorContent = await loadCreatorContent({ destination: article.destination, country: article.country, limit: 3 });
+  const creatorTitle = creatorContent.matched > 0 && (article.destination || article.country)
+    ? `Creator-Tipps zu ${article.destination || article.country}`
+    : 'Von unseren Creatorn';
+
   return (
     <>
       <BlogArticleViewTracker articleId={article.id} slug={article.slug} />
@@ -150,6 +158,11 @@ export default async function ArticlePage({ params }) {
                   topicText={[article.title, article.category, ...(article.tags ?? [])].join(' ')}
                   image={article.heroImageUrl || article.coverImageUrl || null}
                 />
+                {creatorContent.items.length > 0 && (
+                  <div className="article-creator-inline">
+                    <CreatorContentPreview items={creatorContent.items} title={creatorTitle} />
+                  </div>
+                )}
                 <ArticleDisclaimer lastUpdated={article.lastUpdated} date={article.date} />
                 <RelatedArticles
                   articles={relatedArticleData}
@@ -169,6 +182,7 @@ export default async function ArticlePage({ params }) {
                 destination={article.destination}
                 relatedDestinations={relatedDestinations}
                 galleryImages={galleryImages}
+                creatorBox={creatorContent.items.length > 0 ? <CreatorContentPreview items={creatorContent.items} title={creatorTitle} /> : null}
               />
             </div>
 
@@ -294,7 +308,7 @@ export default async function ArticlePage({ params }) {
                 }}
               >
                 Beantworte ein paar Fragen und erhalte in 2 Minuten passende Reiseideen – mit
-                Aktivitäten, Kostenüberblick und direkten Buchungslinks. 100 % kostenlos.
+                Reiseguides, Kostenüberblick und passenden Angeboten. 100 % kostenlos.
               </p>
 
               <Link

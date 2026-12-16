@@ -1,4 +1,4 @@
-﻿import Image from 'next/image';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   Zap, UserCheck, Heart, Compass, Map, BookOpen, Lightbulb, Tent, Users, MapPin, PenLine,
@@ -71,7 +71,7 @@ const LINKS = [
   { Icon: BookOpen, title: 'Reiseblog', text: 'Geschichten, Spartipps und Checklisten.', href: '/reiseblog', img: '/images/tipps/geheimtipps.jpg', pos: 'center 15%' },
   { Icon: Lightbulb, title: 'Inspiration', text: 'Ideen und Angebote zum Träumen.', href: '/inspiration', img: '/images/regionen/tropen-1.jpg' },
   { Icon: Tent, title: 'Campingurlaub', text: 'Campingplätze und Ideen für draußen.', href: '/campingurlaub', img: '/images/camping/art-meer.jpg' },
-  { Icon: Users, title: 'Creator-Programm', text: 'Für Reise-Creator: zeig deine Reisen bei uns.', href: '/creator-programm', img: '/images/creator/creator-hero.jpg', pos: 'center 0%' },
+  { Icon: Users, title: 'Creator-Programm', text: 'Für Reise-Creator: zeig deine Reisen bei uns.', href: '/creator-werden', img: '/images/creator/creator-hero.jpg', pos: 'center 0%' },
 ];
 
 const PARTNERS = ['CHECK24', 'Eurocamp', 'camping.info', 'Amazon'];
