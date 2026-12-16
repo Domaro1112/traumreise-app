@@ -27,7 +27,7 @@ export default function PartnerTrustSection() {
               fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
             }}
           >
-            Wir vergleichen für dich die besten Anbieter
+            Buchen über unsere Partner
           </p>
           <div
             style={{

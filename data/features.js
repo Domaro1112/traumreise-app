@@ -9,13 +9,13 @@ export const features = [
     id: 'allinone',
     icon: 'Globe',
     title: 'Alles an einem Ort',
-    description: 'Flüge, Hotels, Aktivitäten & Tipps – alles passend für DICH zusammengestellt.',
+    description: 'Reiseziele, Inspiration & Insider-Tipps – und für die Buchung direkt die passenden Partner.',
   },
   {
     id: 'prices',
     icon: 'Wallet',
-    title: 'Beste Preise finden',
-    description: 'Vergleich von Top-Plattformen für die besten Angebote.',
+    title: 'Einfach vergleichen',
+    description: 'Für die Buchung leiten wir dich zu Vergleichsportalen wie CHECK24 – dort vergleichst du die Angebote selbst.',
   },
   {
     id: 'personal',
@@ -45,20 +45,18 @@ export const howItWorksSteps = [
     icon: 'Map',
     title: 'Erhalte deine persönliche Reise',
     description:
-      'Du bekommst eine komplette Auswahl inkl. Hotels, Flügen, Aktivitäten & Insider-Tipps.',
+      'Du bekommst passende Reiseziele mit Insider-Tipps und Links zu Partnern, bei denen du Angebote vergleichen kannst.',
   },
 ];
 
 export const partners = [
-  { id: 'booking', label: 'Booking.com' },
-  { id: 'trivago', label: 'trivago' },
-  { id: 'skyscanner', label: 'Skyscanner' },
-  { id: 'gyg', label: 'GetYourGuide' },
   { id: 'check24', label: 'CHECK24' },
+  { id: 'eurocamp', label: 'Eurocamp' },
+  { id: 'campinginfo', label: 'camping.info' },
 ];
 
 export const trustBadges = [
   { icon: 'Gift', label: '100% kostenlos' },
   { icon: 'Compass', label: 'Persönlich abgestimmt' },
-  { icon: 'ShieldCheck', label: 'Ohne Tracking' },
+  { icon: 'ShieldCheck', label: 'Ohne Werbe-Cookies' },
 ];
