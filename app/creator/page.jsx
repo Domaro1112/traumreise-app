@@ -40,6 +40,17 @@ export default async function CreatorDirectoryPage() {
         <style>{CSS}</style>
 
         <section className="cd-hero">
+          <picture className="cd-hero-media">
+            <source media="(max-width: 720px)" srcSet="/images/creator/creator-header-mobil.jpg" />
+            <img
+              src="/images/creator/creator-header.jpg"
+              alt="Eine Gruppe ApeAround-Affen als Reise-Creator: Vlogger, Fotograf, Vanlife, Familie, Wandern, Food und mit Hund"
+              width={1914}
+              height={822}
+              fetchPriority="high"
+            />
+          </picture>
+          <span className="cd-hero-shade" aria-hidden="true" />
           <Container>
             <span className="cd-kicker"><BadgeCheck size={13} strokeWidth={2.4} aria-hidden="true" />ApeAround Creator</span>
             <h1 className="cd-h1">Echte Reisende, <span>echte Tipps</span></h1>
@@ -121,9 +132,18 @@ export default async function CreatorDirectoryPage() {
 
 const CSS = `
 .cd-main{padding-top:72px;background:#F8FAFC}
-.cd-hero{position:relative;overflow:hidden;padding:clamp(56px,8vw,96px) 0 clamp(96px,11vw,140px);background:linear-gradient(135deg,#1E1B4B 0%,#0C1A2E 45%,#0B3354 100%)}
+.cd-hero{position:relative;overflow:hidden;min-height:clamp(480px,46vw,620px);display:flex;align-items:center;padding:clamp(56px,7vw,88px) 0 clamp(130px,13vw,170px);background:#0C1A2E}
+.cd-hero-media{position:absolute;top:0;right:0;bottom:0;left:26%;z-index:0}
+.cd-hero-media img{width:100%;height:100%;object-fit:cover;object-position:100% 35%;display:block}
+.cd-hero-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#0C1A2E 0%,#0C1A2E 26%,rgba(12,26,46,.88) 33%,rgba(12,26,46,.4) 45%,rgba(12,26,46,0) 58%)}
+.cd-hero .cd-lede{color:#E2E8F0;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.cd-hero .cd-h1{text-shadow:0 2px 24px rgba(0,0,0,.35);max-width:500px}
+.cd-hero .cd-lede{max-width:440px}
+.cd-hero .cd-stats span{background:rgba(12,20,40,.55);backdrop-filter:blur(6px)}
 .cd-hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:clamp(80px,10vw,130px);background:linear-gradient(180deg,rgba(248,250,252,0),#F8FAFC);pointer-events:none}
-.cd-hero > *{position:relative;z-index:1}
+.cd-hero > *:not(.cd-hero-media):not(.cd-hero-shade){position:relative;z-index:1}
+.cd-hero > .cd-hero-media,.cd-hero > .cd-hero-shade{position:absolute}
+.cd-hero::after{z-index:1}
 .cd-kicker{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(167,139,250,.16);border:1px solid rgba(167,139,250,.35);color:#DDD6FE;font:800 11px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.12em;text-transform:uppercase}
 .cd-h1{margin:18px 0 12px;font:800 clamp(30px,5vw,52px)/1.1 var(--font-heading,Poppins),sans-serif;color:#fff;letter-spacing:-.02em}
 .cd-h1 span{background:linear-gradient(90deg,#A78BFA,#38BDF8);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -157,6 +177,12 @@ const CSS = `
 .cd-cta-text{margin:0;max-width:560px;color:#CBD5E1;font-size:14.5px;line-height:1.6}
 .cd-cta-btn{flex-shrink:0;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 24px;border-radius:12px;background:linear-gradient(135deg,#7C3AED,#0EA5E9);color:#fff;font:700 15px/1 var(--font-heading,Poppins),sans-serif;text-decoration:none;box-shadow:0 8px 22px rgba(124,58,237,.35)}
 @media (max-width:720px){
+  .cd-hero{display:block;min-height:0;padding:0 0 clamp(100px,26vw,130px)}
+  .cd-hero > .cd-hero-media{position:relative;left:auto;display:block;aspect-ratio:1100/613}
+  .cd-hero-media img{object-position:center}
+  .cd-hero > .cd-hero-shade{inset:auto 0 auto 0;top:0;height:calc((100vw * 613 / 1100) + 2px);background:linear-gradient(180deg,rgba(12,20,40,0) 55%,#0C1A2E 100%)}
+  .cd-hero .cd-kicker{margin-top:4px}
+  .cd-hero .cd-h1{margin-top:14px}
   .cd-cta{flex-direction:column;align-items:flex-start}
   .cd-cta-btn{width:100%;justify-content:center}
 }
