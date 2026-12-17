@@ -42,7 +42,9 @@ export default function AwinDirectCard({ token, programs = [], initialId = '', i
     }
   }
 
-  const names = programs.map(p => p.label).join(', ');
+  const labels = programs.map(p => p.label);
+  const names = labels.length > 1 ? `${labels.slice(0, -1).join(', ')} und ${labels[labels.length - 1]}` : labels[0];
+  const many = labels.length > 1;
   return (
     <section className="ch-card ch-pad ch-stack" style={{ gap: 14 }}>
       <div className="ch-row" style={{ gap: 10 }}>
@@ -50,10 +52,10 @@ export default function AwinDirectCard({ token, programs = [], initialId = '', i
         <h2 className="ch-h2">Eigene Awin-ID für {names}</h2>
       </div>
       <p className="ch-muted" style={{ margin: 0, lineHeight: 1.6 }}>
-        {names} erlaubt nicht, dass ApeAround Provisionen weitergibt. Du kannst aber direkt verdienen:
+        {names} {many ? 'erlauben' : 'erlaubt'} nicht, dass ApeAround Provisionen weitergibt. Du kannst aber direkt verdienen:
         Melde dich selbst bei Awin an und bewirb dich dort bei {names}. Sobald du angenommen bist, trägst du hier
         deine Awin-Publisher-ID ein. Klicks über deine Beiträge und deine Empfehlungslinks laufen dann mit deiner ID –
-        die Provision zahlt {names} direkt an dich, du siehst sie in deinem Awin-Konto.
+        die Provision zahlt {many ? "der jeweilige Partner" : names} direkt an dich, du siehst sie in deinem Awin-Konto.
       </p>
       <ol className="ch-steps" style={{ margin: 0 }}>
         <li>Bei <a href="https://www.awin.com/de/publisher" target="_blank" rel="noopener" style={{ color: '#0369A1', fontWeight: 600 }}>Awin als Publisher anmelden</a> und deine ApeAround-Creator-Seite als Werbefläche angeben.</li>
@@ -87,7 +89,7 @@ export default function AwinDirectCard({ token, programs = [], initialId = '', i
         {msg && <span role="status" style={{ fontSize: 13, color: msg.ok ? '#047857' : '#B91C1C' }}>{msg.text}</span>}
       </div>
       <p className="ch-hint" style={{ margin: 0 }}>
-        Wichtig: Trag die ID erst ein, wenn {names} dich angenommen hat. Sonst bekommt für diese Klicks niemand eine Provision.
+        Wichtig: Hake einen Partner erst an, wenn er dich bei Awin angenommen hat. Sonst bekommt für diese Klicks niemand eine Provision.
       </p>
     </section>
   );
