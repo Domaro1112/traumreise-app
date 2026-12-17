@@ -9,7 +9,7 @@ export const revalidate = 60;
 
 export const metadata = withOg({
   title: 'Teilnahmebedingungen Creator-Programm | ApeAround',
-  description: 'Bedingungen für Creator, die über ihre Empfehlungslinks an Buchungen auf ApeAround beteiligt werden.',
+  description: 'Bedingungen für Creator auf ApeAround: Empfehlungslinks, eigene Awin-ID, eigene Partnerlinks und Inhalte.',
   alternates: { canonical: '/creator-programm/bedingungen' },
 }, 'startseite');
 
