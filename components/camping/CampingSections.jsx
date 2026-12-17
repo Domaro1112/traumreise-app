@@ -4,7 +4,7 @@ import LandingPageHero from '@/components/layout/LandingPageHero';
 import SectionTitle from '@/components/ui/SectionTitle';
 import {
   CAMPING_HERO, CAMPING_TYPES, CAMPING_REGIONS, CAMPING_PROS, CAMPING_CONS,
-  CAMPING_HINTS, CAMPINGINFO_HOME, bg, goLink,
+  CAMPING_HINTS, CAMPINGINFO_HOME, bg, goLink, activeCamperPartners,
 } from '@/lib/camping-config';
 import { focusVars } from '@/lib/image-focus';
 
@@ -12,7 +12,8 @@ const WRAP = { maxWidth: '1200px', margin: '0 auto', padding: '0 clamp(16px, 4vw
 const SECTION = (background) => ({ padding: 'clamp(56px, 7vw, 92px) 0', background });
 
 // ── 1. Hero ────────────────────────────────────────────────────────────────
-export function CampingHero({ focus }) {
+export function CampingHero({ focus, earning }) {
+  const camper = activeCamperPartners(earning)[0];
   return (
     <LandingPageHero
       focus={focus}
@@ -36,9 +37,11 @@ export function CampingHero({ focus }) {
           <a href={CAMPING_HERO.searchUrl} target="_blank" rel="sponsored noopener noreferrer" className="camp-btn camp-btn-primary">
             <Search size={17} strokeWidth={2.4} /> Campingplatz finden
           </a>
-          <a href={CAMPING_HERO.camperUrl} target="_blank" rel="sponsored noopener noreferrer" className="camp-btn camp-btn-ghost">
-            <Caravan size={17} strokeWidth={2.2} /> Camper mieten
-          </a>
+          {camper && (
+            <a href={camper.url} target="_blank" rel="sponsored noopener noreferrer" className="camp-btn camp-btn-ghost">
+              <Caravan size={17} strokeWidth={2.2} /> Camper mieten
+            </a>
+          )}
         </div>
       </div>
       <style>{`
@@ -237,7 +240,9 @@ export function CampingHints() {
 }
 
 // ── 7. Camper mieten ──────────────────────────────────────────────────────
-export function CampingCamper() {
+export function CampingCamper({ earning }) {
+  const campers = activeCamperPartners(earning);
+  if (!campers.length) return null;
   return (
     <section style={SECTION('#FFFFFF')}>
       <div style={WRAP}>
@@ -248,13 +253,26 @@ export function CampingCamper() {
             <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(24px, 3vw, 32px)', fontWeight: 800, color: '#0F172A', margin: '8px 0 12px', lineHeight: 1.2 }}>
               Camper mieten statt kaufen
             </h2>
-            <p style={{ fontSize: '15px', color: '#475569', lineHeight: 1.75, margin: '0 0 22px' }}>
+            <p style={{ fontSize: '15px', color: '#475569', lineHeight: 1.75, margin: '0 0 20px' }}>
               Ein gemieteter Camper ist der einfachste Einstieg: Bett, Küche und oft auch Bad sind schon an Bord. Du holst ihn ab, fährst los und entscheidest unterwegs, wo du bleibst.
             </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 16px', alignItems: 'center' }}>
-              <a href={CAMPING_HERO.camperUrl} target="_blank" rel="sponsored noopener noreferrer" className="camp-btn camp-btn-primary">
-                <Caravan size={17} strokeWidth={2.2} /> Camper ansehen
+            {campers.length > 1 ? (
+              <div className="camp-camper-partners">
+                {campers.map((c, i) => (
+                  <a key={c.key} href={c.url} target="_blank" rel="sponsored noopener noreferrer" className="camp-camper-partner">
+                    <span className="camp-camper-partner-name"><Caravan size={16} strokeWidth={2.2} aria-hidden="true" />{c.name}</span>
+                    <span className="camp-camper-partner-text">{c.text}</span>
+                    <span className={`camp-btn ${i === 0 ? 'camp-btn-primary' : 'camp-btn-dark'}`}>Camper ansehen</span>
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <a href={campers[0].url} target="_blank" rel="sponsored noopener noreferrer" className="camp-btn camp-btn-primary" style={{ alignSelf: 'flex-start' }}>
+                <Caravan size={17} strokeWidth={2.2} /> Camper bei {campers[0].name} ansehen
               </a>
+            )}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px', alignItems: 'center', marginTop: '16px' }}>
+              <span style={{ fontSize: '12px', color: '#64748B' }}>Anzeige · Partner-Links</span>
               <Link href="/mietwagen" style={{ fontSize: '14px', fontWeight: 700, color: '#0284C7', textDecoration: 'none' }}>
                 Lieber ein Mietwagen? →
               </Link>
@@ -266,7 +284,15 @@ export function CampingCamper() {
         .camp-camper { display: grid; grid-template-columns: 1fr 1fr; background: #F0F9FF; border: 1.5px solid #BAE6FD; border-radius: 24px; overflow: hidden; }
         .camp-camper-img { position: relative; min-height: 320px; background-size: cover; background-position: center; }
         .camp-camper-img::after { content: ''; position: absolute; top: 0; bottom: 0; right: -2px; width: 45%; background: linear-gradient(to right, rgba(240,249,255,0) 0%, #F0F9FF 100%); }
-        .camp-camper-body { padding: clamp(28px, 4vw, 48px); display: flex; flex-direction: column; justify-content: center; }
+        .camp-camper-body { padding: clamp(28px, 4vw, 48px); display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+        .camp-camper-partners { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+        .camp-camper-partner { display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; border: 1.5px solid #BAE6FD; border-radius: 16px; padding: 16px; text-decoration: none; min-width: 0; transition: border-color .15s, box-shadow .15s; }
+        .camp-camper-partner:hover { border-color: #38BDF8; box-shadow: 0 8px 20px rgba(15,23,42,.07); }
+        .camp-camper-partner-name { display: flex; align-items: center; gap: 8px; font-family: var(--font-heading); font-size: 16px; font-weight: 800; color: #0F172A; }
+        .camp-camper-partner-name svg { color: #0284C7; flex-shrink: 0; }
+        .camp-camper-partner-text { font-size: 13.5px; line-height: 1.55; color: #475569; flex: 1; }
+        .camp-camper-partner .camp-btn { padding: 11px 16px; font-size: 14px; margin-top: 4px; }
+        .camp-btn-dark { background: #0F172A; color: #FFFFFF; }
         @media (max-width: 820px) {
           .camp-camper { grid-template-columns: 1fr; }
           .camp-camper-img { min-height: 0; aspect-ratio: 16 / 9; }

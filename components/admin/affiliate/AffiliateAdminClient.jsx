@@ -186,6 +186,19 @@ const PROVIDERS = [
     merchantId:  '76432',
   },
   {
+    id:          'tuicamper',
+    name:        'TUI CAMPER',
+    icon:        Trees,
+    param:       'awinaffid',
+    placeholder: 'z.B. 123456',
+    color:       '#092A5E',
+    bg:          '#EFF6FF',
+    href:        'https://ui.awin.com/merchant-profile/11934',
+    category:    'Camping & Mobilheime',
+    network:     'awin',
+    merchantId:  '11934',
+  },
+  {
     id:          'campinginfo',
     name:        'camping.info',
     icon:        Trees,
@@ -232,6 +245,7 @@ const TEST_CASES = [
   { provider: 'eurocamp',     label: 'Eurocamp – Camping (AWIN)',            url: 'https://www.eurocamp.de/campingplatze/' },
   { provider: 'campinginfo',  label: 'camping.info – Campingplätze Kroatien (AWIN)', url: 'https://www.camping.info/de/land/kroatien' },
   { provider: 'roadsurfer',   label: 'roadsurfer – Camper mieten (AWIN)',    url: 'https://roadsurfer.com/de/' },
+  { provider: 'tuicamper',    label: 'TUI CAMPER – Wohnmobil mieten (AWIN)', url: 'https://www.tuicamper.com/' },
   { provider: 'novasol',      label: 'NOVASOL – Ferienhaus (AWIN)',          url: 'https://www.novasol.de/ferienhaeuser' },
 ];
 

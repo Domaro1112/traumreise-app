@@ -1,4 +1,4 @@
-import { Luggage, Car, Tent, ArrowUpRight } from 'lucide-react';
+import { Luggage, Car, Tent, Caravan, ArrowUpRight } from 'lucide-react';
 import { buildCheck24CarRentalUrl } from '@/lib/car-rental-config';
 import { check24PackageUrl } from '@/lib/check24-region';
 
@@ -37,6 +37,16 @@ export const PARTNER_OFFERS = {
     title: 'Lieber campen?',
     text: name => `Campingplätze${name ? ` in ${name}` : ''} mit Bewertungen, Fotos und Preisen vergleichen – vom Stellplatz bis zum Mobilheim.`,
     target: 'https://www.camping.info/de',
+  },
+  // TUI CAMPER: Wohnmobil-Vermietung weltweit (Startseite, Ort wird dort gewählt)
+  camper: {
+    icon: Caravan,
+    provider: 'tuicamper',
+    partner: 'TUI CAMPER',
+    images: ['/images/camping/art-wohnmobil.jpg'],
+    title: 'Mit dem Wohnmobil unterwegs?',
+    text: name => `Wohnmobile und Camper Vans${name ? ` für deine Reise nach ${name}` : ''} vergleichen – Abholort und Zeitraum wählst du dort selbst.`,
+    target: 'https://www.tuicamper.com/',
   },
 };
 

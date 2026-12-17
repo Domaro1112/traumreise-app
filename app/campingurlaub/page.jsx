@@ -8,6 +8,7 @@ import {
 import { CampingPacklist, CampingFAQ } from '@/components/camping/CampingInteractive';
 import { CAMPING_FAQ, CAMPING_REGIONS } from '@/lib/camping-config';
 import { getHeroFocus } from '@/repositories/hero-images';
+import { getEarningProviders } from '@/repositories/affiliate-settings';
 import { listPublishedDestinations } from '@/repositories/destinations-cms';
 import { listPublishedBlogArticles } from '@/repositories/blog-cms';
 import { withOg } from '@/lib/seo/og';
@@ -53,7 +54,7 @@ export const metadata = withOg({
 }, 'campingurlaub');
 
 export default async function CampingurlaubPage() {
-  const [focus, media, articles] = await Promise.all([getHeroFocus('camping'), regionMedia(), campingArticles()]);
+  const [focus, media, articles, earning] = await Promise.all([getHeroFocus('camping'), regionMedia(), campingArticles(), getEarningProviders()]);
 
   const jsonLd = [
     {
@@ -82,13 +83,13 @@ export default async function CampingurlaubPage() {
       <Header />
       <main style={{ minHeight: '100vh', paddingTop: '80px', background: '#FFFFFF' }}>
         <CampingCardStyles />
-        <CampingHero focus={focus} />
+        <CampingHero focus={focus} earning={earning} />
         <CampingTypes />
         <CampingRegions media={media} />
         <CampingProsCons />
         <CampingHints />
         <CampingPacklist />
-        <CampingCamper />
+        <CampingCamper earning={earning} />
         <CampingArticles articles={articles} />
         <CampingFAQ />
         <NewsletterSection />

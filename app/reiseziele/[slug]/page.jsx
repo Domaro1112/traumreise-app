@@ -13,7 +13,7 @@ import { getDestinationBySlugPublic, listPublishedSlugs } from '@/repositories/d
 import { ogImagesFrom } from '@/lib/seo/og';
 import { parseInlineLinks, stripInlineLinks } from '@/lib/inline-links';
 import CreatorVideos from '@/components/creator/CreatorVideos';
-import { campingInfoFor } from '@/lib/camping-config';
+import { campingInfoFor, camperFitsDestination } from '@/lib/camping-config';
 import { loadPublishedVideos, videoJsonLd } from '@/lib/creator-videos-server';
 import CreatorContentPreview from '@/components/creator/CreatorContentPreview';
 import { loadCreatorContent } from '@/lib/creator-content-server';
@@ -237,6 +237,8 @@ export default async function DestinationPage({ params }) {
   const camping = campingInfoFor(dest);
   // Buchungs-Buttons nur für Partner, die im Admin aktiviert sind und eine ID haben
   const earningProviders = await getEarningProviders();
+  // Wohnmobil-Hinweis (TUI CAMPER) nur bei Campingzielen und klassischen Camper-Ländern
+  const camper = earningProviders.includes('tuicamper') && camperFitsDestination(dest);
   const videos = await loadPublishedVideos({ destinationSlug: dest.slug || slug, limit: 12 });
   // Creator-Beiträge: passende als eigene Rubrik, die übrigen rechts als Vorschau
   // Sind es mehr als 3 passende, führt ein Link zu allen im Reiseblog (nichts verschwindet).
@@ -548,6 +550,7 @@ export default async function DestinationPage({ params }) {
                   <PartnerOfferCard kind="package" destinationName={dest.name} check24RegionId={dest.check24RegionId} compact />
                   {dest.carRentalRecommended && <PartnerOfferCard kind="car" destinationName={dest.name} compact />}
                   {camping && <PartnerOfferCard kind="camping" destinationName={dest.name} targetUrl={camping.url} placeLabel={camping.label} compact />}
+                  {camper && <PartnerOfferCard kind="camper" destinationName={dest.name} compact />}
                 </div>
 
                 {/* Insider tips */}
@@ -672,6 +675,7 @@ export default async function DestinationPage({ params }) {
                 <PartnerOfferCard kind="package" destinationName={dest.name} check24RegionId={dest.check24RegionId} />
                 {dest.carRentalRecommended && <PartnerOfferCard kind="car" destinationName={dest.name} />}
                 {camping && <PartnerOfferCard kind="camping" destinationName={dest.name} targetUrl={camping.url} placeLabel={camping.label} />}
+                {camper && <PartnerOfferCard kind="camper" destinationName={dest.name} />}
 
                 {/* Weitere Creator-Beiträge als kleine Vorschau */}
                 {creatorOthers.length > 0 && (
