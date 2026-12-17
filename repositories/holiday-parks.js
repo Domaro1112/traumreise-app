@@ -1,6 +1,7 @@
 import { createServerClient } from '@/lib/supabase/server';
 import { FEATURE_IDS, COUNTRY_IDS, PROVIDER_IDS } from '@/lib/ferienparks-config';
 import { isAllowedAffiliateUrl } from '@/lib/affiliate';
+import { cdnDeep } from '@/lib/image-cdn';
 
 const TABLE = 'holiday_parks';
 
@@ -15,7 +16,8 @@ export async function listActiveHolidayParks() {
   const { data, error } = await supabase.from(TABLE).select('*').eq('is_active', true)
     .order('sort_order', { ascending: true }).order('name', { ascending: true });
   if (error) throw new Error(error.message);
-  return data ?? [];
+  // Bilder über den Bild-Proxy (verkleinert, im CDN zwischengespeichert)
+  return (data ?? []).map(r => cdnDeep(r, 828));
 }
 
 export async function listAllHolidayParks() {

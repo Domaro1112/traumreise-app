@@ -1,5 +1,6 @@
 import { createServerClient } from '@/lib/supabase/server';
 import { LUGGAGE_SECTIONS, normalizeAmazonUrl, isAmazonShortLink, isAmazonPageUrl } from '@/lib/luggage-config';
+import { cdnDeep } from '@/lib/image-cdn';
 
 const TABLE = 'luggage_products';
 const SECTION_IDS = LUGGAGE_SECTIONS.map(s => s.id);
@@ -9,7 +10,8 @@ export async function listActiveLuggageProducts() {
   const supabase = createServerClient();
   const { data, error } = await supabase.from(TABLE).select('*').eq('is_active', true).order('sort_order', { ascending: true }).order('created_at', { ascending: true });
   if (error) throw new Error(/image_is_example/.test(error.message) ? 'Die Spalte für „Beispielbild“ fehlt noch. Bitte die letzte Zeile aus supabase/koffer-gepaeck.sql in Supabase ausführen.' : error.message);
-  return data ?? [];
+  // Bilder über den Bild-Proxy (verkleinert, im CDN zwischengespeichert)
+  return (data ?? []).map(r => cdnDeep(r, 828));
 }
 
 export async function listAllLuggageProducts() {

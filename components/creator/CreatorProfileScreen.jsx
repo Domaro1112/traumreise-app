@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { cdnDeep } from '@/lib/image-cdn';
 import { splitBioLead } from '@/lib/creator-bio';
 import Link from 'next/link';
 import Header from '@/components/layout/Header';
@@ -126,7 +127,8 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
       .maybeSingle();
     // Admin-Vorschau mit eingereichten, noch nicht übernommenen Änderungen
     const data = preview && withPending && raw ? withPendingChanges(raw) : raw;
-    profile = data;
+    // Bilder über den Bild-Proxy (verkleinert, im CDN zwischengespeichert)
+    profile = data ? cdnDeep(data) : data;
 
     if (data) {
       const names = (data.destinations ?? []).filter(Boolean);
@@ -147,8 +149,8 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
       ]);
       earning = earningList ?? [];
       videos = videoRows;
-      publishedContent = contentRes.data ?? [];
-      destRows = destRes.data ?? [];
+      publishedContent = (contentRes.data ?? []).map(r => cdnDeep(r, 1280));
+      destRows = (destRes.data ?? []).map(r => cdnDeep(r, 1280));
     }
   } catch {}
 

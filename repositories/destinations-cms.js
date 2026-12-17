@@ -1,6 +1,7 @@
 import 'server-only';
 import { createServerClient } from '@/lib/supabase/server';
 import { check24RegionIdFrom } from '@/lib/check24-region';
+import { cdnDeep } from '@/lib/image-cdn';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shape mapper: DB row (snake_case) → public destination shape (camelCase)
@@ -181,7 +182,9 @@ export async function deleteDestination(id) {
  *   C) Not in DB at all    → logs info     (→ 404 because slug doesn't exist)
  *   D) Real Supabase error → logs error    (→ 404 because of DB issue)
  */
-export async function getDestinationBySlugPublic(slug) {
+// cdn: Bilder über den eigenen Bild-Proxy (/img) ausliefern. false nur für Stellen,
+// die das Originalbild selbst laden (z. B. Story-Bild für Creator).
+export async function getDestinationBySlugPublic(slug, { cdn = true } = {}) {
   try {
     const supabase = createServerClient();
     const { data, error } = await supabase
@@ -215,7 +218,7 @@ export async function getDestinationBySlugPublic(slug) {
     }
 
     if (!data) return null;
-    return dbToPublic(data);
+    return cdn ? cdnDeep(dbToPublic(data)) : dbToPublic(data);
   } catch (err) {
     console.error('[destinations-cms] getDestinationBySlugPublic threw:', err instanceof Error ? err.message : err, { slug });
     return null;
@@ -245,7 +248,7 @@ export async function getDestinationCheck24Url(slug) {
  * Load all published destinations for the /reiseziele overview.
  * Returns camelCase public shapes sorted by name.
  */
-export async function listPublishedDestinations() {
+export async function listPublishedDestinations({ cdn = true } = {}) {
   try {
     const supabase = createServerClient();
     const { data, error } = await supabase
@@ -254,7 +257,8 @@ export async function listPublishedDestinations() {
       .eq('status', 'published')
       .order('name');
     if (error || !data?.length) return [];
-    return data.map(dbToPublic);
+    // Listen zeigen Bilder meist als Karten → 1280 px reichen
+    return cdn ? data.map(r => cdnDeep(dbToPublic(r), 1280)) : data.map(dbToPublic);
   } catch {
     return [];
   }

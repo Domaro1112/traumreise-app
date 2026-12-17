@@ -41,7 +41,7 @@ export async function GET(request) {
     imageSrc = t.image;
   } else {
     const slug = clean(sp.get('slug'), 80).toLowerCase();
-    const dest = slug ? await getDestinationBySlugPublic(slug).catch(() => null) : null;
+    const dest = slug ? await getDestinationBySlugPublic(slug, { cdn: false }).catch(() => null) : null;
     if (dest) {
       title = dest.name;
       sub = dest.country && dest.country !== dest.name ? dest.country : '';

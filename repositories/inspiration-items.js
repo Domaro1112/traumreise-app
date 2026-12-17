@@ -1,5 +1,6 @@
 import { createServerClient } from '@/lib/supabase/server';
 import { normalizeImageUrl } from '@/lib/inspiration-items';
+import { cdnDeep } from '@/lib/image-cdn';
 
 export async function listActiveInspirationItems() {
   const supabase = createServerClient();
@@ -9,7 +10,8 @@ export async function listActiveInspirationItems() {
     .eq('is_active', true)
     .order('sort_order', { ascending: true });
   if (error) throw new Error(error.message);
-  return data ?? [];
+  // Bilder über den Bild-Proxy (verkleinert, im CDN zwischengespeichert)
+  return (data ?? []).map(r => cdnDeep(r, 1280));
 }
 
 export async function listAllInspirationItems() {

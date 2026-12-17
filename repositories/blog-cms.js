@@ -1,6 +1,7 @@
 import 'server-only';
 import { createServerClient } from '@/lib/supabase/server';
 import { calculateSeoScore, calculateLlmoScore } from '@/lib/blog-scores';
+import { cdnDeep } from '@/lib/image-cdn';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shape mapper: DB row (snake_case) → public article shape (camelCase)
@@ -270,7 +271,7 @@ export async function getBlogArticleBySlugPublic(slug) {
       .eq('status', 'published')
       .single();
     if (error || !data) return null;
-    return dbToPublic(data);
+    return cdnDeep(dbToPublic(data)); // Bilder (auch im Text) über den Bild-Proxy
   } catch {
     return null;
   }
@@ -293,7 +294,7 @@ export async function listPublishedBlogArticles({ limit } = {}) {
     if (limit) query = query.limit(limit);
     const { data, error } = await query;
     if (error || !data?.length) return [];
-    return data.map(dbToPublic);
+    return data.map(r => cdnDeep(dbToPublic(r), 1280));
   } catch {
     return [];
   }
