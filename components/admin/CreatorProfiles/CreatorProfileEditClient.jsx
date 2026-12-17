@@ -409,9 +409,13 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
               <Input value={form.cta_label} onChange={v => set('cta_label', v)} placeholder="Reise planen mit Lisa" />
             </Field>
             <Field label="CTA-URL">
-              <Input value={form.cta_url} onChange={v => set('cta_url', v)} placeholder="https://… oder /#reiseplaner" />
+              <Input value={form.cta_url} onChange={v => set('cta_url', v)} placeholder="leer = Reisefinder · /reiseziele/… · https://…" />
             </Field>
           </Row>
+          <p style={{ margin: '10px 0 0', fontSize: '12.5px', color: '#64748B', lineHeight: 1.5 }}>
+            Leer oder <code>/finder</code>: Button führt zum Reisefinder, daneben steht „Plan deine Reise im Stil von …“.
+            Eine andere Seite auf ApeAround zeigt „… empfiehlt“, ein externer Link (https://…) zeigt „Mehr von …“.
+          </p>
         </Section>
 
         {/* Interne Notizen */}

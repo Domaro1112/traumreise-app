@@ -137,6 +137,16 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
   const ctaLabel = profile.cta_label || `Reise im Stil von ${first} planen`;
   const ctaUrl   = withRef(profile.cta_url || '/finder');
   const ctaExternal = !ctaUrl.startsWith('/');
+  // Text neben dem Button passend zum Ziel: Reisefinder, eigene Seite auf ApeAround oder externer Link
+  const ctaToFinder = !profile.cta_url || /^\/finder(\/|\?|#|$)/.test(profile.cta_url);
+  const ctaHeading = ctaToFinder
+    ? `Plan deine Reise im Stil von ${first}`
+    : ctaExternal ? `Mehr von ${first}` : `${first} empfiehlt`;
+  const ctaText = ctaToFinder
+    ? 'Beantworte ein paar Fragen im Reisefinder und bekomm Vorschläge, die zu dir passen.'
+    : ctaExternal
+      ? `Entdecke weitere Reisetipps und Inhalte von ${first}.`
+      : `Schau dir an, was ${first} dir für deine nächste Reise ans Herz legt.`;
 
   // Lieblingsziele mit Reiseziel-Seite und Bild
   const favourites = (profile.destinations ?? []).filter(Boolean).slice(0, 8).map(name => {
@@ -207,8 +217,8 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
         <section className="cp-ctabar">
           <div className="cp-wrap cp-ctabar-inner">
             <div className="cp-ctabar-text">
-              <h2 className="cp-h3">Plan deine Reise im Stil von {first}</h2>
-              <p className="cp-muted">Beantworte ein paar Fragen im Reisefinder und bekomm Vorschläge, die zu dir passen.</p>
+              <h2 className="cp-h3">{ctaHeading}</h2>
+              <p className="cp-muted">{ctaText}</p>
             </div>
             {ctaExternal ? (
               <a href={ctaUrl} target="_blank" rel="noopener noreferrer" className="cp-cta"><Compass size={21} aria-hidden="true" />{ctaLabel}</a>
