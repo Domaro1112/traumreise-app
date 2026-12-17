@@ -7,7 +7,7 @@ import { listActiveHolidayParks, isMissingParksTable } from '@/repositories/holi
 import {
   SEED_PARKS, PARK_COUNTRIES, PARK_PROVIDERS, SEASON_MONTHS, PARK_COMPARE_TYPES, PARK_FAQ, countryLabel,
 } from '@/lib/ferienparks-config';
-import { MAP_W, MAP_H, MAP_COUNTRIES, projectPoint } from '@/lib/ferienparks-map';
+import { MAP_COUNTRIES, projectPoint, mapViewFor } from '@/lib/ferienparks-map';
 import { withOg } from '@/lib/seo/og';
 import { SITE_URL } from '@/lib/site-config';
 
@@ -20,7 +20,8 @@ export const metadata = withOg({
 }, 'ferienpark-finder');
 
 const HEAD = 'var(--font-heading, "Poppins", system-ui, sans-serif)';
-const MAIN = new Set(['DE', 'NL', 'BE']);
+// Länder mit Parks werden auf der Karte hervorgehoben
+const mainCodes = parks => new Set(['DE', 'NL', 'BE', ...parks.map(p => p.country)]);
 
 async function loadParks() {
   try {
@@ -31,11 +32,11 @@ async function loadParks() {
   }
 }
 
-function MapBase() {
+function MapBase({ main }) {
   return (
     <g>
       {MAP_COUNTRIES.map(c => (
-        <path key={c.code} d={c.d} fill={MAIN.has(c.code) ? '#FFFFFF' : '#EEF2F7'} stroke={MAIN.has(c.code) ? '#93C5FD' : '#CBD5E1'} strokeWidth={MAIN.has(c.code) ? 1.2 : 0.8} strokeLinejoin="round" />
+        <path key={c.code} d={c.d} fill={main.has(c.code) ? '#FFFFFF' : '#EEF2F7'} stroke={main.has(c.code) ? '#93C5FD' : '#CBD5E1'} strokeWidth={main.has(c.code) ? 1.2 : 0.8} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       ))}
     </g>
   );
@@ -49,6 +50,12 @@ const SEASON_TEXT = {
 
 export default async function FerienparksPage() {
   const { parks } = await loadParks();
+  const MAIN = mainCodes(parks);
+  // Anbieter mit Parks auf der Seite, z. B. „Center Parcs, Landal und Eurocamp“ („Andere Anbieter“ nicht nennen)
+  const names = [...new Set(parks.map(p => p.provider))].filter(id => id !== 'check24')
+    .map(id => PARK_PROVIDERS.find(x => x.id === id)?.name.replace(' GreenParks', '')).filter(Boolean);
+  const providerNames = names.length > 1 ? `${names.slice(0, -1).join(', ')} und ${names[names.length - 1]}` : names[0] ?? '';
+  const heroView = mapViewFor(parks);
   const providerCounts = PARK_PROVIDERS.map(p => ({ ...p, count: parks.filter(x => x.provider === p.id).length })).filter(p => p.count > 0);
   const countryCount = new Set(parks.map(p => p.country)).size;
   const withPool = parks.filter(p => p.features?.includes('badeparadies') || p.features?.includes('hallenbad')).length;
@@ -88,7 +95,7 @@ export default async function FerienparksPage() {
             <div className="fp-hero-copy">
               <span className="fp-pill">Ferienparks · Park-Finder</span>
               <h1>Der Ferienpark, <span>der zu euch passt</span></h1>
-              <p className="fp-lead">Center Parcs, Landal, Roompot und Sunparks auf einer Karte. Sag uns, wer mitfährt und was euch wichtig ist – wir zeigen passende Parks mit Fahrzeit ab deiner Stadt.</p>
+              <p className="fp-lead">{providerNames || 'Center Parcs, Landal, Roompot und Sunparks'} auf einer Karte. Sag uns, wer mitfährt und was euch wichtig ist – wir zeigen passende Parks mit Fahrzeit ab deiner Stadt.</p>
               <div className="fp-hero-btns">
                 <a href="#finder" className="fp-btn fp-btn-primary fp-btn-lg">Park-Finder starten</a>
                 <a href="#parks" className="fp-btn fp-btn-glass fp-btn-lg">Alle Parks auf der Karte</a>
@@ -103,16 +110,16 @@ export default async function FerienparksPage() {
 
             <div className="fp-hero-visual" aria-hidden="true">
               <div className="fp-hero-map">
-                <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid slice">
-                  <rect x="0" y="0" width={MAP_W} height={MAP_H} fill="#0B2540" />
+                <svg viewBox={heroView.viewBox} preserveAspectRatio="xMidYMid slice">
+                  <rect x={heroView.x} y={heroView.y} width={heroView.w} height={heroView.h} fill="#0B2540" />
                   {MAP_COUNTRIES.map(c => (
-                    <path key={c.code} d={c.d} fill={MAIN.has(c.code) ? '#12406A' : '#0E2F50'} stroke={MAIN.has(c.code) ? '#38BDF8' : '#1E4A72'} strokeWidth={MAIN.has(c.code) ? 1.3 : 0.8} strokeOpacity={MAIN.has(c.code) ? 0.55 : 1} />
+                    <path key={c.code} d={c.d} fill={MAIN.has(c.code) ? '#12406A' : '#0E2F50'} stroke={MAIN.has(c.code) ? '#38BDF8' : '#1E4A72'} strokeWidth={MAIN.has(c.code) ? 1.3 : 0.8} strokeOpacity={MAIN.has(c.code) ? 0.55 : 1} vectorEffect="non-scaling-stroke" />
                   ))}
                   {parks.map((p, i) => {
                     const pt = projectPoint(p.lat, p.lng);
                     const color = PARK_PROVIDERS.find(x => x.id === p.provider)?.color ?? '#F97316';
                     return (
-                      <g key={p.slug} transform={`translate(${pt.x} ${pt.y})`}>
+                      <g key={p.slug} transform={`translate(${pt.x} ${pt.y}) scale(${heroView.k})`}>
                         <circle r="11" fill={color} className="fp-hero-pulse" style={{ animationDelay: `${(i % 7) * 0.45}s` }} />
                         <circle r="5" fill={color} stroke="#FFFFFF" strokeWidth="2" />
                       </g>
@@ -138,7 +145,7 @@ export default async function FerienparksPage() {
           <span role="listitem">✓ Für Familien, Paare und Alleinerziehende</span>
         </div>
 
-        <FerienparkExplorer parks={parks} mapBase={<MapBase />} />
+        <FerienparkExplorer parks={parks} mapBase={<MapBase main={MAIN} />} />
 
         {/* ── Reisezeit ─────────────────────────────────────────── */}
         <section className="fp-wrap fp-sec" id="reisezeit">

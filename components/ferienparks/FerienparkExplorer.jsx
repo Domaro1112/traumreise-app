@@ -7,7 +7,7 @@ import {
   PARK_FEATURES, PARK_COUNTRIES, START_CITIES, FINDER_WHO, FINDER_WISHES, FINDER_DRIVE,
   featureLabel, countryLabel, providerById, scorePark, driveEstimate, parkBookingHref,
 } from '@/lib/ferienparks-config';
-import { MAP_W, MAP_H, projectPoint } from '@/lib/ferienparks-map';
+import { projectPoint, mapViewFor } from '@/lib/ferienparks-map';
 
 const SAVE_KEY = 'apearound.ferienparks.merkliste';
 const START_KEY = 'apearound.ferienparks.start';
@@ -78,23 +78,27 @@ function Portal({ children }) {
 // ── Karte (Grundkarte kommt fertig vom Server) ─────────────────────────────
 function ParkMap({ parks, mapBase, activeSlug, onSelect, from, savedSet, compareSet, onShowInList }) {
   const active = parks.find(p => p.slug === activeSlug);
+  // Ausschnitt passt sich den gezeigten Parks an (z. B. Italien oder Spanien) – Pins bleiben gleich groß
+  const view = useMemo(() => mapViewFor(parks), [parks]);
+  const k = view.k;
   const ap = active ? projectPoint(active.lat, active.lng) : null;
   const fp = from ? projectPoint(from.lat, from.lng) : null;
-  const fromInside = fp && fp.x > 0 && fp.x < MAP_W && fp.y > 0 && fp.y < MAP_H;
+  const fromInside = fp && fp.x > view.x && fp.x < view.x + view.w && fp.y > view.y && fp.y < view.y + view.h;
+  const rel = pt => ({ x: (pt.x - view.x) / view.w, y: (pt.y - view.y) / view.h });
   return (
     <div className="fp-map">
       <div className="fp-map-stage">
-      <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="fp-map-svg" role="group" aria-label="Karte der Ferienparks">
-        <rect width={MAP_W} height={MAP_H} fill="#DBEAFE" />
+      <svg viewBox={view.viewBox} className="fp-map-svg" role="group" aria-label="Karte der Ferienparks">
+        <rect x={view.x} y={view.y} width={view.w} height={view.h} fill="#DBEAFE" />
         {mapBase}
-        {fromInside && active && <line x1={fp.x} y1={fp.y} x2={ap.x} y2={ap.y} stroke="#0EA5E9" strokeWidth="2.5" strokeDasharray="6 6" className="fp-map-route" />}
-        {fromInside && <g transform={`translate(${fp.x} ${fp.y})`} className="fp-map-home"><circle r="13" fill="#0EA5E9" opacity="0.18" /><circle r="7" fill="#0EA5E9" stroke="#FFFFFF" strokeWidth="2.5" /></g>}
+        {fromInside && active && <line x1={fp.x} y1={fp.y} x2={ap.x} y2={ap.y} stroke="#0EA5E9" strokeWidth="2.5" strokeDasharray="6 6" vectorEffect="non-scaling-stroke" className="fp-map-route" />}
+        {fromInside && <g transform={`translate(${fp.x} ${fp.y}) scale(${k})`} className="fp-map-home"><circle r="13" fill="#0EA5E9" opacity="0.18" /><circle r="7" fill="#0EA5E9" stroke="#FFFFFF" strokeWidth="2.5" /></g>}
         {parks.map(p => {
           const pt = projectPoint(p.lat, p.lng);
           const prov = providerById(p.provider);
           const isActive = p.slug === activeSlug;
           return (
-            <g key={p.slug} transform={`translate(${pt.x} ${pt.y})`} className={`fp-pin${isActive ? ' is-active' : ''}`}
+            <g key={p.slug} transform={`translate(${pt.x} ${pt.y}) scale(${k})`} className={`fp-pin${isActive ? ' is-active' : ''}`}
               role="button" tabIndex={0} aria-label={`${p.name} auf der Karte`}
               onClick={() => onSelect(p.slug)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(p.slug); } }}>
               <circle r="16" fill="transparent" />
@@ -107,7 +111,7 @@ function ParkMap({ parks, mapBase, activeSlug, onSelect, from, savedSet, compare
         })}
       </svg>
       {active && (
-        <div className={`fp-map-card${ap.y / MAP_H < 0.38 ? ' is-below' : ''}`} style={{ left: `${Math.min(76, Math.max(24, (ap.x / MAP_W) * 100))}%`, top: `${(ap.y / MAP_H) * 100}%` }}>
+        <div className={`fp-map-card${rel(ap).y < 0.38 ? ' is-below' : ''}`} style={{ left: `${Math.min(76, Math.max(24, rel(ap).x * 100))}%`, top: `${rel(ap).y * 100}%` }}>
           <strong>{active.name}</strong>
           <span>{[active.place, countryLabel(active.country)].filter(Boolean).join(' · ')}</span>
           {from && <span className="fp-map-drive"><Icon name="car" size={14} /> {driveEstimate(from, active).label}</span>}
@@ -478,7 +482,7 @@ export default function FerienparkExplorer({ parks, mapBase }) {
             </label>
           </div>
           <div className="fp-chips fp-chips-scroll" role="group" aria-label="Filter">
-            {PARK_COUNTRIES.map(c => <Chip key={c.id} on={countries.includes(c.id)} onClick={() => toggleIn(setCountries, c.id)}>{c.flag} {c.label}</Chip>)}
+            {PARK_COUNTRIES.filter(c => parks.some(p => p.country === c.id)).map(c => <Chip key={c.id} on={countries.includes(c.id)} onClick={() => toggleIn(setCountries, c.id)}>{c.flag} {c.label}</Chip>)}
             <span className="fp-chip-sep" aria-hidden="true" />
             {PARK_FEATURES.map(f => <Chip key={f.id} icon={f.id} on={features.includes(f.id)} onClick={() => toggleIn(setFeatures, f.id)} title={f.hint}>{f.short}</Chip>)}
             <span className="fp-chip-sep" aria-hidden="true" />

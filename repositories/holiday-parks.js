@@ -58,8 +58,8 @@ export function sanitizeHolidayPark(body, { partial = false } = {}) {
   if (!partial || 'lat' in body || 'lng' in body) {
     const lat = Number(String(body.lat ?? '').replace(',', '.'));
     const lng = Number(String(body.lng ?? '').replace(',', '.'));
-    if (!Number.isFinite(lat) || lat < 46 || lat > 56 || !Number.isFinite(lng) || lng < 1 || lng > 16) {
-      return { error: 'Die Lage stimmt nicht. Breitengrad zwischen 46 und 56, Längengrad zwischen 1 und 16 (z. B. 51.19 und 8.70).' };
+    if (!Number.isFinite(lat) || lat < 35 || lat > 60 || !Number.isFinite(lng) || lng < -10 || lng > 26) {
+      return { error: 'Die Lage stimmt nicht. Breitengrad zwischen 35 und 60, Längengrad zwischen -10 und 26 (z. B. 51.19 und 8.70).' };
     }
     row.lat = Math.round(lat * 10000) / 10000;
     row.lng = Math.round(lng * 10000) / 10000;
@@ -79,7 +79,7 @@ export function sanitizeHolidayPark(body, { partial = false } = {}) {
   if ('booking_url' in body) {
     const url = str(body.booking_url, 1000);
     if (url && !isAllowedAffiliateUrl(url)) {
-      return { error: 'Dieser Link wird nicht unterstützt. Erlaubt sind die Seiten der Anbieter (z. B. centerparcs.de, landal.de, roompot.de, sunparks.com) oder ein Awin- bzw. CHECK24-Link.' };
+      return { error: 'Dieser Link wird nicht unterstützt. Erlaubt sind die Seiten der Anbieter (z. B. centerparcs.de, landal.de, eurocamp.de) oder ein Awin- bzw. CHECK24-Link.' };
     }
     row.booking_url = url;
   }

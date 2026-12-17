@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Plus, Pencil, Trash2, Eye, EyeOff, ArrowUp, ArrowDown, ExternalLink, X, Save, MapPin } from 'lucide-react';
 import ImageUploader from '@/components/admin/media/ImageUploader';
 import { PARK_FEATURES, PARK_COUNTRIES, PARK_PROVIDERS, providerById } from '@/lib/ferienparks-config';
-import { MAP_W, MAP_H, MAP_COUNTRIES, projectPoint } from '@/lib/ferienparks-map';
+import { MAP_COUNTRIES, projectPoint, mapViewFor } from '@/lib/ferienparks-map';
 
 const EMPTY = { id: null, name: '', slug: '', provider: 'centerparcs', country: 'DE', region: '', place: '', lat: '', lng: '', summary: '', highlights: '', features: [], booking_url: '', image_url: '', image_is_example: true, badge: '', sort_order: 0, is_active: true };
 const slugify = s => String(s || 'park').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'park';
@@ -27,11 +27,13 @@ function parseLatLng(text) {
 function MiniMap({ lat, lng }) {
   const ok = Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)) && lat !== '' && lng !== '';
   const p = ok ? projectPoint(Number(lat), Number(lng)) : null;
-  const inside = p && p.x >= 0 && p.x <= MAP_W && p.y >= 0 && p.y <= MAP_H;
+  // Ausschnitt wächst mit, wenn der Park weiter weg liegt (z. B. Italien oder Spanien)
+  const view = mapViewFor(ok ? [{ lat: Number(lat), lng: Number(lng) }] : []);
+  const inside = p && p.x >= view.x && p.x <= view.x + view.w && p.y >= view.y && p.y <= view.y + view.h;
   return (
-    <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={{ width: '100%', maxWidth: '220px', borderRadius: '12px', background: '#E0F2FE', border: '1px solid #BAE6FD', display: 'block' }} aria-label="Lage auf der Karte">
-      {MAP_COUNTRIES.map(c => <path key={c.code} d={c.d} fill={['DE', 'NL', 'BE'].includes(c.code) ? '#FFFFFF' : '#F1F5F9'} stroke="#94A3B8" strokeWidth="1" />)}
-      {inside && <><circle cx={p.x} cy={p.y} r="16" fill="#F97316" opacity="0.25" /><circle cx={p.x} cy={p.y} r="8" fill="#F97316" stroke="#FFFFFF" strokeWidth="3" /></>}
+    <svg viewBox={view.viewBox} style={{ width: '100%', maxWidth: '220px', borderRadius: '12px', background: '#E0F2FE', border: '1px solid #BAE6FD', display: 'block' }} aria-label="Lage auf der Karte">
+      {MAP_COUNTRIES.map(c => <path key={c.code} d={c.d} fill={['DE', 'NL', 'BE'].includes(c.code) ? '#FFFFFF' : '#F1F5F9'} stroke="#94A3B8" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
+      {inside && <g transform={`translate(${p.x} ${p.y}) scale(${view.k})`}><circle r="16" fill="#F97316" opacity="0.25" /><circle r="8" fill="#F97316" stroke="#FFFFFF" strokeWidth="3" /></g>}
     </svg>
   );
 }
