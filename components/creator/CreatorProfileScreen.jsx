@@ -515,11 +515,12 @@ const CSS = `
 .cp-wrap{max-width:1200px;margin:0 auto;padding-left:32px;padding-right:32px}
 
 /* Hero */
-.cp-hero{position:relative;min-height:clamp(480px,64vh,640px);display:flex;align-items:flex-end;background:#0B1324;color:#fff}
+.cp-hero{position:relative;min-height:clamp(520px,68vh,680px);display:flex;align-items:flex-end;background:#0B1324;color:#fff}
 .cp-hero-media{position:absolute;inset:0;overflow:hidden}
+.cp-hero-media::after{content:'';position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,rgba(248,250,255,0) 0%,rgba(248,250,255,.35) 35%,rgba(248,250,255,.85) 75%,#F8FAFF 100%);pointer-events:none}
 .cp-hero-img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02)}
-.cp-hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,19,36,.05) 0%,rgba(11,19,36,.25) 40%,rgba(11,19,36,.92) 100%),linear-gradient(90deg,rgba(11,19,36,.72) 0%,rgba(11,19,36,.25) 55%,rgba(11,19,36,0) 80%)}
-.cp-hero-inner{position:relative;width:100%;display:flex;align-items:flex-end;gap:32px;padding-top:140px;padding-bottom:104px}
+.cp-hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,19,36,.05) 0%,rgba(11,19,36,.3) 35%,rgba(11,19,36,.88) 72%,rgba(11,19,36,.7) 88%,rgba(11,19,36,.2) 100%),linear-gradient(90deg,rgba(11,19,36,.72) 0%,rgba(11,19,36,.25) 55%,rgba(11,19,36,0) 80%)}
+.cp-hero-inner{position:relative;width:100%;display:flex;align-items:flex-end;gap:32px;padding-top:140px;padding-bottom:156px}
 .cp-avatar-ring{position:relative;flex-shrink:0;padding:5px;border-radius:50%;background:conic-gradient(from 210deg,#F97316,#FBBF24,#38BDF8,#0369A1,#F97316);box-shadow:0 18px 40px rgba(0,0,0,.35)}
 .cp-avatar{display:block;width:164px;height:164px;border-radius:50%;border:4px solid #0B1324;object-fit:cover;background:#CBD5E1}
 .cp-avatar-empty{display:grid;place-items:center;font-family:var(--font-heading,Poppins),sans-serif;font-size:58px;font-weight:700;color:#0369A1;background:#E0F2FE}
@@ -711,7 +712,8 @@ const CSS = `
   .cp-main{padding-top:64px}
   .cp-hero{min-height:0;flex-direction:column;align-items:stretch;background:#F8FAFF;color:#0F172A}
   .cp-hero-media{position:relative;height:260px}
-  .cp-hero-shade{background:linear-gradient(180deg,rgba(11,19,36,0) 55%,rgba(11,19,36,.35) 100%)}
+  .cp-hero-shade{background:none}
+  .cp-hero-media::after{height:110px}
   .cp-hero-inner{flex-direction:column;align-items:center;text-align:center;gap:14px;padding-top:0;padding-bottom:0;margin-top:-74px}
   .cp-avatar{width:128px;height:128px;border-color:#fff}
   .cp-verified{width:34px;height:34px;right:4px;bottom:6px;border-color:#fff}
