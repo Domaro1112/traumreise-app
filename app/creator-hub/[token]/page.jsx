@@ -22,6 +22,7 @@ export default async function CreatorHubPage({ params }) {
   let submissions = [];
   let programs = [];
   let directPrograms = [];
+  let shareActive = false;
   let linkTargets = { destinations: [], articles: [] };
   let videoDestinations = [];
 
@@ -77,13 +78,18 @@ export default async function CreatorHubPage({ params }) {
     submissions = subData ?? [];
 
     // Programme, an denen der Creator beteiligt ist
+    {
+      const all = await loadPrograms();
+      // Gibt es überhaupt einen aktiven Partner, der eine Beteiligung über ApeAround erlaubt?
+      shareActive = all.some(p => p.active && p.settlement !== 'direct');
+      directPrograms = all.filter(p => p.active && p.settlement === 'direct').map(p => ({ key: p.key, label: p.label }));
+    }
     if (profile.partner_enabled) {
       const all = await loadPrograms();
       // Beteiligung über ApeAround (z. B. camping.info) – und Direktabrechnung mit eigener Awin-ID (z. B. CHECK24)
       programs = all
         .filter(p => p.active && (p.settlement === 'direct' ? canSettleDirect(profile, p.key) : shareFor(profile, p.key) !== null))
         .map(p => ({ key: p.key, label: p.label, share: p.settlement === 'direct' ? null : shareFor(profile, p.key), direct: p.settlement === 'direct' }));
-      directPrograms = all.filter(p => p.active && p.settlement === 'direct').map(p => ({ key: p.key, label: p.label }));
     }
     // Reiseziele für die Video-Zuordnung (für alle Creator)
     {
@@ -122,6 +128,7 @@ export default async function CreatorHubPage({ params }) {
       token={token}
       programs={programs}
       directPrograms={directPrograms}
+      shareActive={shareActive}
       siteUrl={SITE_URL}
       linkTargets={linkTargets}
       videoDestinations={videoDestinations}

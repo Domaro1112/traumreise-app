@@ -183,20 +183,25 @@ function Kpi({ icon: Icon, label, value, sub, tone = 'sky', subTone }) {
   );
 }
 
-function NotEnabled({ name }) {
+function NotEnabled({ name, shareActive }) {
   return (
     <section className="ch-card" style={{ padding: 28, display: 'grid', gap: 14 }}>
       <span className="ch-ic ch-ic-amber" style={{ width: 44, height: 44 }}><Lock size={22} aria-hidden="true" /></span>
       <h2 className="ch-h2" style={{ fontSize: 20 }}>Partnerprogramm noch nicht freigeschaltet</h2>
       <p className="ch-muted" style={{ maxWidth: 620 }}>
-        Hallo {name}, sobald ApeAround dich freischaltet, bekommst du hier deine persönlichen Links, siehst Klicks und Buchungen
-        und wirst an den Provisionen beteiligt. Deine Inhalte kannst du schon jetzt unter „Inhalte“ einreichen.
+        {shareActive ? (
+          <>Hallo {name}, sobald ApeAround dich freischaltet, bekommst du hier deine persönlichen Links, siehst Klicks und Buchungen
+          und wirst an den Provisionen beteiligt. Deine Inhalte kannst du schon jetzt unter „Inhalte“ einreichen.</>
+        ) : (
+          <>Hallo {name}, sobald ApeAround dich freischaltet, bekommst du hier deine persönlichen Links und kannst deine eigene
+          Awin-ID hinterlegen. Deine Inhalte – auch mit eigenen Partnerlinks – kannst du schon jetzt unter „Inhalte“ einreichen.</>
+        )}
       </p>
     </section>
   );
 }
 
-function TermsCard({ token, share, onAccepted }) {
+function TermsCard({ token, share, shareActive, directNames, onAccepted }) {
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -214,8 +219,14 @@ function TermsCard({ token, share, onAccepted }) {
       <span className="ch-ic ch-ic-green" style={{ width: 44, height: 44 }}><ShieldCheck size={22} aria-hidden="true" /></span>
       <h2 className="ch-h2" style={{ fontSize: 20 }}>Du bist freigeschaltet – noch ein Schritt</h2>
       <p className="ch-muted" style={{ maxWidth: 640 }}>
-        Du wirst mit {pct(share)} an der Provision beteiligt, wenn über deine Links gebucht wird. Bitte lies die Teilnahmebedingungen
-        und bestätige sie. Danach siehst du hier deine Links, Klicks und Buchungen.
+        {shareActive ? (
+          <>Du wirst mit {pct(share)} an der Provision beteiligt, wenn über deine Links gebucht wird. Bitte lies die Teilnahmebedingungen
+          und bestätige sie. Danach siehst du hier deine Links, Klicks und Buchungen.</>
+        ) : (
+          <>Du verdienst direkt bei den Partnern: mit deiner eigenen Awin-ID{directNames ? ` (z. B. bei ${directNames})` : ''} und mit
+          eigenen Partnerlinks in deinen Beiträgen. Die Provision zahlt der Partner direkt an dich. Bitte lies die Teilnahmebedingungen
+          und bestätige sie. Danach siehst du hier deine Links und Klicks.</>
+        )}
       </p>
       <label className="ch-row" style={{ gap: 12, alignItems: 'flex-start', fontSize: 15, lineHeight: 1.5, cursor: 'pointer', maxWidth: 640 }}>
         <input type="checkbox" checked={checked} onChange={e => setChecked(e.target.checked)} style={{ width: 22, height: 22, marginTop: 1, accentColor: '#0369A1', flexShrink: 0 }} />
@@ -227,8 +238,28 @@ function TermsCard({ token, share, onAccepted }) {
   );
 }
 
+function DirectEarnCard({ directNames, onLinks, onContent }) {
+  return (
+    <div className="ch-card ch-dark ch-pad ch-stack" style={{ gap: 14 }}>
+      <div className="ch-row" style={{ gap: 10, color: '#CBD5E1', fontSize: 14, fontWeight: 500 }}><Wallet size={19} aria-hidden="true" style={{ color: '#7DD3FC' }} />So verdienst du</div>
+      <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8, color: '#E2E8F0', fontSize: 14, lineHeight: 1.55 }}>
+        <li><strong style={{ color: '#fff' }}>Eigene Awin-ID</strong>{directNames ? ` für ${directNames}` : ''}: Klicks über deine Links und Beiträge laufen mit deiner ID.</li>
+        <li><strong style={{ color: '#fff' }}>Eigene Partnerlinks</strong> in deinen Beiträgen, z. B. von GetYourGuide oder CJ.</li>
+      </ul>
+      <p style={{ margin: 0, fontSize: 13, color: '#CBD5E1' }}>Die Provision zahlt der Partner direkt an dich – ApeAround behält nichts ein.</p>
+      <div className="ch-row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 'auto' }}>
+        <button type="button" className="ch-btn ch-btn-sky" onClick={onLinks}>Awin-ID eintragen</button>
+        <button type="button" className="ch-btn" style={{ background: 'rgba(255,255,255,.12)', color: '#fff' }} onClick={onContent}>Beitrag schreiben</button>
+      </div>
+    </div>
+  );
+}
+
 // ── Hauptkomponente ──────────────────────────────────────────────────────────
-export default function CreatorHubShell({ profile, initialSubmissions, token, programs, directPrograms = [], siteUrl, linkTargets, videoDestinations = [] }) {
+export default function CreatorHubShell({ profile, initialSubmissions, token, programs, directPrograms = [], shareActive = false, siteUrl, linkTargets, videoDestinations = [] }) {
+  // Auszahlungen über ApeAround gibt es nur, wenn ein aktiver Partner eine Beteiligung erlaubt
+  const navItems = shareActive ? NAV : NAV.filter(n => n.id !== 'payouts');
+  const directNames = directPrograms.map(p => p.label).join(', ');
   const [section, setSection] = useState('overview');
   const [days, setDays] = useState(30);
   const [stats, setStats] = useState(null);
@@ -242,8 +273,8 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
   const needsTerms = profile.partner_enabled && !!code && !termsAt;
   const enabled = profile.partner_enabled && !!code && !!termsAt;
   const gate = needsTerms
-    ? <TermsCard token={token} share={profile.commission_share} onAccepted={setTermsAt} />
-    : <NotEnabled name={firstName} />;
+    ? <TermsCard token={token} share={profile.commission_share} shareActive={shareActive} directNames={directNames} onAccepted={setTermsAt} />
+    : <NotEnabled name={firstName} shareActive={shareActive} />;
 
   const presets = useMemo(() => {
     const list = [
@@ -293,6 +324,9 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
   }
 
   const s = stats;
+  // Ohne Beteiligung kennt ApeAround keine Buchungen – die sieht der Creator in seinem Awin-Konto
+  const chartSeries = s ? (shareActive ? s.series : s.series.map(x => ({ ...x, bookings: 0 }))) : [];
+  const publishedCount = (initialSubmissions ?? []).filter(x => x.status === 'published').length;
   const delta = s ? s.clicks - s.clicksPrev : 0;
   const canPayout = s && s.available >= 50 && !(s.requested > 0);
 
@@ -323,11 +357,11 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
       {/* Seitenleiste (Computer) */}
       <aside className="ch-side" aria-label="Creator-Bereich">
         <Link href="/" className="ch-brand" aria-label="Zur ApeAround-Startseite">
-          <img src="/images/logo/apearound-logo.png" alt="ApeAround" className="ch-logo" />
+          <img src="/images/logo/apearound-logo-hell.png" alt="ApeAround" className="ch-logo" />
           <span className="ch-tag">CREATOR</span>
         </Link>
         <nav className="ch-nav">
-          {NAV.map(({ id, label, icon: Icon }) => (
+          {navItems.map(({ id, label, icon: Icon }) => (
             <button key={id} type="button" className={`ch-navbtn${section === id ? ' is-on' : ''}`} aria-current={section === id ? 'page' : undefined} onClick={() => setSection(id)}>
               <Icon size={19} aria-hidden="true" /><span>{label}</span>
             </button>
@@ -351,7 +385,7 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
       {/* Kopfzeile (Handy) */}
       <header className="ch-mtop">
         <Link href="/" className="ch-brand" aria-label="Zur ApeAround-Startseite">
-          <img src="/images/logo/apearound-logo.png" alt="ApeAround" className="ch-logo" style={{ height: 28 }} />
+          <img src="/images/logo/apearound-logo-hell.png" alt="ApeAround" className="ch-logo" style={{ height: 28 }} />
           <span className="ch-tag">CREATOR</span>
         </Link>
         <Link href={`/creator/${profile.slug}`} className="ch-iconbtn" aria-label="Öffentliches Profil ansehen"><Globe size={20} aria-hidden="true" /></Link>
@@ -384,27 +418,37 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
 
             {enabled && s && (
               <>
-                <section className="ch-kpis" aria-label="Kennzahlen">
-                  <Kpi icon={MousePointerClick} label="Klicks zu Partnern" value={num(s.clicks)} sub={`${delta >= 0 ? '+' : ''}${num(delta)} zum Vorzeitraum · ${num(s.visits)} Besuche`} subTone={delta >= 0 ? 'up' : 'down'} />
-                  <Kpi icon={Luggage} label="Buchungen" value={num(s.bookings)} sub={`${eur(s.earnedPeriod)} für dich`} />
-                  <Kpi icon={Clock} label="Ausstehend" value={eur(s.pending)} sub="wird nach Reiseantritt bestätigt" tone="orange" subTone="orange" />
-                  <Kpi icon={Check} label="Bestätigt" value={eur(s.available)} sub="auszahlbar" tone="green" subTone="up" />
-                  <Kpi icon={Percent} label="Deine Beteiligung" value={pct(s.share)} sub="an der Partner-Provision" tone="violet" />
+                <section className={`ch-kpis${shareActive ? '' : ' is-3'}`} aria-label="Kennzahlen">
+                  <Kpi icon={MousePointerClick} label="Klicks zu Partnern" value={num(s.clicks)} sub={`${delta >= 0 ? '+' : ''}${num(delta)} zum Vorzeitraum${shareActive ? ` · ${num(s.visits)} Besuche` : ''}`} subTone={delta >= 0 ? 'up' : 'down'} />
+                  {!shareActive && (
+                    <>
+                      <Kpi icon={Globe} label="Besuche über deine Links" value={num(s.visits)} sub={`in den letzten ${days} Tagen`} />
+                      <Kpi icon={FileText} label="Veröffentlichte Beiträge" value={num(publishedCount)} sub="Guides, Tipps und Routen" tone="green" />
+                    </>
+                  )}
+                  {shareActive && (
+                    <>
+                      <Kpi icon={Luggage} label="Buchungen" value={num(s.bookings)} sub={`${eur(s.earnedPeriod)} für dich`} />
+                      <Kpi icon={Clock} label="Ausstehend" value={eur(s.pending)} sub="wird nach Reiseantritt bestätigt" tone="orange" subTone="orange" />
+                      <Kpi icon={Check} label="Bestätigt" value={eur(s.available)} sub="auszahlbar" tone="green" subTone="up" />
+                      <Kpi icon={Percent} label="Deine Beteiligung" value={pct(s.share)} sub="an der Partner-Provision" tone="violet" />
+                    </>
+                  )}
                 </section>
 
                 <section className="ch-grid-2-1">
                   <div className="ch-card ch-pad ch-stack" style={{ gap: 16, minWidth: 0 }}>
                     <div className="ch-row ch-between" style={{ gap: 12, flexWrap: 'wrap' }}>
-                      <h2 className="ch-h2">Klicks &amp; Buchungen</h2>
+                      <h2 className="ch-h2">{shareActive ? <>Klicks &amp; Buchungen</> : 'Klicks zu Partnern'}</h2>
                       <div className="ch-row" style={{ gap: 16, fontSize: 13, color: '#475569' }}>
                         <span className="ch-row" style={{ gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: '#0EA5E9' }} />Klicks</span>
-                        <span className="ch-row" style={{ gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: '50%', border: '2.4px solid #EA580C' }} />Buchungen</span>
+                        {shareActive && <span className="ch-row" style={{ gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: '50%', border: '2.4px solid #EA580C' }} />Buchungen</span>}
                       </div>
                     </div>
-                    <div className="ch-chart-d"><Chart series={s.series} /></div>
-                    <div className="ch-chart-m"><Chart series={s.series} W={360} H={230} fs={12} /></div>
+                    <div className="ch-chart-d"><Chart series={chartSeries} /></div>
+                    <div className="ch-chart-m"><Chart series={chartSeries} W={360} H={230} fs={12} /></div>
                   </div>
-                  {payoutCard}
+                  {shareActive ? payoutCard : <DirectEarnCard directNames={directNames} onLinks={() => setSection('links')} onContent={() => setSection('content')} />}
                 </section>
 
                 <section className="ch-card ch-pad ch-stack" style={{ gap: 18 }}>
@@ -423,12 +467,12 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
                     ) : (
                       <div className="ch-tablewrap">
                         <table className="ch-table">
-                          <thead><tr><th style={{ textAlign: 'left' }}>Seite</th><th className="ch-hide-s">Klicks</th><th className="ch-hide-s">Buchungen</th><th>Provision</th></tr></thead>
+                          <thead><tr><th style={{ textAlign: 'left' }}>Seite</th><th className="ch-hide-s">Klicks</th><th className="ch-hide-s">Buchungen</th>{shareActive && <th>Provision</th>}</tr></thead>
                           <tbody>
                             {s.topPages.map(p => (
                               <tr key={p.path}>
                                 <td style={{ textAlign: 'left' }}><span className="ch-path">{p.path}</span><span className="ch-show-s">{num(p.clicks)} Klicks · {num(p.bookings)} Buchungen</span></td>
-                                <td className="ch-hide-s">{num(p.clicks)}</td><td className="ch-hide-s">{num(p.bookings)}</td><td style={{ fontWeight: 600, color: '#0F172A' }}>{eur(p.earned)}</td>
+                                <td className="ch-hide-s">{num(p.clicks)}</td><td className="ch-hide-s">{num(p.bookings)}</td>{shareActive && <td style={{ fontWeight: 600, color: '#0F172A' }}>{eur(p.earned)}</td>}
                               </tr>
                             ))}
                           </tbody>
@@ -447,13 +491,15 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
                             <Icon size={18} aria-hidden="true" style={{ color: '#0369A1' }} />
                             <span style={{ flex: 1 }}>{p.label}</span>
                             <span style={{ color: '#475569', fontSize: 13 }}>{num(p.clicks)} Klicks</span>
-                            <span style={{ fontWeight: 600, minWidth: 76, textAlign: 'right' }}>{eur(p.earned)}</span>
+                            {shareActive && <span style={{ fontWeight: 600, minWidth: 76, textAlign: 'right' }}>{eur(p.earned)}</span>}
                           </div>
                           <div className="ch-bar"><span style={{ width: `${(p.clicks / max) * 100}%` }} /></div>
                         </div>
                       );
                     })}
-                    <p className="ch-hint">Provisionen sind „ausstehend“, sobald gebucht wird, und „bestätigt“, wenn der Partner sie freigibt – meist nach Reiseantritt.</p>
+                    <p className="ch-hint">{shareActive
+                      ? 'Provisionen sind „ausstehend“, sobald gebucht wird, und „bestätigt“, wenn der Partner sie freigibt – meist nach Reiseantritt.'
+                      : 'Buchungen und deine Provision siehst du direkt in deinem Awin-Konto bzw. beim jeweiligen Partner.'}</p>
                   </div>
                 </section>
               </>
@@ -473,8 +519,12 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
                   <h2 className="ch-h2">So funktioniert es</h2>
                   <ol className="ch-steps">
                     <li><strong>Link teilen.</strong> Jede Seite von ApeAround funktioniert – hänge einfach <code>?ref={code}</code> an oder nutze den Generator.</li>
-                    <li><strong>Besucher klickt auf einen Partner.</strong> Zum Beispiel camping.info. Solange er auf ApeAround bleibt, wissen wir, dass er von dir kam – ganz ohne Cookie.</li>
-                    <li><strong>Buchung wird bestätigt.</strong> Du bekommst {pct(profile.commission_share)} der Provision, die ApeAround vom Partner erhält.{directPrograms.length > 0 && <> Bei {directPrograms.map(p => p.label).join(', ')} rechnest du mit deiner eigenen Awin-ID direkt ab – siehe unten.</>}</li>
+                    <li><strong>Besucher klickt auf einen Partner.</strong> Zum Beispiel {shareActive ? 'camping.info' : (directNames || 'CHECK24')}. Solange er auf ApeAround bleibt, wissen wir, dass er von dir kam – ganz ohne Cookie.</li>
+                    {shareActive ? (
+                      <li><strong>Buchung wird bestätigt.</strong> Du bekommst {pct(profile.commission_share)} der Provision, die ApeAround vom Partner erhält.{directPrograms.length > 0 && <> Bei {directNames} rechnest du mit deiner eigenen Awin-ID direkt ab – siehe unten.</>}</li>
+                    ) : (
+                      <li><strong>Der Partner zahlt direkt an dich.</strong> {directPrograms.length > 0 ? <>Bei {directNames} läuft der Klick mit deiner eigenen Awin-ID – die Provision siehst du in deinem Awin-Konto. Wie du die ID einträgst, steht unten.</> : <>Die Provision läuft über deine eigenen Partner-Konten.</>}</li>
+                    )}
                   </ol>
                   <p className="ch-hint">Bitte kennzeichne deine Beiträge mit „Werbung“ oder „Anzeige“, wenn du Links teilst, an denen du verdienst. Alle Regeln stehen in den <a href="/creator-programm/bedingungen" target="_blank" rel="noopener" style={{ color: '#0369A1', fontWeight: 600 }}>Teilnahmebedingungen</a>.</p>
                 </section>
@@ -491,7 +541,7 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
           </>
         )}
 
-        {section === 'payouts' && (
+        {section === 'payouts' && shareActive && (
           <>
             <header className="ch-head"><div className="ch-stack" style={{ gap: 6 }}><h1 className="ch-h1">Auszahlungen</h1><p className="ch-muted">Bestätigte Provisionen kannst du ab 50 € auszahlen lassen.</p></div></header>
             {!enabled ? gate : !s ? <div className="ch-card ch-skel">Zahlen werden geladen …</div> : (
@@ -544,7 +594,7 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
 
       {/* Navigation unten (Handy) */}
       <nav className="ch-tabbar" aria-label="Creator-Bereich">
-        {NAV.map(({ id, short, icon: Icon }) => (
+        {navItems.map(({ id, short, icon: Icon }) => (
           <button key={id} type="button" className={`ch-tab${section === id ? ' is-on' : ''}`} aria-current={section === id ? 'page' : undefined} onClick={() => { setSection(id); window.scrollTo({ top: 0 }); }}>
             <Icon size={22} aria-hidden="true" /><span>{short}</span>
           </button>
@@ -559,7 +609,7 @@ const CSS = `
 .ch-root *{box-sizing:border-box}
 .ch-side{position:sticky;top:0;height:100vh;height:100dvh;background:#0B1324;padding:24px 16px;display:flex;flex-direction:column;gap:28px;overflow-y:auto}
 .ch-brand{display:flex;align-items:center;gap:10px;padding:4px 10px;text-decoration:none;min-height:44px}
-.ch-logo{height:34px;width:auto;filter:brightness(0) invert(1)}
+.ch-logo{height:34px;width:auto;display:block}
 .ch-tag{font-size:11px;font-weight:700;letter-spacing:1.2px;color:#7DD3FC;border:1px solid rgba(125,211,252,.4);border-radius:6px;padding:3px 6px}
 .ch-nav{display:flex;flex-direction:column;gap:4px}
 .ch-navbtn{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:transparent;color:#CBD5E1;font-weight:500;font-size:14.5px;font-family:inherit;cursor:pointer;text-align:left}
@@ -637,6 +687,7 @@ const CSS = `
 .ch-embed.ch-embed-after{margin-top:0}
 .ch-chart-m,.ch-show-s{display:none}
 @media (max-width:1240px){.ch-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ch-kpis.is-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:960px){
   .ch-root{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:start}
   .ch-side{display:none}
@@ -647,7 +698,10 @@ const CSS = `
   .ch-tab.is-on{color:#0369A1}
   .ch-grid-2-1,.ch-grid-16-1,.ch-grid-1-16,.ch-grid-2{grid-template-columns:1fr}
   .ch-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ch-kpis.is-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ch-kpis.is-3 > :first-child{grid-column:1 / -1}
   .ch-kpis>:last-child{grid-column:1/-1}
+  .ch-kpis.is-3>:last-child{grid-column:auto}
   .ch-h1{font-size:25px}
   .ch-hide-m{display:none}
   .ch-head{align-items:flex-start}
