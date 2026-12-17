@@ -13,12 +13,16 @@ export default async function AdminCreatorProfilesPage() {
       .select('id, slug, display_name, creator_type, status, created_at, published_at, short_bio, application_id, submitted_at')
       .order('created_at', { ascending: false });
 
-    // submitted-Profile zuerst, dann nach created_at absteigend
-    profiles = (data ?? []).sort((a, b) => {
-      if (a.status === 'submitted' && b.status !== 'submitted') return -1;
-      if (a.status !== 'submitted' && b.status === 'submitted') return 1;
-      return 0; // Reihenfolge aus DB-Query beibehalten
-    });
+    // Eingereichte Änderungen veröffentlichter Profile – separat, falls die Spalte noch fehlt
+    const { data: pend, error: pendErr } = await supabase
+      .from('creator_profiles').select('id, pending_submitted_at').not('pending_submitted_at', 'is', null);
+    const pendingAt = new Map((pendErr ? [] : pend ?? []).map(p => [p.id, p.pending_submitted_at]));
+
+    // Zu prüfende Profile zuerst (eingereicht oder mit eingereichten Änderungen), sonst Reihenfolge der Abfrage
+    const needsReview = p => p.status === 'submitted' || !!p.pending_submitted_at;
+    profiles = (data ?? [])
+      .map(p => ({ ...p, pending_submitted_at: pendingAt.get(p.id) ?? null }))
+      .sort((a, b) => Number(needsReview(b)) - Number(needsReview(a)));
   } catch {}
 
   const counts = {
@@ -27,6 +31,7 @@ export default async function AdminCreatorProfilesPage() {
     submitted: profiles.filter(p => p.status === 'submitted').length,
     published: profiles.filter(p => p.status === 'published').length,
     archived:  profiles.filter(p => p.status === 'archived').length,
+    changes:   profiles.filter(p => p.status === 'published' && p.pending_submitted_at).length,
   };
 
   return (
@@ -98,6 +103,20 @@ export default async function AdminCreatorProfilesPage() {
           >
             Jetzt prüfen →
           </a>
+        </div>
+      )}
+
+      {counts.changes > 0 && (
+        <div style={{ background: '#FFFBEB', border: '1.5px solid #FCD34D', borderRadius: '14px', padding: '14px 20px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <div style={{ fontSize: '20px' }}>✏️</div>
+          <div style={{ flex: 1, minWidth: '200px' }}>
+            <p style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#B45309' }}>
+              {counts.changes === 1 ? '1 veröffentlichtes Profil hat Änderungen eingereicht' : `${counts.changes} veröffentlichte Profile haben Änderungen eingereicht`}
+            </p>
+            <p style={{ margin: '2px 0 0', fontSize: '13px', color: '#78350F' }}>
+              Profil öffnen (Stift-Symbol), Vorschau ansehen und die Änderungen übernehmen oder verwerfen.
+            </p>
+          </div>
         </div>
       )}
 

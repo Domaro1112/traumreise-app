@@ -9,7 +9,7 @@ import CreatorProfileScreen from '@/components/creator/CreatorProfileScreen';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Vorschau Creator-Profil | ApeAround Admin' };
 
-export default async function CreatorProfilePreviewPage({ params }) {
+export default async function CreatorProfilePreviewPage({ params, searchParams }) {
   let user = null;
   try {
     const supabase = await createAuthClient();
@@ -22,5 +22,6 @@ export default async function CreatorProfilePreviewPage({ params }) {
   if (!isAdminUser(user)) return <AdminAccessDenied email={user.email} />;
 
   const { id } = await params;
-  return <CreatorProfileScreen previewId={id} />;
+  const sp = (await searchParams) ?? {};
+  return <CreatorProfileScreen previewId={id} withPending={sp.aenderungen === '1'} />;
 }

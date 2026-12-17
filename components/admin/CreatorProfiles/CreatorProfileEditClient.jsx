@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { changedPendingFields, PENDING_FIELD_LABELS } from '@/lib/creator-pending';
 import {
   Save, CheckCircle, AlertCircle, RefreshCw,
   ChevronLeft, ExternalLink, Trash2, Copy, Link2, RotateCcw, Mail,
@@ -243,6 +244,10 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
           </a>
         )}
       </div>
+
+      {!isNew && initialProfile?.pending_changes && (
+        <PendingChangesBox profile={initialProfile} />
+      )}
 
       {/* Status Quick-Actions */}
       <div style={{ display: 'flex', gap: '8px', marginBottom: '28px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -574,6 +579,48 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
 }
 
 // ── Kleine UI-Bausteine ────────────────────────────────────────────────────────
+
+// Eingereichte Änderungen eines veröffentlichten Profils: ansehen, übernehmen oder verwerfen
+function PendingChangesBox({ profile }) {
+  const [busy, setBusy] = useState('');
+  const [err, setErr] = useState('');
+  const fields = changedPendingFields(profile);
+  const at = profile.pending_submitted_at;
+  async function act(action) {
+    if (action === 'reject' && !confirm('Eingereichte Änderungen wirklich verwerfen? Der Creator müsste sie neu eintragen.')) return;
+    setBusy(action); setErr('');
+    try {
+      const res = await fetch(`/api/creator-profiles/${profile.id}/pending`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error ?? 'Fehler.');
+      window.location.reload();
+    } catch (e) { setErr(e.message); setBusy(''); }
+  }
+  const btn = { minHeight: '40px', padding: '0 16px', borderRadius: '10px', fontSize: '13.5px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', textDecoration: 'none' };
+  return (
+    <div style={{ background: '#FFFBEB', border: '1.5px solid #FCD34D', borderRadius: '14px', padding: '16px 18px', marginBottom: '20px', display: 'grid', gap: '10px' }}>
+      <div>
+        <p style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#92400E' }}>
+          {at ? 'Der Creator hat Änderungen zur Prüfung eingereicht' : 'Der Creator arbeitet an Änderungen (noch nicht eingereicht)'}
+        </p>
+        <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#78350F', lineHeight: 1.55 }}>
+          {at && <>Eingereicht am {new Date(at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}. </>}
+          Das Live-Profil bleibt unverändert, bis du übernimmst.
+          {fields.length > 0 ? <> Geändert: <strong>{fields.map(f => PENDING_FIELD_LABELS[f]).join(', ')}</strong>.</> : ' Inhaltlich ist nichts anders als live.'}
+        </p>
+      </div>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <a href={`/admin/vorschau/creator/${profile.id}?aenderungen=1`} target="_blank" rel="noopener noreferrer" style={{ ...btn, background: '#fff', border: '1.5px solid #E2E8F0', color: '#0F172A' }}>Vorschau mit Änderungen ↗</a>
+        <button type="button" disabled={!!busy} onClick={() => act('approve')} style={{ ...btn, border: 'none', background: '#059669', color: '#fff' }}>{busy === 'approve' ? 'Übernehme…' : 'Änderungen übernehmen'}</button>
+        <button type="button" disabled={!!busy} onClick={() => act('reject')} style={{ ...btn, background: '#fff', border: '1.5px solid #FCA5A5', color: '#B91C1C' }}>{busy === 'reject' ? 'Verwerfe…' : 'Verwerfen'}</button>
+      </div>
+      {err && <p role="alert" style={{ margin: 0, fontSize: '13px', color: '#B91C1C' }}>{err}</p>}
+      <p style={{ margin: 0, fontSize: '12px', color: '#92400E' }}>Hinweis: Speicherst du unten das Formular, gilt das für das Live-Profil – die eingereichten Änderungen bleiben davon getrennt.</p>
+    </div>
+  );
+}
 
 // Reisetipps als Formular: der erste Tipp wird im Profil die große Postkarte,
 // bis zu vier weitere erscheinen als Notizzettel

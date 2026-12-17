@@ -65,6 +65,8 @@ interface CreatorSubmittedPayload {
   slug:         string;
   creator_type: string | null;
   submitted_at: string;
+  /** true: ein veröffentlichtes Profil hat Änderungen eingereicht */
+  changes?:     boolean;
 }
 
 export async function sendCreatorProfileSubmittedNotification(
@@ -93,7 +95,7 @@ export async function sendCreatorProfileSubmittedNotification(
     const { data, error } = await resend.emails.send({
       from:    FROM_ADDRESS,
       to:      notifyMail,
-      subject: 'Neues Creator-Profil wartet auf Prüfung',
+      subject: profile.changes ? `Profiländerungen von ${profile.display_name} warten auf Prüfung` : 'Neues Creator-Profil wartet auf Prüfung',
       html:    buildCreatorSubmittedHtml({ ...profile, adminUrl, submittedAt }),
     });
 
@@ -114,7 +116,7 @@ export async function sendCreatorProfileSubmittedNotification(
 
 function buildCreatorSubmittedHtml(p: {
   display_name: string; slug: string; creator_type: string | null;
-  submittedAt: string; adminUrl: string;
+  submittedAt: string; adminUrl: string; changes?: boolean;
 }): string {
   return `<!DOCTYPE html>
 <html lang="de">
@@ -128,8 +130,8 @@ function buildCreatorSubmittedHtml(p: {
           <p style="margin:10px 0 0;color:#38BDF8;font-weight:700;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;">Admin</p>
         </td></tr>
         <tr><td style="padding:32px 32px 24px;">
-          <h1 style="margin:0 0 8px;font-size:20px;font-weight:800;color:#0F172A;line-height:1.3;">Neues Creator-Profil zur Prüfung</h1>
-          <p style="margin:0 0 24px;color:#475569;font-size:15px;line-height:1.6;">Ein Creator hat sein Profil vollständig ausgefüllt und zur Prüfung eingereicht.</p>
+          <h1 style="margin:0 0 8px;font-size:20px;font-weight:800;color:#0F172A;line-height:1.3;">${p.changes ? 'Profiländerungen zur Prüfung' : 'Neues Creator-Profil zur Prüfung'}</h1>
+          <p style="margin:0 0 24px;color:#475569;font-size:15px;line-height:1.6;">${p.changes ? 'Ein Creator hat Änderungen an seinem veröffentlichten Profil eingereicht. Die Live-Seite bleibt unverändert, bis du sie übernimmst.' : 'Ein Creator hat sein Profil vollständig ausgefüllt und zur Prüfung eingereicht.'}</p>
           <table width="100%" cellpadding="0" cellspacing="0" style="background:#F8FAFC;border-radius:12px;border:1px solid #E2E8F0;overflow:hidden;margin:0 0 24px;">
             <tr><td style="padding:14px 18px;border-bottom:1px solid #E2E8F0;">
               <p style="margin:0;font-size:12px;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;font-weight:700;">Creator-Name</p>

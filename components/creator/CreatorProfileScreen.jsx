@@ -8,6 +8,7 @@ import { getDestinationImage } from '@/data/destinationImages';
 import CreatorVideos from '@/components/creator/CreatorVideos';
 import CreatorGallery from '@/components/creator/CreatorGallery';
 import { galleryItems } from '@/lib/creator-gallery';
+import { withPendingChanges } from '@/lib/creator-pending';
 import { check24RegionIdFrom, check24PackageUrl } from '@/lib/check24-region';
 import { partnerHref } from '@/components/partner/PartnerOfferCard';
 import { getEarningProviders } from '@/repositories/affiliate-settings';
@@ -56,7 +57,7 @@ const CONTENT_TYPE_META = {
 
 const STATUS_LABEL = { draft: 'Entwurf', submitted: 'Eingereicht', published: 'Veröffentlicht', archived: 'Archiviert' };
 
-function PreviewBar({ profile }) {
+function PreviewBar({ profile, withPending }) {
   return (
     <div className="cp-preview" role="status">
       <style>{`
@@ -70,7 +71,7 @@ function PreviewBar({ profile }) {
         @media (max-width:560px){.cp-preview{font-size:13px;padding:12px}.cp-main{padding-bottom:140px}.cp-preview-actions{width:100%}.cp-preview a{flex:1;justify-content:center}}
       `}</style>
       <span>
-        <b>Vorschau</b> – so sieht die Seite nach der Freigabe aus
+        <b>Vorschau</b> – {withPending ? 'so sieht die Seite mit den eingereichten Änderungen aus' : 'so sieht die Seite nach der Freigabe aus'}
         <span className="cp-preview-st">{STATUS_LABEL[profile.status] ?? profile.status}</span>
       </span>
       <span className="cp-preview-actions">
@@ -107,7 +108,7 @@ const FALLBACK_HERO = '/images/regionen/alpen-1.jpg';
  * Komplette Creator-Seite. Öffentlich nur veröffentlichte Profile (slug);
  * mit previewId (nur Admin-Vorschau) auch Entwürfe und eingereichte Profile.
  */
-export default async function CreatorProfileScreen({ slug = null, previewId = null }) {
+export default async function CreatorProfileScreen({ slug = null, previewId = null, withPending = false }) {
   const preview = Boolean(previewId);
 
   let profile = null;
@@ -117,11 +118,13 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
   let earning = [];
   try {
     const supabase = createServerClient();
-    const { data } = await supabase
+    const { data: raw } = await supabase
       .from('creator_profiles')
       .select('*')
       .match(preview ? { id: previewId } : { slug, status: 'published' })
       .maybeSingle();
+    // Admin-Vorschau mit eingereichten, noch nicht übernommenen Änderungen
+    const data = preview && withPending && raw ? withPendingChanges(raw) : raw;
     profile = data;
 
     if (data) {
@@ -255,7 +258,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
           ))}
         </>
       )}
-      {preview && <PreviewBar profile={profile} />}
+      {preview && <PreviewBar profile={profile} withPending={withPending} />}
       <Header />
       <style>{CSS}</style>
 

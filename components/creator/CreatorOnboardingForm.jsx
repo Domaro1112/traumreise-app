@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import CreatorImageUploader  from '@/components/creator/CreatorImageUploader';
 import CreatorGalleryUploader from '@/components/creator/CreatorGalleryUploader';
+import { withPendingChanges } from '@/lib/creator-pending';
 
 const CREATOR_TYPES = [
   'Reiseblogger', 'Instagram Creator', 'TikTok Creator', 'YouTube Creator',
@@ -75,14 +76,18 @@ function GalleryCaptionsEditor({ images, captions, onChange }) {
 }
 
 export default function CreatorOnboardingForm({ initialProfile, token }) {
-  const [form,       setForm]       = useState(() => emptyForm(initialProfile));
-  const [tips,       setTips]       = useState(initialProfile?.featured_tips ?? []);
+  // Veröffentlichtes Profil: Formular zeigt den Stand inklusive eingereichter Änderungen
+  const isPublished = initialProfile?.status === 'published';
+  const startProfile = isPublished ? withPendingChanges(initialProfile) : initialProfile;
+  const [form,       setForm]       = useState(() => emptyForm(startProfile));
+  const [tips,       setTips]       = useState(startProfile?.featured_tips ?? []);
+  const [pendingAt,  setPendingAt]  = useState(isPublished ? initialProfile?.pending_submitted_at ?? null : null);
+  const [savedNote,  setSavedNote]  = useState('');
   const [saving,     setSaving]     = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error,      setError]      = useState('');
   const [done,       setDone]       = useState(false);
   const alreadySubmitted = initialProfile?.status === 'submitted';
-  const isPublished      = initialProfile?.status === 'published';
 
   const set = (field, val) => setForm(prev => ({ ...prev, [field]: val }));
 
@@ -123,7 +128,9 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? 'Fehler beim Speichern.');
-    } catch (e) { setError(e.message); }
+      if (isPublished) { setPendingAt(null); setSavedNote('Gespeichert. Reiche die Änderungen ein, damit sie nach der Prüfung online gehen.'); }
+      else setSavedNote('Gespeichert.');
+    } catch (e) { setError(e.message); setSavedNote(''); }
     finally { setSaving(false); }
   };
 
@@ -167,44 +174,25 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
           />
           <h1 style={headingStyle}>Danke, {String(form.display_name || '').trim().split(/\s+/)[0]}!</h1>
           <p style={{ fontSize: '16px', color: '#64748B', lineHeight: 1.7, margin: '0 0 32px' }}>
-            Dein Profil wurde zur Prüfung eingereicht. ApeAround prüft deine Angaben und meldet sich bei dir, sobald dein Profil freigegeben wurde.
+            {isPublished
+              ? 'Deine Änderungen wurden zur Prüfung eingereicht. Bis zur Freigabe bleibt dein Profil so, wie es gerade online ist.'
+              : 'Dein Profil wurde zur Prüfung eingereicht. ApeAround prüft deine Angaben und meldet sich bei dir, sobald dein Profil freigegeben wurde.'}
           </p>
+          {isPublished && (
+            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', margin: '0 0 28px' }}>
+              <a href={`/creator-hub/${token}`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: '48px', padding: '0 24px', borderRadius: '12px', background: 'linear-gradient(135deg, #0EA5E9, #06B6D4)', color: '#FFFFFF', fontWeight: 700, textDecoration: 'none', fontSize: '15px' }}>Zum Creator-Bereich</a>
+              <a href={`/creator/${initialProfile.slug}`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: '48px', padding: '0 24px', borderRadius: '12px', background: '#F1F5F9', color: '#0F172A', fontWeight: 700, textDecoration: 'none', fontSize: '15px' }}>Live-Profil ansehen</a>
+            </div>
+          )}
           <div style={{ background: '#F0FDF4', borderRadius: '16px', padding: '20px 24px', border: '1px solid #BBF7D0' }}>
             <p style={{ fontSize: '14px', color: '#059669', margin: 0, fontWeight: 600 }}>
               Was passiert als Nächstes?
             </p>
             <p style={{ fontSize: '14px', color: '#475569', margin: '8px 0 0', lineHeight: 1.6 }}>
-              Wir prüfen dein Profil, in der Regel innerhalb von 1–3 Werktagen. Sobald es freigegeben ist, bekommst du eine E-Mail mit dem Link zu deinem Profil und zu deinem Creator-Bereich, in dem du Reiseguides, Routen und Tipps einreichst.
+              {isPublished
+                ? 'Wir prüfen deine Änderungen, in der Regel innerhalb von 1–3 Werktagen. Danach sind sie automatisch auf deinem Profil zu sehen.'
+                : 'Wir prüfen dein Profil, in der Regel innerhalb von 1–3 Werktagen. Sobald es freigegeben ist, bekommst du eine E-Mail mit dem Link zu deinem Profil und zu deinem Creator-Bereich, in dem du Reiseguides, Routen und Tipps einreichst.'}
             </p>
-          </div>
-        </div>
-      </PageShell>
-    );
-  }
-
-  // Already published
-  if (isPublished) {
-    return (
-      <PageShell>
-        <div style={{ maxWidth: '540px', margin: '0 auto', textAlign: 'center', padding: '80px 24px' }}>
-          <div style={{ fontSize: '56px', marginBottom: '24px' }}>✨</div>
-          <h1 style={headingStyle}>Dein Profil ist live!</h1>
-          <p style={{ fontSize: '16px', color: '#64748B', lineHeight: 1.7, margin: '0 0 28px' }}>
-            Dein Creator-Profil auf ApeAround ist bereits veröffentlicht.
-          </p>
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <a
-              href={`/creator-hub/${token}`}
-              style={{ display: 'inline-block', padding: '12px 28px', borderRadius: '12px', background: 'linear-gradient(135deg, #0EA5E9, #06B6D4)', color: '#FFFFFF', fontWeight: 700, textDecoration: 'none', fontSize: '15px' }}
-            >
-              Inhalte einreichen →
-            </a>
-            <a
-              href={`/creator/${initialProfile.slug}`}
-              style={{ display: 'inline-block', padding: '12px 28px', borderRadius: '12px', background: '#F1F5F9', color: '#0F172A', fontWeight: 700, textDecoration: 'none', fontSize: '15px' }}
-            >
-              Profil ansehen
-            </a>
           </div>
         </div>
       </PageShell>
@@ -223,12 +211,30 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
             </span>
           </div>
           <h1 style={{ ...headingStyle, fontSize: 'clamp(26px, 5vw, 38px)', marginBottom: '16px' }}>
-            Willkommen im ApeAround Creator Club
+            {isPublished ? 'Profil bearbeiten' : 'Willkommen im ApeAround Creator Club'}
           </h1>
           <p style={{ fontSize: '16px', color: '#64748B', lineHeight: 1.7, maxWidth: '520px', margin: '0 auto' }}>
-            Fülle dein Profil aus. Nach dem Absenden prüfen wir deine Angaben und veröffentlichen dein Profil, wenn alles passt.
+            {isPublished
+              ? 'Dein Profil ist online. Änderungen gehen live, sobald ApeAround sie geprüft hat – bis dahin bleibt dein Profil, wie es ist.'
+              : 'Fülle dein Profil aus. Nach dem Absenden prüfen wir deine Angaben und veröffentlichen dein Profil, wenn alles passt.'}
           </p>
+          {isPublished && (
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '18px' }}>
+              <a href={`/creator/${initialProfile.slug}`} target="_blank" rel="noopener" style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', padding: '0 18px', borderRadius: '12px', background: '#FFFFFF', border: '1.5px solid #E2E8F0', color: '#0F172A', fontWeight: 600, textDecoration: 'none', fontSize: '14px' }}>Live-Profil ansehen ↗</a>
+              <a href={`/creator-hub/${token}`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', padding: '0 18px', borderRadius: '12px', background: '#FFFFFF', border: '1.5px solid #E2E8F0', color: '#0F172A', fontWeight: 600, textDecoration: 'none', fontSize: '14px' }}>← Creator-Bereich</a>
+            </div>
+          )}
         </div>
+
+        {/* Änderungen eines veröffentlichten Profils */}
+        {isPublished && pendingAt && (
+          <div style={{ background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.35)', borderRadius: '14px', padding: '14px 18px', marginBottom: '24px' }}>
+            <p style={{ fontSize: '14px', fontWeight: 700, color: '#B45309', margin: '0 0 4px' }}>Änderungen werden geprüft</p>
+            <p style={{ fontSize: '13px', color: '#64748B', margin: 0, lineHeight: 1.55 }}>
+              Du hast am {new Date(pendingAt).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })} Änderungen eingereicht. Du kannst sie weiter anpassen und erneut einreichen.
+            </p>
+          </div>
+        )}
 
         {/* Bereits eingereicht Banner */}
         {alreadySubmitted && (
@@ -257,10 +263,17 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
             <FormField label="Creator-Name *">
               <FInput value={form.display_name} onChange={v => set('display_name', v)} placeholder="Dein Anzeigename, z.B. Lisa reist mit Kind" />
             </FormField>
-            <FormField label={`Profil-Link (apearound.de/creator/${form.slug || 'dein-name'})`}>
-              <FInput value={form.slug} onChange={v => set('slug', v.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/--+/g, '-'))} placeholder="dein-name" mono />
-              <p style={hintStyle}>Nur Kleinbuchstaben, Zahlen und Bindestriche. Wird nach Veröffentlichung fixiert.</p>
-            </FormField>
+            {isPublished ? (
+              <FormField label="Profil-Link">
+                <p style={{ margin: 0, fontSize: '15px', color: '#0F172A', fontFamily: 'monospace' }}>apearound.de/creator/{initialProfile.slug}</p>
+                <p style={hintStyle}>Die Adresse deines Profils bleibt nach der Veröffentlichung fest.</p>
+              </FormField>
+            ) : (
+              <FormField label={`Profil-Link (apearound.de/creator/${form.slug || 'dein-name'})`}>
+                <FInput value={form.slug} onChange={v => set('slug', v.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/--+/g, '-'))} placeholder="dein-name" mono />
+                <p style={hintStyle}>Nur Kleinbuchstaben, Zahlen und Bindestriche. Wird nach Veröffentlichung fixiert.</p>
+              </FormField>
+            )}
             <FormField label="Creator-Art">
               <select
                 value={form.creator_type}
@@ -424,8 +437,11 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
         {/* Action Bar */}
         <div style={{ marginTop: '32px', background: '#FFFFFF', borderRadius: '20px', padding: '24px', border: '1.5px solid #E2E8F0', boxShadow: '0 4px 24px rgba(0,0,0,0.06)' }}>
           <p style={{ fontSize: '13px', color: '#94A3B8', margin: '0 0 16px' }}>
-            Speichere zwischendurch deine Fortschritte. Wenn du fertig bist, reiche dein Profil zur Prüfung ein.
+            {isPublished
+              ? 'Speichere zwischendurch. Wenn du fertig bist, reiche die Änderungen zur Prüfung ein – dein Live-Profil ändert sich erst nach der Freigabe.'
+              : 'Speichere zwischendurch deine Fortschritte. Wenn du fertig bist, reiche dein Profil zur Prüfung ein.'}
           </p>
+          {savedNote && <p role="status" style={{ fontSize: '13px', color: '#047857', fontWeight: 600, margin: '0 0 14px' }}>✓ {savedNote}</p>}
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
             <button
               onClick={handleSave}
@@ -450,7 +466,7 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
                 display: 'inline-flex', alignItems: 'center', gap: '8px',
               }}
             >
-              {submitting ? '⟳ Einreichen…' : '✅ Zur Prüfung einreichen'}
+              {submitting ? '⟳ Einreichen…' : isPublished ? '✅ Änderungen zur Prüfung einreichen' : '✅ Zur Prüfung einreichen'}
             </button>
           </div>
         </div>

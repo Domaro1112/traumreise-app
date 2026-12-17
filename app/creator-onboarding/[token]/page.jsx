@@ -21,6 +21,9 @@ async function loadProfile(token) {
     if (data) {
       const { data: cap, error } = await supabase.from('creator_profiles').select('gallery_captions').eq('id', data.id).maybeSingle();
       data.gallery_captions = !error && cap ? cap.gallery_captions ?? {} : {};
+      // Eingereichte, noch nicht geprüfte Änderungen (veröffentlichte Profile)
+      const { data: pend, error: pErr } = await supabase.from('creator_profiles').select('pending_changes, pending_submitted_at').eq('id', data.id).maybeSingle();
+      if (!pErr && pend) Object.assign(data, pend);
     }
     return data;
   } catch {

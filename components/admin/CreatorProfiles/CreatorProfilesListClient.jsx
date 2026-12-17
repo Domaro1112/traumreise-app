@@ -155,6 +155,11 @@ export default function CreatorProfilesListClient({ initialProfiles }) {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '3px' }}>
                     <span style={{ fontWeight: 700, fontSize: '14px', color: '#0F172A' }}>{p.display_name}</span>
                     <StatusBadge status={p.status} />
+                    {p.status === 'published' && p.pending_submitted_at && (
+                      <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#B45309', padding: '2px 9px', borderRadius: '10px', background: '#FEF3C7', border: '1px solid #FCD34D' }}>
+                        Änderungen eingereicht
+                      </span>
+                    )}
                     {p.creator_type && (
                       <span style={{ fontSize: '11px', color: '#94A3B8', padding: '1px 8px', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
                         {p.creator_type}

@@ -584,7 +584,7 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
               <Link href={`/creator-onboarding/${token}`} className="ch-card ch-pad ch-tile">
                 <UserRound size={24} aria-hidden="true" style={{ color: '#0369A1' }} />
                 <span className="ch-h2">Profil bearbeiten</span>
-                <span className="ch-muted">Bilder, Texte, Lieblingsziele und Social-Links ändern.</span>
+                <span className="ch-muted">Bilder, Bildtexte, Tipps, Lieblingsziele und Social-Links ändern. Änderungen gehen nach kurzer Prüfung online.</span>
                 <span className="ch-row ch-link" style={{ gap: 4, marginTop: 'auto' }}>Bearbeiten<ArrowRight size={16} aria-hidden="true" /></span>
               </Link>
             </section>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
 import { sendCreatorProfileSubmittedNotification } from '@/lib/email';
 import { normalizeGalleryCaptions, isMissingCaptionsColumn } from '@/lib/creator-gallery';
+import { isMissingPendingColumns } from '@/lib/creator-pending';
 
 type Params = { params: Promise<{ token: string }> };
 
@@ -34,6 +35,8 @@ async function resolveProfile(token: string) {
   if (data) {
     const { data: cap, error } = await supabase.from('creator_profiles').select('gallery_captions').eq('id', data.id).maybeSingle();
     (data as Record<string, unknown>).gallery_captions = !error && cap ? cap.gallery_captions ?? {} : {};
+    const { data: pend, error: pErr } = await supabase.from('creator_profiles').select('pending_changes, pending_submitted_at').eq('id', data.id).maybeSingle();
+    if (!pErr && pend) Object.assign(data, pend);
   }
   return data;
 }
@@ -94,6 +97,12 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     for (const [k, v] of Object.entries(body)) {
       if (ALLOWED_CREATOR_FIELDS.has(k)) update[k] = v;
     }
+
+    // Veröffentlichtes Profil: Änderungen gehen erst nach Prüfung online.
+    // Die Adresse (Slug) bleibt fest, „submitted“ heißt hier „Änderungen einreichen“.
+    const isLive = fullProfile.status === 'published';
+    const submitChanges = isLive && update.status === 'submitted';
+    if (isLive) { delete update.slug; delete update.status; }
 
     // Status-Validierung
     if ('status' in update) {
@@ -189,6 +198,34 @@ export async function PATCH(req: NextRequest, { params }: Params) {
           url:         String(t.url ?? '').trim() || undefined,
         })).filter(t => t.title);
       }
+    }
+
+    // Veröffentlichtes Profil: Änderungen zwischenspeichern statt live schalten
+    if (isLive) {
+      const { data: cur, error: curErr } = await supabase.from('creator_profiles')
+        .select('pending_changes').eq('id', fullProfile.id).maybeSingle();
+      if (curErr && isMissingPendingColumns(curErr)) {
+        return NextResponse.json({ error: 'Änderungen können gerade nicht gespeichert werden. Bitte versuche es später noch einmal.' }, { status: 503 });
+      }
+      const pending = { ...((cur?.pending_changes as Record<string, unknown>) ?? {}), ...update };
+      const now = new Date().toISOString();
+      const { error: pendErr } = await supabase.from('creator_profiles').update({
+        pending_changes: pending,
+        pending_submitted_at: submitChanges ? now : null,
+        last_creator_edit_at: now,
+      }).eq('id', fullProfile.id);
+      if (pendErr) throw pendErr;
+      if (submitChanges) {
+        sendCreatorProfileSubmittedNotification({
+          id: fullProfile.id,
+          display_name: (typeof update.display_name === 'string' ? update.display_name : fullProfile.display_name) ?? '',
+          slug: fullProfile.slug ?? '',
+          creator_type: (typeof update.creator_type === 'string' ? update.creator_type : fullProfile.creator_type) ?? null,
+          submitted_at: now,
+          changes: true,
+        }).catch(e => console.error('[CREATOR_NOTIFY] Fire-and-forget error:', e));
+      }
+      return NextResponse.json({ success: true, pending: true, submitted: submitChanges });
     }
 
     // Zeitstempel setzen
