@@ -165,6 +165,52 @@ export async function POST(request: NextRequest) {
       }
 
       // ── Buchungen aus Awin übernehmen ─────────────────────────────────────
+      // ── Bericht für einen Partner: welche Creator haben im Zeitraum Klicks und Buchungen gebracht ──
+      case 'partnerReport': {
+        const programs = await loadPrograms(true);
+        const program = programs.find(p => p.key === String(body.program_key ?? ''));
+        if (!program) return bad('Partnerprogramm nicht gefunden.');
+        const from = new Date(String(body.from ?? ''));
+        const to = new Date(String(body.to ?? ''));
+        if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || to <= from) return bad('Zeitraum ist ungültig.');
+
+        const [creatorsRes, clicksRes, commRes] = await Promise.all([
+          supabase.from('creator_profiles').select('id, display_name, slug, ref_code'),
+          program.providers?.length
+            ? supabase.from('affiliate_clicks').select('creator_id').not('creator_id', 'is', null).eq('is_bot', false)
+              .in('provider', program.providers).gte('created_at', from.toISOString()).lt('created_at', to.toISOString()).limit(50000)
+            : Promise.resolve({ data: [] as { creator_id: string }[] }),
+          supabase.from('creator_commissions').select('creator_id, status, partner_commission')
+            .eq('program_key', program.key).gte('booked_at', from.toISOString()).lt('booked_at', to.toISOString()).limit(20000),
+        ]);
+        const names = new Map((creatorsRes.data ?? []).map(c => [c.id, c]));
+        const rows = new Map<string, { creator_id: string; name: string; slug: string | null; clicks: number; bookings: number; declined: number; commission: number }>();
+        const row = (id: string) => {
+          if (!rows.has(id)) {
+            const c = names.get(id);
+            rows.set(id, { creator_id: id, name: c?.display_name ?? 'Unbekannt', slug: c?.slug ?? null, clicks: 0, bookings: 0, declined: 0, commission: 0 });
+          }
+          return rows.get(id)!;
+        };
+        for (const c of clicksRes.data ?? []) row(c.creator_id).clicks++;
+        for (const c of commRes.data ?? []) {
+          const r = row(c.creator_id);
+          if (c.status === 'declined') r.declined++;
+          else { r.bookings++; r.commission = round2(r.commission + Number(c.partner_commission ?? 0)); }
+        }
+        const list = [...rows.values()].sort((a, b) => b.bookings - a.bookings || b.clicks - a.clicks || a.name.localeCompare(b.name));
+        return NextResponse.json({
+          program: { key: program.key, label: program.label, settlement: program.settlement ?? 'share' },
+          rows: list,
+          totals: {
+            clicks: list.reduce((s, r) => s + r.clicks, 0),
+            bookings: list.reduce((s, r) => s + r.bookings, 0),
+            declined: list.reduce((s, r) => s + r.declined, 0),
+            commission: round2(list.reduce((s, r) => s + r.commission, 0)),
+          },
+        });
+      }
+
       case 'awinSync':
         return NextResponse.json(await awinSync(Math.min(90, Math.max(1, Number(body.days) || 31))));
 

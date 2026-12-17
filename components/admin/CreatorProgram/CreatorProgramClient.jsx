@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import PartnerReport from '@/components/admin/CreatorProgram/PartnerReport';
 import { Search, X, Info, Plane, Tent, House, Globe, RefreshCw, Plus, Trash2, Check, Ban, ExternalLink } from 'lucide-react';
 
 const eur = n => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(Number(n || 0));
@@ -253,6 +254,7 @@ export default function CreatorProgramClient({ initialCreators, initialCommissio
     { id: 'bookings', label: 'Buchungen', badge: commissions.filter(c => c.status === 'pending').length || null },
     { id: 'payouts', label: 'Auszahlungen', badge: openPayouts.length || null },
     { id: 'programs', label: 'Partnerprogramme' },
+    { id: 'report', label: 'Partner-Bericht' },
   ];
 
   return (
@@ -445,6 +447,8 @@ export default function CreatorProgramClient({ initialCreators, initialCommissio
           <p className="cpa-foot"><Info size={16} aria-hidden="true" />Die Überweisung machst du selbst. Lass dir vom Creator eine Rechnung oder Gutschrift über den Betrag geben.</p>
         </section>
       )}
+
+      {tab === 'report' && <PartnerReport programs={programs} />}
 
       {tab === 'programs' && (
         <section className="cpa-stack" style={{ gap: 16 }}>
