@@ -1,6 +1,7 @@
 import { createServerClient } from '@/lib/supabase/server';
 import { loadPrograms, round2 } from '@/lib/creator-program';
 import CreatorProgramClient from '@/components/admin/CreatorProgram/CreatorProgramClient';
+import { lastAwinSync } from '@/lib/creator-awin-sync';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Creator-Programm | ApeAround Admin' };
@@ -57,6 +58,8 @@ export default async function AdminCreatorProgramPage() {
     setupMissing = true;
   }
 
+  const lastSync = await lastAwinSync();
+
   return (
     <CreatorProgramClient
       initialCreators={creators}
@@ -64,6 +67,7 @@ export default async function AdminCreatorProgramPage() {
       initialPayouts={payouts}
       initialPrograms={programs}
       awinReady={Boolean(process.env.AWIN_API_TOKEN)}
+      initialLastSync={lastSync}
       setupMissing={setupMissing}
     />
   );

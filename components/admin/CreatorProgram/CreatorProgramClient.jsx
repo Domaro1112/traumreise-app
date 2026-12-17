@@ -142,7 +142,8 @@ function CreatorEditor({ creator, programs, onSaved, onClose }) {
 }
 
 // ── Hauptkomponente ──────────────────────────────────────────────────────────
-export default function CreatorProgramClient({ initialCreators, initialCommissions, initialPayouts, initialPrograms, awinReady, setupMissing }) {
+export default function CreatorProgramClient({ initialCreators, initialCommissions, initialPayouts, initialPrograms, awinReady, initialLastSync = null, setupMissing }) {
+  const [lastSync, setLastSync] = useState(initialLastSync);
   const [tab, setTab] = useState('creators');
   const [creators, setCreators] = useState(initialCreators);
   const [commissions, setCommissions] = useState(initialCommissions);
@@ -215,7 +216,9 @@ export default function CreatorProgramClient({ initialCreators, initialCommissio
     setBusy('sync'); setNote(null);
     try {
       const r = await api({ action: 'awinSync', days });
-      setNote({ ok: true, text: `Awin: ${r.total} Transaktionen geprüft, ${r.created} neu, ${r.updated} aktualisiert. Seite neu laden, um alle Zahlen zu sehen.` });
+      const other = (r.other ?? []).map(o => `${o.count}× Händler ${o.advertiserId}${o.site ? ` (${o.site})` : ''}`).join(', ');
+      setNote({ ok: true, text: `Awin: ${r.total} Transaktionen geprüft, ${r.created} neu, ${r.updated} aktualisiert.${r.skipped ? ` Ohne Creator-Bezug (gehören dir): ${other || r.skipped}.` : ''} Seite neu laden, um alle Zahlen zu sehen.` });
+      setLastSync({ ran_at: new Date().toISOString(), trigger: 'manual', ok: true, total: r.total, created: r.created, updated: r.updated });
     } catch (e) { setNote({ ok: false, text: e.message }); } finally { setBusy(''); }
   }
 
@@ -346,6 +349,16 @@ export default function CreatorProgramClient({ initialCreators, initialCommissio
                 <option value="all">Alle</option><option value="pending">Ausstehend</option><option value="approved">Bestätigt</option><option value="declined">Storniert</option>
               </select>
             </label>
+            {awinReady && (
+              <p className="cpa-sub" style={{ width: '100%', margin: 0 }}>
+                {lastSync
+                  ? <>Letzter Abgleich: {new Date(lastSync.ran_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} Uhr ({lastSync.trigger === 'cron' ? 'automatisch' : 'von Hand'}){lastSync.ok === false ? ` – Fehler: ${String(lastSync.error ?? '').replace(/\.$/, '')}` : ''}. </>
+                  : null}
+                {lastSync?.trigger === 'cron'
+                  ? 'Der Abgleich läuft zusätzlich jede Nacht automatisch.'
+                  : <>Läuft zusätzlich jede Nacht automatisch, sobald <code>supabase/creator-awin-abgleich.sql</code> ausgeführt ist.</>}
+              </p>
+            )}
             {!awinReady && <p className="cpa-sub" style={{ width: '100%', margin: 0 }}>Für den automatischen Abgleich in Vercel die Umgebungsvariable <code>AWIN_API_TOKEN</code> setzen (Awin → API-Zugang). Bis dahin Buchungen von Hand eintragen.</p>}
           </div>
 
