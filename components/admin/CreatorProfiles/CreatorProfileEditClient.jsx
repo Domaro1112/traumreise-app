@@ -613,6 +613,11 @@ function PendingChangesBox({ profile }) {
           {fields.length > 0 ? <> Geändert: <strong>{fields.map(f => PENDING_FIELD_LABELS[f]).join(', ')}</strong>.</> : ' Inhaltlich ist nichts anders als live.'}
         </p>
       </div>
+      {fields.length > 0 && (
+        <div style={{ display: 'grid', gap: '8px' }}>
+          {fields.map(f => <PendingFieldDiff key={f} field={f} label={PENDING_FIELD_LABELS[f]} before={profile[f]} after={profile.pending_changes[f]} />)}
+        </div>
+      )}
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         <a href={`/admin/vorschau/creator/${profile.id}?aenderungen=1`} target="_blank" rel="noopener noreferrer" style={{ ...btn, background: '#fff', border: '1.5px solid #E2E8F0', color: '#0F172A' }}>Vorschau mit Änderungen ↗</a>
         <button type="button" disabled={!!busy} onClick={() => act('approve')} style={{ ...btn, border: 'none', background: '#059669', color: '#fff' }}>{busy === 'approve' ? 'Übernehme…' : 'Änderungen übernehmen'}</button>
@@ -620,6 +625,75 @@ function PendingChangesBox({ profile }) {
       </div>
       {err && <p role="alert" style={{ margin: 0, fontSize: '13px', color: '#B91C1C' }}>{err}</p>}
       <p style={{ margin: 0, fontSize: '12px', color: '#92400E' }}>Hinweis: Speicherst du unten das Formular, gilt das für das Live-Profil – die eingereichten Änderungen bleiben davon getrennt.</p>
+    </div>
+  );
+}
+
+// ── Vorher / Neu für ein geändertes Feld ─────────────────────────────────────
+const IMAGE_FIELDS = ['profile_image_url', 'hero_image_url'];
+function diffLines(v) {
+  if (v == null || v === '') return [];
+  if (Array.isArray(v)) {
+    return v.map(x => {
+      if (x && typeof x === 'object') {
+        if ('title' in x || 'destination' in x) return [x.title, x.destination && `(${x.destination})`, x.text && `– ${x.text}`, x.url].filter(Boolean).join(' ');
+        return Object.values(x).filter(Boolean).join(' · ');
+      }
+      return String(x);
+    }).filter(Boolean);
+  }
+  if (typeof v === 'object') return Object.entries(v).filter(([, x]) => x).map(([k, x]) => `${k}: ${x}`);
+  return [String(v)];
+}
+const IMG_URL = /^https?:\/\/\S+\.(jpe?g|png|webp|avif|gif)(\?\S*)?$/i;
+function PendingFieldDiff({ field, label, before, after }) {
+  const isImg = IMAGE_FIELDS.includes(field);
+  const old = diffLines(before), neu = diffLines(after);
+  const listy = Array.isArray(before) || Array.isArray(after) || (after && typeof after === 'object');
+  const removed = listy ? old.filter(x => !neu.includes(x)) : [];
+  const added = listy ? neu.filter(x => !old.includes(x)) : [];
+  const kept = listy ? neu.filter(x => old.includes(x)) : [];
+  const card = { background: '#fff', border: '1px solid #FDE68A', borderRadius: '10px', padding: '10px 12px', minWidth: 0 };
+  const chip = (txt, kind) => IMG_URL.test(txt) ? (
+    <img key={kind + txt} src={txt} alt="" style={{ width: '72px', height: '52px', objectFit: 'cover', borderRadius: '8px', margin: '0 6px 6px 0', verticalAlign: 'top',
+      outline: kind === 'add' ? '2px solid #22C55E' : kind === 'del' ? '2px solid #EF4444' : 'none', opacity: kind === 'del' ? .45 : 1 }} />
+  ) : (
+    <span key={kind + txt} style={{
+      display: 'inline-block', margin: '0 6px 6px 0', padding: '3px 9px', borderRadius: '999px', fontSize: '13px', maxWidth: '100%', overflowWrap: 'anywhere',
+      ...(kind === 'add' ? { background: '#DCFCE7', color: '#166534', fontWeight: 600 }
+        : kind === 'del' ? { background: '#FEE2E2', color: '#991B1B', textDecoration: 'line-through' }
+        : { background: '#F1F5F9', color: '#475569' }),
+    }}>{kind === 'add' ? '+ ' : kind === 'del' ? '− ' : ''}{txt}</span>
+  );
+  const txt = { margin: 0, fontSize: '13px', lineHeight: 1.55, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' };
+  return (
+    <div style={card}>
+      <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: '#92400E', marginBottom: '6px' }}>{label}</div>
+      {listy ? (
+        <div>
+          {added.map(x => chip(x, 'add'))}
+          {removed.map(x => chip(x, 'del'))}
+          {kept.map(x => chip(x, 'keep'))}
+          {!added.length && !removed.length && <p style={{ ...txt, color: '#64748B' }}>Nur die Reihenfolge wurde geändert.</p>}
+        </div>
+      ) : isImg ? (
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+          {before ? <img src={before} alt="Vorher" style={{ width: '96px', height: '64px', objectFit: 'cover', borderRadius: '8px', opacity: .6, outline: '2px solid #FCA5A5' }} /> : <span style={{ fontSize: '13px', color: '#64748B' }}>Vorher: kein Bild</span>}
+          <span aria-hidden="true">→</span>
+          {after ? <img src={after} alt="Neu" style={{ width: '96px', height: '64px', objectFit: 'cover', borderRadius: '8px', outline: '2px solid #86EFAC' }} /> : <span style={{ fontSize: '13px', color: '#64748B' }}>Bild entfernt</span>}
+        </div>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '8px' }}>
+          <div style={{ background: '#FEF2F2', borderRadius: '8px', padding: '8px 10px', minWidth: 0 }}>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#991B1B', marginBottom: '2px' }}>Vorher</div>
+            <p style={{ ...txt, color: '#7F1D1D' }}>{old.join('\n') || '—'}</p>
+          </div>
+          <div style={{ background: '#F0FDF4', borderRadius: '8px', padding: '8px 10px', minWidth: 0 }}>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#166534', marginBottom: '2px' }}>Neu</div>
+            <p style={{ ...txt, color: '#14532D' }}>{neu.join('\n') || '—'}</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
