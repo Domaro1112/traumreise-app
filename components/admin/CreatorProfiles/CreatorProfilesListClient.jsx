@@ -199,8 +199,9 @@ export default function CreatorProfilesListClient({ initialProfiles }) {
                       onClick={() => handleStatusChange(p.id, 'draft')}
                       disabled={!!loading}
                       style={quickBtn('#D97706', '#FFFBEB')}
+                      title="Profil offline nehmen und zurück auf Entwurf setzen"
                     >
-                      Entwurf
+                      Offline nehmen
                     </button>
                   )}
                   {p.status !== 'archived' && (
