@@ -50,9 +50,9 @@ function empty(profile) {
     facebook:          profile?.social_links?.facebook  ?? '',
     twitter:           profile?.social_links?.twitter   ?? '',
     pinterest:         profile?.social_links?.pinterest ?? '',
-    featured_tips_raw: profile?.featured_tips?.length
-      ? JSON.stringify(profile.featured_tips, null, 2)
-      : '',
+    featured_tips:     (Array.isArray(profile?.featured_tips) ? profile.featured_tips : []).map(t => ({
+      title: t?.title ?? '', text: t?.text ?? '', destination: t?.destination ?? '', url: t?.url ?? '',
+    })),
   };
 }
 
@@ -77,15 +77,10 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
   const set = (field, val) => setForm(prev => ({ ...prev, [field]: val }));
 
   const buildPayload = () => {
-    // Parse featured_tips
-    let featured_tips = [];
-    if (form.featured_tips_raw.trim()) {
-      try {
-        featured_tips = JSON.parse(form.featured_tips_raw);
-      } catch {
-        throw new Error('Reisetipps: Ungültiges JSON-Format. Bitte prüfen.');
-      }
-    }
+    const featured_tips = form.featured_tips
+      .map(t => ({ title: t.title.trim(), text: t.text.trim() || undefined, destination: t.destination.trim() || undefined, url: t.url.trim() || undefined }))
+      .filter(t => t.title);
+    if (featured_tips.some(t => t.url && !/^https?:\/\//.test(t.url))) throw new Error('Reisetipps: Der Link muss mit https:// beginnen.');
 
     return {
       display_name:      form.display_name.trim(),
@@ -392,17 +387,8 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
         </Section>
 
         {/* Reisetipps */}
-        <Section title="Reisetipps (JSON)">
-          <p style={{ fontSize: '12px', color: '#94A3B8', marginTop: 0, marginBottom: '8px' }}>
-            Array von Objekten mit den Feldern: title (Pflicht), text, destination, url
-          </p>
-          <Textarea
-            value={form.featured_tips_raw}
-            onChange={v => set('featured_tips_raw', v)}
-            rows={8}
-            mono
-            placeholder={`[\n  {\n    "title": "Tipp 1",\n    "text": "Beschreibung…",\n    "destination": "Mallorca",\n    "url": "https://…"\n  }\n]`}
-          />
+        <Section title="Reisetipps">
+          <TipsEditor tips={form.featured_tips} onChange={v => set('featured_tips', v)} />
         </Section>
 
         {/* CTA */}
@@ -588,6 +574,54 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
 }
 
 // ── Kleine UI-Bausteine ────────────────────────────────────────────────────────
+
+// Reisetipps als Formular: der erste Tipp wird im Profil die große Postkarte,
+// bis zu vier weitere erscheinen als Notizzettel
+const MAX_TIPS = 5;
+function TipsEditor({ tips, onChange }) {
+  const update = (i, key, val) => onChange(tips.map((t, j) => (j === i ? { ...t, [key]: val } : t)));
+  const move = (i, d) => {
+    const j = i + d;
+    if (j < 0 || j >= tips.length) return;
+    const next = [...tips];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+  const box = { background: '#F8FAFC', border: '1.5px solid #E2E8F0', borderRadius: '14px', padding: '16px', display: 'grid', gap: '10px' };
+  const small = { border: '1px solid #E2E8F0', background: '#fff', borderRadius: '8px', padding: '6px 10px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', color: '#334155' };
+  return (
+    <div style={{ display: 'grid', gap: '12px' }}>
+      <p style={{ fontSize: '13px', color: '#64748B', margin: 0, lineHeight: 1.55 }}>
+        Der erste Tipp erscheint im Profil als große Postkarte, bis zu {MAX_TIPS - 1} weitere als Notizzettel.
+        Passt der Ort zu einer Reiseziel-Seite, verlinkt die Karte automatisch dorthin – mit vorausgefülltem CHECK24-Vergleich, wenn CHECK24 aktiv ist.
+      </p>
+      {tips.map((t, i) => (
+        <div key={i} style={box}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+            <strong style={{ fontSize: '12px', color: '#475569', textTransform: 'uppercase', letterSpacing: '.06em' }}>{i === 0 ? 'Tipp 1 · Postkarte' : `Tipp ${i + 1} · Notizzettel`}</strong>
+            <span style={{ display: 'flex', gap: '6px' }}>
+              <button type="button" style={small} onClick={() => move(i, -1)} disabled={i === 0} aria-label="Nach oben">↑</button>
+              <button type="button" style={small} onClick={() => move(i, 1)} disabled={i === tips.length - 1} aria-label="Nach unten">↓</button>
+              <button type="button" style={{ ...small, color: '#B91C1C' }} onClick={() => onChange(tips.filter((_, j) => j !== i))}>Entfernen</button>
+            </span>
+          </div>
+          <Row>
+            <Field label="Titel *"><Input value={t.title} onChange={v => update(i, 'title', v)} placeholder="z. B. Kreta im Mai" /></Field>
+            <Field label="Ort"><Input value={t.destination} onChange={v => update(i, 'destination', v)} placeholder="z. B. Kreta oder Mallorca Cala Ratjada" /></Field>
+          </Row>
+          <Field label="Text"><Textarea value={t.text} onChange={v => update(i, 'text', v)} rows={2} placeholder="Ein bis zwei Sätze, warum sich das lohnt" /></Field>
+          <Field label="Eigener Link (optional)"><Input value={t.url} onChange={v => update(i, 'url', v)} placeholder="https://… z. B. eigener Blogartikel" /></Field>
+        </div>
+      ))}
+      {tips.length < MAX_TIPS && (
+        <button type="button" onClick={() => onChange([...tips, { title: '', text: '', destination: '', url: '' }])}
+          style={{ justifySelf: 'start', minHeight: '44px', padding: '0 16px', borderRadius: '10px', border: '1.5px dashed #94A3B8', background: '#fff', fontWeight: 600, fontSize: '14px', cursor: 'pointer', color: '#0F172A' }}>
+          + Tipp hinzufügen
+        </button>
+      )}
+    </div>
+  );
+}
 
 function Section({ title, children }) {
   return (

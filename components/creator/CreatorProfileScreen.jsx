@@ -8,6 +8,9 @@ import { getDestinationImage } from '@/data/destinationImages';
 import CreatorVideos from '@/components/creator/CreatorVideos';
 import CreatorGallery from '@/components/creator/CreatorGallery';
 import { galleryItems } from '@/lib/creator-gallery';
+import { check24RegionIdFrom, check24PackageUrl } from '@/lib/check24-region';
+import { partnerHref } from '@/components/partner/PartnerOfferCard';
+import { getEarningProviders } from '@/repositories/affiliate-settings';
 import { loadPublishedVideos, videoJsonLd } from '@/lib/creator-videos-server';
 import { BadgeCheck, Compass, MapPin, Heart, BookOpen, Route, Lightbulb, ArrowRight, Info, Globe, Quote, ArrowUpRight } from 'lucide-react';
 
@@ -78,6 +81,25 @@ function PreviewBar({ profile }) {
   );
 }
 
+// Aktionen auf einer Tipp-Karte: Reiseziel, vorausgefüllter CHECK24-Vergleich (Anzeige), eigener Link
+function TipActions({ links, variant }) {
+  const { dest, destHref, offerHref, ownUrl } = links;
+  if (!destHref && !offerHref && !ownUrl) return null;
+  return (
+    <div className={`cp-tip-actions is-${variant}`}>
+      {destHref && <span className="cp-tip-go" aria-hidden="true">{dest.name} ansehen<ArrowRight size={16} /></span>}
+      {offerHref && (
+        <a href={offerHref} rel="sponsored nofollow" className="cp-tip-offer">
+          Angebote für {dest.name} vergleichen<ArrowUpRight size={15} aria-hidden="true" /><span className="cp-tip-ad">Anzeige</span>
+        </a>
+      )}
+      {ownUrl && (
+        <a href={ownUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" className="cp-tip-offer">Mehr erfahren<ArrowUpRight size={15} aria-hidden="true" /></a>
+      )}
+    </div>
+  );
+}
+
 const norm = v => String(v ?? '').trim().toLowerCase();
 const FALLBACK_HERO = '/images/regionen/alpen-1.jpg';
 
@@ -92,6 +114,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
   let publishedContent = [];
   let destRows = [];
   let videos = [];
+  let earning = [];
   try {
     const supabase = createServerClient();
     const { data } = await supabase
@@ -103,7 +126,8 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
 
     if (data) {
       const names = (data.destinations ?? []).filter(Boolean);
-      const [contentRes, destRes, videoRows] = await Promise.all([
+      const hasTips = Array.isArray(data.featured_tips) && data.featured_tips.length > 0;
+      const [contentRes, destRes, videoRows, earningList] = await Promise.all([
         supabase
           .from('creator_submissions')
           .select('id, type, title, slug, excerpt, destination, images, content')
@@ -111,11 +135,13 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
           .eq('status', 'published')
           .order('published_at', { ascending: false })
           .limit(9),
-        names.length
-          ? supabase.from('destinations').select('slug, name, country, hero_image').eq('status', 'published')
+        names.length || hasTips
+          ? supabase.from('destinations').select('slug, name, country, hero_image, check24_url').eq('status', 'published')
           : Promise.resolve({ data: [] }),
         loadPublishedVideos({ profileId: data.id, limit: 30 }),
+        hasTips ? getEarningProviders() : Promise.resolve([]),
       ]);
+      earning = earningList ?? [];
       videos = videoRows;
       publishedContent = contentRes.data ?? [];
       destRows = destRes.data ?? [];
@@ -162,7 +188,30 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
   });
 
   const heroImage = profile.hero_image_url || FALLBACK_HERO;
-  const [highlight, ...moreTips] = tips;
+  // Tipps verlinken: passende Reiseziel-Seite (Ort, sonst erstes Wort) und, wenn
+  // CHECK24 aktiv ist, der vorausgefüllte Pauschalreise-Vergleich für dieses Ziel
+  const check24Active = earning.some(k => String(k).startsWith('check24'));
+  const findDest = raw => {
+    const t = norm(raw);
+    if (!t) return null;
+    const words = t.split(/[\s,·/–-]+/).filter(Boolean);
+    return destRows.find(d => norm(d.name) === t || norm(d.slug) === t)
+      ?? destRows.find(d => d.name && new RegExp(`(^|[^\\p{L}])${norm(d.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`, 'u').test(t))
+      ?? destRows.find(d => words.includes(norm(d.name)))
+      ?? null;
+  };
+  const tipLinks = tip => {
+    const d = findDest(tip.destination) ?? findDest(tip.title);
+    const regionId = d && check24Active ? check24RegionIdFrom(d.check24_url) : null;
+    return {
+      dest: d,
+      destHref: d ? withRef(`/reiseziele/${d.slug}`) : null,
+      offerHref: regionId ? partnerHref('package', d.name, check24PackageUrl(regionId), ref) : null,
+      ownUrl: tip.url || null,
+    };
+  };
+  const linkedTips = tips.map(t => ({ ...t, links: tipLinks(t) }));
+  const [highlight, ...moreTips] = linkedTips;
 
   // Bio: erster Satz als Aufmacher, der Rest als Fließtext
   const bio = String(profile.bio ?? '').trim();
@@ -368,24 +417,34 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
                 <h2 className="cp-h2">Was {first} dir empfiehlt</h2>
               </div>
               <div className={`cp-cards${moreTips.length ? '' : ' is-single'}`}>
-                <article className="cp-card cp-card-hero">
+                <article className={`cp-card cp-card-hero${highlight.links.destHref ? ' is-link' : ''}`}>
                   <span className="cp-stamp" aria-hidden="true"><MapPin size={16} /><span>{highlight.destination ? String(highlight.destination).split(/[\s,·]+/)[0] : 'Tipp'}</span></span>
                   <Quote size={34} aria-hidden="true" className="cp-card-quote" />
                   <span className="cp-card-kicker">{highlight.destination ? `${first}s Tipp · ${highlight.destination}` : `${first}s Empfehlung`}</span>
-                  {highlight.title && <h3 className="cp-card-title">{highlight.title}</h3>}
+                  {highlight.title && (
+                    <h3 className="cp-card-title">
+                      {highlight.links.destHref
+                        ? <Link href={highlight.links.destHref} className="cp-stretch">{highlight.title}</Link>
+                        : highlight.title}
+                    </h3>
+                  )}
                   {highlight.text && <p className="cp-card-text">{highlight.text}</p>}
                   <span className="cp-card-sign">– {first}</span>
-                  {highlight.url && (
-                    <a href={highlight.url} target="_blank" rel="nofollow sponsored noopener noreferrer" className="cp-card-btn">Mehr erfahren<ArrowRight size={17} aria-hidden="true" /></a>
-                  )}
+                  <TipActions links={highlight.links} variant="dark" />
                 </article>
                 {moreTips.slice(0, 4).map((tip, i) => (
-                  <article key={i} className={`cp-card cp-note-card t${i % 3}`}>
+                  <article key={i} className={`cp-card cp-note-card t${i % 3}${tip.links.destHref ? ' is-link' : ''}`}>
                     <span className="cp-tape" aria-hidden="true" />
                     {tip.destination && <span className="cp-note-dest"><MapPin size={13} aria-hidden="true" />{tip.destination}</span>}
-                    {tip.title && <h3 className="cp-note-title">{tip.title}</h3>}
+                    {tip.title && (
+                      <h3 className="cp-note-title">
+                        {tip.links.destHref
+                          ? <Link href={tip.links.destHref} className="cp-stretch">{tip.title}</Link>
+                          : tip.title}
+                      </h3>
+                    )}
                     {tip.text && <p className="cp-note-text">{tip.text}</p>}
-                    {tip.url && <a href={tip.url} target="_blank" rel="nofollow sponsored noopener noreferrer" className="cp-more" style={{ marginTop: 'auto' }}>Mehr erfahren<ArrowRight size={16} aria-hidden="true" /></a>}
+                    <TipActions links={tip.links} variant="light" />
                   </article>
                 ))}
               </div>
@@ -565,6 +624,27 @@ const CSS = `
 .cp-card-text{margin:0;font-size:18px;line-height:1.65;color:#CBD5E1}
 .cp-card-sign{font-family:'Snell Roundhand','Segoe Script','Brush Script MT','Apple Chancery',cursive;font-style:italic;font-size:30px;color:#FDBA74;margin-top:6px}
 .cp-card-btn{align-self:flex-start;min-height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 20px;border-radius:12px;background:#fff;color:#0F172A;text-decoration:none;font-weight:700;font-size:15px;margin-top:6px}
+.cp-stretch{color:inherit;text-decoration:none}
+.cp-stretch::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit}
+.cp-stretch:focus-visible{outline:none}
+.cp-card.is-link:has(.cp-stretch:focus-visible){outline:3px solid #0EA5E9;outline-offset:4px}
+.cp-card.is-link{cursor:pointer}
+.cp-tip-actions{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:8px;pointer-events:none}
+.cp-tip-actions a{pointer-events:auto}
+.cp-tip-go{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px;border-radius:12px;transition:gap .2s}
+.cp-card.is-link:hover .cp-tip-go{gap:10px}
+.cp-tip-offer{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;text-decoration:none;min-height:40px}
+.cp-tip-ad{margin-left:4px;padding:2px 6px;border-radius:5px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.cp-tip-actions.is-dark .cp-tip-go{min-height:48px;padding:0 20px;background:#fff;color:#0F172A}
+.cp-tip-actions.is-dark .cp-tip-offer{color:#FDBA74}
+.cp-tip-actions.is-dark .cp-tip-offer:hover{color:#FED7AA}
+.cp-tip-actions.is-dark .cp-tip-ad{background:rgba(255,255,255,.12);color:#CBD5E1}
+.cp-tip-actions.is-light{margin-top:auto;padding-top:6px}
+.cp-tip-actions.is-light .cp-tip-go{color:#0369A1}
+.cp-tip-actions.is-light .cp-tip-offer{color:#9A3412}
+.cp-tip-actions.is-light .cp-tip-offer:hover{color:#7C2D12}
+.cp-tip-actions.is-light .cp-tip-ad{background:#FEF3C7;color:#92400E}
+.cp-stamp,.cp-card-quote,.cp-tape{z-index:0}
 .cp-stamp{position:absolute;top:28px;right:28px;width:92px;min-height:108px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:2px dashed rgba(251,146,60,.85);border-radius:10px;color:#FDBA74;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.25;transform:rotate(7deg);background:rgba(251,146,60,.08)}
 .cp-stamp span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-note-card{background:#FFFDF8;border-radius:6px;padding:34px 28px 28px;box-shadow:0 14px 30px rgba(60,40,10,.14),0 1px 0 rgba(60,40,10,.06);display:flex;flex-direction:column;gap:10px}
@@ -677,6 +757,10 @@ const CSS = `
   .cp-card-text{font-size:16px}
   .cp-card-sign{font-size:26px}
   .cp-card-btn{width:100%;justify-content:center}
+  .cp-tip-actions.is-dark .cp-tip-go{width:100%;justify-content:center}
+  .cp-tip-actions{flex-direction:column;align-items:flex-start}
+  .cp-tip-actions.is-dark{align-items:stretch}
+  .cp-tip-actions.is-dark .cp-tip-offer{justify-content:center}
   .cp-stamp{top:18px;right:12px;width:80px;min-height:80px;font-size:10px;letter-spacing:.02em;padding:8px 4px}
   .cp-card-kicker{padding-right:84px}
   .cp-card-kicker{font-size:11.5px}
