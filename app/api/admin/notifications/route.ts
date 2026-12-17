@@ -45,7 +45,11 @@ export async function GET(request: NextRequest) {
     count('contact_inquiries',    q => q.eq('status', 'new')),
     count('partner_inquiries',    q => q.eq('status', 'new')),
     count('creator_applications', q => q.eq('status', 'new')),
-    count('creator_profiles',     q => q.eq('status', 'submitted')),
+    // Neue Profile zur Prüfung + eingereichte Änderungen an Live-Profilen
+    Promise.all([
+      count('creator_profiles',   q => q.eq('status', 'submitted')),
+      count('creator_profiles',   q => q.neq('status', 'submitted').not('pending_submitted_at', 'is', null)),
+    ]).then(([a, b]) => a + b),
     // Eingereichte Inhalte: Guides/Tipps/Routen und Videos zusammen
     Promise.all([
       count('creator_submissions', q => q.eq('status', 'submitted')),
@@ -63,6 +67,8 @@ export async function GET(request: NextRequest) {
         r => ({ source: 'application', title: r.creator_type ? `${r.name} · ${r.creator_type}` : r.name, at: r.created_at, href: '/admin/creator-applications' })),
       latest('creator_profiles', 'id, display_name, updated_at', q => q.eq('status', 'submitted').order('updated_at', { ascending: false }),
         r => ({ source: 'profile', title: r.display_name, at: r.updated_at, href: `/admin/creator-profiles/${r.id}` })),
+      latest('creator_profiles', 'id, display_name, pending_submitted_at', q => q.neq('status', 'submitted').not('pending_submitted_at', 'is', null).order('pending_submitted_at', { ascending: false }),
+        r => ({ source: 'profile', title: `${r.display_name}: Änderungen eingereicht`, at: r.pending_submitted_at, href: `/admin/creator-profiles/${r.id}` })),
       latest('creator_submissions', 'title, created_at, updated_at', q => q.eq('status', 'submitted').order('updated_at', { ascending: false }),
         r => ({ source: 'submission', title: r.title, at: r.updated_at ?? r.created_at, href: '/admin/creator-submissions' })),
       latest('creator_videos', 'title, submitted_at', q => q.eq('status', 'submitted').order('submitted_at', { ascending: false }),
