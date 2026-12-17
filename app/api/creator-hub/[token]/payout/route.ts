@@ -29,6 +29,8 @@ export async function POST(_request: Request, { params }: Params) {
 
   const { data: payout, error: insErr } = await supabase
     .from('creator_payouts').insert({ creator_id: profile.id, amount }).select('id, amount, status, requested_at').single();
+  // Doppelklick / zwei gleichzeitige Anfragen: die Datenbank lässt nur eine offene Auszahlung zu
+  if (insErr?.code === '23505') return NextResponse.json({ error: 'Es läuft bereits eine Auszahlung.' }, { status: 409 });
   if (insErr || !payout) return NextResponse.json({ error: 'Auszahlung konnte nicht angelegt werden.' }, { status: 500 });
 
   await supabase.from('creator_commissions').update({ payout_id: payout.id }).in('id', (comms ?? []).map(c => c.id));
