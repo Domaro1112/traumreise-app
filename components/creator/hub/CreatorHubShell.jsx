@@ -75,7 +75,7 @@ function toPath(input, siteUrl) {
   } catch { return null; }
 }
 
-function LinkGenerator({ presets, siteUrl, code, compact = false }) {
+function LinkGenerator({ presets, siteUrl, code, compact = false, onMore }) {
   const [sel, setSel] = useState(presets[0]?.path ?? '/');
   const [custom, setCustom] = useState('');
   const [customErr, setCustomErr] = useState('');
@@ -95,11 +95,14 @@ function LinkGenerator({ presets, siteUrl, code, compact = false }) {
   return (
     <div className="ch-stack" style={{ gap: 16 }}>
       <div className="ch-chips" role="group" aria-label="Seite wählen">
-        {presets.slice(0, compact ? 5 : presets.length).map(p => (
+        {presets.slice(0, compact ? 10 : presets.length).map(p => (
           <button key={p.path} type="button" className={`ch-chip${sel === p.path ? ' is-on' : ''}`} aria-pressed={sel === p.path} onClick={() => setSel(p.path)}>
             {p.label}
           </button>
         ))}
+        {compact && onMore && presets.length > 10 && (
+          <button type="button" className="ch-chip" onClick={onMore} style={{ borderStyle: 'dashed' }}>Alle Seiten →</button>
+        )}
       </div>
       {!compact && (
         <form onSubmit={applyCustom} className="ch-row" style={{ gap: 8 }}>
@@ -290,6 +293,12 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
       { label: 'Reiseziele', path: '/reiseziele' },
       { label: 'Camping', path: '/campingurlaub' },
       { label: 'Ferienparks', path: '/ferienparks' },
+      { label: 'Motorradurlaub', path: '/motorradurlaub' },
+      { label: 'Alleinerziehende', path: '/urlaub-fuer-alleinerziehende' },
+      { label: 'Mietwagen', path: '/mietwagen' },
+      { label: 'Koffer & Gepäck', path: '/koffer-gepaeck' },
+      { label: 'Inspiration', path: '/inspiration' },
+      { label: 'Reiseblog', path: '/reiseblog' },
       { label: 'Mein Profil', path: `/creator/${profile.slug}` },
     ];
     for (const s of initialSubmissions ?? []) {
@@ -465,7 +474,7 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
                     <h2 className="ch-h2">Link-Generator</h2>
                     <p className="ch-muted">Wähle eine Seite – dein persönlicher Link wird automatisch erzeugt.</p>
                   </div>
-                  <LinkGenerator presets={presets} siteUrl={siteUrl} code={code} compact />
+                  <LinkGenerator presets={presets} siteUrl={siteUrl} code={code} compact onMore={() => setSection('links')} />
                 </section>
 
                 <section className="ch-grid-16-1">
