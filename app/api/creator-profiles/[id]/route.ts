@@ -5,6 +5,7 @@ import { validateProfileBody } from '@/lib/creator-profiles-validation';
 import { isMissingCaptionsColumn } from '@/lib/creator-gallery';
 import { sendCreatorProfileLive } from '@/lib/email';
 import { creatorEmail, hubUrl, profileUrl } from '@/lib/creator-links';
+import { revalidateCreatorPages } from '@/lib/creator-revalidate';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -51,7 +52,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     }
 
     const supabase = createServerClient();
-    const { data: before } = await supabase.from('creator_profiles').select('status').eq('id', id).single();
+    const { data: before } = await supabase.from('creator_profiles').select('status, slug').eq('id', id).single();
     const goesLive = result.status === 'published' && before?.status !== 'published';
 
     // Bei der Freigabe gilt der persönliche Link ein Jahr – er ist dann der
@@ -72,6 +73,10 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       ({ data, error } = await supabase.from('creator_profiles').update(result).eq('id', id).select().single());
     }
     if (error) throw error;
+
+    // Live-Seiten sofort aktualisieren (auch die alte Adresse, falls der Slug geändert wurde)
+    revalidateCreatorPages(data?.slug);
+    if (before?.slug && before.slug !== data?.slug) revalidateCreatorPages(before.slug);
 
     if (goesLive && data?.onboarding_token) {
       after(async () => {
@@ -96,11 +101,13 @@ export async function DELETE(request: NextRequest, { params }: Params) {
   const { id } = await params;
   try {
     const supabase = createServerClient();
+    const { data: gone } = await supabase.from('creator_profiles').select('slug').eq('id', id).maybeSingle();
     const { error } = await supabase
       .from('creator_profiles')
       .delete()
       .eq('id', id);
     if (error) throw error;
+    revalidateCreatorPages(gone?.slug);
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error('[creator-profiles DELETE]', err);

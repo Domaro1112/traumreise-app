@@ -3,6 +3,7 @@ import { isAdminRequest } from '@/lib/admin-auth';
 import { createServerClient } from '@/lib/supabase/server';
 import { validateProfileBody } from '@/lib/creator-profiles-validation';
 import { isMissingCaptionsColumn } from '@/lib/creator-gallery';
+import { revalidateCreatorPages } from '@/lib/creator-revalidate';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest, { params }: Params) {
   try {
     const supabase = createServerClient();
     const { data: cur, error: curErr } = await supabase
-      .from('creator_profiles').select('id, pending_changes').eq('id', id).maybeSingle();
+      .from('creator_profiles').select('id, slug, pending_changes').eq('id', id).maybeSingle();
     if (curErr) throw curErr;
     if (!cur) return NextResponse.json({ error: 'Profil nicht gefunden.' }, { status: 404 });
 
@@ -52,6 +53,7 @@ export async function POST(request: NextRequest, { params }: Params) {
       ({ error } = await supabase.from('creator_profiles').update({ ...result, ...clear }).eq('id', id));
     }
     if (error) throw error;
+    revalidateCreatorPages(cur.slug);
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('[creator-profiles pending]', err);

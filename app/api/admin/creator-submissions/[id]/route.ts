@@ -3,6 +3,7 @@ import { isAdminRequest } from '@/lib/admin-auth';
 import { createServerClient } from '@/lib/supabase/server';
 import { sendCreatorSubmissionDecision } from '@/lib/email';
 import { contentLabel, contentUrl, creatorEmail, hubUrl } from '@/lib/creator-links';
+import { revalidateCreatorPages } from '@/lib/creator-revalidate';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -89,6 +90,12 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
     if (error) throw error;
 
+    // Beitrag erscheint auf Creator-Seite, Reiseblog, Reisezielen und Startseite – sofort aktualisieren
+    if (update.status !== undefined || existing.status === 'published') {
+      const { data: owner } = await supabase.from('creator_profiles').select('slug').eq('id', data.creator_profile_id).maybeSingle();
+      revalidateCreatorPages(owner?.slug);
+    }
+
     // Creator über die Entscheidung informieren (nur beim Wechsel des Status)
     const decided = (update.status === 'published' || update.status === 'rejected') && update.status !== existing.status;
     if (decided && data) {
@@ -135,6 +142,7 @@ export async function DELETE(request: NextRequest, { params }: Params) {
       .delete()
       .eq('id', id);
     if (error) throw error;
+    revalidateCreatorPages(null);
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error('[admin/creator-submissions/:id DELETE]', err);
