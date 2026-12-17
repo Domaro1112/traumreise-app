@@ -21,7 +21,7 @@ function TypeChip({ type, light = false }) {
   return <span className={`ccp-type${light ? ' is-light' : ''}`}><Icon size={11} strokeWidth={2.4} aria-hidden="true" />{contentLabel(type)}</span>;
 }
 
-export default function CreatorContentPreview({ items = [], variant = 'sidebar', title, subtitle, className = '' }) {
+export default function CreatorContentPreview({ items = [], variant = 'sidebar', title, subtitle, className = '', moreHref, moreLabel, headingLevel = 2 }) {
   if (!items.length) return null;
 
   if (variant === 'section') {
@@ -30,7 +30,9 @@ export default function CreatorContentPreview({ items = [], variant = 'sidebar',
         <style>{CSS}</style>
         <div className="ccp-sec-head">
           <span className="ccp-kicker"><BadgeCheck size={13} strokeWidth={2.4} aria-hidden="true" />Creator</span>
-          <h2 className="ccp-sec-h">{title || 'Von unseren Creatorn'}</h2>
+          {headingLevel === 3
+            ? <h3 className="ccp-sec-h">{title || 'Von unseren Creatorn'}</h3>
+            : <h2 className="ccp-sec-h">{title || 'Von unseren Creatorn'}</h2>}
           {subtitle && <p className="ccp-sec-sub">{subtitle}</p>}
         </div>
         <div className="ccp-grid">
@@ -51,6 +53,9 @@ export default function CreatorContentPreview({ items = [], variant = 'sidebar',
             );
           })}
         </div>
+        {moreHref && (
+          <Link href={moreHref} className="ccp-sec-more">{moreLabel || 'Alle Creator-Beiträge'}<ArrowRight size={15} strokeWidth={2.5} aria-hidden="true" /></Link>
+        )}
       </section>
     );
   }
@@ -109,6 +114,8 @@ const CSS = `
 .ccp-side-foot:hover{text-decoration:underline}
 
 .ccp-section{margin-bottom:40px}
+.ccp-sec-more{display:inline-flex;align-items:center;gap:6px;margin-top:16px;padding:10px 16px;border-radius:12px;background:#F5F3FF;border:1px solid #E9D5FF;color:#6D28D9;font:700 14px/1.2 var(--font-heading,Poppins),sans-serif;text-decoration:none}
+.ccp-sec-more:hover{background:#EDE9FE}
 .ccp-sec-head{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:18px}
 .ccp-sec-h{margin:0;font:800 clamp(22px,2.6vw,28px)/1.2 var(--font-heading,Poppins),sans-serif;color:#0F172A;letter-spacing:-.02em}
 .ccp-sec-sub{margin:0;color:#64748B;font-size:15px;line-height:1.6}

@@ -394,6 +394,27 @@ const TABS = [
 ];
 
 // ── Main component ────────────────────────────────────────────────────────────
+// Hilfe beim CHECK24-Link: Suche in neuem Tab öffnen bzw. Adresse kopieren
+const CHECK24_SEARCH_URL = 'https://www.check24.net/pauschalreisen-vergleich/';
+function Check24SearchHelper({ name }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(CHECK24_SEARCH_URL); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* Zwischenablage nicht verfügbar */ }
+  };
+  const btn = { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '7px 12px', borderRadius: '9px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', textDecoration: 'none' };
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', margin: '0 0 8px', padding: '10px 12px', borderRadius: '12px', background: '#F0F9FF', border: '1px solid #BAE6FD' }}>
+      <span style={{ fontSize: '13px', color: '#0F172A', fontWeight: 600 }}>
+        1. CHECK24 öffnen{name ? <> und nach <b>{name}</b> suchen</> : ' und das Reiseziel suchen'} · 2. Adresse der Ergebnisseite unten einfügen
+      </span>
+      <span style={{ display: 'inline-flex', gap: '8px', marginLeft: 'auto' }}>
+        <a href={CHECK24_SEARCH_URL} target="_blank" rel="noopener noreferrer" style={{ ...btn, background: '#0EA5E9', color: '#fff', border: '1px solid #0EA5E9' }}>CHECK24-Suche öffnen ↗</a>
+        <button type="button" onClick={copy} style={{ ...btn, background: '#fff', color: '#0369A1', border: '1px solid #BAE6FD' }}>{copied ? '✓ Kopiert' : 'Link kopieren'}</button>
+      </span>
+    </div>
+  );
+}
+
 export default function DestinationEditorClient({ initialData, isNew }) {
   const router = useRouter();
   const [form, setForm] = useState(() => dbToForm(initialData));
@@ -809,13 +830,14 @@ export default function DestinationEditorClient({ initialData, isNew }) {
           label="CHECK24-Link (Reiseziel vorausfüllen)"
           hint="So geht's: Auf check24.net/pauschalreisen-vergleich/ nach diesem Reiseziel suchen und die komplette Adresse der Ergebnisseite hier einfügen. Daraus wird die Reiseziel-Nummer gelesen – Besucher landen dann über „Pauschalreisen vergleichen“ direkt in den Ergebnissen für dieses Reiseziel (Reisedaten aus deiner Suche werden nicht übernommen). Leer lassen = Vergleich ohne Reiseziel."
         >
+          <Check24SearchHelper name={form.name} />
           <TextInput value={form.check24_url ?? ''} onChange={v => set('check24_url', v)} placeholder="https://www.check24.net/pauschalreisen-vergleich/?c24pp_region_id=546…" />
           {form.check24_url && !/^https:\/\/([a-z0-9-]+\.)*check24\.(de|net)\//i.test(form.check24_url.trim()) && (
             <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#DC2626' }}>Bitte einen Link von CHECK24 einfügen (beginnt mit https://www.check24.net/…).</p>
           )}
           {form.check24_url && /^https:\/\/([a-z0-9-]+\.)*check24\.(de|net)\//i.test(form.check24_url.trim()) && (
             check24RegionIdFrom(form.check24_url)
-              ? <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#059669' }}>✓ {check24RegionIdFrom(form.check24_url).includes(',') ? `Reiseziel mit ${check24RegionIdFrom(form.check24_url).split(',').length} CHECK24-Regionen erkannt` : `Reiseziel-Nummer ${check24RegionIdFrom(form.check24_url)} erkannt`} – das Reiseziel ist bei CHECK24 vorausgefüllt.</p>
+              ? <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#059669' }}>✓ {check24RegionIdFrom(form.check24_url).includes('@') ? `Stadt (Nr. ${check24RegionIdFrom(form.check24_url).split('@')[1]}) in Region ${check24RegionIdFrom(form.check24_url).split('@')[0]} erkannt` : check24RegionIdFrom(form.check24_url).includes(',') ? `Reiseziel mit ${check24RegionIdFrom(form.check24_url).split(',').length} CHECK24-Regionen erkannt` : `Reiseziel-Nummer ${check24RegionIdFrom(form.check24_url)} erkannt`} – das Reiseziel ist bei CHECK24 vorausgefüllt.</p>
               : <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#B45309' }}>Keine Reiseziel-Nummer gefunden. Bitte auf check24.net erst „Suchen“ klicken und dann die Adresse der Ergebnisseite kopieren.</p>
           )}
         </Field>

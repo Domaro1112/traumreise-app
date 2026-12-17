@@ -11,6 +11,7 @@ import CreatorContentPreview, { CreatorAvatar } from '@/components/creator/Creat
 import CreatorRichText, { parseBlocks } from '@/components/creator/CreatorRichText';
 import { CONTENT_META, readingMinutes } from '@/lib/creator-content';
 import { formatGermanDate } from '@/lib/format-date';
+import { normalizePartnerLinks, partnerNameFromUrl } from '@/lib/creator-partner-links';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Beitragsseite eines Creators (Reiseguide, Reisetipp oder Reiseroute).
@@ -49,6 +50,7 @@ export default function CreatorContentPage({ item, jsonLd, offers, destHref, mor
   const refCode = c.partner_enabled && c.ref_code ? c.ref_code : null;
   const credited = Boolean(refCode && offers.some(o => o.credit));
   const place = item.destination || item.country;
+  const partnerLinks = normalizePartnerLinks(item.partner_links);
 
   return (
     <>
@@ -166,6 +168,32 @@ export default function CreatorContentPage({ item, jsonLd, offers, destHref, mor
                   </div>
                 )}
 
+                {/* Eigene Partnerlinks des Creators – als Anzeige gekennzeichnet */}
+                {partnerLinks.length > 0 && (
+                  <section className="ccx-plinks" aria-label={`Empfehlungen von ${creator.name}`}>
+                    <div className="ccx-plinks-head">
+                      <p className="ccx-plinks-h">Empfehlungen von {creator.name}</p>
+                      <span className="ccx-ad">Anzeige</span>
+                    </div>
+                    <ul>
+                      {partnerLinks.map(l => (
+                        <li key={l.url}>
+                          <a href={l.url} target="_blank" rel="sponsored nofollow noopener noreferrer" className="ccx-plink">
+                            <span className="ccx-plink-txt">
+                              <b>{l.label}</b>
+                              <small>bei {partnerNameFromUrl(l.url)}</small>
+                            </span>
+                            <ExternalLink size={16} strokeWidth={2.4} aria-hidden="true" />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="ccx-plinks-note">
+                      Partnerlinks von {creator.name}: Buchst du darüber, erhält {creator.name} möglicherweise eine Provision. Für dich entstehen keine Mehrkosten.
+                    </p>
+                  </section>
+                )}
+
                 {/* Autorenkarte */}
                 <div className="ccx-card">
                   <CreatorAvatar creator={creator} size={76} />
@@ -250,6 +278,18 @@ const CSS = `
 .ccx-chip.is-type{background:#7C3AED;border-color:#7C3AED;text-transform:uppercase;letter-spacing:.06em;font-weight:800;font-size:11.5px}
 .ccx-h1{margin:0 0 14px;color:#fff;font:800 clamp(30px,4.8vw,52px)/1.08 var(--font-heading,Poppins),sans-serif;letter-spacing:-.025em;text-shadow:0 2px 18px rgba(0,0,0,.35)}
 .ccx-lede{margin:0 0 26px;color:rgba(241,245,249,.9);font-size:clamp(16px,1.9vw,19px);line-height:1.6;max-width:680px}
+.ccx-plinks{margin:36px 0 28px;padding:20px;border-radius:18px;background:#FFFBEB;border:1px solid #FDE68A}
+.ccx-plinks-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.ccx-plinks-h{margin:0;font:800 17px/1.3 var(--font-heading,Poppins),sans-serif;color:#0F172A}
+.ccx-ad{flex-shrink:0;padding:4px 9px;border-radius:6px;background:#fff;border:1px solid #FCD34D;color:#92400E;font:700 11px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.ccx-plinks ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ccx-plink{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid #FDE68A;color:#0F172A;text-decoration:none;transition:border-color .2s,box-shadow .2s}
+.ccx-plink:hover{border-color:#F59E0B;box-shadow:0 6px 18px rgba(245,158,11,.15)}
+.ccx-plink svg{flex-shrink:0;color:#B45309}
+.ccx-plink-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ccx-plink-txt b{font:700 15px/1.35 var(--font-heading,Poppins),sans-serif}
+.ccx-plink-txt small{color:#92400E;font-size:12.5px}
+.ccx-plinks-note{margin:12px 0 0;color:#78350F;font-size:12.5px;line-height:1.55}
 .ccx-author{display:inline-flex;align-items:center;gap:14px;padding:10px 18px 10px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:100%}
 .ccx-author-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
 .ccx-author-name{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:#fff;font:800 16px/1.2 var(--font-heading,Poppins),sans-serif}

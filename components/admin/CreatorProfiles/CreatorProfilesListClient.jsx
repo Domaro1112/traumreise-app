@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Edit2, Trash2, Plus, Search } from 'lucide-react';
+import { ExternalLink, Edit2, Trash2, Plus, Search, Eye } from 'lucide-react';
 
 const STATUS_META = {
   draft:     { label: 'Entwurf',        color: '#D97706', bg: 'rgba(245,158,11,0.10)'  },
@@ -173,6 +173,18 @@ export default function CreatorProfilesListClient({ initialProfiles }) {
 
                 {/* Quick-Status */}
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', flexShrink: 0 }}>
+                  {p.status !== 'published' && (
+                    <a
+                      href={`/admin/vorschau/creator/${p.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ ...quickBtn('#0369A1', '#E0F2FE'), display: 'inline-flex', alignItems: 'center', gap: '5px', textDecoration: 'none' }}
+                      title="Komplette Seite ansehen, bevor sie veröffentlicht wird"
+                    >
+                      <Eye size={14} strokeWidth={2.2} aria-hidden="true" />
+                      Vorschau
+                    </a>
+                  )}
                   {p.status !== 'published' && (
                     <button
                       onClick={() => handleStatusChange(p.id, 'published')}

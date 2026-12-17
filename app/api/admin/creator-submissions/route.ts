@@ -15,10 +15,7 @@ export async function GET(request: NextRequest) {
     let query = supabase
       .from('creator_submissions')
       .select(`
-        id, type, title, slug, excerpt, destination, country, category,
-        tags, images, content, route_data, tip_data,
-        status, rejection_reason, admin_notes,
-        submitted_at, published_at, created_at, updated_at,
+        *,
         creator_profiles!creator_profile_id (
           id, display_name, slug, creator_type
         )

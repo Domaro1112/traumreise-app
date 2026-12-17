@@ -7,11 +7,11 @@
 //    auf dem Handy stehen Suche und Kategorien oben, die Seitenleiste darunter
 // 4. Checklisten & Tipps
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Container from '@/components/layout/Container';
 import { focusStyle } from '@/lib/hero-config';
-import { Search, X, Clock, CalendarDays, ArrowRight, BookOpen, Compass, CheckSquare, Sparkles, Hash, Flame } from 'lucide-react';
+import { Search, X, Clock, CalendarDays, ArrowRight, BookOpen, Compass, CheckSquare, Sparkles, Hash, Flame, BadgeCheck } from 'lucide-react';
 import { focusVars } from '@/lib/image-focus';
 import { formatGermanDate, readingTimeShort } from '@/lib/format-date';
 import NewsletterInline from '@/components/newsletter/NewsletterInline';
@@ -46,17 +46,31 @@ function Meta({ a, light = false }) {
   );
 }
 
+// Creator-Beiträge stehen mit in der Liste, sind aber klar gekennzeichnet
+// und führen auf ihre eigene Seite (/reiseguides/…, /reisetipps/…, /reiserouten/…).
 function Card({ a }) {
   return (
-    <Link href={`/reiseblog/${a.slug}`} className="bp-card">
+    <Link href={a.href ?? `/reiseblog/${a.slug}`} className={`bp-card${a.isCreator ? ' is-creator' : ''}`}>
       <span className="bp-card-img">
-        <img src={a.imageUrl} className="hero-focus-img" alt="" loading="lazy" decoding="async" style={focusVars(a.imageUrl)} />
-        {a.category && <span className="bp-cat">{a.category}</span>}
+        {a.imageUrl
+          ? <img src={a.imageUrl} className="hero-focus-img" alt="" loading="lazy" decoding="async" style={focusVars(a.imageUrl)} />
+          : <span className="bp-card-noimg" aria-hidden="true" />}
+        {a.isCreator
+          ? <span className="bp-cat is-creator"><BadgeCheck size={12} strokeWidth={2.6} aria-hidden="true" />Creator · {a.typeLabel}</span>
+          : a.category && <span className="bp-cat">{a.category}</span>}
       </span>
       <span className="bp-card-body">
         <Meta a={a} />
         <span className="bp-card-title">{a.title}</span>
         {a.excerpt && <span className="bp-card-ex">{a.excerpt}</span>}
+        {a.isCreator && (
+          <span className="bp-by">
+            {a.creatorImage
+              ? <img src={a.creatorImage} alt="" width={22} height={22} loading="lazy" className="bp-by-ava" />
+              : <span className="bp-by-ava bp-by-txt" aria-hidden="true">{String(a.creatorName || '?').slice(0, 1).toUpperCase()}</span>}
+            <span>von <b>{a.creatorName}</b></span>
+          </span>
+        )}
         <span className="bp-more">Weiterlesen<ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" /></span>
       </span>
     </Link>
@@ -106,21 +120,35 @@ function Highlight({ lead, side }) {
   );
 }
 
-export default function BlogPageClient({ articles, heroFocus, creatorItems = [] }) {
+export default function BlogPageClient({ articles: ownArticles, heroFocus, creatorItems = [], creatorPosts = [] }) {
   const [category, setCategory] = useState('Alle');
   const [query, setQuery] = useState('');
   const [visible, setVisible] = useState(PAGE_SIZE);
   const listRef = useRef(null);
 
+  // Eigene Artikel + Creator-Beiträge (Kategorie „Creator“) in einer Liste
+  const articles = useMemo(() => [...ownArticles, ...creatorPosts], [ownArticles, creatorPosts]);
   const sorted = useMemo(() => [...articles].sort(byDate), [articles]);
-  const lead = useMemo(() => sorted.find(a => a.featured) ?? sorted[0], [sorted]);
-  const side = useMemo(() => sorted.filter(a => a !== lead).slice(0, 3), [sorted, lead]);
+  // Aufmacher und „Neu im Blog“ bleiben eigene Artikel
+  const ownSorted = useMemo(() => [...ownArticles].sort(byDate), [ownArticles]);
+  const lead = useMemo(() => ownSorted.find(a => a.featured) ?? ownSorted[0], [ownSorted]);
+  const side = useMemo(() => ownSorted.filter(a => a !== lead).slice(0, 3), [ownSorted, lead]);
+
+  // Links wie /reiseblog?kategorie=Creator&q=Kreta öffnen die Liste gefiltert
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const k = p.get('kategorie'); const s = p.get('q');
+    if (!k && !s) return;
+    if (k) setCategory(k);
+    if (s) setQuery(s);
+    setTimeout(() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+  }, []);
 
   // Kategorien und häufigste Themen aus den echten Artikeln
   const categories = useMemo(() => {
     const c = {};
     articles.forEach(a => { if (a.category) c[a.category] = (c[a.category] ?? 0) + 1; });
-    return Object.entries(c).sort((x, y) => y[1] - x[1]);
+    return Object.entries(c).sort((x, y) => (x[0] === 'Creator') - (y[0] === 'Creator') || y[1] - x[1]);
   }, [articles]);
   const topics = useMemo(() => {
     const t = {};
@@ -138,7 +166,7 @@ export default function BlogPageClient({ articles, heroFocus, creatorItems = [] 
       if (hideTop && top.has(a.slug)) return false; // stehen schon im Highlight
       if (category !== 'Alle' && a.category !== category) return false;
       if (!q) return true;
-      return [a.title, a.destination, a.country, a.category, ...(a.tags ?? []), a.excerpt].join(' ').toLowerCase().includes(q);
+      return [a.title, a.destination, a.country, a.category, ...(a.tags ?? []), a.excerpt, a.creatorName].join(' ').toLowerCase().includes(q);
     });
   }, [sorted, lead, side, hideTop, category, q]);
 
@@ -359,6 +387,13 @@ const CSS = `
 .bp-card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
 .bp-card:hover .bp-card-img img{transform:scale(1.05)}
 .bp-cat{position:absolute;top:12px;left:12px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.94);color:#0F172A;font:700 11px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.bp-cat.is-creator{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#7C3AED,#0EA5E9);color:#fff}
+.bp-card.is-creator{border-color:#E9D5FF}
+.bp-card-noimg{position:absolute;inset:0;background:linear-gradient(135deg,#7C3AED,#0EA5E9)}
+.bp-by{display:flex;align-items:center;gap:8px;color:#64748B;font-size:12.5px}
+.bp-by b{color:#0F172A;font-weight:700}
+.bp-by-ava{width:22px;height:22px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.bp-by-txt{display:inline-grid;place-items:center;background:linear-gradient(135deg,#7C3AED,#0EA5E9);color:#fff;font:800 10px/1 var(--font-heading,Poppins),sans-serif}
 .bp-card-body{display:flex;flex-direction:column;gap:8px;padding:18px 20px 20px;flex:1}
 .bp-card-title{font-family:var(--font-heading,Poppins),sans-serif;font-weight:700;font-size:18px;line-height:1.3;color:#0F172A}
 .bp-card-ex{color:#475569;font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

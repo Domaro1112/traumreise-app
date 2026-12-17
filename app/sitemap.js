@@ -27,6 +27,7 @@ const STATIC_ROUTES = [
   { path: '/ueber-uns',                                    priority: 0.5, changeFrequency: 'monthly' },
   { path: '/partner-werden',                               priority: 0.5, changeFrequency: 'monthly' },
   { path: '/creator-werden',                               priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/creator',                                      priority: 0.6, changeFrequency: 'weekly' },
   { path: '/kontakt',                                      priority: 0.4, changeFrequency: 'yearly' },
   // Rechtstexte (Impressum, Datenschutz, AGB, Affiliate-Hinweis) bewusst nicht in der Sitemap:
   // Sie bleiben erreichbar und verlinkt, Google soll seine Zeit aber für Reiseziele und Artikel nutzen.

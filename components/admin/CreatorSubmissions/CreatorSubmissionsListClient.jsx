@@ -187,6 +187,18 @@ export default function CreatorSubmissionsListClient({ initialSubmissions }) {
                     {s.destination && <span>📍 {s.destination}</span>}
                     {s.submitted_at && <span>Eingereicht: {new Date(s.submitted_at).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' })}</span>}
                   </div>
+                  {Array.isArray(s.partner_links) && s.partner_links.length > 0 && (
+                    <div style={{ marginTop: '8px', padding: '8px 10px', borderRadius: '10px', background: '#FFFBEB', border: '1px solid #FDE68A', fontSize: '12px', color: '#92400E' }}>
+                      <b>Eigene Partnerlinks ({s.partner_links.length})</b> – vor dem Veröffentlichen prüfen:
+                      <ul style={{ margin: '4px 0 0', paddingLeft: '18px' }}>
+                        {s.partner_links.map((l, i) => (
+                          <li key={i} style={{ wordBreak: 'break-all' }}>
+                            {l.label}: <a href={l.url} target="_blank" rel="noopener noreferrer nofollow" style={{ color: '#B45309' }}>{l.url}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   {s.status === 'rejected' && s.rejection_reason && (
                     <p style={{ margin: '6px 0 0', fontSize: '12px', color: '#EF4444' }}>
                       Grund: {s.rejection_reason}

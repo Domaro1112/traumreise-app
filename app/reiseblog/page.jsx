@@ -17,6 +17,7 @@ import { SITE_URL } from '@/lib/site-config';
 import { MapPin, ArrowRight } from 'lucide-react';
 import { withOg } from '@/lib/seo/og';
 import { loadCreatorContent } from '@/lib/creator-content-server';
+import { contentHref, contentLabel, coverOf } from '@/lib/creator-content';
 
 // Always render server-side so newly published articles appear immediately.
 export const dynamic = 'force-dynamic';
@@ -53,6 +54,25 @@ export const metadata = withOg({
     canonical: `${SITE_URL}/reiseblog`,
   },
 }, 'reiseblog');
+
+// Creator-Beiträge für die Artikelliste (Kategorie „Creator“, mit eigener Kennzeichnung)
+async function creatorPostsForBlog() {
+  const { items } = await loadCreatorContent({ limit: 200 });
+  return items.map(it => ({
+    slug: `creator-${it.id}`,
+    href: contentHref(it.type, it.slug),
+    isCreator: true,
+    typeLabel: contentLabel(it.type),
+    title: it.title,
+    excerpt: it.excerpt ?? '',
+    imageUrl: coverOf(it),
+    date: it.publishedAt ? String(it.publishedAt).slice(0, 10) : null,
+    category: 'Creator',
+    tags: [contentLabel(it.type), it.destination].filter(Boolean),
+    destination: it.destination, country: it.country,
+    creatorName: it.creator?.name, creatorImage: it.creator?.image ?? null,
+  }));
+}
 
 export default async function Reiseblog() {
   const blogArticles = await listPublishedBlogArticles();
@@ -139,7 +159,7 @@ export default async function Reiseblog() {
 
       <main style={{ paddingTop: '80px', background: '#FFFFFF', minHeight: '100vh' }}>
         {/* Hero + Category Filter + Featured + Blog Grid (client-interactive) */}
-        <BlogPageClient articles={blogArticles} categories={blogCategories} heroFocus={heroFocus} creatorItems={(await loadCreatorContent({ limit: 3 })).items} />
+        <BlogPageClient articles={blogArticles} categories={blogCategories} heroFocus={heroFocus} creatorItems={(await loadCreatorContent({ limit: 3 })).items} creatorPosts={await creatorPostsForBlog()} />
 
         {/* ── Beliebte Reiseziele ─────────────────────────────────────────────── */}
         {popularDestinations.length > 0 && (

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import CreatorGalleryUploader from '@/components/creator/CreatorGalleryUploader';
 import CreatorImageUploader   from '@/components/creator/CreatorImageUploader';
+import { MAX_PARTNER_LINKS, MAX_LABEL, isValidPartnerUrl, partnerNameFromUrl } from '@/lib/creator-partner-links';
 
 const TYPE_META = {
   guide: { label: 'Reiseguide', color: '#7C3AED', bg: 'rgba(124,58,237,0.10)', emoji: '📖' },
@@ -72,12 +73,54 @@ function SectionTitle({ children }) {
   );
 }
 
+// Eigene Partnerlinks (z. B. GetYourGuide, CJ) – erscheinen im Beitrag als „Anzeige“
+function PartnerLinksEditor({ links, onChange }) {
+  const update = (i, patch) => onChange(links.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
+  return (
+    <div style={{ marginBottom: '24px' }}>
+      <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '10px', padding: '10px 14px', fontSize: '12.5px', color: '#78350F', lineHeight: 1.55, marginBottom: '14px' }}>
+        Hier kannst du <strong>eigene Partnerlinks</strong> eintragen, z. B. von GetYourGuide, Booking.com oder CJ – etwa für eine Tour oder Unterkunft, die du im Beitrag empfiehlst.
+        Sie erscheinen unter deinem Beitrag im Kasten „Empfehlungen von dir“ und werden dort automatisch als <strong>Anzeige</strong> gekennzeichnet.
+        Bitte nur Links zu Angeboten, die zum Beitrag passen. Wir prüfen sie vor der Veröffentlichung.
+      </div>
+      {links.map((l, i) => {
+        const bad = l.url && !isValidPartnerUrl(l.url);
+        return (
+          <div key={i} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '12px', marginBottom: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+              <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#64748B' }}>
+                Link {i + 1}{l.url && !bad ? ` · ${partnerNameFromUrl(l.url)}` : ''}
+              </span>
+              <button type="button" onClick={() => onChange(links.filter((_, idx) => idx !== i))}
+                style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#EF4444', fontSize: '12px', fontWeight: 600, fontFamily: 'inherit' }}>
+                Entfernen
+              </button>
+            </div>
+            <input type="text" value={l.label} maxLength={MAX_LABEL} onChange={e => update(i, { label: e.target.value })}
+              placeholder="Text des Buttons, z. B. Weinprobe in Remich buchen" style={inp({ marginBottom: '8px' })} />
+            <input type="url" value={l.url} onChange={e => update(i, { url: e.target.value })}
+              placeholder="https://… (dein Partnerlink)" style={inp(bad ? { borderColor: '#FCA5A5' } : {})} />
+            {bad && <p style={{ margin: '6px 0 0', fontSize: '12px', color: '#DC2626' }}>Bitte einen vollständigen Link mit https:// eintragen.</p>}
+          </div>
+        );
+      })}
+      {links.length < MAX_PARTNER_LINKS && (
+        <button type="button" onClick={() => onChange([...links, { label: '', url: '' }])}
+          style={{ padding: '9px 18px', borderRadius: '10px', border: '1.5px dashed #CBD5E1', background: 'transparent', color: '#64748B', fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', width: '100%' }}>
+          + Partnerlink hinzufügen
+        </button>
+      )}
+    </div>
+  );
+}
+
 const EMPTY_FORM = {
   title: '', excerpt: '', destination: '', country: '', category: '',
   tagsRaw: '', images: [], content: '',
   tipText: '', tipUrl: '',
   routeStart: '', routeEnd: '', routeDuration: '', routeTravelType: '',
   stops: [],
+  partnerLinks: [],
 };
 
 function formFromSubmission(s) {
@@ -98,6 +141,7 @@ function formFromSubmission(s) {
     routeDuration:  s.route_data?.duration ?? '',
     routeTravelType:s.route_data?.travel_type ?? '',
     stops:          s.route_data?.stops ?? [],
+    partnerLinks:   Array.isArray(s.partner_links) ? s.partner_links.map(l => ({ label: l.label ?? '', url: l.url ?? '' })) : [],
   };
 }
 
@@ -112,6 +156,7 @@ function buildPayload(form, type) {
     category:    form.category || null,
     tags,
     images,
+    partner_links: (form.partnerLinks ?? []).filter(l => String(l.url ?? '').trim()),
   };
   if (type === 'guide') return { ...base, content: form.content || null };
   if (type === 'tip')   return { ...base, tip_data: { text: form.tipText, url: form.tipUrl || null } };
@@ -539,6 +584,13 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
               </button>
             </>
           )}
+
+          {/* Eigene Partnerlinks */}
+          <SectionTitle>Meine Partnerlinks <span style={{ fontWeight: 500, color: '#94A3B8', fontSize: '12px' }}>(optional)</span></SectionTitle>
+          <PartnerLinksEditor
+            links={form.partnerLinks ?? []}
+            onChange={links => setForm(p => ({ ...p, partnerLinks: links }))}
+          />
 
           {/* Bilder */}
           <SectionTitle>Bilder</SectionTitle>

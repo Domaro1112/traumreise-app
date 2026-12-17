@@ -8,6 +8,7 @@ import PartnerTrustSection from '@/components/landing/PartnerTrustSection';
 import HowItWorksSection from '@/components/landing/HowItWorksSection';
 import NewsletterSection from '@/components/landing/NewsletterSection';
 import LatestBlogArticles from '@/components/landing/LatestBlogArticles';
+import LatestCreatorContent from '@/components/landing/LatestCreatorContent';
 import SpecialTeaserGrid from '@/components/landing/SpecialTeaserGrid';
 import CampingTeaser from '@/components/landing/CampingTeaser';
 import { listActiveSuggestions } from '@/repositories/homepage-suggestions';
@@ -44,6 +45,7 @@ export default async function LandingPage() {
         <CampingTeaser />
         <PartnerTrustSection />
         <LatestBlogArticles />
+        <LatestCreatorContent />
         <SpecialTeaserGrid />
         <HowItWorksSection />
         <NewsletterSection />

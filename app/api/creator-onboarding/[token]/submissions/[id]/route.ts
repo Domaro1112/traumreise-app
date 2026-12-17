@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { normalizePartnerLinks, isMissingPartnerLinksColumn } from '@/lib/creator-partner-links';
 import { createServerClient } from '@/lib/supabase/server';
 import { sendCreatorContentSubmittedNotification } from '@/lib/email';
 
@@ -84,6 +85,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     if (body.tip_data && typeof body.tip_data === 'object' && !Array.isArray(body.tip_data)) {
       update.tip_data = body.tip_data;
     }
+    if (Array.isArray(body.partner_links)) update.partner_links = normalizePartnerLinks(body.partner_links);
 
     const isFirstSubmit = update.status === 'submitted'
       && existing.status !== 'submitted'
@@ -93,12 +95,17 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       update.submitted_at = new Date().toISOString();
     }
 
-    const { data: updated, error: updateErr } = await supabase
+    let { data: updated, error: updateErr } = await supabase
       .from('creator_submissions')
       .update(update)
       .eq('id', id)
       .select()
       .single();
+    // Spalte für Partnerlinks noch nicht angelegt: ohne Partnerlinks speichern
+    if (updateErr && 'partner_links' in update && isMissingPartnerLinksColumn(updateErr)) {
+      delete update.partner_links;
+      ({ data: updated, error: updateErr } = await supabase.from('creator_submissions').update(update).eq('id', id).select().single());
+    }
 
     if (updateErr) throw updateErr;
 

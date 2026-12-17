@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
 import { sendCreatorContentSubmittedNotification } from '@/lib/email';
+import { normalizePartnerLinks, isMissingPartnerLinksColumn } from '@/lib/creator-partner-links';
 
 type Params = { params: Promise<{ token: string }> };
 
@@ -47,7 +48,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
     const supabase = createServerClient();
     const { data, error } = await supabase
       .from('creator_submissions')
-      .select('id, type, title, slug, excerpt, destination, country, category, tags, images, content, route_data, tip_data, status, rejection_reason, submitted_at, published_at, created_at, updated_at')
+      .select('*')
       .eq('creator_profile_id', profile!.id)
       .order('created_at', { ascending: false });
 
@@ -111,12 +112,18 @@ export async function POST(req: NextRequest, { params }: Params) {
       tip_data:    (body.tip_data   && typeof body.tip_data   === 'object') ? body.tip_data   : {},
       status:      'draft',
     };
+    if (Array.isArray(body.partner_links)) insert.partner_links = normalizePartnerLinks(body.partner_links);
 
-    const { data, error: insertErr } = await supabase
+    let { data, error: insertErr } = await supabase
       .from('creator_submissions')
       .insert(insert)
       .select()
       .single();
+    // Spalte für Partnerlinks noch nicht angelegt: ohne Partnerlinks speichern
+    if (insertErr && 'partner_links' in insert && isMissingPartnerLinksColumn(insertErr)) {
+      delete insert.partner_links;
+      ({ data, error: insertErr } = await supabase.from('creator_submissions').insert(insert).select().single());
+    }
 
     if (insertErr) throw insertErr;
     return NextResponse.json({ submission: data }, { status: 201 });

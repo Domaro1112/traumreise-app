@@ -234,6 +234,18 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
             Öffentlich anzeigen
           </a>
         )}
+        {!isNew && initialProfile?.status !== 'published' && (
+          <a
+            href={`/admin/vorschau/creator/${initialProfile.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: '#0EA5E9', textDecoration: 'none' }}
+            title="Gespeicherten Stand ansehen"
+          >
+            <ExternalLink size={12} strokeWidth={2} />
+            Vorschau ansehen
+          </a>
+        )}
       </div>
 
       {/* Status Quick-Actions */}

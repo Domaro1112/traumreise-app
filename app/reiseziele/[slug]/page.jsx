@@ -239,7 +239,8 @@ export default async function DestinationPage({ params }) {
   const earningProviders = await getEarningProviders();
   const videos = await loadPublishedVideos({ destinationSlug: dest.slug || slug, limit: 12 });
   // Creator-Beiträge: passende als eigene Rubrik, die übrigen rechts als Vorschau
-  const cc = await loadCreatorContent({ destination: dest.name, country: dest.country, limit: 6 });
+  // Sind es mehr als 3 passende, führt ein Link zu allen im Reiseblog (nichts verschwindet).
+  const cc = await loadCreatorContent({ destination: dest.name, country: dest.country, limit: 12 });
   const creatorMatched = cc.items.slice(0, Math.min(cc.matched, 3));
   const creatorOthers = cc.items.slice(cc.matched).slice(0, 3);
   const schemas = [...buildJsonLd(dest), ...videoJsonLd(videos)];
@@ -607,6 +608,8 @@ export default async function DestinationPage({ params }) {
                       items={creatorMatched}
                       title={`${dest.name} – Tipps von unseren Creatorn`}
                       subtitle="Echte Erfahrungen, Routen und Geheimtipps von Reisenden, die selbst dort waren."
+                      moreHref={cc.matched > 3 ? `/reiseblog?kategorie=Creator&q=${encodeURIComponent(dest.name)}` : undefined}
+                      moreLabel={`Alle ${cc.matched} Creator-Beiträge zu ${dest.name}`}
                     />
                   </div>
                 )}

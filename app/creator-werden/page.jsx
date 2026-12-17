@@ -508,6 +508,7 @@ export default function CreatorWerdenPage() {
                 </li>
                 <li className="cw-callout-cta">
                   <a href="#creator-form" className="cw-btn">Eigene Seite sichern</a>
+                  <a href="/creator" className="cw-link-creators">Echte Creator ansehen →</a>
                 </li>
               </ol>
             </div>
@@ -838,7 +839,9 @@ details.cw-faq-item[open] > summary .cw-faq-plus { transform: none; }
 .cw-callouts li b { display: block; font: 700 15.5px/1.3 var(--font-heading, "Poppins", system-ui, sans-serif); color: #0F172A; margin-bottom: 3px; }
 .cw-callouts li > span:last-child { font-size: 14px; line-height: 1.6; color: #64748B; }
 .cw-callout-num { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #7C3AED, #0EA5E9); color: #FFFFFF; font: 800 14px/1 var(--font-heading, "Poppins", system-ui, sans-serif); }
-.cw-callout-cta { padding-top: 6px; }
+.cw-callout-cta { padding-top: 6px; flex-wrap: wrap; align-items: center; gap: 14px 18px !important; }
+.cw-link-creators { color: #6D28D9; font-weight: 700; font-size: 14.5px; text-decoration: none; }
+.cw-link-creators:hover { text-decoration: underline; }
 @media (max-width: 860px) {
   .cw-demo { grid-template-columns: 1fr; }
   .cw-browser { transform: none; }
