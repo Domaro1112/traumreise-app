@@ -7,7 +7,7 @@ import { ogImagesFrom } from '@/lib/seo/og';
 import { getDestinationImage } from '@/data/destinationImages';
 import CreatorVideos from '@/components/creator/CreatorVideos';
 import { loadPublishedVideos, videoJsonLd } from '@/lib/creator-videos-server';
-import { BadgeCheck, Compass, MapPin, Heart, BookOpen, Route, Lightbulb, ArrowRight, Info, Globe } from 'lucide-react';
+import { BadgeCheck, Compass, MapPin, Heart, BookOpen, Route, Lightbulb, ArrowRight, Info, Globe, Quote, ArrowUpRight } from 'lucide-react';
 
 function jsonLd(profile) {
   const ld = {
@@ -162,6 +162,35 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
   const heroImage = profile.hero_image_url || FALLBACK_HERO;
   const [highlight, ...moreTips] = tips;
 
+  // Bio: erster Satz als Aufmacher, der Rest als Fließtext
+  const bio = String(profile.bio ?? '').trim();
+  const leadMatch = bio.match(/^(.{20,220}?[.!?])(\s+|$)/s);
+  const bioLead = leadMatch ? leadMatch[1] : bio;
+  const bioRest = leadMatch ? bio.slice(leadMatch[0].length).trim() : '';
+  const styleTags = [...(profile.travel_styles ?? []), ...(profile.topics ?? [])].filter(Boolean);
+
+  // Kennzahlen im Profilkopf – nur, was es wirklich gibt
+  const since = profile.published_at || profile.created_at;
+  const stats = [
+    publishedContent.length > 0 && { value: publishedContent.length, label: publishedContent.length === 1 ? 'Beitrag' : 'Beiträge' },
+    favourites.length > 0 && { value: favourites.length, label: 'Lieblingsziele' },
+    videos.length > 0 && { value: videos.length, label: videos.length === 1 ? 'Video' : 'Videos' },
+    since && { value: new Date(since).getFullYear(), label: 'Creator seit' },
+  ].filter(Boolean);
+
+  const [featuredPost, ...otherPosts] = publishedContent;
+  const postHref = item => withRef(`/${(CONTENT_TYPE_META[item.type] ?? CONTENT_TYPE_META.guide).href}/${item.slug}`);
+  const readTime = item => {
+    const words = item.content ? String(item.content).split(/\s+/).length : 0;
+    return words > 150 ? `${Math.max(1, Math.round(words / 200))} Min. Lesezeit` : '';
+  };
+
+  const CtaButton = ({ className = 'cp-cta' }) => (ctaExternal ? (
+    <a href={ctaUrl} target="_blank" rel="noopener noreferrer" className={className}><Compass size={20} aria-hidden="true" />{ctaLabel}</a>
+  ) : (
+    <Link href={ctaUrl} className={className}><Compass size={20} aria-hidden="true" />{ctaLabel}</Link>
+  ));
+
   return (
     <>
       {!preview && (
@@ -183,20 +212,23 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
 
         {/* ── Hero ───────────────────────────────────────────────────── */}
         <section className="cp-hero" aria-label={`Profil von ${profile.display_name}`}>
-          <img src={heroImage} alt="" className="cp-hero-img" fetchPriority="high" />
-          <div className="cp-hero-shade" />
+          <div className="cp-hero-media">
+            <img src={heroImage} alt="" className="cp-hero-img" fetchPriority="high" />
+            <div className="cp-hero-shade" />
+          </div>
           <div className="cp-wrap cp-hero-inner">
-            <div className="cp-id">
+            <div className="cp-avatar-ring">
               {profile.profile_image_url ? (
                 <img src={profile.profile_image_url} alt={profile.display_name} className="cp-avatar" />
               ) : (
                 <div className="cp-avatar cp-avatar-empty" aria-hidden="true">{first.slice(0, 1).toUpperCase()}</div>
               )}
-              <div className="cp-id-text">
-                <span className="cp-badge"><BadgeCheck size={16} aria-hidden="true" />ApeAround Creator</span>
-                <h1 className="cp-name">{profile.display_name}</h1>
-                {profile.short_bio && <p className="cp-short">{profile.short_bio}</p>}
-              </div>
+              <span className="cp-verified" title="Verifizierter ApeAround Creator"><BadgeCheck size={22} aria-hidden="true" /></span>
+            </div>
+            <div className="cp-id-text">
+              <span className="cp-kicker">ApeAround Creator</span>
+              <h1 className="cp-name">{profile.display_name}</h1>
+              {profile.short_bio && <p className="cp-short">{profile.short_bio}</p>}
               {(socialEntries.length > 0 || profile.website_url) && (
                 <div className="cp-socials">
                   {socialEntries.map(([platform, url]) => (
@@ -213,53 +245,60 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
           </div>
         </section>
 
-        {/* ── Reisefinder ────────────────────────────────────────────── */}
-        <section className="cp-ctabar">
-          <div className="cp-wrap cp-ctabar-inner">
-            <div className="cp-ctabar-text">
-              <h2 className="cp-h3">{ctaHeading}</h2>
-              <p className="cp-muted">{ctaText}</p>
-            </div>
-            {ctaExternal ? (
-              <a href={ctaUrl} target="_blank" rel="noopener noreferrer" className="cp-cta"><Compass size={21} aria-hidden="true" />{ctaLabel}</a>
-            ) : (
-              <Link href={ctaUrl} className="cp-cta"><Compass size={21} aria-hidden="true" />{ctaLabel}</Link>
+        {/* ── Kennzahlen + Reisefinder ───────────────────────────────── */}
+        <div className="cp-wrap cp-dock-wrap">
+          <section className="cp-dock" aria-label={ctaHeading}>
+            {stats.length > 0 && (
+              <dl className="cp-stats">
+                {stats.map(st => (
+                  <div key={st.label} className="cp-stat"><dt>{st.label}</dt><dd>{st.value}</dd></div>
+                ))}
+              </dl>
             )}
-          </div>
-        </section>
+            <div className="cp-dock-cta">
+              <div className="cp-dock-text">
+                <h2 className="cp-h3">{ctaHeading}</h2>
+              </div>
+              <CtaButton />
+            </div>
+          </section>
+        </div>
 
         {/* ── Über ───────────────────────────────────────────────────── */}
-        {(profile.bio || profile.topics?.length > 0 || profile.travel_styles?.length > 0) && (
+        {(bio || styleTags.length > 0) && (
           <section className="cp-wrap cp-section cp-about">
-            <div className="cp-stack">
-              <span className="cp-eyebrow">ÜBER {first.toUpperCase()}</span>
-              {profile.bio && <p className="cp-bio">{profile.bio}</p>}
+            <div className="cp-about-main">
+              <span className="cp-eyebrow">Über {first}</span>
+              {bioLead && <p className="cp-lead">{bioLead}</p>}
+              {bioRest && <p className="cp-bio">{bioRest}</p>}
             </div>
-            {(profile.topics?.length > 0 || profile.travel_styles?.length > 0) && (
-              <div className="cp-tags">
-                {[...(profile.travel_styles ?? []), ...(profile.topics ?? [])].map(t => <span key={t} className="cp-tag">{t}</span>)}
-              </div>
+            {styleTags.length > 0 && (
+              <aside className="cp-about-side">
+                <span className="cp-side-label">So reist {first}</span>
+                <div className="cp-tags">{styleTags.map(t => <span key={t} className="cp-tag">{t}</span>)}</div>
+              </aside>
             )}
           </section>
         )}
 
-        {/* ── Lieblingsziele ─────────────────────────────────────────── */}
+        {/* ── Lieblingsziele (Bento) ─────────────────────────────────── */}
         {favourites.length > 0 && (
           <section className="cp-wrap cp-section">
             <div className="cp-sechead">
-              <div className="cp-stack"><span className="cp-eyebrow">LIEBLINGSZIELE</span><h2 className="cp-h2">Hier zieht es {first} immer wieder hin</h2></div>
+              <span className="cp-eyebrow">Lieblingsziele</span>
+              <h2 className="cp-h2">Hier zieht es {first} immer wieder hin</h2>
             </div>
-            <div className="cp-favs">
-              {favourites.map(f => (
-                <Link key={f.name} href={f.href} className="cp-fav">
-                  <div className="cp-fav-img">
-                    <img src={f.image} alt={f.name} loading="lazy" />
-                    <span className="cp-fav-badge"><Heart size={14} aria-hidden="true" />Favorit</span>
-                  </div>
-                  <div className="cp-fav-body">
-                    {f.country && <span className="cp-small"><MapPin size={14} aria-hidden="true" />{f.country}</span>}
-                    <span className="cp-fav-name">{f.name}</span>
-                  </div>
+            <div className={`cp-bento n${Math.min(favourites.length, 5)}`}>
+              {favourites.slice(0, 5).map((f, i) => (
+                <Link key={f.name} href={f.href} className={`cp-bento-tile${i === 0 ? ' is-big' : ''}`}>
+                  <img src={f.image} alt="" loading="lazy" />
+                  <span className="cp-bento-shade" />
+                  <span className="cp-bento-heart"><Heart size={15} aria-hidden="true" /></span>
+                  <span className="cp-bento-body">
+                    {f.country && <span className="cp-bento-country"><MapPin size={13} aria-hidden="true" />{f.country}</span>}
+                    <span className="cp-bento-name">{f.name}</span>
+                  </span>
+                  <span className="cp-bento-arrow" aria-hidden="true"><ArrowUpRight size={18} /></span>
                 </Link>
               ))}
             </div>
@@ -267,32 +306,87 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
         )}
 
         {/* ── Inhalte ────────────────────────────────────────────────── */}
-        {publishedContent.length > 0 && (
+        {featuredPost && (
           <section className="cp-wrap cp-section">
             <div className="cp-sechead">
-              <div className="cp-stack"><span className="cp-eyebrow">GUIDES, ROUTEN &amp; TIPPS</span><h2 className="cp-h2">Von {first} geschrieben</h2></div>
+              <span className="cp-eyebrow">Guides, Routen &amp; Tipps</span>
+              <h2 className="cp-h2">Von {first} geschrieben</h2>
             </div>
-            <div className="cp-posts">
-              {publishedContent.map(item => {
-                const m = CONTENT_TYPE_META[item.type] ?? CONTENT_TYPE_META.guide;
-                const Icon = m.icon;
-                const img = Array.isArray(item.images) ? item.images[0] : null;
-                const words = item.content ? String(item.content).split(/\s+/).length : 0;
-                return (
-                  <Link key={item.id} href={withRef(`/${m.href}/${item.slug}`)} className="cp-post">
-                    {img && <div className="cp-post-img"><img src={img} alt="" loading="lazy" /></div>}
-                    <div className="cp-post-body">
-                      <span className="cp-type" style={{ background: m.bg, color: m.fg }}><Icon size={15} aria-hidden="true" />{m.label}</span>
-                      <span className="cp-post-title">{item.title}</span>
-                      {item.excerpt && <span className="cp-post-ex">{item.excerpt.length > 120 ? `${item.excerpt.slice(0, 118)}…` : item.excerpt}</span>}
-                      <span className="cp-post-meta">
-                        <span>{item.destination ? item.destination : words > 150 ? `${Math.max(1, Math.round(words / 200))} Min. Lesezeit` : ''}</span>
-                        <span className="cp-more">Lesen<ArrowRight size={16} aria-hidden="true" /></span>
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
+            {(() => {
+              const m = CONTENT_TYPE_META[featuredPost.type] ?? CONTENT_TYPE_META.guide;
+              const Icon = m.icon;
+              const img = Array.isArray(featuredPost.images) ? featuredPost.images[0] : null;
+              return (
+                <Link href={postHref(featuredPost)} className={`cp-feature${img ? '' : ' no-img'}`}>
+                  {img && <div className="cp-feature-img"><img src={img} alt="" loading="lazy" /></div>}
+                  <div className="cp-feature-body">
+                    <span className="cp-type" style={{ background: m.bg, color: m.fg }}><Icon size={15} aria-hidden="true" />{m.label}</span>
+                    <span className="cp-feature-title">{featuredPost.title}</span>
+                    {featuredPost.excerpt && <span className="cp-feature-ex">{featuredPost.excerpt}</span>}
+                    <span className="cp-post-meta">
+                      <span>{[featuredPost.destination, readTime(featuredPost)].filter(Boolean).join(' · ')}</span>
+                      <span className="cp-more">Weiterlesen<ArrowRight size={16} aria-hidden="true" /></span>
+                    </span>
+                  </div>
+                </Link>
+              );
+            })()}
+            {otherPosts.length > 0 && (
+              <div className={`cp-posts${otherPosts.length === 2 ? ' is-two' : otherPosts.length === 1 ? ' is-one' : ''}`}>
+                {otherPosts.map(item => {
+                  const m = CONTENT_TYPE_META[item.type] ?? CONTENT_TYPE_META.guide;
+                  const Icon = m.icon;
+                  const img = Array.isArray(item.images) ? item.images[0] : null;
+                  return (
+                    <Link key={item.id} href={postHref(item)} className="cp-post">
+                      {img && <div className="cp-post-img"><img src={img} alt="" loading="lazy" /></div>}
+                      <div className="cp-post-body">
+                        <span className="cp-type" style={{ background: m.bg, color: m.fg }}><Icon size={15} aria-hidden="true" />{m.label}</span>
+                        <span className="cp-post-title">{item.title}</span>
+                        {item.excerpt && <span className="cp-post-ex">{item.excerpt.length > 120 ? `${item.excerpt.slice(0, 118)}…` : item.excerpt}</span>}
+                        <span className="cp-post-meta">
+                          <span>{item.destination || readTime(item)}</span>
+                          <span className="cp-more">Lesen<ArrowRight size={16} aria-hidden="true" /></span>
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* ── Tipps als Postkarten ───────────────────────────────────── */}
+        {highlight && (
+          <section className="cp-tipzone" aria-label={`Tipps von ${first}`}>
+            <div className="cp-wrap">
+              <div className="cp-sechead">
+                <span className="cp-eyebrow">Persönliche Tipps</span>
+                <h2 className="cp-h2">Was {first} dir empfiehlt</h2>
+              </div>
+              <div className={`cp-cards${moreTips.length ? '' : ' is-single'}`}>
+                <article className="cp-card cp-card-hero">
+                  <span className="cp-stamp" aria-hidden="true"><MapPin size={16} /><span>{highlight.destination ? String(highlight.destination).split(/[\s,·]+/)[0] : 'Tipp'}</span></span>
+                  <Quote size={34} aria-hidden="true" className="cp-card-quote" />
+                  <span className="cp-card-kicker">{highlight.destination ? `${first}s Tipp · ${highlight.destination}` : `${first}s Empfehlung`}</span>
+                  {highlight.title && <h3 className="cp-card-title">{highlight.title}</h3>}
+                  {highlight.text && <p className="cp-card-text">{highlight.text}</p>}
+                  <span className="cp-card-sign">– {first}</span>
+                  {highlight.url && (
+                    <a href={highlight.url} target="_blank" rel="nofollow sponsored noopener noreferrer" className="cp-card-btn">Mehr erfahren<ArrowRight size={17} aria-hidden="true" /></a>
+                  )}
+                </article>
+                {moreTips.slice(0, 4).map((tip, i) => (
+                  <article key={i} className={`cp-card cp-note-card t${i % 3}`}>
+                    <span className="cp-tape" aria-hidden="true" />
+                    {tip.destination && <span className="cp-note-dest"><MapPin size={13} aria-hidden="true" />{tip.destination}</span>}
+                    {tip.title && <h3 className="cp-note-title">{tip.title}</h3>}
+                    {tip.text && <p className="cp-note-text">{tip.text}</p>}
+                    {tip.url && <a href={tip.url} target="_blank" rel="nofollow sponsored noopener noreferrer" className="cp-more" style={{ marginTop: 'auto' }}>Mehr erfahren<ArrowRight size={16} aria-hidden="true" /></a>}
+                  </article>
+                ))}
+              </div>
             </div>
           </section>
         )}
@@ -301,49 +395,41 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
         {videos.length > 0 && (
           <section className="cp-wrap cp-section" id="videos">
             <div className="cp-sechead">
-              <div className="cp-stack"><span className="cp-eyebrow">VIDEOS</span><h2 className="cp-h2">Unterwegs mit {first} – im Video</h2></div>
+              <span className="cp-eyebrow">Videos</span>
+              <h2 className="cp-h2">Unterwegs mit {first} – im Video</h2>
             </div>
             <CreatorVideos videos={videos} bleed={20} />
-          </section>
-        )}
-
-        {/* ── Empfehlung ─────────────────────────────────────────────── */}
-        {highlight && (
-          <section className="cp-wrap cp-section">
-            <div className="cp-quote">
-              <div className="cp-stack" style={{ gap: 14 }}>
-                <span className="cp-eyebrow" style={{ color: '#7DD3FC' }}>{highlight.destination ? `${first.toUpperCase()}S TIPP · ${String(highlight.destination).toUpperCase()}` : `${first.toUpperCase()}S EMPFEHLUNG`}</span>
-                {highlight.title && <p className="cp-quote-title">{highlight.title}</p>}
-                {highlight.text && <p className="cp-quote-text">{highlight.text}</p>}
-              </div>
-              {highlight.url && (
-                <a href={highlight.url} target="_blank" rel="nofollow sponsored noopener noreferrer" className="cp-quote-btn">Mehr erfahren<ArrowRight size={18} aria-hidden="true" /></a>
-              )}
-            </div>
-            {moreTips.length > 0 && (
-              <div className="cp-tips">
-                {moreTips.map((tip, i) => (
-                  <div key={i} className="cp-tip">
-                    {tip.destination && <span className="cp-eyebrow">{tip.destination}</span>}
-                    {tip.title && <h3 className="cp-tip-title">{tip.title}</h3>}
-                    {tip.text && <p className="cp-muted" style={{ fontSize: 15 }}>{tip.text}</p>}
-                    {tip.url && <a href={tip.url} target="_blank" rel="nofollow sponsored noopener noreferrer" className="cp-more" style={{ marginTop: 'auto' }}>Mehr erfahren<ArrowRight size={16} aria-hidden="true" /></a>}
-                  </div>
-                ))}
-              </div>
-            )}
           </section>
         )}
 
         {/* ── Eindrücke ──────────────────────────────────────────────── */}
         {imgs.length > 0 && (
           <section className="cp-wrap cp-section">
-            <div className="cp-sechead"><div className="cp-stack"><span className="cp-eyebrow">EINDRÜCKE</span><h2 className="cp-h2">Unterwegs mit {first}</h2></div></div>
-            <div className="cp-gallery">
-              {imgs.slice(0, 9).map((src, i) => <div key={i} className="cp-gal"><img src={src} alt="" loading="lazy" /></div>)}
+            <div className="cp-sechead">
+              <span className="cp-eyebrow">Eindrücke</span>
+              <h2 className="cp-h2">Durch die Kamera von {first}</h2>
+            </div>
+            <div className={`cp-gallery n${Math.min(imgs.length, 5)}`}>
+              {imgs.slice(0, 5).map((src, i) => <div key={i} className="cp-gal"><img src={src} alt="" loading="lazy" /></div>)}
             </div>
           </section>
         )}
+
+        {/* ── Abschluss ──────────────────────────────────────────────── */}
+        <section className="cp-wrap cp-section">
+          <div className="cp-outro">
+            <div className="cp-outro-id">
+              {profile.profile_image_url
+                ? <img src={profile.profile_image_url} alt="" className="cp-outro-avatar" />
+                : <span className="cp-outro-avatar cp-avatar-empty" aria-hidden="true">{first.slice(0, 1).toUpperCase()}</span>}
+              <div>
+                <p className="cp-outro-title">{ctaHeading}</p>
+                <p className="cp-outro-text">{ctaText}</p>
+              </div>
+            </div>
+            <CtaButton className="cp-cta cp-cta-light" />
+          </div>
+        </section>
 
         {/* ── Hinweis ────────────────────────────────────────────────── */}
         <section className="cp-wrap cp-note">
@@ -360,115 +446,258 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
   );
 }
 
+
 const CSS = `
-.cp-main{background:#F8FAFF;color:#0F172A;padding-top:72px;font-family:var(--font-body,Inter),system-ui,sans-serif}
+.cp-main{background:#F8FAFF;color:#0F172A;padding-top:72px;font-family:var(--font-body,Inter),system-ui,sans-serif;overflow-x:clip}
 .cp-main *{box-sizing:border-box}
 .cp-wrap{max-width:1200px;margin:0 auto;padding-left:32px;padding-right:32px}
-.cp-stack{display:flex;flex-direction:column;gap:6px}
-.cp-hero{position:relative;min-height:520px;display:flex;overflow:hidden;background:#0B1324}
-.cp-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cp-hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,19,36,.1) 0%,rgba(11,19,36,.35) 45%,rgba(11,19,36,.9) 100%)}
-.cp-hero-inner{position:relative;width:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-top:120px;padding-bottom:48px}
-.cp-id{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:end}
-.cp-avatar{width:152px;height:152px;border-radius:50%;border:5px solid #fff;object-fit:cover;background:#CBD5E1;flex-shrink:0}
-.cp-avatar-empty{display:grid;place-items:center;font-family:var(--font-heading,Poppins),sans-serif;font-size:56px;font-weight:700;color:#0369A1;background:#E0F2FE}
-.cp-id-text{display:flex;flex-direction:column;gap:10px;color:#fff;min-width:0}
-.cp-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#0369A1;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
-.cp-name{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(34px,5vw,54px);font-weight:700;letter-spacing:-1.2px;line-height:1.05;color:#fff;overflow-wrap:anywhere}
-.cp-short{margin:0;font-size:18px;color:#E2E8F0;max-width:600px;line-height:1.5}
-.cp-socials{display:flex;gap:8px;flex-wrap:wrap}
-.cp-social{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;transition:background .15s}
-.cp-social:hover{background:rgba(255,255,255,.26)}
-.cp-ctabar{background:#fff;border-bottom:1px solid #E2E8F0}
-.cp-ctabar-inner{padding-top:28px;padding-bottom:28px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.cp-ctabar-text{display:flex;flex-direction:column;gap:4px;max-width:640px}
-.cp-h3{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:22px;font-weight:600}
-.cp-muted{margin:0;color:#475569;font-size:15.5px;line-height:1.55}
-.cp-cta{min-height:56px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 28px;border-radius:14px;background:#C2410C;color:#fff;text-decoration:none;font-family:var(--font-heading,Poppins),sans-serif;font-weight:700;font-size:17px;text-align:center;transition:background .15s}
-.cp-cta:hover{background:#9A3412;color:#fff}
-.cp-section{padding-top:64px}
-.cp-about{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:start}
-.cp-bio{margin:8px 0 0;font-size:17px;line-height:1.75;color:#334155;white-space:pre-wrap}
-.cp-tags{display:flex;flex-wrap:wrap;gap:8px;padding-top:28px}
-.cp-tag{padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #E2E8F0;font-size:14px;font-weight:500;color:#334155}
-.cp-eyebrow{font-size:13px;font-weight:700;letter-spacing:1.2px;color:#0369A1}
-.cp-h2{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(26px,3.2vw,34px);font-weight:700;letter-spacing:-.6px;line-height:1.2}
-.cp-sechead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px}
-.cp-favs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-.cp-fav{display:flex;flex-direction:column;background:#fff;border:1px solid #E2E8F0;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
-.cp-fav:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,.08)}
-.cp-fav-img{position:relative;aspect-ratio:4/3;background:#E2E8F0}
-.cp-fav-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cp-fav-badge{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);color:#0F172A;border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:600}
-.cp-fav-badge svg{color:#C2410C}
-.cp-fav-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px}
-.cp-small{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#475569}
-.cp-fav-name{font-family:var(--font-heading,Poppins),sans-serif;font-size:19px;font-weight:600}
-.cp-posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.cp-post{display:flex;flex-direction:column;background:#fff;border:1px solid #E2E8F0;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
-.cp-post:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,.08)}
-.cp-post-img{aspect-ratio:16/9;background:#E2E8F0}
-.cp-post-img img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Hero */
+.cp-hero{position:relative;min-height:clamp(480px,64vh,640px);display:flex;align-items:flex-end;background:#0B1324;color:#fff}
+.cp-hero-media{position:absolute;inset:0;overflow:hidden}
+.cp-hero-img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02)}
+.cp-hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,19,36,.05) 0%,rgba(11,19,36,.25) 40%,rgba(11,19,36,.92) 100%),linear-gradient(90deg,rgba(11,19,36,.72) 0%,rgba(11,19,36,.25) 55%,rgba(11,19,36,0) 80%)}
+.cp-hero-inner{position:relative;width:100%;display:flex;align-items:flex-end;gap:32px;padding-top:140px;padding-bottom:104px}
+.cp-avatar-ring{position:relative;flex-shrink:0;padding:5px;border-radius:50%;background:conic-gradient(from 210deg,#F97316,#FBBF24,#38BDF8,#0369A1,#F97316);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.cp-avatar{display:block;width:164px;height:164px;border-radius:50%;border:4px solid #0B1324;object-fit:cover;background:#CBD5E1}
+.cp-avatar-empty{display:grid;place-items:center;font-family:var(--font-heading,Poppins),sans-serif;font-size:58px;font-weight:700;color:#0369A1;background:#E0F2FE}
+.cp-verified{position:absolute;right:8px;bottom:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#0369A1;color:#fff;border:3px solid #0B1324}
+.cp-id-text{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:760px}
+.cp-kicker{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#FDBA74}
+.cp-kicker::before{content:'';width:28px;height:2px;background:currentColor;border-radius:2px}
+.cp-name{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(40px,6vw,72px);font-weight:700;letter-spacing:-.03em;line-height:1;color:#fff;overflow-wrap:anywhere;text-shadow:0 4px 30px rgba(0,0,0,.25)}
+.cp-short{margin:0;font-size:19px;color:#E2E8F0;line-height:1.55;max-width:620px}
+.cp-socials{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cp-social{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;backdrop-filter:blur(8px);transition:background .2s,transform .2s}
+.cp-social:hover{background:rgba(255,255,255,.24);transform:translateY(-2px)}
+
+/* Dock: Kennzahlen + Reisefinder */
+.cp-dock-wrap{position:relative;z-index:2;margin-top:-64px}
+.cp-dock{background:#fff;border-radius:24px;box-shadow:0 24px 60px rgba(15,23,42,.12),0 2px 6px rgba(15,23,42,.05);display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;overflow:hidden}
+.cp-stats{margin:0;display:flex;align-items:stretch;background:#F8FAFC;border-right:1px solid #E2E8F0}
+.cp-stat{padding:26px 30px;display:flex;flex-direction:column-reverse;justify-content:center;gap:4px;min-width:124px}
+.cp-stat+.cp-stat{border-left:1px solid #E2E8F0}
+.cp-stat dd{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1;color:#0F172A}
+.cp-stat dt{font-size:13px;color:#64748B;font-weight:500}
+.cp-dock-cta{padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.cp-dock-text{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cp-h3{margin:0;color:#0F172A;font-family:var(--font-heading,Poppins),sans-serif;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.cp-muted{margin:0;color:#475569;font-size:15px;line-height:1.55}
+.cp-cta{min-height:56px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 28px;border-radius:14px;background:#C2410C;color:#fff;text-decoration:none;font-family:var(--font-heading,Poppins),sans-serif;font-weight:700;font-size:16.5px;text-align:center;flex-shrink:0;box-shadow:0 10px 24px rgba(194,65,12,.28);transition:background .2s,transform .2s,box-shadow .2s}
+.cp-cta:hover{background:#9A3412;color:#fff;transform:translateY(-1px);box-shadow:0 14px 28px rgba(194,65,12,.34)}
+
+/* Abschnitte */
+.cp-section{padding-top:88px}
+.cp-sechead{display:flex;flex-direction:column;gap:8px;margin-bottom:32px}
+.cp-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#0369A1}
+.cp-eyebrow::before{content:'';width:22px;height:2px;background:currentColor;border-radius:2px}
+.cp-h2{margin:0;color:#0F172A;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:-.025em;line-height:1.15}
+
+/* Über */
+.cp-about{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:56px;align-items:start}
+.cp-about-main{display:flex;flex-direction:column;gap:18px}
+.cp-lead{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(24px,2.6vw,32px);font-weight:500;line-height:1.35;letter-spacing:-.02em;color:#0F172A}
+.cp-bio{margin:0;font-size:17px;line-height:1.8;color:#475569;white-space:pre-wrap}
+.cp-about-side{background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px;margin-top:34px}
+.cp-side-label{font-size:13px;font-weight:700;color:#64748B;letter-spacing:.04em}
+.cp-tags{display:flex;flex-wrap:wrap;gap:8px}
+.cp-tag{padding:8px 14px;border-radius:999px;background:#F1F5F9;font-size:14px;font-weight:600;color:#1E293B}
+
+/* Lieblingsziele: Bento */
+.cp-bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:232px;gap:16px}
+.cp-bento-tile{position:relative;display:block;border-radius:22px;overflow:hidden;background:#CBD5E1;color:#fff;text-decoration:none;isolation:isolate}
+.cp-bento-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.cp-bento-tile:hover img{transform:scale(1.06)}
+.cp-bento-tile.is-big{grid-column:span 2;grid-row:span 2}
+.cp-bento.n1 .is-big{grid-column:1/-1}
+.cp-bento.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cp-bento.n2 .cp-bento-tile{grid-row:span 2}
+.cp-bento.n2 .is-big{grid-column:auto}
+.cp-bento.n3{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.cp-bento.n3 .is-big{grid-column:auto}
+.cp-bento.n4 .cp-bento-tile:nth-child(4){grid-column:span 2}
+.cp-bento-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,19,36,0) 45%,rgba(11,19,36,.78) 100%)}
+.cp-bento-heart{position:absolute;top:14px;left:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#C2410C}
+.cp-bento-arrow{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0F172A;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s}
+.cp-bento-tile:hover .cp-bento-arrow,.cp-bento-tile:focus-visible .cp-bento-arrow{opacity:1;transform:none}
+.cp-bento-body{position:absolute;left:20px;right:20px;bottom:18px;display:flex;flex-direction:column;gap:2px}
+.cp-bento-country{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:#E2E8F0}
+.cp-bento-name{font-family:var(--font-heading,Poppins),sans-serif;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.cp-bento-tile.is-big .cp-bento-name{font-size:clamp(26px,2.6vw,34px)}
+
+/* Beiträge */
+.cp-feature{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:#fff;border:1px solid #E2E8F0;border-radius:24px;overflow:hidden;text-decoration:none;color:inherit;transition:box-shadow .25s,transform .25s}
+.cp-feature.no-img{grid-template-columns:1fr}
+.cp-feature:hover{box-shadow:0 20px 44px rgba(15,23,42,.1);transform:translateY(-2px)}
+.cp-feature-img{position:relative;min-height:380px;background:#E2E8F0;overflow:hidden}
+.cp-feature-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.cp-feature:hover .cp-feature-img img{transform:scale(1.04)}
+.cp-feature-body{padding:40px;display:flex;flex-direction:column;gap:16px;justify-content:center}
+.cp-feature-title{font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(24px,2.4vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.cp-feature-ex{font-size:16.5px;color:#475569;line-height:1.65}
+.cp-posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.cp-posts.is-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cp-posts.is-one{grid-template-columns:minmax(0,1fr)}
+.cp-posts.is-two .cp-post-img,.cp-posts.is-one .cp-post-img{aspect-ratio:2/1}
+.cp-post{display:flex;flex-direction:column;background:#fff;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .25s,box-shadow .25s}
+.cp-post:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(15,23,42,.09)}
+.cp-post-img{aspect-ratio:16/10;background:#E2E8F0;overflow:hidden}
+.cp-post-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.cp-post:hover .cp-post-img img{transform:scale(1.05)}
 .cp-post-body{padding:22px;display:flex;flex-direction:column;gap:12px;flex:1}
-.cp-type{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}
-.cp-post-title{font-family:var(--font-heading,Poppins),sans-serif;font-size:19px;font-weight:600;line-height:1.35}
-.cp-post-ex{font-size:14.5px;color:#475569;line-height:1.55}
-.cp-post-meta{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;color:#475569;padding-top:4px}
-.cp-more{display:inline-flex;align-items:center;gap:4px;color:#0369A1;font-weight:600;text-decoration:none;font-size:14px}
-.cp-quote{background:#0F172A;color:#fff;border-radius:24px;padding:48px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
-.cp-quote-title{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:28px;font-weight:600;line-height:1.3}
-.cp-quote-text{margin:0;font-size:17px;line-height:1.65;color:#E2E8F0;max-width:760px}
-.cp-quote-btn{min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 24px;border-radius:12px;background:#fff;color:#0F172A;text-decoration:none;font-weight:700;font-size:15.5px;white-space:nowrap}
-.cp-tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:20px}
-.cp-tip{background:#fff;border:1px solid #E2E8F0;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:8px}
-.cp-tip-title{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:18px;font-weight:600}
-.cp-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.cp-gal{border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:#E2E8F0}
-.cp-gal img{width:100%;height:100%;object-fit:cover;display:block}
-.cp-note{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:#475569;line-height:1.6;padding-top:56px;padding-bottom:64px}
+.cp-type{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700}
+.cp-post-title{font-family:var(--font-heading,Poppins),sans-serif;font-size:19px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+.cp-post-ex{font-size:14.5px;color:#475569;line-height:1.6}
+.cp-post-meta{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;color:#64748B;padding-top:4px}
+.cp-more{display:inline-flex;align-items:center;gap:4px;color:#0369A1;font-weight:700;text-decoration:none;font-size:14px}
+
+/* Tipps als Postkarten */
+.cp-tipzone{margin-top:96px;padding:88px 0 104px;background:#F4EFE6;background-image:radial-gradient(rgba(120,90,50,.09) 1px,transparent 1px);background-size:18px 18px;overflow:hidden}
+.cp-tipzone .cp-eyebrow{color:#9A3412}
+.cp-cards{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:44px 48px;align-items:start;padding:12px 8px 0}
+.cp-cards.is-single{grid-template-columns:minmax(0,760px);justify-content:center}
+.cp-card{position:relative;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.cp-card-hero{grid-row:span 2;background:linear-gradient(160deg,#13203A 0%,#0B1324 100%);color:#fff;border-radius:22px;padding:48px 44px 40px;transform:rotate(-2.2deg);box-shadow:0 30px 60px rgba(11,19,36,.32);display:flex;flex-direction:column;gap:14px}
+.cp-card-hero:hover{transform:rotate(-.6deg) translateY(-4px)}
+.cp-card-quote{color:#FB923C;opacity:.9}
+.cp-card-kicker{padding-right:110px;font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#7DD3FC}
+.cp-card-title{margin:0;color:#fff;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(28px,3vw,38px);font-weight:700;letter-spacing:-.02em;line-height:1.15;padding-right:96px}
+.cp-card-text{margin:0;font-size:18px;line-height:1.65;color:#CBD5E1}
+.cp-card-sign{font-family:'Snell Roundhand','Segoe Script','Brush Script MT','Apple Chancery',cursive;font-style:italic;font-size:30px;color:#FDBA74;margin-top:6px}
+.cp-card-btn{align-self:flex-start;min-height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 20px;border-radius:12px;background:#fff;color:#0F172A;text-decoration:none;font-weight:700;font-size:15px;margin-top:6px}
+.cp-stamp{position:absolute;top:28px;right:28px;width:92px;min-height:108px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:2px dashed rgba(251,146,60,.85);border-radius:10px;color:#FDBA74;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.25;transform:rotate(7deg);background:rgba(251,146,60,.08)}
+.cp-stamp span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-note-card{background:#FFFDF8;border-radius:6px;padding:34px 28px 28px;box-shadow:0 14px 30px rgba(60,40,10,.14),0 1px 0 rgba(60,40,10,.06);display:flex;flex-direction:column;gap:10px}
+.cp-note-card.t0{transform:rotate(1.8deg)}
+.cp-note-card.t1{transform:rotate(-1.4deg)}
+.cp-note-card.t2{transform:rotate(1deg)}
+.cp-note-card:hover{transform:rotate(0) translateY(-4px);box-shadow:0 22px 40px rgba(60,40,10,.18)}
+.cp-tape{position:absolute;top:-12px;left:50%;width:104px;height:26px;margin-left:-52px;background:rgba(253,224,141,.78);transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.cp-note-dest{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9A3412}
+.cp-note-title{margin:0;color:#1C1917;font-family:var(--font-heading,Poppins),sans-serif;font-size:21px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.cp-note-text{margin:0;font-size:15.5px;line-height:1.65;color:#57534E}
+
+/* Galerie */
+.cp-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:200px;grid-auto-flow:dense;gap:12px}
+.cp-gal{border-radius:18px;overflow:hidden;background:#E2E8F0}
+.cp-gal:first-child{grid-column:span 2;grid-row:span 2}
+.cp-gallery.n1 .cp-gal:first-child{grid-column:1/-1}
+.cp-gallery.n2,.cp-gallery.n3{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:240px}
+.cp-gallery.n2 .cp-gal:first-child{grid-row:span 1}
+.cp-gallery.n4 .cp-gal:nth-child(4){grid-column:span 2}
+.cp-gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.cp-gal:hover img{transform:scale(1.05)}
+
+/* Abschluss */
+.cp-outro{position:relative;overflow:hidden;border-radius:28px;padding:44px 48px;background:radial-gradient(120% 140% at 100% 0%,#1E3A5F 0%,#0B1324 55%);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap}
+.cp-outro::after{content:'';position:absolute;right:-80px;bottom:-120px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,.35),rgba(249,115,22,0) 70%);pointer-events:none}
+.cp-outro-id{position:relative;z-index:1;display:flex;align-items:center;gap:20px;min-width:0;flex:1 1 420px}
+.cp-outro-avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.85);flex-shrink:0;font-size:30px}
+.cp-outro-title{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(22px,2.4vw,28px);font-weight:700;letter-spacing:-.02em}
+.cp-outro-text{margin:6px 0 0;color:#CBD5E1;font-size:15.5px;line-height:1.55}
+.cp-outro .cp-cta{position:relative;z-index:1}
+
+.cp-note{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:#64748B;line-height:1.6;padding-top:40px;padding-bottom:64px}
 .cp-note svg{flex-shrink:0;margin-top:2px}
-@media (max-width:1000px){
-  .cp-favs{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cp-posts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cp-about{grid-template-columns:1fr;gap:12px}
-  .cp-tags{padding-top:0}
-  .cp-id{grid-template-columns:auto minmax(0,1fr)}
-  .cp-socials{grid-column:1/-1}
+
+@media (prefers-reduced-motion:reduce){
+  .cp-main *{transition:none!important}
 }
+
+@media (max-width:1000px){
+  .cp-dock{grid-template-columns:1fr}
+  .cp-stats{border-right:0;border-bottom:1px solid #E2E8F0}
+  .cp-stat{flex:1;min-width:0}
+  .cp-about{grid-template-columns:1fr;gap:20px}
+  .cp-about-side{margin-top:0}
+  .cp-bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:210px}
+  .cp-bento.n3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cp-bento.n3 .is-big{grid-column:1/-1;grid-row:span 2}
+  .cp-bento.n4 .cp-bento-tile:nth-child(4){grid-column:auto}
+  .cp-bento.n5 .cp-bento-tile:nth-child(5){grid-column:1/-1}
+  .cp-feature{grid-template-columns:1fr}
+  .cp-feature-img{min-height:300px}
+  .cp-posts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cp-cards{grid-template-columns:1fr;gap:40px}
+  .cp-card-hero{grid-row:auto}
+  .cp-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
 @media (max-width:640px){
   .cp-wrap{padding-left:20px;padding-right:20px}
   .cp-main{padding-top:64px}
-  .cp-hero{min-height:0;flex-direction:column}
-  .cp-hero-img{position:relative;height:240px;flex-shrink:0}
-  .cp-hero-shade{display:none}
-  .cp-hero{background:#F8FAFF}
-  .cp-hero-inner{padding-top:0;padding-bottom:8px;margin-top:-64px}
-  .cp-id{grid-template-columns:1fr;justify-items:center;text-align:center;gap:14px}
-  .cp-avatar{width:124px;height:124px}
-  .cp-avatar-empty{font-size:44px}
-  .cp-id-text{color:#0F172A;align-items:center}
-  .cp-badge{align-self:center;background:#E0F2FE}
-  .cp-name{color:#0F172A;font-size:32px;letter-spacing:-.6px}
-  .cp-short{color:#475569;font-size:15.5px}
+  .cp-hero{min-height:0;flex-direction:column;align-items:stretch;background:#F8FAFF;color:#0F172A}
+  .cp-hero-media{position:relative;height:260px}
+  .cp-hero-shade{background:linear-gradient(180deg,rgba(11,19,36,0) 55%,rgba(11,19,36,.35) 100%)}
+  .cp-hero-inner{flex-direction:column;align-items:center;text-align:center;gap:14px;padding-top:0;padding-bottom:0;margin-top:-74px}
+  .cp-avatar{width:128px;height:128px;border-color:#fff}
+  .cp-verified{width:34px;height:34px;right:4px;bottom:6px;border-color:#fff}
+  .cp-avatar-empty{font-size:46px}
+  .cp-id-text{align-items:center;gap:8px}
+  .cp-kicker{color:#C2410C;font-size:12px}
+  .cp-kicker::before{display:none}
+  .cp-name{color:#0F172A;font-size:34px;text-shadow:none}
+  .cp-short{color:#475569;font-size:16px}
   .cp-socials{justify-content:center}
   .cp-social{background:#fff;border-color:#E2E8F0;color:#0F172A}
-  .cp-ctabar{background:transparent;border:0}
-  .cp-ctabar-inner{padding-top:12px;padding-bottom:0}
-  .cp-ctabar-text{display:none}
+  .cp-dock-wrap{margin-top:22px}
+  .cp-dock{border-radius:20px;box-shadow:0 12px 32px rgba(15,23,42,.08);border:1px solid #E2E8F0}
+  .cp-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cp-stat{padding:16px 18px;border-left:0!important}
+  .cp-stat:nth-child(even){border-left:1px solid #E2E8F0!important}
+  .cp-stat:nth-child(n+3){border-top:1px solid #E2E8F0}
+  .cp-stats:has(.cp-stat:only-child),.cp-stats:has(.cp-stat:nth-child(3):last-child){grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+  .cp-stats:has(.cp-stat:nth-child(3):last-child) .cp-stat{border-top:0}
+  .cp-stats:has(.cp-stat:nth-child(3):last-child) .cp-stat+.cp-stat{border-left:1px solid #E2E8F0!important}
+  .cp-stat dd{font-size:26px}
+  .cp-dock-cta{padding:16px;flex-direction:column;align-items:stretch;gap:12px}
+  .cp-dock-text{display:none}
   .cp-cta{width:100%;padding:0 18px;font-size:16px}
-  .cp-section{padding-top:44px}
-  .cp-sechead{margin-bottom:16px}
-  .cp-favs{display:flex;overflow-x:auto;gap:12px;margin:0 -20px;padding:0 20px 6px;scroll-padding-left:20px;scroll-snap-type:x mandatory;scrollbar-width:none}
-  .cp-favs::-webkit-scrollbar{display:none}
-  .cp-fav{flex:0 0 72%;scroll-snap-align:start}
-  .cp-posts{grid-template-columns:1fr;gap:12px}
+  .cp-section{padding-top:56px}
+  .cp-sechead{margin-bottom:20px}
+  .cp-lead{font-size:22px}
+  .cp-bio{font-size:16px}
+  .cp-about-side{padding:18px}
+  .cp-bento{display:flex;overflow-x:auto;gap:12px;margin:0 -20px;padding:0 20px 6px;scroll-padding-left:20px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .cp-bento::-webkit-scrollbar{display:none}
+  .cp-bento-tile,.cp-bento-tile.is-big{flex:0 0 78%;height:300px;scroll-snap-align:start}
+  .cp-bento-arrow{opacity:1;transform:none;width:34px;height:34px}
+  .cp-bento-tile.is-big .cp-bento-name{font-size:26px}
+  .cp-feature-img{min-height:220px}
+  .cp-feature-body{padding:22px}
+  .cp-feature-ex{font-size:15px}
+  .cp-posts{grid-template-columns:1fr;gap:14px;margin-top:14px}
   .cp-post-body{padding:18px}
   .cp-post-title{font-size:17px}
-  .cp-quote{grid-template-columns:1fr;padding:24px;border-radius:20px;gap:20px}
-  .cp-quote-title{font-size:20px}
-  .cp-quote-text{font-size:15.5px}
-  .cp-quote-btn{width:100%}
-  .cp-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .cp-note{padding-top:32px;padding-bottom:40px;font-size:12.5px}
+  .cp-tipzone{margin-top:64px;padding:56px 0 64px}
+  .cp-cards{gap:34px;padding:8px 4px 0}
+  .cp-card-hero{padding:30px 24px 26px;transform:rotate(-1.2deg);border-radius:20px}
+  .cp-card-hero:hover{transform:rotate(-1.2deg)}
+  .cp-card-title{font-size:25px;padding-right:72px}
+  .cp-card-text{font-size:16px}
+  .cp-card-sign{font-size:26px}
+  .cp-card-btn{width:100%;justify-content:center}
+  .cp-stamp{top:18px;right:12px;width:80px;min-height:80px;font-size:10px;letter-spacing:.02em;padding:8px 4px}
+  .cp-card-kicker{padding-right:84px}
+  .cp-card-kicker{font-size:11.5px}
+  .cp-note-card{padding:30px 22px 22px}
+  .cp-note-card.t0{transform:rotate(1.1deg)}
+  .cp-note-card.t1{transform:rotate(-1deg)}
+  .cp-note-card.t2{transform:rotate(.8deg)}
+  .cp-note-card:hover{transform:none}
+  .cp-gallery{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px;gap:8px}
+  .cp-gallery.n2,.cp-gallery.n3{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px}
+  .cp-gal{border-radius:14px}
+  .cp-gallery .cp-gal:first-child{grid-column:1/-1;grid-row:span 2}
+  .cp-gallery.n4 .cp-gal:nth-child(4){grid-column:auto}
+  .cp-outro{padding:28px 22px;border-radius:22px}
+  .cp-outro-id{flex-basis:100%;gap:14px;flex-direction:column;align-items:flex-start}
+  .cp-outro-title{font-size:22px}
+  .cp-outro-avatar{width:60px;height:60px}
+  .cp-outro .cp-cta{width:100%}
+  .cp-note{padding-top:28px;padding-bottom:40px;font-size:12.5px}
+}
+@media (max-width:380px){
+  .cp-cta{font-size:15px;gap:8px;padding:0 12px}
 }
 `;
