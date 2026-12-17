@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { splitBioLead } from '@/lib/creator-bio';
 import Link from 'next/link';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
@@ -218,9 +219,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
 
   // Bio: erster Satz als Aufmacher, der Rest als Fließtext
   const bio = String(profile.bio ?? '').trim();
-  const leadMatch = bio.match(/^(.{20,220}?[.!?])(\s+|$)/s);
-  const bioLead = leadMatch ? leadMatch[1] : bio;
-  const bioRest = leadMatch ? bio.slice(leadMatch[0].length).trim() : '';
+  const { lead: bioLead, rest: bioRest } = splitBioLead(bio);
   const styleTags = [...(profile.travel_styles ?? []), ...(profile.topics ?? [])].filter(Boolean);
 
   // Kennzahlen im Profilkopf – nur, was es wirklich gibt

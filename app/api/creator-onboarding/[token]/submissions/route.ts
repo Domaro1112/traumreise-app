@@ -112,6 +112,12 @@ export async function POST(req: NextRequest, { params }: Params) {
       tip_data:    (body.tip_data   && typeof body.tip_data   === 'object') ? body.tip_data   : {},
       status:      'draft',
     };
+    // „Zur Prüfung einreichen“ direkt beim ersten Speichern
+    const submitNow = body.status === 'submitted';
+    if (submitNow) {
+      insert.status = 'submitted';
+      insert.submitted_at = new Date().toISOString();
+    }
     if (Array.isArray(body.partner_links)) insert.partner_links = normalizePartnerLinks(body.partner_links);
 
     let { data, error: insertErr } = await supabase
@@ -126,6 +132,18 @@ export async function POST(req: NextRequest, { params }: Params) {
     }
 
     if (insertErr) throw insertErr;
+
+    if (submitNow && data) {
+      sendCreatorContentSubmittedNotification({
+        creator_name:  profile!.display_name ?? '',
+        content_type:  type,
+        title:         title ?? '',
+        destination:   (insert.destination as string | null) ?? null,
+        submission_id: data.id,
+        submitted_at:  insert.submitted_at as string,
+      }).catch(e => console.error('[CONTENT_NOTIFY] Fire-and-forget error:', e));
+    }
+
     return NextResponse.json({ submission: data }, { status: 201 });
   } catch (err) {
     console.error('[creator-submissions POST]', err);

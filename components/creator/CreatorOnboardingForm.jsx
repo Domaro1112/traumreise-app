@@ -4,6 +4,7 @@ import { useState } from 'react';
 import CreatorImageUploader  from '@/components/creator/CreatorImageUploader';
 import CreatorGalleryUploader from '@/components/creator/CreatorGalleryUploader';
 import { withPendingChanges } from '@/lib/creator-pending';
+import CreatorBioPreview from '@/components/creator/CreatorBioPreview';
 
 const CREATOR_TYPES = [
   'Reiseblogger', 'Instagram Creator', 'TikTok Creator', 'YouTube Creator',
@@ -302,6 +303,7 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
                 maxLength={3000}
                 placeholder="Erzähl von dir: Wie bist du zum Reisen gekommen? Was macht deine Reisen besonders?"
               />
+              <CreatorBioPreview bio={form.bio} />
             </FormField>
           </FormSection>
 

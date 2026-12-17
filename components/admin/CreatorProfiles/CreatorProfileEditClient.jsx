@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import ImageUploader from '@/components/admin/media/ImageUploader';
 import GalleryEditor from '@/components/admin/media/GalleryEditor';
+import CreatorBioPreview from '@/components/creator/CreatorBioPreview';
 import { SITE_URL } from '@/lib/site-config';
 
 const CREATOR_TYPES = [
@@ -346,6 +347,7 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
           </Field>
           <Field label="Bio (ausführlich)">
             <Textarea value={form.bio} onChange={v => set('bio', v)} rows={6} placeholder="Ausführliche Vorstellung des Creators…" />
+            <CreatorBioPreview bio={form.bio} admin />
           </Field>
         </Section>
 
