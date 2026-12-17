@@ -22,6 +22,7 @@ export default async function CreatorHubPage({ params }) {
   let submissions = [];
   let programs = [];
   let directPrograms = [];
+  let sharePrograms = [];
   let shareActive = false;
   let linkTargets = { destinations: [], articles: [] };
   let videoDestinations = [];
@@ -83,6 +84,9 @@ export default async function CreatorHubPage({ params }) {
       // Gibt es überhaupt einen aktiven Partner, der eine Beteiligung über ApeAround erlaubt?
       shareActive = all.some(p => p.active && p.settlement !== 'direct');
       directPrograms = all.filter(p => p.active && p.settlement === 'direct').map(p => ({ key: p.key, label: p.label }));
+      // Partner mit Beteiligung über ApeAround und der Anteil dieses Creators (null = nicht für ihn freigegeben)
+      sharePrograms = all.filter(p => p.active && p.settlement !== 'direct')
+        .map(p => ({ key: p.key, label: p.label, share: profile.partner_enabled ? shareFor(profile, p.key) : null }));
     }
     if (profile.partner_enabled) {
       const all = await loadPrograms();
@@ -128,6 +132,7 @@ export default async function CreatorHubPage({ params }) {
       token={token}
       programs={programs}
       directPrograms={directPrograms}
+      sharePrograms={sharePrograms}
       shareActive={shareActive}
       siteUrl={SITE_URL}
       linkTargets={linkTargets}

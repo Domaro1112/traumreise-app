@@ -11,6 +11,7 @@ import ThemeLinks from '@/components/creator/hub/ThemeLinks';
 import StoryTemplates from '@/components/creator/hub/StoryTemplates';
 import CreatorVideosManager from '@/components/creator/hub/CreatorVideosManager';
 import AwinDirectCard from '@/components/creator/hub/AwinDirectCard';
+import EarnOverview from '@/components/creator/hub/EarnOverview';
 
 // ── Hilfsfunktionen ──────────────────────────────────────────────────────────
 const eur = n => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(Number(n || 0));
@@ -256,10 +257,16 @@ function DirectEarnCard({ directNames, onLinks, onContent }) {
 }
 
 // ── Hauptkomponente ──────────────────────────────────────────────────────────
-export default function CreatorHubShell({ profile, initialSubmissions, token, programs, directPrograms = [], shareActive = false, siteUrl, linkTargets, videoDestinations = [] }) {
+export default function CreatorHubShell({ profile, initialSubmissions, token, programs, directPrograms = [], sharePrograms = [], shareActive = false, siteUrl, linkTargets, videoDestinations = [] }) {
   // Auszahlungen über ApeAround gibt es nur, wenn ein aktiver Partner eine Beteiligung erlaubt
   const navItems = shareActive ? NAV : NAV.filter(n => n.id !== 'payouts');
   const directNames = directPrograms.map(p => p.label).join(', ');
+  // Partner, an denen dieser Creator über ApeAround beteiligt ist (z. B. Eurocamp)
+  const myShares = sharePrograms.filter(p => p.share !== null && p.share !== undefined);
+  const shareNames = myShares.map(p => p.label).join(', ');
+  const shareValues = [...new Set(myShares.map(p => Number(p.share)))];
+  const goAwin = () => { setSection('links'); setTimeout(() => document.getElementById('awin-direkt')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120); };
+  const earnOverview = <EarnOverview sharePrograms={sharePrograms} directPrograms={directPrograms} awinId={profile.awin_publisher_id} awinDirect={profile.awin_direct_programs} onSetupAwin={goAwin} />;
   const [section, setSection] = useState('overview');
   const [days, setDays] = useState(30);
   const [stats, setStats] = useState(null);
@@ -431,10 +438,12 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
                       <Kpi icon={Luggage} label="Buchungen" value={num(s.bookings)} sub={`${eur(s.earnedPeriod)} für dich`} />
                       <Kpi icon={Clock} label="Ausstehend" value={eur(s.pending)} sub="wird nach Reiseantritt bestätigt" tone="orange" subTone="orange" />
                       <Kpi icon={Check} label="Bestätigt" value={eur(s.available)} sub="auszahlbar" tone="green" subTone="up" />
-                      <Kpi icon={Percent} label="Deine Beteiligung" value={pct(s.share)} sub="an der Partner-Provision" tone="violet" />
+                      <Kpi icon={Percent} label="Deine Beteiligung" value={shareValues.length > 1 ? `bis ${pct(Math.max(...shareValues))}` : pct(shareValues[0] ?? s.share)} sub={shareNames ? `nur bei ${shareNames}` : 'an der Partner-Provision'} tone="violet" />
                     </>
                   )}
                 </section>
+
+                {earnOverview}
 
                 <section className="ch-grid-2-1">
                   <div className="ch-card ch-pad ch-stack" style={{ gap: 16, minWidth: 0 }}>
@@ -519,15 +528,16 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
                   <h2 className="ch-h2">So funktioniert es</h2>
                   <ol className="ch-steps">
                     <li><strong>Link teilen.</strong> Jede Seite von ApeAround funktioniert – hänge einfach <code>?ref={code}</code> an oder nutze den Generator.</li>
-                    <li><strong>Besucher klickt auf einen Partner.</strong> Zum Beispiel {shareActive ? 'camping.info' : (directNames || 'CHECK24')}. Solange er auf ApeAround bleibt, wissen wir, dass er von dir kam – ganz ohne Cookie.</li>
+                    <li><strong>Besucher klickt auf einen Partner.</strong> Zum Beispiel {shareActive ? (shareNames || directNames || 'Eurocamp') : (directNames || 'CHECK24')}. Solange er auf ApeAround bleibt, wissen wir, dass er von dir kam – ganz ohne Cookie.</li>
                     {shareActive ? (
-                      <li><strong>Buchung wird bestätigt.</strong> Du bekommst {pct(profile.commission_share)} der Provision, die ApeAround vom Partner erhält.{directPrograms.length > 0 && <> Bei {directNames} rechnest du mit deiner eigenen Awin-ID direkt ab – siehe unten.</>}</li>
+                      <li><strong>Buchung wird bestätigt.</strong> {shareNames ? <>Bei {shareNames} bekommst du deinen Anteil an der Provision, die ApeAround erhält.</> : <>Du wirst an der Provision beteiligt, die ApeAround erhält.</>}{directPrograms.length > 0 && <> Bei {directNames} bekommst du 100 % direkt – aber nur mit deiner eigenen Awin-ID (siehe unten).</>} Was bei welchem Partner gilt, zeigt „So verdienst du“.</li>
                     ) : (
                       <li><strong>Der Partner zahlt direkt an dich.</strong> {directPrograms.length > 0 ? <>Bei {directNames} läuft der Klick mit deiner eigenen Awin-ID – die Provision siehst du in deinem Awin-Konto. Wie du die ID einträgst, steht unten.</> : <>Die Provision läuft über deine eigenen Partner-Konten.</>}</li>
                     )}
                   </ol>
                   <p className="ch-hint">Bitte kennzeichne deine Beiträge mit „Werbung“ oder „Anzeige“, wenn du Links teilst, an denen du verdienst. Alle Regeln stehen in den <a href="/creator-programm/bedingungen" target="_blank" rel="noopener" style={{ color: '#0369A1', fontWeight: 600 }}>Teilnahmebedingungen</a>.</p>
                 </section>
+                {earnOverview}
                 <AwinDirectCard token={token} programs={directPrograms} initialId={profile.awin_publisher_id} initialDirect={profile.awin_direct_programs} />
               </>
             )}

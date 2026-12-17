@@ -46,7 +46,7 @@ export default function AwinDirectCard({ token, programs = [], initialId = '', i
   const names = labels.length > 1 ? `${labels.slice(0, -1).join(', ')} und ${labels[labels.length - 1]}` : labels[0];
   const many = labels.length > 1;
   return (
-    <section className="ch-card ch-pad ch-stack" style={{ gap: 14 }}>
+    <section id="awin-direkt" className="ch-card ch-pad ch-stack" style={{ gap: 14, scrollMarginTop: 80 }}>
       <div className="ch-row" style={{ gap: 10 }}>
         <KeyRound size={20} aria-hidden="true" style={{ color: '#0369A1' }} />
         <h2 className="ch-h2">Eigene Awin-ID für {names}</h2>
