@@ -13,6 +13,7 @@ import { moodOptions } from '@/data/finderOptions';
 import { getDestinationImage } from '@/data/destinationImages';
 import FerienparkSection from '@/components/finder/FerienparkSection';
 import { EarningContext, useEarning, earns, sortByEarning } from '@/components/finder/EarningContext';
+import { buildCheck24CarRentalUrl } from '@/lib/car-rental-config';
 
 const MATCHES = [
   { pct: 96, label: 'Perfektes Match',     color: '#10B981', bg: '#ECFDF5', border: '#6EE7B7' },
@@ -185,8 +186,8 @@ function NextStepCard({ result, onEmail }) {
     step = `Flug + Mietwagen für ${result.destination} kombinieren`;
     reason = 'Ein Kombipaket ist oft günstiger als einzeln buchen – und gibt maximale Freiheit vor Ort.';
     StepIcon = Car; iconBg = '#FEE2E2'; iconColor = '#DC2626';
-    cta1 = { label: 'Mietwagen + Flug – CHECK24', href: result.check24Url, provider: 'check24' };
-    cta2 = { label: 'Nur Flüge', href: result.skyUrl, provider: 'skyscanner' };
+    cta1 = { label: 'Mietwagen – CHECK24', href: buildCheck24CarRentalUrl({ pickupLocation: result.destination }), provider: 'check24_mietwagen' };
+    cta2 = result.check24Url ? { label: 'Flug + Hotel – CHECK24', href: result.check24Url, provider: 'check24' } : { label: 'Nur Flüge', href: result.skyUrl, provider: 'skyscanner' };
   } else {
     step = `Flüge nach ${result.destination} vergleichen`;
     reason = 'Gute Preise entstehen oft Wochen vor dem Abflug – ein früher Vergleich zahlt sich aus.';
@@ -201,6 +202,9 @@ function NextStepCard({ result, onEmail }) {
     cta2 = cta1;
     cta1 = c24;
   }
+  // Knöpfe nur für Partner, die freigeschaltet sind (Vertrag + Partner-ID im Admin)
+  if (cta2 && !earns(earning, cta2.provider)) cta2 = null;
+  if (cta1 && !earns(earning, cta1.provider)) { cta1 = cta2; cta2 = null; }
   return (
     <section aria-label="Nächster Schritt" style={{ marginBottom: '12px', borderRadius: '18px', padding: '20px 22px', background: 'linear-gradient(135deg,#0F172A 0%,#1E293B 100%)', position: 'relative', overflow: 'hidden' }}>
       <div style={{ position: 'absolute', bottom: -30, left: -30, width: '160px', height: '160px', borderRadius: '50%', background: 'radial-gradient(circle,rgba(14,165,233,0.12) 0%,transparent 70%)', pointerEvents: 'none' }} />
@@ -220,6 +224,7 @@ function NextStepCard({ result, onEmail }) {
             <div style={{ fontSize: '12px', color: '#94A3B8', lineHeight: 1.6 }}>{reason}</div>
           </div>
         </div>
+        {cta1 && (
         <div style={{ display: 'grid', gridTemplateColumns: cta2 ? '1fr 1fr' : '1fr', gap: '8px' }}>
           <a href={goUrl(cta1.provider, cta1.href)} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '11px 12px', borderRadius: '11px', background: 'linear-gradient(135deg,#0EA5E9,#06B6D4)', color: '#FFFFFF', textDecoration: 'none', fontSize: '12px', fontWeight: 700, textAlign: 'center' }}>
             <StepIcon size={12} strokeWidth={2} />{cta1.label}
@@ -230,6 +235,7 @@ function NextStepCard({ result, onEmail }) {
           </a>
           )}
         </div>
+        )}
       </div>
     </section>
   );
@@ -475,7 +481,7 @@ function HotelProviderModal({ hotel, cur, onClose }) {
           >✕</button>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
-          {sortByEarning(HOTEL_PROVIDERS, p => p.key, earning).map(({ key, name, sub, logo, Icon, accent, bg, border }) => {
+          {sortByEarning(HOTEL_PROVIDERS.filter(p => earns(earning, p.key)), p => p.key, earning).map(({ key, name, sub, logo, Icon, accent, bg, border }) => {
             const targetUrl = buildHotelProviderTargetUrl(key, searchQuery);
             return (
               <a key={key} href={goUrl(key, targetUrl)} target="_blank" rel="noopener noreferrer" onClick={onClose}
@@ -657,14 +663,21 @@ export default function TravelResultView({ earning = [], packingListHref = null,
             </p>
           )}
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            {cur.skyUrl && (
-            <a href={goUrl('skyscanner', cur.skyUrl)} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '11px 20px', borderRadius: '12px', background: 'linear-gradient(135deg,#0EA5E9,#06B6D4)', color: '#fff', textDecoration: 'none', fontSize: '13px', fontWeight: 700, boxShadow: '0 4px 16px rgba(14,165,233,0.4)' }}>
+            {earns(earning, 'check24') && cur.check24Url && (
+            <a href={goUrl('check24', cur.check24Url)} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '11px 20px', borderRadius: '12px', background: 'linear-gradient(135deg,#0EA5E9,#06B6D4)', color: '#fff', textDecoration: 'none', fontSize: '13px', fontWeight: 700, boxShadow: '0 4px 16px rgba(14,165,233,0.4)' }}>
+              <Briefcase size={13} strokeWidth={2} /> {cur.skyUrl ? 'Flug + Hotel vergleichen' : 'Angebote vergleichen'}
+            </a>
+            )}
+            {cur.skyUrl && earns(earning, 'skyscanner') && (
+            <a href={goUrl('skyscanner', cur.skyUrl)} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '11px 20px', borderRadius: '12px', background: 'rgba(255,255,255,0.18)', border: '1.5px solid rgba(255,255,255,0.35)', color: '#fff', textDecoration: 'none', fontSize: '13px', fontWeight: 700, backdropFilter: 'blur(8px)' }}>
               <Plane size={13} strokeWidth={2} /> Flüge finden
             </a>
             )}
+            {earns(earning, 'booking') && (
             <a href={goUrl('booking', cur.bookingUrl)} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '11px 20px', borderRadius: '12px', background: 'rgba(255,255,255,0.18)', border: '1.5px solid rgba(255,255,255,0.35)', color: '#fff', textDecoration: 'none', fontSize: '13px', fontWeight: 700, backdropFilter: 'blur(8px)' }}>
               <Hotel size={13} strokeWidth={2} /> Hotels ansehen
             </a>
+            )}
           </div>
         </div>
       </section>
@@ -895,7 +908,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
               <div style={{ fontSize: '12px', color: '#64748B', lineHeight: 1.55 }}>Vergleiche passende Angebote bei unseren Hotelpartnern und finde den besten Deal für deine Reise.</div>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: '8px', marginBottom: '10px' }}>
-              {sortByEarning(HOTEL_PROVIDERS, p => p.key, earning).map(({ key, name, sub, logo, Icon, accent, bg, border, getUrl }) => {
+              {sortByEarning(HOTEL_PROVIDERS.filter(p => earns(earning, p.key)), p => p.key, earning).map(({ key, name, sub, logo, Icon, accent, bg, border, getUrl }) => {
                 const url = getUrl(cur);
                 return (
                   <a key={key} href={goUrl(key, url)} target="_blank" rel="noopener noreferrer"
@@ -981,9 +994,11 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                 </div>
               ))}
             </div>
+            {earns(earning, 'getyourguide') && cur.gygUrl && (
             <a href={goUrl('getyourguide', cur.gygUrl)} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', background: 'linear-gradient(135deg,#FF5533,#FF8C00)', color: '#FFFFFF', borderRadius: '10px', textDecoration: 'none', fontSize: '13px', fontWeight: 700 }}>
               <MapPinned size={13} strokeWidth={2} /> Alle Aktivitäten in {cur.destination} – GetYourGuide
             </a>
+            )}
           </section>
         )}
 
@@ -1162,7 +1177,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
           </section>
 
           {/* Flüge */}
-          {cur.skyUrl && (
+          {cur.skyUrl && (earns(earning, 'skyscanner') || (earns(earning, 'check24') && cur.check24Url)) && (
           <section aria-label="Empfohlene Flüge" style={{ ...card, display: 'flex', flexDirection: 'column' }}>
             <SectionTitle label="Flüge buchen" title="Empfohlene Flüge" icon={Plane} />
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px', borderRadius: '12px', background: '#EFF6FF', border: '1.5px solid #BFDBFE', marginBottom: '10px' }}>
@@ -1171,11 +1186,11 @@ export default function TravelResultView({ earning = [], packingListHref = null,
               </div>
               <div>
                 <div style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A' }}>Flüge nach {cur.destination}</div>
-                {cur.flightTime && <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>{cur.flightTime} · via Skyscanner</div>}
+                {cur.flightTime && <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>{cur.flightTime}{earns(earning, 'skyscanner') ? ' · via Skyscanner' : ' · Flug + Hotel im Paket'}</div>}
               </div>
             </div>
-            <a href={goUrl('skyscanner', cur.skyUrl)} target="_blank" rel="noopener noreferrer" style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 14px', background: 'linear-gradient(135deg,#0770e3,#00a0de)', color: '#FFFFFF', borderRadius: '12px', textDecoration: 'none', fontSize: '13px', fontWeight: 700 }}>
-              <Plane size={13} strokeWidth={2} /> Flüge nach {cur.destination} suchen
+            <a href={earns(earning, 'skyscanner') ? goUrl('skyscanner', cur.skyUrl) : goUrl('check24', cur.check24Url)} target="_blank" rel="noopener noreferrer" style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 14px', background: 'linear-gradient(135deg,#0770e3,#00a0de)', color: '#FFFFFF', borderRadius: '12px', textDecoration: 'none', fontSize: '13px', fontWeight: 700 }}>
+              <Plane size={13} strokeWidth={2} /> {earns(earning, 'skyscanner') ? `Flüge nach ${cur.destination} suchen` : `Flug + Hotel nach ${cur.destination} – CHECK24`}
               <ArrowRight size={13} strokeWidth={2.5} style={{ marginLeft: 'auto' }} />
             </a>
           </section>
@@ -1196,8 +1211,8 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                   </div>
                 </div>
               </div>
-              {cur.carRental.recommended && (
-                <a href={goUrl('check24', cur.check24Url)} target="_blank" rel="noopener noreferrer" style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 14px', background: 'linear-gradient(135deg,#003399,#e30613)', color: '#FFFFFF', borderRadius: '12px', textDecoration: 'none', fontSize: '13px', fontWeight: 700 }}>
+              {cur.carRental.recommended && earns(earning, 'check24') && (
+                <a href={goUrl('check24_mietwagen', buildCheck24CarRentalUrl({ pickupLocation: cur.destination }))} target="_blank" rel="noopener noreferrer" style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 14px', background: 'linear-gradient(135deg,#003399,#e30613)', color: '#FFFFFF', borderRadius: '12px', textDecoration: 'none', fontSize: '13px', fontWeight: 700 }}>
                   <Car size={13} strokeWidth={2} /> Mietwagen – CHECK24
                 </a>
               )}
@@ -1206,11 +1221,13 @@ export default function TravelResultView({ earning = [], packingListHref = null,
 
           {/* CTAs */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+{earns(earning, 'check24') && cur.check24Url && (
             <a href={goUrl('check24', cur.check24Url)} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '13px 16px', background: 'linear-gradient(135deg,#003399,#e30613)', color: '#FFFFFF', borderRadius: '14px', textDecoration: 'none', fontSize: '13px', fontWeight: 700, boxShadow: '0 4px 16px rgba(227,6,19,0.22)' }}>
               <Briefcase size={15} strokeWidth={2} />
               Pauschalreise nach {cur.destination} – CHECK24
               <ArrowRight size={13} strokeWidth={2.5} style={{ marginLeft: 'auto' }} />
             </a>
+            )}
             <div style={{ ...card, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{ width: '38px', height: '38px', borderRadius: '12px', background: '#DBEAFE', border: '1.5px solid #93C5FD', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Mail size={16} strokeWidth={1.5} color="#0284C7" />

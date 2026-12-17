@@ -51,19 +51,23 @@ export default async function PacklistePage({ params }) {
 
   const photo = await getResultImage(dest, session.mood_selection ?? [], session.season ?? null);
   const cats = CATS.map(c => ({ ...c, items: (list[c.key] || []).slice(0, 9) })).filter(c => c.items.length);
+  // Viele Punkte oder langer Reiseziel-Name: etwas kompakter setzen, damit alles auf eine A4-Seite passt
+  const destLen = String(dest?.destination || '').length;
+  const itemCount = cats.reduce((n, c) => n + c.items.length, 0);
+  const dense = itemCount + (destLen > 14 ? 3 : 0) > 20;
   const resultUrl = `${SITE_URL.replace(/^https?:\/\//, '')}/traumreise/${id}`;
 
   return (
     <div className="pl-page">
       <PrintToolbar back={`/traumreise/${id}`} />
       <div className="pl-wrap">
-      <div className="pl-sheet">
+      <div className={dense ? 'pl-sheet is-dense' : 'pl-sheet'}>
         <header className="pl-hero">
           <div className="pl-hero-text">
             <img className="pl-logo" src="/images/logo/apearound-logo-hell.png" alt="ApeAround.de" />
             <div className="pl-badge">Zum Abhaken</div>
-            <h1>Packliste für <span>{dest.destination}</span></h1>
-            <p className="pl-sub">Passend zu deiner Traumreise nach {dest.destination}, {dest.country} – ausdrucken, abhaken und entspannt losreisen.</p>
+            <h1 className={String(dest.destination || '').length > 26 ? 'is-xlong' : String(dest.destination || '').length > 14 ? 'is-long' : undefined}>Packliste für <span>{dest.destination}</span></h1>
+            <p className="pl-sub">Passend zu deiner Traumreise{dest.country ? ` (${dest.country})` : ''} – ausdrucken, abhaken und entspannt losreisen.</p>
           </div>
           <div className="pl-hero-img" style={{ backgroundImage: `url('${String(photo).split('#')[0]}')` }} />
         </header>
@@ -102,8 +106,10 @@ export default async function PacklistePage({ params }) {
         .pl-wrap { width: calc(210mm * var(--pl-fit, 1)); height: calc(297mm * var(--pl-fit, 1)); margin: 0 auto; }
         .pl-sheet { width: 210mm; height: 297mm; transform: scale(var(--pl-fit, 1)); transform-origin: 0 0; background: #F8FAFC; position: relative; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #0F172A; box-shadow: 0 10px 40px #94A3B8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .pl-sheet * { box-sizing: border-box; margin: 0; padding: 0; }
-        .pl-hero { height: 66mm; display: flex; background: #0B1B36; }
-        .pl-hero-text { width: 58%; padding: 9mm 8mm 0 14mm; }
+        .pl-hero { min-height: 66mm; display: flex; background: #0B1B36; }
+        .pl-hero-text { width: 58%; padding: 8mm 8mm 5.5mm 14mm; }
+        .pl-hero h1.is-long { font-size: 21pt; }
+        .pl-hero h1.is-xlong { font-size: 18pt; }
         .pl-logo { width: 50mm; display: block; }
         .pl-badge { display: inline-block; margin-top: 5mm; padding: 1.3mm 3.4mm; border-radius: 10mm; background: #F97316; color: #FFFFFF; font: 700 7.5pt Poppins, sans-serif; letter-spacing: 1.6pt; text-transform: uppercase; }
         .pl-hero h1 { font: 800 25pt/1.08 Poppins, sans-serif; color: #FFFFFF; margin-top: 3mm; letter-spacing: -.4pt; }
@@ -126,6 +132,13 @@ export default async function PacklistePage({ params }) {
         .pl-before ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 5mm; }
         .pl-before li { border: none; padding: .8mm 0; font-size: 8.8pt; color: #FFFFFF; }
         .pl-before .pl-box { border-color: #E0F2FE; background: #0284C7; }
+        .pl-sheet.is-dense .pl-badge { margin-top: 3.5mm; }
+        .pl-sheet.is-dense .pl-main { padding-top: 5mm; }
+        .pl-sheet.is-dense .pl-card { margin-bottom: 3mm; padding: 3.4mm 5mm 2.8mm; }
+        .pl-sheet.is-dense .pl-card h2 { margin-bottom: 1.4mm; }
+        .pl-sheet.is-dense li { padding: .75mm 0; font-size: 9pt; }
+        .pl-sheet.is-dense .pl-line { height: 5.6mm; }
+        .pl-sheet.is-dense .pl-before { padding: 3.2mm 5mm; }
         .pl-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 22mm; background: #0B1B36; color: #FFFFFF; display: flex; align-items: center; gap: 5mm; padding: 0 14mm; border-top: 1.2mm solid #0EA5E9; }
         .pl-t1 { font: 700 11pt Poppins, sans-serif; }
         .pl-t2 { font-size: 7.8pt; line-height: 1.45; color: #BAE6FD; margin-top: .8mm; }

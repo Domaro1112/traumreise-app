@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { matchFerienparkProviders } from '@/lib/ferienpark-config';
 
+import { useEarning, earns } from '@/components/finder/EarningContext';
+
 function buildGoUrl(providerKey, holidayParkUrls) {
   const searchUrl = holidayParkUrls?.[providerKey];
   if (!searchUrl) return undefined;
@@ -45,7 +47,9 @@ function ProviderLogo({ providerKey, name, color }) {
  * @param {{ interests: string[], destination: object, budget: string|null }} props
  */
 export default function FerienparkSection({ interests, destination, budget, holidayParkUrls }) {
-  const matched = matchFerienparkProviders(interests, destination, budget);
+  const earning = useEarning();
+  // Nur Anbieter zeigen, mit denen ein Vertrag besteht (im Admin aktiv mit Partner-ID)
+  const matched = matchFerienparkProviders(interests, destination, budget).filter(p => earns(earning, p.key));
   if (!matched.length) return null;
   // Defensive guard: only render for single-parent sessions.
   // holidayParkUrls is null for regular sessions — this prevents the section

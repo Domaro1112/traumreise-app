@@ -5,6 +5,7 @@ import ResultPageClient from './ResultPageClient';
 import { getSession } from '@/repositories/travel-funnel';
 import { buildAffiliateUrls, DURATION_MAP } from '@/lib/travel/affiliateUrls';
 import { listPublishedDestinations } from '@/repositories/destinations-cms';
+import { check24PackageUrl as check24PackageFromRegion, check24RegionIdsForText } from '@/lib/check24-region';
 import { getEarningProviders } from '@/repositories/affiliate-settings';
 
 const normName = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -14,6 +15,12 @@ async function ownImageLookup() {
   const map = new Map();
   try {
     for (const d of await listPublishedDestinations()) {
+      // CHECK24-Reiseziel-Nummer aus dem Admin (für vorausgefüllte Pauschalreise-Suche)
+      if (d.check24RegionId) {
+        if (d.slug) map.set(`c24:${normName(d.slug.replace(/-/g, ' '))}`, d.check24RegionId);
+        if (d.name) map.set(`c24:${normName(d.name)}`, d.check24RegionId);
+        (map.c24List ??= []).push({ name: d.name, check24RegionId: d.check24RegionId });
+      }
       const img = d.heroImage;
       if (!img || /unsplash\.com/i.test(img)) continue;
       if (d.slug) map.set(normName(d.slug.replace(/-/g, ' ')), img);
@@ -100,17 +107,30 @@ export default async function TravelResultPage({ params }) {
   const resultsChildAge = isSingleParent ? mapNoteChildAge(session.personal_note ?? '') : null;
 
   const ownImages = await ownImageLookup();
-  const results = analysis.destinations.map(dest => ({
-    ...dest,
-    ownImage: ownImages.get(normName(String(dest.catalogId ?? '').replace(/-/g, ' '))) || ownImages.get(normName(dest.destination)) || null,
-    ...buildAffiliateUrls(dest, {
+  // CHECK24 vorausfüllen: Reiseziel-Nummer aus dem Admin, sonst Nummern passender Ziele im Namen
+  // (z. B. „Nordsee“). Ohne Nummer bleibt der bisherige Link.
+  const check24RegionFor = dest =>
+    ownImages.get(`c24:${normName(String(dest.catalogId ?? '').replace(/-/g, ' '))}`)
+    ?? ownImages.get(`c24:${normName(dest.destination)}`)
+    ?? check24RegionIdsForText(dest.destination, ownImages.c24List ?? [])
+    ?? null;
+
+  const results = analysis.destinations.map(dest => {
+    const urls = buildAffiliateUrls(dest, {
       budget, season, duration,
       adults:         resultsAdults,
       children:       resultsChildren,
       childAge:       resultsChildAge,
       isSingleParent,
-    }),
-  }));
+    });
+    const regionId = check24RegionFor(dest);
+    return {
+      ...dest,
+      ownImage: ownImages.get(normName(String(dest.catalogId ?? '').replace(/-/g, ' '))) || ownImages.get(normName(dest.destination)) || null,
+      ...urls,
+      check24Url: regionId ? check24PackageFromRegion(regionId) : urls.check24Url,
+    };
+  });
 
   // Map stored duration value → TravelResultView format
   // Handles both raw funnel values (e.g. 'one_week') and already-mapped API values (e.g. 'week')
