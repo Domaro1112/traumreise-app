@@ -180,34 +180,38 @@ export async function POST(request: NextRequest) {
             ? supabase.from('affiliate_clicks').select('creator_id').not('creator_id', 'is', null).eq('is_bot', false)
               .in('provider', program.providers).gte('created_at', from.toISOString()).lt('created_at', to.toISOString()).limit(50000)
             : Promise.resolve({ data: [] as { creator_id: string }[] }),
+          // Nur Buchungen aus Awin – von Hand eingetragene zählen im Partner-Bericht nicht
           supabase.from('creator_commissions').select('creator_id, status, partner_commission')
-            .eq('program_key', program.key).gte('booked_at', from.toISOString()).lt('booked_at', to.toISOString()).limit(20000),
+            .eq('program_key', program.key).eq('source', 'awin').gte('booked_at', from.toISOString()).lt('booked_at', to.toISOString()).limit(20000),
         ]);
         const names = new Map((creatorsRes.data ?? []).map(c => [c.id, c]));
-        const rows = new Map<string, { creator_id: string; name: string; slug: string | null; clicks: number; bookings: number; declined: number; commission: number }>();
+        type Row = { creator_id: string; name: string; slug: string | null; clicks: number; approved: number; pending: number; declined: number; approvedAmount: number; pendingAmount: number };
+        const rows = new Map<string, Row>();
         const row = (id: string) => {
           if (!rows.has(id)) {
             const c = names.get(id);
-            rows.set(id, { creator_id: id, name: c?.display_name ?? 'Unbekannt', slug: c?.slug ?? null, clicks: 0, bookings: 0, declined: 0, commission: 0 });
+            rows.set(id, { creator_id: id, name: c?.display_name ?? 'Unbekannt', slug: c?.slug ?? null, clicks: 0, approved: 0, pending: 0, declined: 0, approvedAmount: 0, pendingAmount: 0 });
           }
           return rows.get(id)!;
         };
         for (const c of clicksRes.data ?? []) row(c.creator_id).clicks++;
         for (const c of commRes.data ?? []) {
           const r = row(c.creator_id);
+          const amount = Number(c.partner_commission ?? 0);
           if (c.status === 'declined') r.declined++;
-          else { r.bookings++; r.commission = round2(r.commission + Number(c.partner_commission ?? 0)); }
+          else if (c.status === 'approved') { r.approved++; r.approvedAmount = round2(r.approvedAmount + amount); }
+          else { r.pending++; r.pendingAmount = round2(r.pendingAmount + amount); }
         }
-        const list = [...rows.values()].sort((a, b) => b.bookings - a.bookings || b.clicks - a.clicks || a.name.localeCompare(b.name));
+        const list = [...rows.values()].sort((a, b) => (b.approved + b.pending) - (a.approved + a.pending) || b.clicks - a.clicks || a.name.localeCompare(b.name));
+        const sum = (k: keyof Row) => list.reduce((s, r) => s + Number(r[k]), 0);
         return NextResponse.json({
           program: { key: program.key, label: program.label, settlement: program.settlement ?? 'share' },
           rows: list,
           totals: {
-            clicks: list.reduce((s, r) => s + r.clicks, 0),
-            bookings: list.reduce((s, r) => s + r.bookings, 0),
-            declined: list.reduce((s, r) => s + r.declined, 0),
-            commission: round2(list.reduce((s, r) => s + r.commission, 0)),
+            clicks: sum('clicks'), approved: sum('approved'), pending: sum('pending'), declined: sum('declined'),
+            approvedAmount: round2(sum('approvedAmount')), pendingAmount: round2(sum('pendingAmount')),
           },
+          generatedAt: new Date().toISOString(),
         });
       }
 

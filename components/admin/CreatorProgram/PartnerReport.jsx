@@ -62,31 +62,32 @@ export default function PartnerReport({ programs }) {
 
   const direct = report?.program.settlement === 'direct';
   const rows = report?.rows ?? [];
+  const stand = report ? new Date(report.generatedAt).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+  const buch = n => `${num(n)} ${n === 1 ? 'Buchung' : 'Buchungen'}`;
+  const source = () => direct
+    ? `Klicks laut ApeAround-Klickzählung, Stand ${stand}. Die Creator rechnen mit eigener Awin-ID ab – ihre Buchungen sind direkt in Awin unter dem jeweiligen Publisher zu sehen.`
+    : `Klicks laut ApeAround-Klickzählung, Buchungen laut Awin (über die Klick-Referenz des Creators zugeordnet), Stand ${stand}. Offene Buchungen sind vom Partner noch nicht bestätigt und können noch storniert werden; stornierte Buchungen sind in keiner Provision enthalten.`;
 
   function mailText() {
     const r = report;
-    const lines = [
-      `Creator-Bericht ${r.program.label} – ${r.quarter.short} (${r.quarter.range})`,
-      '',
-    ];
+    const t = r.totals;
+    const lines = [`Creator-Bericht ${r.program.label} – ${r.quarter.short} (${r.quarter.range})`, ''];
     if (rows.length === 0) {
       lines.push('Im Zeitraum gab es keine Klicks oder Buchungen über Creator.');
     } else {
       rows.forEach((x, i) => {
         const link = x.slug ? ` (${SITE}/creator/${x.slug})` : '';
-        lines.push(direct
-          ? `${i + 1}. ${x.name}${link}: ${num(x.clicks)} Klicks`
-          : `${i + 1}. ${x.name}${link}: ${num(x.bookings)} ${x.bookings === 1 ? 'Buchung' : 'Buchungen'}, ${num(x.clicks)} Klicks, Provision ${eur(x.commission)}${x.declined ? `, ${num(x.declined)} storniert` : ''}`);
+        if (direct) { lines.push(`${i + 1}. ${x.name}${link}: ${num(x.clicks)} Klicks`); return; }
+        const parts = [`${num(x.clicks)} Klicks`, `${buch(x.approved)} bestätigt (${eur(x.approvedAmount)})`, `${num(x.pending)} offen (${eur(x.pendingAmount)})`];
+        if (x.declined) parts.push(`${num(x.declined)} storniert`);
+        lines.push(`${i + 1}. ${x.name}${link}: ${parts.join(', ')}`);
       });
       lines.push('');
       lines.push(direct
-        ? `Gesamt: ${num(r.totals.clicks)} Klicks über ${rows.length} ${rows.length === 1 ? 'Creator' : 'Creator'}`
-        : `Gesamt: ${num(r.totals.bookings)} Buchungen, ${num(r.totals.clicks)} Klicks, Provision ${eur(r.totals.commission)}`);
+        ? `Gesamt: ${num(t.clicks)} Klicks`
+        : `Gesamt: ${num(t.clicks)} Klicks, ${buch(t.approved)} bestätigt (${eur(t.approvedAmount)}), ${num(t.pending)} offen (${eur(t.pendingAmount)})${t.declined ? `, ${num(t.declined)} storniert` : ''}`);
     }
-    lines.push('');
-    lines.push(direct
-      ? 'Hinweis: Die Creator rechnen mit eigener Awin-ID ab. Ihre Buchungen sind direkt in Awin unter dem jeweiligen Publisher zu sehen.'
-      : 'Quelle: Awin-Transaktionen, zugeordnet über die Klick-Referenz (clickref) des Creators. Stornierte Buchungen sind nicht in der Provision enthalten.');
+    lines.push('', source());
     return lines.join('\n');
   }
 
@@ -102,9 +103,10 @@ export default function PartnerReport({ programs }) {
 
   function downloadCsv() {
     const esc = v => `"${String(v).replace(/"/g, '""')}"`;
-    const head = ['Creator', 'Creator-Seite', 'Klicks', 'Buchungen', 'Storniert', 'Provision (EUR)'];
-    const body = rows.map(x => [x.name, x.slug ? `https://${SITE}/creator/${x.slug}` : '', x.clicks, x.bookings, x.declined, String(x.commission).replace('.', ',')]);
-    const csv = '\ufeff' + [head, ...body].map(r => r.map(esc).join(';')).join('\r\n');
+    const money = n => String(n).replace('.', ',');
+    const head = ['Creator', 'Creator-Seite', 'Klicks', 'Buchungen bestätigt', 'Provision bestätigt (EUR)', 'Buchungen offen', 'Provision offen (EUR)', 'Storniert'];
+    const body = rows.map(x => [x.name, x.slug ? `https://${SITE}/creator/${x.slug}` : '', x.clicks, x.approved, money(x.approvedAmount), x.pending, money(x.pendingAmount), x.declined]);
+    const csv = '\ufeff' + [head, ...body, [], [source()]].map(r => r.map(esc).join(';')).join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.download = `creator-bericht-${report.program.key}-${report.quarter.id}.csv`;
@@ -114,17 +116,19 @@ export default function PartnerReport({ programs }) {
 
   function printReport() {
     const r = report;
+    const t = r.totals;
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const trs = rows.map(x => `<tr><td>${esc(x.name)}${x.slug ? `<br><small>${SITE}/creator/${esc(x.slug)}</small>` : ''}</td><td class="r">${num(x.clicks)}</td>${direct ? '' : `<td class="r">${num(x.bookings)}</td><td class="r">${num(x.declined)}</td><td class="r">${eur(x.commission)}</td>`}</tr>`).join('');
+    const cells = x => direct ? '' : `<td class="r">${num(x.approved)}<br><small>${eur(x.approvedAmount)}</small></td><td class="r">${num(x.pending)}<br><small>${eur(x.pendingAmount)}</small></td><td class="r">${num(x.declined)}</td>`;
+    const trs = rows.map(x => `<tr><td>${esc(x.name)}${x.slug ? `<br><small>${SITE}/creator/${esc(x.slug)}</small>` : ''}</td><td class="r">${num(x.clicks)}</td>${cells(x)}</tr>`).join('');
     const html = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Creator-Bericht ${esc(r.program.label)} ${r.quarter.short}</title>
 <style>body{font-family:Arial,Helvetica,sans-serif;color:#0F172A;margin:40px;font-size:13px}h1{font-size:20px;margin:0 0 4px}p{margin:0 0 4px;color:#475569}
 table{width:100%;border-collapse:collapse;margin-top:20px}th,td{padding:8px 10px;border-bottom:1px solid #E2E8F0;text-align:left;vertical-align:top}th{font-size:11px;text-transform:uppercase;color:#475569}
-.r{text-align:right}tfoot td{font-weight:700;border-top:2px solid #0F172A}small{color:#64748B}.note{margin-top:24px;font-size:11px;color:#64748B}</style></head><body>
-<h1>Creator-Bericht ${esc(r.program.label)}</h1><p>${r.quarter.short} · ${r.quarter.range}</p><p>ApeAround · ${SITE}</p>
-<table><thead><tr><th>Creator</th><th class="r">Klicks</th>${direct ? '' : '<th class="r">Buchungen</th><th class="r">Storniert</th><th class="r">Provision</th>'}</tr></thead>
+.r{text-align:right}tfoot td{font-weight:700;border-top:2px solid #0F172A}small{color:#64748B;font-weight:400}.note{margin-top:24px;font-size:11px;color:#64748B;line-height:1.5}</style></head><body>
+<h1>Creator-Bericht ${esc(r.program.label)}</h1><p>${r.quarter.short} · ${r.quarter.range}</p><p>ApeAround · ${SITE} · Stand ${stand}</p>
+<table><thead><tr><th>Creator</th><th class="r">Klicks</th>${direct ? '' : '<th class="r">Bestätigt</th><th class="r">Offen</th><th class="r">Storniert</th>'}</tr></thead>
 <tbody>${trs || `<tr><td colspan="5">Im Zeitraum gab es keine Klicks oder Buchungen über Creator.</td></tr>`}</tbody>
-${rows.length ? `<tfoot><tr><td>Gesamt</td><td class="r">${num(r.totals.clicks)}</td>${direct ? '' : `<td class="r">${num(r.totals.bookings)}</td><td class="r">${num(r.totals.declined)}</td><td class="r">${eur(r.totals.commission)}</td>`}</tr></tfoot>` : ''}
-</table><p class="note">${direct ? 'Die Creator rechnen mit eigener Awin-ID ab. Ihre Buchungen sind direkt in Awin unter dem jeweiligen Publisher zu sehen.' : 'Quelle: Awin-Transaktionen, zugeordnet über die Klick-Referenz (clickref) des Creators. Stornierte Buchungen sind nicht in der Provision enthalten.'}</p>
+${rows.length ? `<tfoot><tr><td>Gesamt</td><td class="r">${num(t.clicks)}</td>${cells(t)}</tr></tfoot>` : ''}
+</table><p class="note">${esc(source())}</p>
 <script>window.onload=()=>{window.print()}</script></body></html>`;
     const w = window.open('', '_blank');
     if (!w) { setErr('Bitte Pop-ups für diese Seite erlauben, um den Bericht zu drucken.'); return; }
@@ -160,7 +164,7 @@ ${rows.length ? `<tfoot><tr><td>Gesamt</td><td class="r">${num(r.totals.clicks)}
           <div className="cpa-pad cpa-row cpa-between" style={{ gap: 12, flexWrap: 'wrap' }}>
             <div>
               <h2 className="cpa-h2">Creator-Bericht {report.program.label} – {report.quarter.short}</h2>
-              <p className="cpa-sub" style={{ margin: '4px 0 0' }}>{report.quarter.range}</p>
+              <p className="cpa-sub" style={{ margin: '4px 0 0' }}>{report.quarter.range} · Stand {stand}</p>
             </div>
             <div className="cpa-row" style={{ gap: 8, flexWrap: 'wrap' }}>
               <button type="button" className="cpa-btn cpa-btn-dark" onClick={copyMail}>{copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}{copied ? 'Kopiert' : 'Text für E-Mail kopieren'}</button>
@@ -168,30 +172,53 @@ ${rows.length ? `<tfoot><tr><td>Gesamt</td><td class="r">${num(r.totals.clicks)}
               <button type="button" className="cpa-btn cpa-btn-ghost" onClick={printReport}><Printer size={17} aria-hidden="true" />PDF / Drucken</button>
             </div>
           </div>
-          {direct && (
-            <p className="cpa-foot" style={{ margin: '0 20px 12px' }}><Info size={16} aria-hidden="true" />{report.program.label} läuft über Direktabrechnung mit der Awin-ID der Creator. ApeAround sieht deshalb nur die Klicks – die Buchungen sieht der Partner selbst in Awin.</p>
-          )}
           <div className="cpa-tablewrap">
-            <table className="cpa-table" style={{ minWidth: 560 }}>
-              <thead><tr><th>Creator</th><th className="r">Klicks</th>{!direct && <><th className="r">Buchungen</th><th className="r">Storniert</th><th className="r">Provision</th></>}</tr></thead>
+            <style>{PR_CSS}</style>
+            <table className="cpa-table pr-table">
+              <thead><tr><th>Creator</th><th className="r">Klicks</th>{!direct && <><th className="r pr-d">Bestätigt</th><th className="r pr-d">Offen</th><th className="r pr-d">Storniert</th></>}</tr></thead>
               <tbody>
                 {rows.length === 0 ? (
                   <tr><td colSpan={5} className="cpa-muted">Im Zeitraum gab es keine Klicks oder Buchungen über Creator.</td></tr>
                 ) : rows.map(x => (
                   <tr key={x.creator_id}>
-                    <td><strong>{x.name}</strong>{x.slug && <div className="cpa-sub">{SITE}/creator/{x.slug}</div>}</td>
+                    <td>
+                      <strong>{x.name}</strong>{x.slug && <div className="cpa-sub">{SITE}/creator/{x.slug}</div>}
+                      {!direct && <div className="pr-m">{num(x.approved)} bestätigt ({eur(x.approvedAmount)}) · {num(x.pending)} offen ({eur(x.pendingAmount)}){x.declined ? ` · ${num(x.declined)} storniert` : ''}</div>}
+                    </td>
                     <td className="r">{num(x.clicks)}</td>
-                    {!direct && <><td className="r">{num(x.bookings)}</td><td className="r">{num(x.declined)}</td><td className="r">{eur(x.commission)}</td></>}
+                    {!direct && <>
+                      <td className="r pr-d">{num(x.approved)}<div className="cpa-sub">{eur(x.approvedAmount)}</div></td>
+                      <td className="r pr-d">{num(x.pending)}<div className="cpa-sub">{eur(x.pendingAmount)}</div></td>
+                      <td className="r pr-d">{num(x.declined)}</td>
+                    </>}
                   </tr>
                 ))}
               </tbody>
               {rows.length > 0 && (
-                <tfoot><tr><td><strong>Gesamt</strong></td><td className="r"><strong>{num(report.totals.clicks)}</strong></td>{!direct && <><td className="r"><strong>{num(report.totals.bookings)}</strong></td><td className="r"><strong>{num(report.totals.declined)}</strong></td><td className="r"><strong>{eur(report.totals.commission)}</strong></td></>}</tr></tfoot>
+                <tfoot><tr>
+                  <td>
+                    <strong>Gesamt</strong>
+                    {!direct && <div className="pr-m">{num(report.totals.approved)} bestätigt ({eur(report.totals.approvedAmount)}) · {num(report.totals.pending)} offen ({eur(report.totals.pendingAmount)}){report.totals.declined ? ` · ${num(report.totals.declined)} storniert` : ''}</div>}
+                  </td>
+                  <td className="r"><strong>{num(report.totals.clicks)}</strong></td>
+                  {!direct && <>
+                    <td className="r pr-d"><strong>{num(report.totals.approved)}</strong><div className="cpa-sub">{eur(report.totals.approvedAmount)}</div></td>
+                    <td className="r pr-d"><strong>{num(report.totals.pending)}</strong><div className="cpa-sub">{eur(report.totals.pendingAmount)}</div></td>
+                    <td className="r pr-d"><strong>{num(report.totals.declined)}</strong></td>
+                  </>}
+                </tr></tfoot>
               )}
             </table>
           </div>
+          <p className="cpa-foot"><Info size={16} aria-hidden="true" />{source()}</p>
         </div>
       )}
     </section>
   );
 }
+
+const PR_CSS = `
+.cpa-table.pr-table{min-width:0}
+.pr-m{display:none;margin-top:6px;font-size:13px;color:#334155;line-height:1.5}
+@media (max-width:640px){.pr-d{display:none}.pr-m{display:block}}
+`;
