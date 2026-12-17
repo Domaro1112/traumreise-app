@@ -17,6 +17,11 @@ async function loadProfile(token) {
       .select('id, slug, display_name, short_bio, bio, creator_type, topics, destinations, travel_styles, social_links, website_url, gallery_images, featured_tips, cta_label, cta_url, profile_image_url, hero_image_url, status, onboarding_token_expires_at, onboarding_completed_at, submitted_at')
       .eq('onboarding_token', token)
       .single();
+    // Bildtexte separat – falls die Spalte noch nicht angelegt ist
+    if (data) {
+      const { data: cap, error } = await supabase.from('creator_profiles').select('gallery_captions').eq('id', data.id).maybeSingle();
+      data.gallery_captions = !error && cap ? cap.gallery_captions ?? {} : {};
+    }
     return data;
   } catch {
     return null;

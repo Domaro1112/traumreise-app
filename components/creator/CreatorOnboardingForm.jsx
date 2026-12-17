@@ -34,6 +34,7 @@ function emptyForm(profile) {
     destinations:      (profile?.destinations  ?? []).join('\n'),
     travel_styles:     (profile?.travel_styles ?? []).join('\n'),
     gallery_images:    profile?.gallery_images ?? [],
+    gallery_captions:  profile?.gallery_captions && typeof profile.gallery_captions === 'object' ? profile.gallery_captions : {},
     instagram:         profile?.social_links?.instagram ?? '',
     tiktok:            profile?.social_links?.tiktok    ?? '',
     youtube:           profile?.social_links?.youtube   ?? '',
@@ -45,6 +46,32 @@ function emptyForm(profile) {
 
 function splitLines(s) {
   return s.split('\n').map(l => l.trim()).filter(Boolean);
+}
+
+// Optionaler Bildtext je Galerie-Bild – erscheint, wenn Besucher auf das Bild klicken
+function GalleryCaptionsEditor({ images, captions, onChange }) {
+  if (!images.length) return null;
+  return (
+    <div style={{ marginTop: '14px', display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: '10px' }}>
+      <span style={{ fontSize: '13px', fontWeight: 600, color: '#374151' }}>
+        Bildtexte <span style={{ fontWeight: 400, color: '#94A3B8' }}>optional · erscheinen beim Antippen des Bildes</span>
+      </span>
+      {images.map((url, i) => (
+        <label key={url} style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+          <img src={url} alt="" style={{ width: '56px', height: '56px', borderRadius: '10px', objectFit: 'cover', flexShrink: 0, background: '#E2E8F0' }} />
+          <input
+            type="text"
+            value={captions[url] ?? ''}
+            maxLength={160}
+            onChange={e => onChange({ ...captions, [url]: e.target.value })}
+            placeholder={`Text zu Bild ${i + 1} (optional)`}
+            aria-label={`Bildtext für Bild ${i + 1}`}
+            style={{ flex: 1, minWidth: 0, width: '100%', boxSizing: 'border-box', minHeight: '48px', padding: '0 14px', borderRadius: '12px', border: '1.5px solid #E2E8F0', fontSize: '16px', fontFamily: 'inherit' }}
+          />
+        </label>
+      ))}
+    </div>
+  );
 }
 
 export default function CreatorOnboardingForm({ initialProfile, token }) {
@@ -74,6 +101,7 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
     destinations:      splitLines(form.destinations),
     travel_styles:     splitLines(form.travel_styles),
     gallery_images:    Array.isArray(form.gallery_images) ? form.gallery_images : splitLines(form.gallery_images),
+    gallery_captions:  Object.fromEntries((Array.isArray(form.gallery_images) ? form.gallery_images : []).map(u => [u, String(form.gallery_captions?.[u] ?? '').trim()]).filter(([, t]) => t)),
     featured_tips:     tips.filter(t => t.title.trim()),
     social_links: Object.fromEntries(
       SOCIAL_PLATFORMS
@@ -329,7 +357,12 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
                 targetType="gallery"
                 maxImages={12}
               />
-              <p style={hintStyle}>Zeige deine besten Reisemomente.</p>
+              <p style={hintStyle}>Zeige deine besten Reisemomente. Auf deinem Profil erscheinen die ersten 5 Bilder, alle weiteren in der Galerie-Ansicht.</p>
+              <GalleryCaptionsEditor
+                images={Array.isArray(form.gallery_images) ? form.gallery_images : []}
+                captions={form.gallery_captions ?? {}}
+                onChange={caps => set('gallery_captions', caps)}
+              />
             </div>
           </FormSection>
 

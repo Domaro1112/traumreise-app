@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
 import { sendCreatorProfileSubmittedNotification } from '@/lib/email';
+import { normalizeGalleryCaptions, isMissingCaptionsColumn } from '@/lib/creator-gallery';
 
 type Params = { params: Promise<{ token: string }> };
 
@@ -15,7 +16,7 @@ const CREATOR_TYPES = [
 const ALLOWED_CREATOR_FIELDS = new Set([
   'display_name', 'slug', 'short_bio', 'bio', 'creator_type',
   'topics', 'destinations', 'travel_styles',
-  'social_links', 'website_url', 'gallery_images', 'featured_tips',
+  'social_links', 'website_url', 'gallery_images', 'gallery_captions', 'featured_tips',
   'cta_label', 'cta_url', 'profile_image_url', 'hero_image_url',
   'status',
 ]);
@@ -29,7 +30,11 @@ async function resolveProfile(token: string) {
     .select('id, slug, display_name, short_bio, bio, creator_type, topics, destinations, travel_styles, social_links, website_url, gallery_images, featured_tips, cta_label, cta_url, profile_image_url, hero_image_url, status, onboarding_token_expires_at, onboarding_completed_at, submitted_at')
     .eq('onboarding_token', token)
     .single();
-
+  // Bildtexte separat – falls die Spalte noch nicht angelegt ist
+  if (data) {
+    const { data: cap, error } = await supabase.from('creator_profiles').select('gallery_captions').eq('id', data.id).maybeSingle();
+    (data as Record<string, unknown>).gallery_captions = !error && cap ? cap.gallery_captions ?? {} : {};
+  }
   return data;
 }
 
@@ -160,6 +165,12 @@ export async function PATCH(req: NextRequest, { params }: Params) {
         update[f] = (update[f] as unknown[]).map(String).filter(Boolean);
       }
     }
+    // Galerie: höchstens 12 Bilder
+    if (Array.isArray(update.gallery_images)) update.gallery_images = (update.gallery_images as string[]).slice(0, 12);
+    // Bildtexte: nur zu vorhandenen Bildern
+    if ('gallery_captions' in update) {
+      update.gallery_captions = normalizeGalleryCaptions(update.gallery_captions, Array.isArray(update.gallery_images) ? update.gallery_images as string[] : null);
+    }
 
     // social_links: nur object erlaubt
     if ('social_links' in update && (typeof update.social_links !== 'object' || Array.isArray(update.social_links))) {
@@ -194,10 +205,15 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       && fullProfile.status !== 'submitted'
       && !fullProfile.submitted_at;
 
-    const { error: updateErr } = await supabase
+    let { error: updateErr } = await supabase
       .from('creator_profiles')
       .update(update)
       .eq('id', fullProfile.id);
+    // Spalte für Bildtexte fehlt noch → ohne Bildtexte speichern
+    if (updateErr && isMissingCaptionsColumn(updateErr)) {
+      delete update.gallery_captions;
+      ({ error: updateErr } = await supabase.from('creator_profiles').update(update).eq('id', fullProfile.id));
+    }
 
     if (updateErr) throw updateErr;
 

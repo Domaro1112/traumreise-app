@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, after } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { validateProfileBody } from '@/lib/creator-profiles-validation';
+import { isMissingCaptionsColumn } from '@/lib/creator-gallery';
 import { sendCreatorProfileLive } from '@/lib/email';
 import { creatorEmail, hubUrl, profileUrl } from '@/lib/creator-links';
 
@@ -59,12 +60,17 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       (result as Record<string, unknown>).onboarding_token_expires_at = new Date(Date.now() + 365 * 864e5).toISOString();
     }
 
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('creator_profiles')
       .update(result)
       .eq('id', id)
       .select()
       .single();
+    // Spalte für Bildtexte fehlt noch → ohne Bildtexte speichern
+    if (error && isMissingCaptionsColumn(error)) {
+      delete (result as Record<string, unknown>).gallery_captions;
+      ({ data, error } = await supabase.from('creator_profiles').update(result).eq('id', id).select().single());
+    }
     if (error) throw error;
 
     if (goesLive && data?.onboarding_token) {

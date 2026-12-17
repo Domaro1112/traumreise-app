@@ -1,3 +1,4 @@
+import { normalizeGalleryCaptions } from '@/lib/creator-gallery';
 const ALLOWED_STATUSES = ['draft', 'submitted', 'published', 'archived'] as const;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SLUG_RE  = /^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$/;
@@ -70,6 +71,9 @@ export function validateProfileBody(body: ProfileInput, opts?: { partial?: boole
   }
 
   if (Array.isArray(body.featured_tips)) out.featured_tips = body.featured_tips;
+  if (body.gallery_captions !== undefined) {
+    out.gallery_captions = normalizeGalleryCaptions(body.gallery_captions, Array.isArray(out.gallery_images) ? out.gallery_images as string[] : null);
+  }
   if (body.application_id !== undefined) out.application_id = body.application_id;
 
   return out;

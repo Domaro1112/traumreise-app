@@ -6,6 +6,8 @@ import { createServerClient } from '@/lib/supabase/server';
 import { ogImagesFrom } from '@/lib/seo/og';
 import { getDestinationImage } from '@/data/destinationImages';
 import CreatorVideos from '@/components/creator/CreatorVideos';
+import CreatorGallery from '@/components/creator/CreatorGallery';
+import { galleryItems } from '@/lib/creator-gallery';
 import { loadPublishedVideos, videoJsonLd } from '@/lib/creator-videos-server';
 import { BadgeCheck, Compass, MapPin, Heart, BookOpen, Route, Lightbulb, ArrowRight, Info, Globe, Quote, ArrowUpRight } from 'lucide-react';
 
@@ -409,9 +411,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
               <span className="cp-eyebrow">Eindrücke</span>
               <h2 className="cp-h2">Durch die Kamera von {first}</h2>
             </div>
-            <div className={`cp-gallery n${Math.min(imgs.length, 5)}`}>
-              {imgs.slice(0, 5).map((src, i) => <div key={i} className="cp-gal"><img src={src} alt="" loading="lazy" /></div>)}
-            </div>
+            <CreatorGallery items={galleryItems(imgs, profile.gallery_captions).slice(0, 12)} name={first} />
           </section>
         )}
 
@@ -579,7 +579,7 @@ const CSS = `
 
 /* Galerie */
 .cp-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:200px;grid-auto-flow:dense;gap:12px}
-.cp-gal{border-radius:18px;overflow:hidden;background:#E2E8F0}
+.cp-gal{position:relative;display:block;width:100%;height:100%;padding:0;border:0;cursor:zoom-in;border-radius:18px;overflow:hidden;background:#E2E8F0}
 .cp-gal:first-child{grid-column:span 2;grid-row:span 2}
 .cp-gallery.n1 .cp-gal:first-child{grid-column:1/-1}
 .cp-gallery.n2,.cp-gallery.n3{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:240px}
@@ -620,7 +620,7 @@ const CSS = `
   .cp-posts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cp-cards{grid-template-columns:1fr;gap:40px}
   .cp-card-hero{grid-row:auto}
-  .cp-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cp-gallery{grid-auto-rows:170px}
 }
 
 @media (max-width:640px){

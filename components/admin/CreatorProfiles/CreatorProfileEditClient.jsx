@@ -43,7 +43,7 @@ function empty(profile) {
     topics:            (profile?.topics        ?? []).join('\n'),
     destinations:      (profile?.destinations  ?? []).join('\n'),
     travel_styles:     (profile?.travel_styles ?? []).join('\n'),
-    gallery_images:    (profile?.gallery_images ?? []).filter(Boolean).map(url => ({ url, alt: '' })),
+    gallery_images:    (profile?.gallery_images ?? []).filter(Boolean).map(url => ({ url, alt: '', caption: profile?.gallery_captions?.[url] ?? '' })),
     instagram:         profile?.social_links?.instagram ?? '',
     tiktok:            profile?.social_links?.tiktok    ?? '',
     youtube:           profile?.social_links?.youtube   ?? '',
@@ -105,6 +105,7 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
       destinations:      splitLines(form.destinations),
       travel_styles:     splitLines(form.travel_styles),
       gallery_images:    form.gallery_images.map(g => g.url).filter(Boolean),
+      gallery_captions:  Object.fromEntries(form.gallery_images.filter(g => g.url && g.caption?.trim()).map(g => [g.url, g.caption.trim()])),
       featured_tips,
       social_links: Object.fromEntries(
         SOCIAL_PLATFORMS
@@ -385,7 +386,9 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
             slug={form.slug.trim()}
             destName={form.display_name}
             context="creator"
+            showCaption
           />
+          <p style={{ fontSize: '12px', color: '#94A3B8', margin: '8px 0 0' }}>Der Bildtext erscheint, wenn man im Profil auf das Bild klickt (max. 160 Zeichen).</p>
         </Section>
 
         {/* Reisetipps */}
