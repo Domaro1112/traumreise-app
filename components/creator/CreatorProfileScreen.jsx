@@ -664,6 +664,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
             <CreatorQuestions
               creatorSlug={profile.slug} creatorName={profile.display_name} creatorImage={profile.profile_image_url}
               questions={questions}
+              place={favourites[0]?.name ?? ''}
               examples={[
                 favourites[0] && `Was ist dein Geheimtipp für ${favourites[0].name}?`,
                 'Wann ist die beste Reisezeit für deine Lieblingsziele?',
@@ -781,10 +782,12 @@ const CSS = `
 /* Mit eigenem Knopf des Creators: Überschrift weglassen, beide Knöpfe nebeneinander */
 .cp-dock-cta.has-own .cp-dock-text:not(:has(.cp-dock-info)){display:none}
 .cp-dock-cta.has-own{justify-content:space-between}
-.cp-dock-info{display:flex;flex-direction:column;gap:12px}
-.cp-dock-cta:has(.cp-dock-info){flex-wrap:wrap}
-.cp-dock-text:has(.cp-dock-info){flex:1 1 250px}
-.cp-dock-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cp-dock-info{display:flex;flex-direction:column;gap:14px}
+.cp-dock-cta:has(.cp-dock-info){flex-wrap:wrap;align-items:center}
+.cp-dock-text:has(.cp-dock-info){flex:1 1 220px}
+.cp-dock-cta:has(.cp-dock-info) .cp-cta-group{flex:0 0 auto;flex-direction:column;align-items:stretch}
+.cp-dock-cta:has(.cp-dock-info) .cp-cta-lockhint{text-align:center;margin-top:-2px}
+.cp-dock-row{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
 .cp-dock-lab{display:inline-flex;align-items:center;gap:6px;min-width:118px;color:#64748B;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .cp-dock-lab svg{color:#0369A1}
 .cp-dock-chips{display:flex;gap:6px;flex-wrap:wrap}

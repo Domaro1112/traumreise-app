@@ -18,7 +18,7 @@ function Avatar({ src, name, size = 34 }) {
 
 export default function CreatorQuestions({
   creatorSlug, creatorName, creatorImage, questions = [], submissionId = null,
-  compact = false, examples = [],
+  compact = false, examples = [], place = '',
 }) {
   const first = String(creatorName ?? '').trim().split(/\s+/)[0] || 'dem Creator';
   const [all, setAll] = useState(false);
@@ -31,6 +31,31 @@ export default function CreatorQuestions({
   const [err, setErr] = useState('');
   const shown = all ? questions : questions.slice(0, SHOW);
   const len = question.trim().length;
+  const fieldId = `cq-q-${submissionId ?? 'p'}`;
+
+  // „Beliebte Themen“: Klick schreibt einen Satzanfang ins Fragefeld
+  const where = String(place ?? '').trim();
+  const TOPICS = [
+    ['Geheimtipps', where ? `Was ist dein Geheimtipp für ${where}?` : 'Was ist dein Geheimtipp für einen Kurztrip?'],
+    ['Beste Reisezeit', where ? `Wann ist die beste Reisezeit für ${where}?` : 'Wann ist die beste Reisezeit für deine Lieblingsziele?'],
+    ['Mit Kindern', where ? `Ist ${where} auch mit kleinen Kindern gut machbar?` : 'Welches deiner Ziele ist mit kleinen Kindern gut machbar?'],
+    ['Unterkünfte', where ? `Welche Unterkunft kannst du in ${where} empfehlen?` : 'Welche Unterkunft hat dir zuletzt richtig gut gefallen?'],
+    ['Anreise', where ? `Wie reist man am besten nach ${where} – mit Auto oder Bahn?` : 'Reist du lieber mit Auto oder Bahn – und warum?'],
+    ['Budget', where ? `Mit welchem Budget sollte man für ${where} rechnen?` : 'Mit welchem Budget planst du einen Kurztrip?'],
+  ];
+  function pickTopic(text) {
+    setQuestion(text);
+    setDone(false);
+    setOpen(true);
+    setErr('');
+    requestAnimationFrame(() => {
+      const el = document.getElementById(fieldId);
+      if (!el) return;
+      el.focus({ preventScroll: true });
+      el.setSelectionRange(text.length, text.length);
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -155,8 +180,10 @@ export default function CreatorQuestions({
             <li><span className="cq-step-ic"><Globe2 size={18} aria-hidden="true" /></span><span><b>Antwort erscheint hier</b>So hilft sie auch allen anderen, die dieselbe Frage haben.</span></li>
           </ol>
           <div className="cq-topics">
-            <span className="cq-topics-lab">Beliebte Themen</span>
-            {['Geheimtipps', 'Beste Reisezeit', 'Mit Kindern', 'Unterkünfte', 'Anreise', 'Budget'].map(t => <span key={t} className="cq-topic">{t}</span>)}
+            <span className="cq-topics-lab">Beliebte Themen – antippen und Frage anpassen</span>
+            {TOPICS.map(([label, text]) => (
+              <button key={label} type="button" className="cq-topic" onClick={() => pickTopic(text)} aria-label={`Frage zum Thema ${label} vorbereiten`}>{label}</button>
+            ))}
           </div>
         </aside>
       )}
@@ -181,7 +208,9 @@ const CSS = `
 .cq-steps li > span:last-child{color:#E0F2FE;font-size:14px;line-height:1.5}
 .cq-topics{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:auto;position:relative;z-index:1}
 .cq-topics-lab{width:100%;color:#BAE6FD;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-.cq-topic{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);font-size:13px;font-weight:600}
+.cq-topic{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:13px;font-weight:600;line-height:1.3;font-family:inherit;cursor:pointer;transition:background .2s,transform .2s}
+.cq-topic:hover{background:#fff;color:#0369A1;transform:translateY(-1px)}
+.cq-topic:focus-visible{outline:3px solid #FDE68A;outline-offset:2px}
 .cq.is-empty .cq-ask{max-width:640px}
 .cq-list ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
 .cq-item{padding:20px 22px;border-radius:20px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 6px 22px rgba(15,23,42,.05)}
