@@ -82,18 +82,23 @@ function Highlight({ lead, side }) {
     <section className="bp-hl" aria-label="Highlights">
       <Container>
         <div className="bp-hl-grid">
-          <Link href={`/reiseblog/${lead.slug}`} className="bp-lead">
-            <img src={lead.imageUrl} className="hero-focus-img" alt="" decoding="async" style={focusVars(lead.imageUrl)} />
+          <Link href={lead.href ?? `/reiseblog/${lead.slug}`} className="bp-lead">
+            {lead.imageUrl
+              ? <img src={lead.imageUrl} className="hero-focus-img" alt="" decoding="async" style={focusVars(lead.imageUrl)} />
+              : <span className="bp-card-noimg" aria-hidden="true" style={{ position: 'absolute', inset: 0 }} />}
             <span className="bp-lead-shade" aria-hidden="true" />
             <span className="bp-lead-body">
               <span className="bp-lead-tags">
-                <span className="bp-lead-badge"><Flame size={13} strokeWidth={2.4} aria-hidden="true" />{lead.featured ? 'Highlight' : 'Neu'}</span>
-                {lead.category && <span className="bp-lead-cat">{lead.category}</span>}
+                <span className="bp-lead-badge"><Flame size={13} strokeWidth={2.4} aria-hidden="true" />{lead.featured || lead.highlightedAt ? 'Highlight' : 'Neu'}</span>
+                {lead.isCreator
+                  ? <span className="bp-cat is-creator bp-lead-creator"><BadgeCheck size={12} strokeWidth={2.6} aria-hidden="true" />Creator · {lead.typeLabel}</span>
+                  : lead.category && <span className="bp-lead-cat">{lead.category}</span>}
               </span>
               <span className="bp-lead-title">{lead.title}</span>
               {lead.excerpt && <span className="bp-lead-ex">{lead.excerpt}</span>}
+              {lead.isCreator && lead.creatorName && <span className="bp-lead-by">von <b>{lead.creatorName}</b></span>}
               <span className="bp-lead-foot">
-                <span className="bp-lead-cta">Artikel lesen<ArrowRight size={16} strokeWidth={2.6} aria-hidden="true" /></span>
+                <span className="bp-lead-cta">{lead.isCreator ? 'Beitrag lesen' : 'Artikel lesen'}<ArrowRight size={16} strokeWidth={2.6} aria-hidden="true" /></span>
                 <Meta a={lead} light />
               </span>
             </span>
@@ -103,10 +108,16 @@ function Highlight({ lead, side }) {
             <div className="bp-side-list">
               <p className="bp-side-head"><Sparkles size={14} strokeWidth={2.4} aria-hidden="true" />Neu im Blog</p>
               {side.map(a => (
-                <Link key={a.slug} href={`/reiseblog/${a.slug}`} className="bp-mini">
-                  <span className="bp-mini-img"><img src={a.imageUrl} className="hero-focus-img" alt="" loading="lazy" style={focusVars(a.imageUrl)} /></span>
+                <Link key={a.slug} href={a.href ?? `/reiseblog/${a.slug}`} className="bp-mini">
+                  <span className="bp-mini-img">
+                    {a.imageUrl
+                      ? <img src={a.imageUrl} className="hero-focus-img" alt="" loading="lazy" style={focusVars(a.imageUrl)} />
+                      : <span className="bp-card-noimg" aria-hidden="true" style={{ position: 'absolute', inset: 0 }} />}
+                  </span>
                   <span className="bp-mini-body">
-                    {a.category && <span className="bp-mini-cat">{a.category}</span>}
+                    {a.isCreator
+                      ? <span className="bp-mini-cat is-creator"><BadgeCheck size={12} strokeWidth={2.6} aria-hidden="true" />Creator · {a.typeLabel}</span>
+                      : a.category && <span className="bp-mini-cat">{a.category}</span>}
                     <span className="bp-mini-title">{a.title}</span>
                     <Meta a={a} />
                   </span>
@@ -129,10 +140,15 @@ export default function BlogPageClient({ articles: ownArticles, heroFocus, creat
   // Eigene Artikel + Creator-Beiträge (Kategorie „Creator“) in einer Liste
   const articles = useMemo(() => [...ownArticles, ...creatorPosts], [ownArticles, creatorPosts]);
   const sorted = useMemo(() => [...articles].sort(byDate), [articles]);
-  // Aufmacher und „Neu im Blog“ bleiben eigene Artikel
+  // Aufmacher: im Admin als Highlight markierter Creator-Beitrag, sonst eigener Highlight- oder neuester Artikel.
+  // „Neu im Blog“: die neuesten Beiträge – eigene und von Creatorn (mit Kennzeichnung).
   const ownSorted = useMemo(() => [...ownArticles].sort(byDate), [ownArticles]);
-  const lead = useMemo(() => ownSorted.find(a => a.featured) ?? ownSorted[0], [ownSorted]);
-  const side = useMemo(() => ownSorted.filter(a => a !== lead).slice(0, 3), [ownSorted, lead]);
+  const lead = useMemo(() => {
+    const creatorHl = creatorPosts.filter(a => a.highlightedAt)
+      .sort((a, b) => String(b.highlightedAt).localeCompare(String(a.highlightedAt)))[0];
+    return creatorHl ?? ownSorted.find(a => a.featured) ?? ownSorted[0] ?? sorted[0];
+  }, [creatorPosts, ownSorted, sorted]);
+  const side = useMemo(() => sorted.filter(a => a !== lead).slice(0, 3), [sorted, lead]);
 
   // Links wie /reiseblog?kategorie=Creator&q=Kreta öffnen die Liste gefiltert
   useEffect(() => {
@@ -367,6 +383,10 @@ const CSS = `
 .bp-mini-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bp-mini-body{display:flex;flex-direction:column;gap:5px;min-width:0}
 .bp-mini-cat{color:#0284C7;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.bp-mini-cat.is-creator{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;color:#6D28D9}
+.bp-cat.bp-lead-creator{position:static;padding:6px 12px;font-size:12px;box-shadow:none}
+.bp-lead-by{display:block;margin-top:2px;font-size:14px;color:rgba(255,255,255,.85)}
+.bp-lead-by b{color:#fff}
 .bp-mini-title{font-family:var(--font-heading,Poppins),sans-serif;font-weight:700;font-size:15px;line-height:1.3;color:#0F172A;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
 .bp-meta{display:flex;gap:12px;flex-wrap:wrap;color:#64748B;font-size:12.5px}

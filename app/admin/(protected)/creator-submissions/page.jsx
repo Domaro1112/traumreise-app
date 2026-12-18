@@ -23,7 +23,11 @@ export default async function AdminCreatorSubmissionsPage() {
       .order('submitted_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false });
 
-    submissions = (data ?? []).sort((a, b) => {
+    // Highlight im Reiseblog – Spalte fehlt evtl. noch, dann ohne
+    const { data: hl, error: hlErr } = await supabase.from('creator_submissions')
+      .select('id, highlighted_at').not('highlighted_at', 'is', null);
+    const hlMap = new Map(!hlErr ? (hl ?? []).map(r => [r.id, r.highlighted_at]) : []);
+    submissions = (data ?? []).map(s => ({ ...s, highlighted_at: hlMap.get(s.id) ?? null })).sort((a, b) => {
       if (a.status === 'submitted' && b.status !== 'submitted') return -1;
       if (a.status !== 'submitted' && b.status === 'submitted') return 1;
       return 0;

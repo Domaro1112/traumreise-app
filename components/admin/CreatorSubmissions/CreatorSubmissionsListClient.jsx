@@ -72,7 +72,25 @@ export default function CreatorSubmissionsListClient({ initialSubmissions }) {
       });
       if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
       const { submission } = await res.json();
-      setSubmissions(prev => prev.map(s => s.id === id ? { ...s, ...submission } : s));
+      setSubmissions(prev => prev.map(s => s.id === id ? { ...s, ...submission, highlighted_at: submission?.status === 'published' ? (submission.highlighted_at ?? s.highlighted_at ?? null) : null } : s));
+    } catch (e) { alert(e.message); }
+    finally { setLoading(null); }
+  }
+
+  // Highlight im Reiseblog: immer höchstens ein Beitrag
+  async function toggleHighlight(s) {
+    const on = !s.highlighted_at;
+    setLoading(s.id + '_hl');
+    try {
+      const res = await fetch(`/api/admin/creator-submissions/${s.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ highlighted: on }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || 'Speichern fehlgeschlagen.');
+      const at = d.submission?.highlighted_at ?? (on ? new Date().toISOString() : null);
+      setSubmissions(prev => prev.map(x => x.id === s.id ? { ...x, highlighted_at: at } : (on ? { ...x, highlighted_at: null } : x)));
     } catch (e) { alert(e.message); }
     finally { setLoading(null); }
   }
@@ -176,6 +194,9 @@ export default function CreatorSubmissionsListClient({ initialSubmissions }) {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
                     <TypeBadge type={s.type} />
                     <StatusBadge status={s.status} />
+                    {s.highlighted_at && s.status === 'published' && (
+                      <span style={{ fontSize: '11px', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', background: '#FFEDD5', color: '#C2410C' }}>★ Highlight im Reiseblog</span>
+                    )}
                   </div>
                   <p style={{ margin: '0 0 2px', fontWeight: 700, fontSize: '14px' }}>
                     <a href={`/admin/vorschau/beitrag/${s.id}`} target="_blank" rel="noopener" style={{ color: '#0F172A', textDecoration: 'none' }} title="Ganzen Beitrag ansehen">{s.title}</a>
@@ -209,7 +230,7 @@ export default function CreatorSubmissionsListClient({ initialSubmissions }) {
                 </div>
 
                 {/* Quick actions */}
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', flexShrink: 0, alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', flexShrink: 1, minWidth: 0, maxWidth: '100%', alignItems: 'center' }}>
                   <a href={`/admin/vorschau/beitrag/${s.id}`} target="_blank" rel="noopener" style={{ ...quickBtn('#0369A1', '#E0F2FE'), display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}>
                     <Eye size={14} strokeWidth={2.2} aria-hidden="true" /> Ansehen
                   </a>
@@ -221,6 +242,11 @@ export default function CreatorSubmissionsListClient({ initialSubmissions }) {
                   {s.status === 'submitted' && (
                     <button onClick={() => { setRejectId(s.id); setRejectReason(s.rejection_reason ?? ''); }} disabled={!!loading} style={quickBtn('#EF4444', 'rgba(239,68,68,0.08)')}>
                       Ablehnen
+                    </button>
+                  )}
+                  {s.status === 'published' && (
+                    <button onClick={() => toggleHighlight(s)} disabled={!!loading} title={s.highlighted_at ? 'Nicht mehr ganz oben im Reiseblog zeigen' : 'Ganz oben im Reiseblog als Aufmacher zeigen'} style={quickBtn('#C2410C', '#FFF7ED')}>
+                      {s.highlighted_at ? '★ Highlight entfernen' : '☆ Als Highlight zeigen'}
                     </button>
                   )}
                   {s.status === 'published' && (

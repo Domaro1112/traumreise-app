@@ -20,6 +20,7 @@ export default function SubmissionReviewBar({ review }) {
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState(review.rejectionReason || '');
   const [showLinks, setShowLinks] = useState(false);
+  const [highlighted, setHighlighted] = useState(Boolean(review.highlightedAt));
   const st = STATUS[status] ?? STATUS.draft;
   const publicUrl = `/${PUBLIC_PATH[review.type] ?? 'reiseguides'}/${review.slug}`;
 
@@ -34,7 +35,23 @@ export default function SubmissionReviewBar({ review }) {
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || 'Speichern fehlgeschlagen.');
       setStatus(json.submission?.status ?? next);
+      if ((json.submission?.status ?? next) !== 'published') setHighlighted(false);
       setRejecting(false);
+    } catch (e) { setError(e.message); }
+    finally { setBusy(''); }
+  }
+
+  async function toggleHighlight() {
+    setError(''); setBusy('hl');
+    try {
+      const res = await fetch(`/api/admin/creator-submissions/${review.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ highlighted: !highlighted }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || 'Speichern fehlgeschlagen.');
+      setHighlighted(!highlighted);
     } catch (e) { setError(e.message); }
     finally { setBusy(''); }
   }
@@ -87,7 +104,7 @@ export default function SubmissionReviewBar({ review }) {
         )}
 
         {error && <p className="srb-err" role="alert">{error}</p>}
-        {status === 'published' && !rejecting && <p className="srb-ok" role="status">✓ Veröffentlicht. <a href={publicUrl} target="_blank" rel="noopener noreferrer">Öffentliche Seite ansehen ↗</a></p>}
+        {status === 'published' && !rejecting && <p className="srb-ok" role="status">✓ Veröffentlicht{highlighted ? ' · ★ Highlight ganz oben im Reiseblog' : ''}. <a href={publicUrl} target="_blank" rel="noopener noreferrer">Öffentliche Seite ansehen ↗</a></p>}
 
         <div className="srb-actions">
           <a href="/admin/creator-submissions" className="srb-btn srb-ghost">← Liste</a>
@@ -99,6 +116,7 @@ export default function SubmissionReviewBar({ review }) {
           ) : (
             <>
               {canReject && <button type="button" className="srb-btn srb-redghost" onClick={() => { setRejecting(true); setError(''); }} disabled={!!busy}>Ablehnen</button>}
+              {status === 'published' && <button type="button" className={`srb-btn ${highlighted ? 'srb-orange' : 'srb-ghost'}`} onClick={toggleHighlight} disabled={!!busy}>{busy === 'hl' ? '⟳ …' : highlighted ? '★ Highlight entfernen' : '☆ Als Highlight zeigen'}</button>}
               {status === 'published' && <button type="button" className="srb-btn srb-ghost" onClick={() => change('draft')} disabled={!!busy}>{busy === 'draft' ? '⟳ …' : 'Zurückziehen'}</button>}
               {canPublish && <button type="button" className="srb-btn srb-green" onClick={() => change('published')} disabled={!!busy}>{busy === 'published' ? '⟳ Veröffentlichen…' : 'Veröffentlichen'}</button>}
             </>
@@ -129,6 +147,7 @@ export default function SubmissionReviewBar({ review }) {
 .srb-ghost{background:#1E293B;color:#E2E8F0;border:1px solid #334155}
 .srb-green{background:#10B981;color:#FFFFFF}
 .srb-red{background:#EF4444;color:#FFFFFF}
+.srb-orange{background:#EA580C;color:#FFFFFF}
 .srb-redghost{background:transparent;color:#FCA5A5;border:1px solid #7F1D1D}
 @media (max-width:640px){
   .srb .srb-in{border-radius:16px;padding:10px 12px}

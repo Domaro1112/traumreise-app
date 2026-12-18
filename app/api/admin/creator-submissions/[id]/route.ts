@@ -74,6 +74,26 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       if (Array.isArray(body[f])) update[f] = (body[f] as string[]).map(String).filter(Boolean);
     }
 
+    // Highlight im Reiseblog: nur veröffentlichte Beiträge, immer höchstens einer
+    if (typeof body.highlighted === 'boolean') {
+      const nextStatus = (update.status as string | undefined) ?? existing.status;
+      if (body.highlighted && nextStatus !== 'published') {
+        return NextResponse.json({ error: 'Nur veröffentlichte Beiträge können Highlight sein.' }, { status: 400 });
+      }
+      if (body.highlighted) {
+        const { error: clearErr } = await supabase.from('creator_submissions')
+          .update({ highlighted_at: null }).not('highlighted_at', 'is', null).neq('id', id);
+        if (clearErr && /highlighted_at/.test(clearErr.message)) {
+          return NextResponse.json({ error: 'Bitte zuerst supabase/creator-highlight.sql in Supabase ausführen.' }, { status: 400 });
+        }
+      }
+      update.highlighted_at = body.highlighted ? new Date().toISOString() : null;
+    }
+    // Nicht mehr veröffentlicht: Highlight endet
+    if (typeof update.status === 'string' && update.status !== 'published' && typeof body.highlighted !== 'boolean') {
+      update.highlighted_at = null;
+    }
+
     if (body.route_data && typeof body.route_data === 'object' && !Array.isArray(body.route_data)) {
       update.route_data = body.route_data;
     }
@@ -81,12 +101,20 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       update.tip_data = body.tip_data;
     }
 
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('creator_submissions')
       .update(update)
       .eq('id', id)
       .select()
       .single();
+    // Spalte highlighted_at noch nicht angelegt: ohne sie speichern
+    if (error && /highlighted_at/.test(error.message) && typeof body.highlighted !== 'boolean') {
+      delete update.highlighted_at;
+      ({ data, error } = await supabase.from('creator_submissions').update(update).eq('id', id).select().single());
+    }
+    if (error && /highlighted_at/.test(error.message)) {
+      return NextResponse.json({ error: 'Bitte zuerst supabase/creator-highlight.sql in Supabase ausführen.' }, { status: 400 });
+    }
 
     if (error) throw error;
 

@@ -53,6 +53,7 @@ export default async function CreatorSubmissionPreviewPage({ params }) {
     status: item.status,
     rejectionReason: item.rejection_reason ?? '',
     submittedAt: item.submitted_at ?? null,
+    highlightedAt: item.highlighted_at ?? null,
     creatorName: c.display_name ?? '',
     creatorId: c.id ?? null,
     profilePublished: c.status === 'published',

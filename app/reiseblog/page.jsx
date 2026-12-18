@@ -58,7 +58,16 @@ export const metadata = withOg({
 // Creator-Beiträge für die Artikelliste (Kategorie „Creator“, mit eigener Kennzeichnung)
 async function creatorPostsForBlog() {
   const { items } = await loadCreatorContent({ limit: 200 });
+  // Highlight aus dem Admin (Spalte fehlt evtl. noch – dann ohne)
+  const highlighted = new Map();
+  try {
+    const { createServerClient } = await import('@/lib/supabase/server');
+    const { data, error } = await createServerClient().from('creator_submissions')
+      .select('id, highlighted_at').not('highlighted_at', 'is', null).eq('status', 'published');
+    if (!error) (data ?? []).forEach(r => highlighted.set(r.id, r.highlighted_at));
+  } catch { /* ohne Highlight */ }
   return items.map(it => ({
+    highlightedAt: highlighted.get(it.id) ?? null,
     slug: `creator-${it.id}`,
     href: contentHref(it.type, it.slug),
     isCreator: true,
