@@ -360,37 +360,38 @@ export default function ArticleSidebar({ tableOfContents, destination, relatedDe
           </div>
         )}
 
-        {/* ── Bildergalerie ─────────────────────────────────────────────────── */}
-        {galleryImages.length > 0 && (
-          <div
-            style={{
-              background: '#FFFFFF',
-              border: '1px solid #E2E8F0',
-              borderRadius: '16px',
-              padding: '20px 22px',
-              boxShadow: '0 2px 12px rgba(15,23,42,0.06)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-              <Images size={16} strokeWidth={2} color="#0EA5E9" />
-              <span
-                style={{
-                  fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  letterSpacing: '1px',
-                  textTransform: 'uppercase',
-                  color: '#64748B',
-                }}
-              >
-                Bildergalerie
-              </span>
-            </div>
-            <DestinationGallery images={galleryImages} columns="1fr 1fr" />
-          </div>
-        )}
-
       </div>
+
+        {/* ── Bildergalerie ─────────────────────────────────────────────────── */}
+      {galleryImages.length > 0 && (
+        <div
+          className="article-gallery-sticky"
+          style={{
+            background: '#FFFFFF',
+            border: '1px solid #E2E8F0',
+            borderRadius: '16px',
+            padding: '20px 22px',
+            boxShadow: '0 2px 12px rgba(15,23,42,0.06)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+            <Images size={16} strokeWidth={2} color="#0EA5E9" />
+            <span
+              style={{
+                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
+                fontSize: '13px',
+                fontWeight: 700,
+                letterSpacing: '1px',
+                textTransform: 'uppercase',
+                color: '#64748B',
+              }}
+            >
+              Bildergalerie
+            </span>
+          </div>
+          <DestinationGallery images={galleryImages} columns="1fr 1fr" />
+        </div>
+      )}
     </aside>
 
     </>

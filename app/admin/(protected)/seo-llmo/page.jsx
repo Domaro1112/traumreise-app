@@ -141,7 +141,23 @@ function formatDate(iso) {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
+// Indexierung aus den echten Dateien prüfen (robots.js / sitemap.js), nicht fest eingetragen
+async function indexingStatus() {
+  try {
+    const [{ default: robots }, { default: sitemap }] = await Promise.all([import('@/app/robots'), import('@/app/sitemap')]);
+    const rules = [robots().rules].flat().filter(Boolean);
+    const all = rules.filter(r => [r.userAgent].flat().includes('*'));
+    const disallow = all.flatMap(r => [r.disallow].flat()).filter(Boolean);
+    const blockedAll = disallow.includes('/');
+    const urls = await sitemap().catch(() => []);
+    return { ok: !blockedAll && urls.length > 0, blockedAll, privatePaths: disallow, sitemapCount: urls.length };
+  } catch {
+    return { ok: false, blockedAll: false, privatePaths: [], sitemapCount: 0 };
+  }
+}
+
 export default async function SeoLlmoPage({ searchParams }) {
+  const indexing = await indexingStatus();
   const params = await searchParams;
   const tab    = params?.tab || 'destinations';
 
@@ -236,31 +252,32 @@ export default async function SeoLlmoPage({ searchParams }) {
         </p>
       </div>
 
-      {/* ── Indexing Alert ────────────────────────────────────────────────────── */}
+      {/* ── Indexierung: live aus robots.js und sitemap.js geprüft ─────────────── */}
       <div style={{
-        background: '#FEF2F2', border: '1.5px solid #FECACA', borderRadius: '14px',
+        background: indexing.ok ? '#F0FDF4' : '#FEF2F2',
+        border: `1.5px solid ${indexing.ok ? '#BBF7D0' : '#FECACA'}`, borderRadius: '14px',
         padding: '16px 20px', marginBottom: '24px',
         display: 'flex', alignItems: 'flex-start', gap: '14px',
       }}>
-        <AlertTriangle size={20} style={{ color: '#DC2626', flexShrink: 0, marginTop: '2px' }} />
-        <div>
-          <div style={{ fontWeight: 700, color: '#991B1B', fontSize: '14px', marginBottom: '6px' }}>
-            Indexierung deaktiviert — Projekt befindet sich nicht im öffentlichen SEO-Betrieb
+        {indexing.ok
+          ? <CheckCircle size={20} style={{ color: '#16A34A', flexShrink: 0, marginTop: '2px' }} />
+          : <AlertTriangle size={20} style={{ color: '#DC2626', flexShrink: 0, marginTop: '2px' }} />}
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontWeight: 700, color: indexing.ok ? '#166534' : '#991B1B', fontSize: '14px', marginBottom: '6px' }}>
+            {indexing.ok ? 'Indexierung aktiv – Suchmaschinen dürfen die Seite lesen' : 'Achtung: Indexierung ist eingeschränkt'}
           </div>
-          <div style={{ fontSize: '13px', color: '#7F1D1D', lineHeight: 1.6 }}>
+          <div style={{ fontSize: '13px', color: indexing.ok ? '#14532D' : '#7F1D1D', lineHeight: 1.6 }}>
             <span style={{ display: 'block' }}>
-              <strong>robots.js:</strong> Alle Crawler blockiert —{' '}
-              <code style={{ background: '#FEE2E2', padding: '1px 5px', borderRadius: '3px' }}>Disallow: /</code>{' '}
-              gilt für alle User-Agents inkl. Googlebot.
+              <strong>robots.txt:</strong>{' '}
+              {indexing.blockedAll
+                ? 'Alle Crawler sind gesperrt (Disallow: /).'
+                : `Öffentliche Seiten freigegeben. Gesperrt sind nur interne Bereiche${indexing.privatePaths.length ? ` (${indexing.privatePaths.join(', ')})` : ''}.`}
             </span>
             <span style={{ display: 'block', marginTop: '4px' }}>
-              <strong>sitemap.js:</strong> Gibt leeres Array{' '}
-              <code style={{ background: '#FEE2E2', padding: '1px 5px', borderRadius: '3px' }}>[]</code>{' '}
-              zurück — keine URLs werden bei Suchmaschinen eingereicht.
-            </span>
-            <span style={{ display: 'block', marginTop: '8px', fontWeight: 600 }}>
-              JSON-LD ist trotzdem schon vollständig vorbereitet und wartet auf den Go-Live.
-              Vor der Indexierung: robots.js anpassen und sitemap.js mit publizierten URLs befüllen.
+              <strong>sitemap.xml:</strong>{' '}
+              {indexing.sitemapCount > 0
+                ? <>{indexing.sitemapCount} Adressen werden Suchmaschinen gemeldet. <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', fontWeight: 700 }}>Ansehen ↗</a></>
+                : 'Leer – es werden keine Adressen gemeldet.'}
             </span>
           </div>
         </div>

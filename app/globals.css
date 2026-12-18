@@ -616,8 +616,14 @@ input::placeholder { color: var(--color-text-muted); }
 @media (min-width: 1024px) {
   .article-sidebar-desktop {
     display: block;
-    align-self: start;
+    align-self: stretch; /* volle Höhe, damit die Bildergalerie mitlaufen kann */
     position: relative;
+  }
+  /* Nur die Bildergalerie läuft beim Scrollen mit, alles darüber bleibt oben */
+  .article-gallery-sticky {
+    position: sticky;
+    top: 100px;
+    margin-top: 20px;
   }
 }
 
