@@ -24,47 +24,83 @@ export default function ErlebtSiegel({ experience, creatorName, variant = 'full'
   const old = age != null && age > 24;
   const name = creatorName ? String(creatorName).split(' ')[0] : 'Der Creator';
 
+  const facts = [
+    e.visited && { key: 'visited', Icon: CalendarCheck, label: 'Zuletzt dort', value: visitedLabel(e.visited) },
+    e.funding && { key: 'funding', Icon: sponsored ? Gift : Wallet, label: 'Finanzierung', value: FUNDING[e.funding], warn: sponsored },
+    party && { key: 'party', Icon: Users, label: 'Unterwegs', value: party },
+  ].filter(Boolean);
+
   return (
     <aside className={`es${sponsored ? ' is-sponsored' : ''}`} aria-label="Erlebt-Siegel">
-      <div className="es-head">
-        <span className="es-badge"><ShieldCheck size={18} strokeWidth={2.4} aria-hidden="true" /></span>
-        <span className="es-title">Erlebt-Siegel</span>
-        {fresh && <span className="es-fresh">Aktuell</span>}
+      <div className="es-top">
+        <span className="es-seal" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="64" height="64">
+            <circle cx="32" cy="32" r="30" className="es-seal-bg" />
+            <circle cx="32" cy="32" r="25.5" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1.2" strokeDasharray="2.2 2.6" />
+            <path d="M22.5 32.5 29 39l12.5-13" fill="none" stroke="#fff" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <div className="es-titles">
+          <span className="es-kicker">ApeAround · Erlebt-Siegel</span>
+          <p className="es-title">{sponsored ? 'Vor Ort erlebt – mit Unterstützung' : 'Selbst vor Ort erlebt'}</p>
+          <span className="es-sub">Angaben von {name} zu diesem Beitrag</span>
+        </div>
+        {fresh && <span className="es-fresh"><i aria-hidden="true" />Aktuell</span>}
       </div>
-      <ul className="es-list">
-        {e.visited && (
-          <li><CalendarCheck size={16} strokeWidth={2.2} aria-hidden="true" /><span>Zuletzt dort: <b>{visitedLabel(e.visited)}</b>{old ? ' · liegt über zwei Jahre zurück' : ''}</span></li>
-        )}
-        {e.funding && (
-          <li className={sponsored ? 'is-warn' : ''}>
-            {sponsored ? <Gift size={16} strokeWidth={2.2} aria-hidden="true" /> : <Wallet size={16} strokeWidth={2.2} aria-hidden="true" />}
-            <span><b>{FUNDING[e.funding]}</b></span>
-          </li>
-        )}
-        {party && <li><Users size={16} strokeWidth={2.2} aria-hidden="true" /><span>{party}</span></li>}
-      </ul>
+      {facts.length > 0 && (
+        <dl className={`es-facts n${facts.length}`}>
+          {facts.map(({ key, Icon, label, value, warn }) => (
+            <div key={key} className={`es-fact${warn ? ' is-warn' : ''}`}>
+              <dt><Icon size={14} strokeWidth={2.3} aria-hidden="true" />{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {old && <p className="es-hint">Der Besuch liegt über zwei Jahre zurück – Preise und Öffnungszeiten können sich geändert haben.</p>}
       {sponsored && (
         <p className="es-note">
-          Werbung: Die Reise wurde {e.funding === 'sponsored' ? 'von einem Anbieter bezahlt' : 'teilweise von einem Anbieter unterstützt'}. Die Erfahrungen und Meinungen im Beitrag sind die von {name}.
+          <b>Werbung:</b> Die Reise wurde {e.funding === 'sponsored' ? 'von einem Anbieter bezahlt' : 'teilweise von einem Anbieter unterstützt'}. Die Erfahrungen und Meinungen im Beitrag sind die von {name}.
         </p>
       )}
       <style>{`
-.es{margin:0 0 28px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#ECFDF5 0%,#F0FDFA 100%);border:1px solid #A7F3D0}
-.es.is-sponsored{background:linear-gradient(135deg,#FFFBEB 0%,#FFF7ED 100%);border-color:#FCD34D}
-.es-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.es-badge{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#059669;color:#fff;flex-shrink:0}
-.es.is-sponsored .es-badge{background:#D97706}
-.es-title{font:800 15px/1.2 var(--font-heading,Poppins),sans-serif;color:#064E3B;letter-spacing:-.01em}
-.es.is-sponsored .es-title{color:#78350F}
-.es-fresh{margin-left:auto;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #6EE7B7;color:#047857;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
-.es-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}
-.es-list li{display:flex;align-items:center;gap:7px;font-size:14.5px;color:#065F46;line-height:1.4}
-.es-list li b{font-weight:700}
-.es-list svg{flex-shrink:0;color:#059669}
-.es.is-sponsored .es-list li{color:#78350F}
-.es.is-sponsored .es-list svg{color:#D97706}
-.es-note{margin:10px 0 0;font-size:13px;line-height:1.55;color:#92400E}
-@media (max-width:560px){.es{padding:14px}.es-list{flex-direction:column;gap:8px}}
+.es{--es-c:#047857;--es-c2:#10B981;--es-bg:#ECFDF5;--es-line:#D1FAE5;position:relative;margin:0 0 28px;padding:20px 22px;border-radius:18px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 10px 30px rgba(15,23,42,.06);overflow:hidden}
+.es::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--es-c2),var(--es-c))}
+.es.is-sponsored{--es-c:#B45309;--es-c2:#F59E0B;--es-bg:#FFFBEB;--es-line:#FDE68A}
+.es-top{display:flex;align-items:center;gap:16px}
+.es-seal{flex-shrink:0;width:64px;height:64px;filter:drop-shadow(0 6px 12px rgba(4,120,87,.25))}
+.es.is-sponsored .es-seal{filter:drop-shadow(0 6px 12px rgba(180,83,9,.25))}
+.es-seal-bg{fill:var(--es-c)}
+.es-titles{display:flex;flex-direction:column;gap:2px;min-width:0}
+.es-kicker{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--es-c)}
+.es-title{margin:0;font:700 18px/1.25 var(--font-heading,Poppins),sans-serif;color:#0F172A;letter-spacing:-.01em}
+.es-sub{font-size:13.5px;color:#64748B}
+.es-fresh{margin-left:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:var(--es-bg);color:var(--es-c);font-size:12px;font-weight:700;white-space:nowrap}
+.es-fresh i{width:7px;height:7px;border-radius:50%;background:var(--es-c2);box-shadow:0 0 0 3px var(--es-line)}
+.es-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 0;border-top:1px solid #F1F5F9}
+.es-facts.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.es-facts.n1{grid-template-columns:minmax(0,1fr)}
+.es-fact{padding:14px 14px 0 0;min-width:0}
+.es-fact + .es-fact{padding-left:16px;border-left:1px solid #F1F5F9}
+.es-fact dt{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8}
+.es-fact dt svg{color:var(--es-c)}
+.es-fact dd{margin:5px 0 0;font:700 15.5px/1.3 var(--font-heading,Poppins),sans-serif;color:#0F172A}
+.es-fact.is-warn dd{color:#B45309}
+.es-hint{margin:14px 0 0;font-size:13px;line-height:1.5;color:#92400E}
+.es-note{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:var(--es-bg);font-size:13px;line-height:1.55;color:#92400E}
+@media (max-width:560px){
+  .es{padding:16px 16px 16px 18px}
+  .es-top{gap:12px;flex-wrap:wrap}
+  .es-titles{flex:1 1 calc(100% - 76px)}
+  .es-seal{width:52px;height:52px}
+  .es-seal svg{width:52px;height:52px}
+  .es-title{font-size:16px}
+  .es-fresh{order:3;margin-left:64px;align-self:auto}
+  .es-facts,.es-facts.n2,.es-facts.n1{grid-template-columns:minmax(0,1fr)}
+  .es-fact{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0}
+  .es-fact + .es-fact{padding-left:0;border-left:0;border-top:1px solid #F1F5F9}
+  .es-fact dd{margin:0;text-align:right}
+}
       `}</style>
     </aside>
   );
