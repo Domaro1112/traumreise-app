@@ -3,6 +3,7 @@ import { createServerClient } from '@/lib/supabase/server';
 import { sendCreatorProfileSubmittedNotification } from '@/lib/email';
 import { normalizeGalleryCaptions, isMissingCaptionsColumn } from '@/lib/creator-gallery';
 import { isMissingPendingColumns } from '@/lib/creator-pending';
+import { normalizePackingList, normalizeTravelProfile, isMissingExtrasColumn } from '@/lib/creator-extras';
 
 type Params = { params: Promise<{ token: string }> };
 
@@ -19,6 +20,7 @@ const ALLOWED_CREATOR_FIELDS = new Set([
   'topics', 'destinations', 'travel_styles',
   'social_links', 'website_url', 'gallery_images', 'gallery_captions', 'featured_tips',
   'cta_label', 'cta_url', 'profile_image_url', 'hero_image_url',
+  'packing_list', 'travel_profile',
   'status',
 ]);
 
@@ -35,6 +37,9 @@ async function resolveProfile(token: string) {
   if (data) {
     const { data: cap, error } = await supabase.from('creator_profiles').select('gallery_captions').eq('id', data.id).maybeSingle();
     (data as Record<string, unknown>).gallery_captions = !error && cap ? cap.gallery_captions ?? {} : {};
+    // Packliste und Steckbrief separat – falls die Spalten noch fehlen
+    const { data: ext, error: eErr } = await supabase.from('creator_profiles').select('packing_list, travel_profile').eq('id', data.id).maybeSingle();
+    Object.assign(data, !eErr && ext ? ext : { packing_list: [], travel_profile: {} });
     const { data: pend, error: pErr } = await supabase.from('creator_profiles').select('pending_changes, pending_submitted_at').eq('id', data.id).maybeSingle();
     if (!pErr && pend) Object.assign(data, pend);
   }
@@ -200,6 +205,10 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       }
     }
 
+    // Packliste und Reisestil-Steckbrief
+    if ('packing_list' in update) update.packing_list = normalizePackingList(update.packing_list);
+    if ('travel_profile' in update) update.travel_profile = normalizeTravelProfile(update.travel_profile);
+
     // Veröffentlichtes Profil: Änderungen zwischenspeichern statt live schalten
     if (isLive) {
       const { data: cur, error: curErr } = await supabase.from('creator_profiles')
@@ -249,6 +258,11 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     // Spalte für Bildtexte fehlt noch → ohne Bildtexte speichern
     if (updateErr && isMissingCaptionsColumn(updateErr)) {
       delete update.gallery_captions;
+      ({ error: updateErr } = await supabase.from('creator_profiles').update(update).eq('id', fullProfile.id));
+    }
+    // Spalten für Packliste/Steckbrief fehlen noch → ohne sie speichern
+    if (updateErr && isMissingExtrasColumn(updateErr)) {
+      delete update.packing_list; delete update.travel_profile;
       ({ error: updateErr } = await supabase.from('creator_profiles').update(update).eq('id', fullProfile.id));
     }
 

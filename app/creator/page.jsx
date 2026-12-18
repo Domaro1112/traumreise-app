@@ -3,9 +3,9 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Container from '@/components/layout/Container';
 import { listPublishedCreators, loadCreatorContent } from '@/lib/creator-content-server';
-import { initials } from '@/lib/creator-content';
 import CreatorContentPreview from '@/components/creator/CreatorContentPreview';
-import { BadgeCheck, ArrowRight, MapPin, Sparkles } from 'lucide-react';
+import CreatorDirectoryGrid from '@/components/creator/CreatorDirectoryGrid';
+import { BadgeCheck, ArrowRight, Sparkles } from 'lucide-react';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Creator-Verzeichnis: alle freigegebenen Creator zum Durchstöbern
@@ -24,7 +24,6 @@ export const metadata = {
   },
 };
 
-const beitraege = n => `${n} ${n === 1 ? 'Beitrag' : 'Beiträge'}`;
 
 export default async function CreatorDirectoryPage() {
   const [creators, latest] = await Promise.all([
@@ -69,36 +68,7 @@ export default async function CreatorDirectoryPage() {
             {creators.length === 0 ? (
               <p className="cd-empty">Unsere ersten Creator sind gerade dabei, ihre Profile einzurichten. Schau bald wieder vorbei!</p>
             ) : (
-              <ul className="cd-grid">
-                {creators.map(c => (
-                  <li key={c.slug}>
-                    <Link href={`/creator/${c.slug}`} className="cd-card">
-                      <span className="cd-cover">
-                        {c.cover
-                          ? <img src={c.cover} alt="" loading="lazy" decoding="async" />
-                          : <span className="cd-cover-fallback" aria-hidden="true" />}
-                      </span>
-                      <span className="cd-ava-wrap">
-                        {c.image
-                          ? <img src={c.image} alt="" className="cd-ava" loading="lazy" decoding="async" width={76} height={76} />
-                          : <span className="cd-ava cd-ava-txt" aria-hidden="true">{initials(c.name)}</span>}
-                      </span>
-                      <span className="cd-body">
-                        <span className="cd-name">{c.name}</span>
-                        {c.type && <span className="cd-type">{c.type}</span>}
-                        {c.bio && <span className="cd-bio">{c.bio}</span>}
-                        <span className="cd-foot">
-                          <span className="cd-count">{c.posts > 0 ? beitraege(c.posts) : 'Neu dabei'}</span>
-                          {c.places.length > 0 && (
-                            <span className="cd-places"><MapPin size={12} strokeWidth={2.4} aria-hidden="true" />{c.places.join(', ')}</span>
-                          )}
-                        </span>
-                        <span className="cd-more">Profil ansehen<ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" /></span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <CreatorDirectoryGrid creators={creators} />
             )}
 
             {latest.items.length > 0 && (

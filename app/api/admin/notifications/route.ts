@@ -54,7 +54,8 @@ export async function GET(request: NextRequest) {
     Promise.all([
       count('creator_submissions', q => q.eq('status', 'submitted')),
       count('creator_videos',      q => q.eq('status', 'submitted')),
-    ]).then(([a, b]) => a + b),
+      count('creator_questions',   q => q.eq('status', 'answered')),
+    ]).then(([a, b, c]) => a + b + c),
     count('newsletter_subscribers', q => q.eq('status', 'confirmed').gt('confirmed_at', s.newsletter)),
     count('travel_leads',         q => q.gt('created_at', s.leads)),
     count('travel_funnel_sessions', q => q.gt('created_at', s.funnel)),
@@ -73,6 +74,8 @@ export async function GET(request: NextRequest) {
         r => ({ source: 'submission', title: r.title, at: r.updated_at ?? r.created_at, href: '/admin/creator-submissions' })),
       latest('creator_videos', 'title, submitted_at', q => q.eq('status', 'submitted').order('submitted_at', { ascending: false }),
         r => ({ source: 'submission', title: `Video: ${r.title}`, at: r.submitted_at, href: '/admin/creator-submissions#videos' })),
+      latest('creator_questions', 'question, answered_at', q => q.eq('status', 'answered').order('answered_at', { ascending: false }),
+        r => ({ source: 'submission', title: `Antwort auf Frage: ${String(r.question).slice(0, 60)}`, at: r.answered_at, href: '/admin/creator-submissions#fragen' })),
       latest('newsletter_subscribers', 'email, confirmed_at', q => q.eq('status', 'confirmed').gt('confirmed_at', s.newsletter).order('confirmed_at', { ascending: false }),
         r => ({ source: 'newsletter', title: r.email, at: r.confirmed_at, href: '/admin/newsletter' })),
       latest('travel_leads', 'email, created_at', q => q.gt('created_at', s.leads).order('created_at', { ascending: false }),

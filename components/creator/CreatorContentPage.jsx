@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import {
-  ArrowRight, BadgeCheck, BookOpen, CalendarDays, Clock, Compass, Flag, Lightbulb, MapPin, Route, Timer, Car, ExternalLink, Images,
+  ArrowRight, BadgeCheck, BookOpen, CalendarDays, Clock, Compass, Flag, Lightbulb, MapPin, Route, Timer, Car, ExternalLink, Images, MessageCircleQuestion,
 } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
@@ -9,6 +9,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import PartnerOfferCard from '@/components/partner/PartnerOfferCard';
 import CreatorContentPreview, { CreatorAvatar } from '@/components/creator/CreatorContentPreview';
 import ErlebtSiegel from '@/components/creator/ErlebtSiegel';
+import CreatorQuestions from '@/components/creator/CreatorQuestions';
 import CreatorRichText, { parseBlocks } from '@/components/creator/CreatorRichText';
 import { CONTENT_META, readingMinutes } from '@/lib/creator-content';
 import { formatGermanDate } from '@/lib/format-date';
@@ -33,7 +34,7 @@ function Fact({ icon: Icon, label, value }) {
   );
 }
 
-export default function CreatorContentPage({ item, jsonLd, offers, destHref, moreFromCreator = [], related = [] }) {
+export default function CreatorContentPage({ item, jsonLd, offers, destHref, moreFromCreator = [], related = [], questions = [] }) {
   const meta = CONTENT_META[item.type] ?? CONTENT_META.guide;
   const TypeIcon = TYPE_ICON[item.type] ?? BookOpen;
   const c = item.creator_profiles ?? {};
@@ -56,6 +57,12 @@ export default function CreatorContentPage({ item, jsonLd, offers, destHref, mor
   return (
     <>
       {jsonLd && <JsonLd data={jsonLd} />}
+      {jsonLd && questions.some(q => q.answer) && (
+        <JsonLd data={{
+          '@context': 'https://schema.org', '@type': 'FAQPage', name: `Fragen zu „${item.title}“`,
+          mainEntity: questions.filter(q => q.answer).map(q => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })),
+        }} />
+      )}
       <style>{CSS}</style>
       <Header />
       <main className="ccx">
@@ -212,6 +219,21 @@ export default function CreatorContentPage({ item, jsonLd, offers, destHref, mor
                 <p className="ccx-note">
                   Dieser Beitrag stammt von {creator.name}, Creator bei ApeAround. Er gibt die persönlichen Erfahrungen des Creators wieder.
                 </p>
+
+                {/* Frag … – Fragen zu diesem Beitrag */}
+                {creator.slug && (
+                  <div className="ccx-qa" id="fragen">
+                    <h2 className="ccx-h2"><MessageCircleQuestion size={22} strokeWidth={2} aria-hidden="true" />{questions.length ? <>Fragen an {creator.name} <span>· {questions.length}</span></> : <>Noch Fragen? Frag {String(creator.name ?? '').split(' ')[0]}</>}</h2>
+                    <CreatorQuestions
+                      creatorSlug={creator.slug} creatorName={creator.name} creatorImage={creator.image}
+                      questions={questions} submissionId={item.id} compact
+                      examples={[
+                        place && `Wann ist die beste Reisezeit für ${place}?`,
+                        item.type === 'route' ? 'Wie viele Tage sollte man für die Route einplanen?' : 'Ist das auch mit Kindern gut machbar?',
+                      ].filter(Boolean)}
+                    />
+                  </div>
+                )}
               </article>
 
               {/* ── Seitenleiste ───────────────────────────────────── */}
@@ -358,6 +380,8 @@ const CSS = `
 .ccx-card-btn{flex-shrink:0;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:13px;background:#fff;color:#1E1B4B;font:700 14.5px/1 var(--font-heading,Poppins),sans-serif;text-decoration:none;transition:transform .2s}
 .ccx-card-btn:hover{transform:translateY(-2px)}
 .ccx-note{margin:14px 0 0;color:#94A3B8;font-size:13px;line-height:1.6}
+.ccx-qa{scroll-margin-top:90px}
+.ccx-qa .ccx-h2{flex-wrap:wrap}
 
 .ccx-aside{display:flex;flex-direction:column;gap:20px}
 .ccx-offers{padding:20px;border-radius:20px;background:#F8FAFC;border:1px solid #E2E8F0}

@@ -727,3 +727,19 @@ export async function sendTravelResult(email: string, r: {
     from: TRAVEL_FROM_ADDRESS,
   });
 }
+
+/** Neue Besucherfrage an einen Creator („Frag …“). */
+export async function sendCreatorNewQuestion(email: string, name: string, d: { question: string; context: string | null; hubUrl: string }): Promise<MailResult> {
+  const fn = firstName(name);
+  const bodyHtml = `
+        ${H1(`Neue Frage an dich${fn ? `, ${esc(fn)}` : ''} 💬`)}
+        ${P(`Jemand hat dir auf ApeAround eine Frage gestellt${d.context ? ` – zu „<strong>${esc(d.context)}</strong>“` : ''}:`)}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 18px;background:#F0F9FF;border-radius:12px;"><tr><td style="padding:16px 18px;font-family:${MAIL_FONT};"><p style="margin:0;color:#0F172A;font-size:15px;line-height:1.65;white-space:pre-line;">„${esc(d.question)}“</p></td></tr></table>
+        ${P('Antworte direkt in deinem Creator-Bereich. Nach einer kurzen Prüfung erscheinen Frage und Antwort öffentlich auf deinem Profil – das hilft anderen Reisenden und zeigt, dass du ansprechbar bist.')}
+        ${BTN(`${d.hubUrl}#fragen`, 'Jetzt antworten')}`;
+  return sendBranded(email, 'Neue Frage an dich auf ApeAround', {
+    title: 'Neue Frage an dich', preheader: d.question.slice(0, 90),
+    bodyHtml, footerNote: 'Du bekommst diese E-Mail, weil du Creator bei ApeAround bist.',
+    text: `Neue Frage an dich${d.context ? ` (zu „${d.context}“)` : ''}:\n\n„${d.question}“\n\nAntworten: ${d.hubUrl}#fragen`,
+  });
+}

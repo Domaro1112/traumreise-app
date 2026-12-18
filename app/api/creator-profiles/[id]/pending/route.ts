@@ -12,6 +12,7 @@ const CHANGEABLE = [
   'display_name', 'short_bio', 'bio', 'creator_type', 'topics', 'destinations', 'travel_styles',
   'social_links', 'website_url', 'gallery_images', 'gallery_captions', 'featured_tips',
   'cta_label', 'cta_url', 'profile_image_url', 'hero_image_url',
+  'packing_list', 'travel_profile',
 ];
 
 // POST /api/creator-profiles/[id]/pending  { action: 'approve' | 'reject' }

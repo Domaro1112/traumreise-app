@@ -2,6 +2,7 @@ import { createServerClient } from '@/lib/supabase/server';
 import CreatorOnboardingForm from '@/components/creator/CreatorOnboardingForm';
 import { LEGAL } from '@/lib/legal-config';
 import { imageRightsStatus } from '@/lib/creator-consent-server';
+import { listActiveLuggageProducts } from '@/repositories/luggage-products';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,9 @@ async function loadProfile(token) {
       const { data: cap, error } = await supabase.from('creator_profiles').select('gallery_captions').eq('id', data.id).maybeSingle();
       data.gallery_captions = !error && cap ? cap.gallery_captions ?? {} : {};
       // Eingereichte, noch nicht geprüfte Änderungen (veröffentlichte Profile)
+      // Packliste und Steckbrief separat – falls die Spalten noch fehlen
+      const { data: ext, error: eErr } = await supabase.from('creator_profiles').select('packing_list, travel_profile').eq('id', data.id).maybeSingle();
+      Object.assign(data, !eErr && ext ? ext : { packing_list: [], travel_profile: {} });
       const { data: pend, error: pErr } = await supabase.from('creator_profiles').select('pending_changes, pending_submitted_at').eq('id', data.id).maybeSingle();
       if (!pErr && pend) Object.assign(data, pend);
     }
@@ -65,5 +69,8 @@ export default async function CreatorOnboardingPage({ params }) {
   }
 
   const rights = await imageRightsStatus(profile.id);
-  return <CreatorOnboardingForm initialProfile={profile} token={token} imageRightsAcceptedAt={rights.acceptedAt} />;
+  // Produkte für die Packliste (aus „Koffer & Gepäck“)
+  const luggage = await listActiveLuggageProducts().catch(() => []);
+  const luggageProducts = luggage.map(p => ({ id: p.id, name: p.name, section: p.section, image_url: p.image_url ?? null, badge: p.badge ?? null }));
+  return <CreatorOnboardingForm initialProfile={profile} token={token} imageRightsAcceptedAt={rights.acceptedAt} luggageProducts={luggageProducts} />;
 }

@@ -1,6 +1,7 @@
 import { createServerClient } from '@/lib/supabase/server';
 import CreatorSubmissionsListClient from '@/components/admin/CreatorSubmissions/CreatorSubmissionsListClient';
 import CreatorVideosAdminClient from '@/components/admin/CreatorSubmissions/CreatorVideosAdminClient';
+import CreatorQuestionsAdminClient from '@/components/admin/CreatorSubmissions/CreatorQuestionsAdminClient';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Creator-Inhalte | ApeAround Admin' };
@@ -46,6 +47,19 @@ export default async function AdminCreatorSubmissionsPage() {
     destinations = d.data ?? [];
   } catch {}
   const videosWaiting = videos.filter(v => v.status === 'submitted').length;
+
+  // Fragen an Creator („Frag …“) – Tabelle fehlt evtl. noch
+  let questions = [];
+  let questionsMissing = false;
+  try {
+    const supabase = createServerClient();
+    const { data, error } = await supabase.from('creator_questions')
+      .select('id, question, asker_name, answer, status, created_at, answered_at, published_at, submission_id, creator_profiles!creator_profile_id(id, display_name, slug), creator_submissions!submission_id(title, slug, type)')
+      .neq('status', 'dismissed').order('created_at', { ascending: false }).limit(300);
+    if (error) questionsMissing = /creator_questions/.test(error.message);
+    questions = data ?? [];
+  } catch {}
+  const answersWaiting = questions.filter(q => q.status === 'answered').length;
 
   const counts = {
     all:       submissions.length,
@@ -117,6 +131,12 @@ export default async function AdminCreatorSubmissionsPage() {
         </a>
       )}
 
+      {answersWaiting > 0 && (
+        <a href="#fragen" style={{ display: 'block', background: 'rgba(14,165,233,0.06)', border: '1.5px solid rgba(14,165,233,0.30)', borderRadius: '14px', padding: '12px 18px', marginBottom: '20px', color: '#0369A1', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>
+          💬 {answersWaiting === 1 ? '1 Antwort auf eine Besucherfrage wartet auf Freigabe' : `${answersWaiting} Antworten auf Besucherfragen warten auf Freigabe`} – zu den Fragen ↓
+        </a>
+      )}
+
       <CreatorSubmissionsListClient initialSubmissions={submissions} />
 
       <section id="videos" style={{ marginTop: '40px', scrollMarginTop: '80px' }}>
@@ -127,6 +147,16 @@ export default async function AdminCreatorSubmissionsPage() {
           Eingebettete Reels, TikToks und YouTube-Videos. Vor der Freigabe über „Ansehen“ prüfen: eigener Inhalt, Reisebezug, Werbung gekennzeichnet.
         </p>
         <CreatorVideosAdminClient initialVideos={videos} destinations={destinations} />
+      </section>
+
+      <section id="fragen" style={{ marginTop: '40px', scrollMarginTop: '80px' }}>
+        <h2 style={{ fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', fontSize: 'clamp(17px, 2.2vw, 21px)', fontWeight: 800, color: '#0F172A', margin: '0 0 6px' }}>
+          Fragen an Creator
+        </h2>
+        <p style={{ fontSize: '14px', color: '#64748B', margin: '0 0 16px' }}>
+          Besucher fragen, Creator antworten. Erst nach deiner Freigabe erscheinen Frage und Antwort öffentlich (Profil bzw. Beitrag, mit FAQ-Daten für Google). Prüfen: keine persönlichen Daten, keine Werbung, freundlicher Ton.
+        </p>
+        <CreatorQuestionsAdminClient initialQuestions={questions} missing={questionsMissing} />
       </section>
     </div>
   );

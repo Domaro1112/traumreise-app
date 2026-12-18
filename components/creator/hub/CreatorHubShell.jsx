@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import Link from 'next/link';
 import {
   LayoutDashboard, Link2, FileText, Wallet, UserRound, ExternalLink, Copy, Share2, Check, Clock,
-  MousePointerClick, Luggage, Percent, ShieldCheck, Info, Plane, Tent, House, Globe, Lock, ArrowRight,
+  MousePointerClick, Luggage, Percent, ShieldCheck, Info, Plane, Tent, House, Globe, Lock, ArrowRight, MessageCircleQuestion,
 } from 'lucide-react';
 import CreatorHub from '@/components/creator/CreatorHub';
 import ThemeLinks from '@/components/creator/hub/ThemeLinks';
@@ -12,6 +12,7 @@ import StoryTemplates from '@/components/creator/hub/StoryTemplates';
 import CreatorVideosManager from '@/components/creator/hub/CreatorVideosManager';
 import AwinDirectCard from '@/components/creator/hub/AwinDirectCard';
 import EarnOverview from '@/components/creator/hub/EarnOverview';
+import CreatorQuestionsManager from '@/components/creator/hub/CreatorQuestionsManager';
 
 // ── Hilfsfunktionen ──────────────────────────────────────────────────────────
 const eur = n => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(Number(n || 0));
@@ -32,6 +33,7 @@ const NAV = [
   { id: 'overview', label: 'Übersicht',   short: 'Übersicht', icon: LayoutDashboard },
   { id: 'links',    label: 'Meine Links', short: 'Links',     icon: Link2 },
   { id: 'content',  label: 'Inhalte',     short: 'Inhalte',   icon: FileText },
+  { id: 'questions', label: 'Fragen an dich', short: 'Fragen', icon: MessageCircleQuestion },
   { id: 'payouts',  label: 'Auszahlungen', short: 'Geld',     icon: Wallet },
   { id: 'profile',  label: 'Profil',      short: 'Profil',    icon: UserRound },
 ];
@@ -271,6 +273,32 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
   const goAwin = () => { setSection('links'); setTimeout(() => document.getElementById('awin-direkt')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120); };
   const earnOverview = <EarnOverview sharePrograms={sharePrograms} directPrograms={directPrograms} awinId={profile.awin_publisher_id} awinDirect={profile.awin_direct_programs} onSetupAwin={goAwin} />;
   const [section, setSection] = useState('overview');
+  // Fragen an den Creator: einmal laden, Zähler für die Navigation
+  const [questions, setQuestions] = useState([]);
+  const [qLoading, setQLoading] = useState(true);
+  const [qErr, setQErr] = useState('');
+  const [qMissing, setQMissing] = useState(false);
+  const openQuestions = questions.filter(q => q.status === 'new').length;
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/creator-hub/${token}/questions`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Fehler');
+        if (!off) { setQuestions(data.questions ?? []); setQMissing(!!data.missing); }
+      } catch (e) {
+        if (!off) setQErr(e.message || 'Fragen konnten nicht geladen werden.');
+      } finally {
+        if (!off) setQLoading(false);
+      }
+    })();
+    return () => { off = true; };
+  }, [token]);
+  // Link aus der E-Mail (…#fragen) öffnet direkt die Fragen
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hash === '#fragen') setSection('questions');
+  }, []);
   const [days, setDays] = useState(30);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(!!(profile.partner_enabled && profile.terms_accepted_at));
@@ -380,6 +408,7 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
           {navItems.map(({ id, label, icon: Icon }) => (
             <button key={id} type="button" className={`ch-navbtn${section === id ? ' is-on' : ''}`} aria-current={section === id ? 'page' : undefined} onClick={() => setSection(id)}>
               <Icon size={19} aria-hidden="true" /><span>{label}</span>
+              {id === 'questions' && openQuestions > 0 && <span className="ch-navnum" aria-label={`${openQuestions} offen`}>{openQuestions}</span>}
             </button>
           ))}
         </nav>
@@ -427,6 +456,14 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
                 </div>
               )}
             </header>
+
+            {openQuestions > 0 && (
+              <button type="button" className="ch-card ch-qbanner" onClick={() => { setSection('questions'); window.scrollTo({ top: 0 }); }}>
+                <span className="ch-qbanner-ic" aria-hidden="true"><MessageCircleQuestion size={22} /></span>
+                <span className="ch-qbanner-txt"><strong>{openQuestions === 1 ? '1 neue Frage an dich' : `${openQuestions} neue Fragen an dich`}</strong><span>Reisende warten auf deine Antwort.</span></span>
+                <span className="ch-qbanner-go">Antworten<ArrowRight size={16} aria-hidden="true" /></span>
+              </button>
+            )}
 
             {!enabled && gate}
             {enabled && loading && !s && <div className="ch-card ch-skel" aria-busy="true">Zahlen werden geladen …</div>}
@@ -553,6 +590,13 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
           </>
         )}
 
+        {section === 'questions' && (
+          <>
+            <header className="ch-head"><div className="ch-stack" style={{ gap: 6 }}><h1 className="ch-h1">Fragen an dich</h1><p className="ch-muted">Beantworte Fragen von Reisenden – persönlich und in deinen Worten.</p></div></header>
+            <CreatorQuestionsManager token={token} profileSlug={profile.slug} firstName={firstName} questions={questions} setQuestions={setQuestions} loading={qLoading} loadErr={qErr} missing={qMissing} />
+          </>
+        )}
+
         {section === 'content' && (
           <>
             <CreatorVideosManager token={token} destinations={videoDestinations} profileSlug={profile.slug} />
@@ -615,7 +659,7 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
       <nav className="ch-tabbar" aria-label="Creator-Bereich">
         {navItems.map(({ id, short, icon: Icon }) => (
           <button key={id} type="button" className={`ch-tab${section === id ? ' is-on' : ''}`} aria-current={section === id ? 'page' : undefined} onClick={() => { setSection(id); window.scrollTo({ top: 0 }); }}>
-            <Icon size={22} aria-hidden="true" /><span>{short}</span>
+            <span className="ch-tabic"><Icon size={22} aria-hidden="true" />{id === 'questions' && openQuestions > 0 && <span className="ch-tabnum" aria-label={`${openQuestions} offen`}>{openQuestions}</span>}</span><span>{short}</span>
           </button>
         ))}
       </nav>
@@ -635,6 +679,15 @@ const CSS = `
 .ch-navbtn svg{color:#94A3B8}
 .ch-navbtn:hover{background:rgba(255,255,255,.06)}
 .ch-navbtn.is-on{background:rgba(14,165,233,.16);color:#E0F2FE;font-weight:600}
+.ch-navnum{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;background:#0EA5E9;color:#fff;font-size:12px;font-weight:700}
+.ch-tabic{position:relative;display:inline-flex}
+.ch-qbanner{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border:1.5px solid #7DD3FC;background:#F0F9FF;text-align:left;font-family:inherit;cursor:pointer;color:#0F172A}
+.ch-qbanner-ic{flex-shrink:0;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#0369A1;color:#fff}
+.ch-qbanner-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px;color:#475569}
+.ch-qbanner-txt strong{color:#0F172A;font-size:15.5px}
+.ch-qbanner-go{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;color:#0369A1;font-weight:700;font-size:14px}
+@media (max-width:480px){.ch-qbanner-go{display:none}}
+.ch-tabnum{position:absolute;top:-6px;right:-10px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:grid;place-items:center;background:#0EA5E9;color:#fff;font-size:11px;font-weight:700;box-shadow:0 0 0 2px #fff}
 .ch-navbtn.is-on svg{color:#7DD3FC}
 .ch-sidecard{margin-top:auto;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .ch-main{padding:32px 40px 56px;display:flex;flex-direction:column;gap:24px;min-width:0;max-width:1240px;width:100%}

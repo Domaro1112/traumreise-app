@@ -6,6 +6,8 @@ import CreatorGalleryUploader from '@/components/creator/CreatorGalleryUploader'
 import { withPendingChanges } from '@/lib/creator-pending';
 import CreatorBioPreview from '@/components/creator/CreatorBioPreview';
 import ImageRightsConsent from '@/components/creator/ImageRightsConsent';
+import { TravelProfileEditor, PackingListEditor } from '@/components/creator/ProfileExtrasEditors';
+import { normalizePackingList, normalizeTravelProfile } from '@/lib/creator-extras';
 
 const CREATOR_TYPES = [
   'Reiseblogger', 'Instagram Creator', 'TikTok Creator', 'YouTube Creator',
@@ -77,12 +79,14 @@ function GalleryCaptionsEditor({ images, captions, onChange }) {
   );
 }
 
-export default function CreatorOnboardingForm({ initialProfile, token, imageRightsAcceptedAt = null }) {
+export default function CreatorOnboardingForm({ initialProfile, token, imageRightsAcceptedAt = null, luggageProducts = [] }) {
   // Veröffentlichtes Profil: Formular zeigt den Stand inklusive eingereichter Änderungen
   const isPublished = initialProfile?.status === 'published';
   const startProfile = isPublished ? withPendingChanges(initialProfile) : initialProfile;
   const [form,       setForm]       = useState(() => emptyForm(startProfile));
   const [tips,       setTips]       = useState(startProfile?.featured_tips ?? []);
+  const [travel,     setTravel]     = useState(() => normalizeTravelProfile(startProfile?.travel_profile));
+  const [packing,    setPacking]    = useState(() => normalizePackingList(startProfile?.packing_list));
   const [pendingAt,  setPendingAt]  = useState(isPublished ? initialProfile?.pending_submitted_at ?? null : null);
   const [savedNote,  setSavedNote]  = useState('');
   const [saving,     setSaving]     = useState(false);
@@ -114,6 +118,8 @@ export default function CreatorOnboardingForm({ initialProfile, token, imageRigh
     gallery_images:    Array.isArray(form.gallery_images) ? form.gallery_images : splitLines(form.gallery_images),
     gallery_captions:  Object.fromEntries((Array.isArray(form.gallery_images) ? form.gallery_images : []).map(u => [u, String(form.gallery_captions?.[u] ?? '').trim()]).filter(([, t]) => t)),
     featured_tips:     tips.filter(t => t.title.trim()),
+    travel_profile:    normalizeTravelProfile(travel),
+    packing_list:      normalizePackingList(packing),
     social_links: Object.fromEntries(
       SOCIAL_PLATFORMS
         .map(p => [p.key, form[p.key].trim()])
@@ -466,6 +472,22 @@ export default function CreatorOnboardingForm({ initialProfile, token, imageRigh
             </button>
           </FormSection>
 
+          {/* Reisestil-Steckbrief */}
+          <FormSection title="Dein Reisestil-Steckbrief" icon="🧭">
+            <p style={{ fontSize: '14px', color: '#64748B', margin: '0 0 4px', lineHeight: 1.6 }}>
+              Erscheint oben auf deinem Profil. Besucher sehen auf einen Blick, wie du reist – und wie gut dein Stil zu ihnen passt („Passt zu dir: 84 %“).
+            </p>
+            <TravelProfileEditor value={travel} onChange={setTravel} />
+          </FormSection>
+
+          {/* Packliste */}
+          <FormSection title="Das packe ich ein (optional)" icon="🧳">
+            <p style={{ fontSize: '14px', color: '#64748B', margin: '0 0 4px', lineHeight: 1.6 }}>
+              Wähl bis zu 8 Produkte aus unserer Koffer-&-Gepäck-Auswahl, die du wirklich mitnimmst, und schreib kurz dazu, warum. Persönliche Empfehlungen helfen Reisenden mehr als jede Bestenliste. Die Produkte verlinken zu Amazon (als Anzeige gekennzeichnet).
+            </p>
+            <PackingListEditor products={luggageProducts} value={packing} onChange={setPacking} />
+          </FormSection>
+
           {/* CTA */}
           <FormSection title="Call-to-Action (optional)" icon="🎯">
             <p style={{ fontSize: '14px', color: '#64748B', margin: '0 0 12px', lineHeight: 1.6 }}>
@@ -625,7 +647,7 @@ function FInput({ value, onChange, placeholder, mono }) {
       style={{
         width: '100%', padding: '11px 14px',
         borderRadius: '12px', border: '1.5px solid #E2E8F0',
-        fontSize: '15px', color: '#0F172A', background: '#F8FAFF',
+        fontSize: '16px', color: '#0F172A', background: '#F8FAFF',
         outline: 'none', boxSizing: 'border-box',
         fontFamily: mono ? 'monospace' : 'inherit',
         transition: 'border-color 0.15s',
@@ -647,7 +669,7 @@ function FTextarea({ value, onChange, rows = 3, placeholder, maxLength }) {
       style={{
         width: '100%', padding: '11px 14px',
         borderRadius: '12px', border: '1.5px solid #E2E8F0',
-        fontSize: '15px', color: '#0F172A', background: '#F8FAFF',
+        fontSize: '16px', color: '#0F172A', background: '#F8FAFF',
         outline: 'none', resize: 'vertical', boxSizing: 'border-box',
         fontFamily: 'inherit', lineHeight: 1.6,
         transition: 'border-color 0.15s',
@@ -670,7 +692,7 @@ const hintStyle = {
 const selectStyle = {
   width: '100%', padding: '11px 14px',
   borderRadius: '12px', border: '1.5px solid #E2E8F0',
-  fontSize: '15px', color: '#0F172A', background: '#F8FAFF',
+  fontSize: '16px', color: '#0F172A', background: '#F8FAFF',
   outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit',
   cursor: 'pointer',
 };

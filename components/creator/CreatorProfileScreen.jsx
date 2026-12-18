@@ -20,7 +20,14 @@ import { visitedShort, normalizeExperience } from '@/lib/creator-experience';
 import { partnerHref } from '@/components/partner/PartnerOfferCard';
 import { getEarningProviders } from '@/repositories/affiliate-settings';
 import { loadPublishedVideos, videoJsonLd } from '@/lib/creator-videos-server';
-import { Sparkles, BadgeCheck, Compass, MapPin, Heart, BookOpen, Route, Lightbulb, ArrowRight, Info, Globe, Quote, ArrowUpRight } from 'lucide-react';
+import { loadPublishedQuestions, questionsJsonLd } from '@/lib/creator-questions-server';
+import CreatorQuestions from '@/components/creator/CreatorQuestions';
+import CreatorStyleCard from '@/components/creator/CreatorStyleCard';
+import CreatorPackingList from '@/components/creator/CreatorPackingList';
+import { creatorStyle } from '@/lib/creator-style';
+import { normalizeTravelProfile, normalizePackingList, hasTravelProfile } from '@/lib/creator-extras';
+import { listActiveLuggageProducts } from '@/repositories/luggage-products';
+import { MessageCircleQuestion, Sparkles, BadgeCheck, Compass, MapPin, Heart, BookOpen, Route, Lightbulb, ArrowRight, Info, Globe, Quote, ArrowUpRight } from 'lucide-react';
 
 function jsonLd(profile) {
   const ld = {
@@ -149,6 +156,8 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
   let destRows = [];
   let videos = [];
   let earning = [];
+  let questions = [];
+  let luggage = [];
   try {
     const supabase = createServerClient();
     const { data: raw } = await supabase
@@ -164,7 +173,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
     if (data) {
       const names = (data.destinations ?? []).filter(Boolean);
       const hasTips = Array.isArray(data.featured_tips) && data.featured_tips.length > 0;
-      const [contentRes, destRes, videoRows, earningList] = await Promise.all([
+      const [contentRes, destRes, videoRows, earningList, questionRows] = await Promise.all([
         supabase
           .from('creator_submissions')
           .select('*')
@@ -176,8 +185,12 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
         supabase.from('destinations').select('slug, name, country, hero_image, check24_url').eq('status', 'published'),
         loadPublishedVideos({ profileId: data.id, limit: 30 }),
         getEarningProviders(),
+        loadPublishedQuestions({ profileId: data.id, limit: 40 }),
       ]);
+      // Packliste: Produkte aus „Koffer & Gepäck“ nur laden, wenn der Creator welche gewählt hat
+      if (normalizePackingList(data.packing_list).length) luggage = await listActiveLuggageProducts().catch(() => []);
       earning = earningList ?? [];
+      questions = questionRows ?? [];
       videos = videoRows;
       publishedContent = (contentRes.data ?? []).map(r => cdnDeep(r, 1280));
       destRows = (destRes.data ?? []).map(r => cdnDeep(r, 1280));
@@ -249,6 +262,14 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
   const bio = String(profile.bio ?? '').trim();
   const { lead: bioLead, rest: bioRest } = splitBioLead(bio);
   const styleTags = [...(profile.travel_styles ?? []), ...(profile.topics ?? [])].filter(Boolean);
+  // Reisestil-Steckbrief: Stimmungen aus Profil und Beiträgen + eigene Angaben
+  const style = creatorStyle(profile, publishedContent);
+  const travel = normalizeTravelProfile(profile.travel_profile);
+  const showStyleCard = style.scores.length > 0 || hasTravelProfile(travel);
+  // Packliste: nur Produkte, die es noch gibt (inaktive fallen weg)
+  const packing = normalizePackingList(profile.packing_list)
+    .map(it => ({ product: luggage.find(p => p.id === it.product_id), note: it.note ?? '' }))
+    .filter(it => it.product);
 
   // Kennzahlen im Profilkopf – nur, was es wirklich gibt
   const since = profile.published_at || profile.created_at;
@@ -350,6 +371,9 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: jsonLd(profile) }}
           />
+          {questionsJsonLd(questions, { name: `Fragen an ${profile.display_name}` }) && (
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(questionsJsonLd(questions, { name: `Fragen an ${profile.display_name}` })).replace(/</g, '\\u003c') }} />
+          )}
           {videoJsonLd(videos).map((ld, i) => (
             <script key={`v${i}`} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
           ))}
@@ -380,7 +404,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
               <span className="cp-kicker">ApeAround Creator</span>
               <h1 className="cp-name">{profile.display_name}</h1>
               {profile.short_bio && <p className="cp-short">{profile.short_bio}</p>}
-              {(socialEntries.length > 0 || profile.website_url) && (
+              {(socialEntries.length > 0 || profile.website_url || profile.slug) && (
                 <div className="cp-socials">
                   {socialEntries.map(([platform, url]) => (
                     <a key={platform} href={String(url)} target="_blank" rel="noopener noreferrer me" aria-label={SOCIAL[platform]?.label ?? platform} className="cp-social">
@@ -389,6 +413,9 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
                   ))}
                   {profile.website_url && (
                     <a href={profile.website_url} target="_blank" rel="noopener noreferrer me" aria-label="Website" className="cp-social"><Globe size={20} aria-hidden="true" /></a>
+                  )}
+                  {profile.slug && (
+                    <a href="#fragen" className="cp-social cp-ask-chip"><MessageCircleQuestion size={19} aria-hidden="true" />Frag {first}</a>
                   )}
                 </div>
               )}
@@ -430,14 +457,16 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
         )}
 
         {/* ── Über ───────────────────────────────────────────────────── */}
-        {(bio || styleTags.length > 0) && (
+        {(bio || styleTags.length > 0 || showStyleCard) && (
           <section className="cp-wrap cp-section cp-about">
             <div className="cp-about-main">
               <span className="cp-eyebrow">Über {first}</span>
               {bioLead && <p className="cp-lead">{bioLead}</p>}
               {bioRest && <p className="cp-bio">{bioRest}</p>}
             </div>
-            {styleTags.length > 0 && (
+            {showStyleCard ? (
+              <CreatorStyleCard firstName={first} moods={style.moods} scores={style.scores} travel={travel} tags={styleTags} />
+            ) : styleTags.length > 0 && (
               <aside className="cp-about-side">
                 <span className="cp-side-label">So reist {first}</span>
                 <div className="cp-tags">{styleTags.map(t => <span key={t} className="cp-tag">{t}</span>)}</div>
@@ -445,6 +474,8 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
             )}
           </section>
         )}
+
+        {showPh && !hasTravelProfile(travel) && <Placeholder title="Reisestil-Steckbrief" text="Hier zeigen Balken und Angaben, wie du reist (Budget, Tempo, mit wem). Besucher sehen, wie gut du zu ihnen passt." href={editHref} />}
 
         {showPh && !bio && <Placeholder title="Über dich" text="Hier erscheint deine ausführliche Bio. Der erste Satz wird groß als Überschrift gezeigt." href={editHref} />}
 
@@ -577,6 +608,38 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
           </section>
         )}
 
+        {/* ── Das packt … ein ─────────────────────────────────────────── */}
+        {packing.length > 0 && (
+          <section className="cp-wrap cp-section" id="packliste">
+            <div className="cp-sechead">
+              <span className="cp-eyebrow">Packliste · {packing.length} {packing.length === 1 ? 'Teil' : 'Teile'}</span>
+              <h2 className="cp-h2">Das packt {first} ein</h2>
+            </div>
+            <CreatorPackingList items={packing} firstName={first} />
+          </section>
+        )}
+
+        {showPh && packing.length === 0 && <Placeholder title="Das packe ich ein" text="Hier erscheint deine persönliche Packliste – Produkte, die du wirklich mitnimmst, mit deiner Begründung." href={editHref} />}
+
+        {/* ── Frag … ─────────────────────────────────────────────────── */}
+        {profile.slug && (
+          <section className="cp-wrap cp-section" id="fragen">
+            <div className="cp-sechead">
+              <span className="cp-eyebrow">Frag {first}{questions.length ? ` · ${questions.length} ${questions.length === 1 ? 'Antwort' : 'Antworten'}` : ''}</span>
+              <h2 className="cp-h2">{questions.length ? `Deine Fragen, ${first}s Antworten` : `Was möchtest du ${first} fragen?`}</h2>
+            </div>
+            <CreatorQuestions
+              creatorSlug={profile.slug} creatorName={profile.display_name} creatorImage={profile.profile_image_url}
+              questions={questions}
+              examples={[
+                favourites[0] && `Was ist dein Geheimtipp für ${favourites[0].name}?`,
+                'Wann ist die beste Reisezeit für deine Lieblingsziele?',
+                'Welche Reise würdest du als Nächstes empfehlen?',
+              ].filter(Boolean)}
+            />
+          </section>
+        )}
+
         {/* ── Eindrücke ──────────────────────────────────────────────── */}
         {imgs.length > 0 && (
           <section className="cp-wrap cp-section">
@@ -644,6 +707,8 @@ const CSS = `
 .cp-name{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(40px,6vw,72px);font-weight:700;letter-spacing:-.03em;line-height:1;color:#fff;overflow-wrap:anywhere;text-shadow:0 4px 30px rgba(0,0,0,.25)}
 .cp-short{margin:0;font-size:19px;color:#E2E8F0;line-height:1.55;max-width:620px}
 .cp-socials{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cp-ask-chip{width:auto;padding:0 16px;display:inline-flex;align-items:center;gap:8px;font:700 14px/1 var(--font-heading,Poppins),sans-serif;text-decoration:none;background:rgba(14,165,233,.35);border-color:rgba(125,211,252,.6)}
+#fragen{scroll-margin-top:90px}
 .cp-social{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;backdrop-filter:blur(8px);transition:background .2s,transform .2s}
 .cp-social:hover{background:rgba(255,255,255,.24);transform:translateY(-2px)}
 
@@ -686,6 +751,7 @@ const CSS = `
 .cp-about-main{display:flex;flex-direction:column;gap:18px}
 .cp-lead{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(24px,2.6vw,32px);font-weight:500;line-height:1.35;letter-spacing:-.02em;color:#0F172A}
 .cp-bio{margin:0;font-size:17px;line-height:1.8;color:#475569;white-space:pre-wrap}
+.cp-about > .csc{margin-top:34px}
 .cp-about-side{background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px;margin-top:34px}
 .cp-side-label{font-size:13px;font-weight:700;color:#64748B;letter-spacing:.04em}
 .cp-tags{display:flex;flex-wrap:wrap;gap:8px}
@@ -839,7 +905,7 @@ const CSS = `
   .cp-stats{border-right:0;border-bottom:1px solid #E2E8F0}
   .cp-stat{flex:1;min-width:0}
   .cp-about{grid-template-columns:1fr;gap:20px}
-  .cp-about-side{margin-top:0}
+  .cp-about-side,.cp-about > .csc{margin-top:0}
   .cp-bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:210px}
   .cp-bento.n3{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cp-bento.n3 .is-big{grid-column:1/-1;grid-row:span 2}
@@ -871,6 +937,7 @@ const CSS = `
   .cp-short{color:#475569;font-size:16px}
   .cp-socials{justify-content:center}
   .cp-social{background:#fff;border-color:#E2E8F0;color:#0F172A}
+  .cp-ask-chip{background:#E0F2FE;border-color:#7DD3FC;color:#0369A1}
   .cp-dock-wrap{margin-top:22px}
   .cp-dock{border-radius:20px;box-shadow:0 12px 32px rgba(15,23,42,.08);border:1px solid #E2E8F0}
   .cp-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
