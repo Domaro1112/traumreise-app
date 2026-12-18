@@ -190,7 +190,7 @@ export default function PartnerWerdenPage() {
       <main>
 
         {/* ── Hero ──────────────────────────────────────────────────── */}
-        <section style={{
+        <section className="hero-fade" style={{
           position: 'relative',
           paddingTop: 'calc(80px + 80px)',
           paddingBottom: '80px',
@@ -212,7 +212,7 @@ export default function PartnerWerdenPage() {
             pointerEvents: 'none',
           }} />
 
-          <Container>
+          <Container className="hero-fade-top">
             <div style={{ display: 'flex', alignItems: 'center', gap: '48px', flexWrap: 'wrap' }}>
 
               {/* Text */}

@@ -251,8 +251,9 @@ export default function ReisezielePageClient({ destinations = [], heroFocus, blo
   return (
     <>
       {/* ══ HERO ══════════════════════════════════════════════════════════════ */}
-      <section className="hero-full" style={{
+      <section className="hero-full hero-fade" style={{
         ...focusStyle(heroFocus),
+        '--hero-fade-rgb': '248 250 255',
         position: 'relative',
         overflow: 'hidden',
         display: 'flex',
@@ -272,7 +273,7 @@ export default function ReisezielePageClient({ destinations = [], heroFocus, blo
         />
         {/* Gradient overlay – keeps text readable without losing the image */}
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(12,26,58,0.50) 0%, rgba(12,26,58,0.22) 38%, rgba(12,26,58,0) 62%)' }} />
-        <Container style={{ position: 'relative', zIndex: 1 }}>
+        <Container style={{ position: 'relative', zIndex: 2 }}>
           {/* Badge */}
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(12,26,58,0.55)', border: '1px solid rgba(56,189,248,0.55)', borderRadius: '20px', padding: '4px 12px', marginBottom: '16px', backdropFilter: 'blur(6px)' }}>
             <Globe size={12} strokeWidth={2} color="#7DD3FC" />

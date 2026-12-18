@@ -70,9 +70,10 @@ export default async function InspirationPage() {
       <main style={{ background: '#FFFFFF', minHeight: '100vh' }}>
         {/* Hero — vollflächiges Hintergrundbild mit gleichmäßigem Overlay */}
         <section
-          className="hero-full hero-focus-bg"
+          className="hero-full hero-focus-bg hero-fade"
           style={{
             ...focusStyle(await getHeroFocus('inspiration')),
+            '--hero-fade-rgb': '255 255 255',
             display: 'flex',
             alignItems: 'center',
             position: 'relative',

@@ -271,15 +271,17 @@ export default async function DestinationPage({ params }) {
 
         {/* ── HERO ── */}
         <section
-          className="dest-hero hero-full"
+          className="dest-hero hero-full hero-fade"
           style={{
+            '--hero-fade-h': 'clamp(56px, 7vw, 110px)',
+            '--hero-fade-rgb': '255 255 255',
             '--focus-d': dest.imageAltTexts?.hero_focus || '50% 50%',
             '--focus-m': dest.imageAltTexts?.hero_focus_mobile || dest.imageAltTexts?.hero_focus || '50% 50%',
             backgroundImage: dest.heroGradient,
             backgroundSize: 'cover',
             overflow: 'hidden',
             paddingTop: 'clamp(48px, 7vw, 88px)',
-            paddingBottom: 'clamp(48px, 6vw, 80px)',
+            paddingBottom: 'clamp(64px, 8vw, 112px)',
             position: 'relative',
             display: 'flex',
             alignItems: 'flex-end',
@@ -298,7 +300,7 @@ export default async function DestinationPage({ params }) {
             />
           )}
           <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(10,20,40,0.48) 0%, rgba(10,20,40,0.16) 55%, rgba(10,20,40,0) 80%), linear-gradient(to top, rgba(10,20,40,0.55) 0%, rgba(10,20,40,0) 55%)', pointerEvents: 'none' }} />
-          <Container style={{ position: 'relative', zIndex: 1, width: '100%' }}>
+          <Container style={{ position: 'relative', zIndex: 2, width: '100%' }}>
 
             {/* Breadcrumb */}
             <nav aria-label="Brotkrumennavigation" style={{ display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '20px', flexWrap: 'wrap' }}>

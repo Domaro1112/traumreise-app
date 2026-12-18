@@ -47,6 +47,7 @@ export default function MotorcycleHero({ focus }) {
 
       <LandingPageHero
         focus={focus}
+        fadeRgb="15 23 42"
         backgroundImage="/images/motorradurlaub/motorradurlaub-hero.png"
         backgroundPosition="right 20%"
         mobileBackgroundPosition="68% 25%"

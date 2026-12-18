@@ -1076,3 +1076,22 @@ details > summary::marker { display: none; }
 .mw-tip-card:hover { box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10); transform: translateY(-2px); }
 .mw-tip-img { transition: transform 0.35s ease; }
 .mw-tip-card:hover .mw-tip-img { transform: scale(1.04); }
+
+/* ── Seitenköpfe: unten weich in die nächste Fläche auslaufen ───────────────
+   Klasse „hero-fade“ an den Kopf, „hero-fade-top“ an den Inhalt (bleibt über dem Verlauf).
+   Farbe der nächsten Fläche über --hero-fade-rgb (Leerzeichen-getrennt), Standard #F8FAFC. */
+.hero-fade { position: relative; }
+.hero-fade::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: var(--hero-fade-h, clamp(80px, 10vw, 150px));
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    rgb(var(--hero-fade-rgb, 248 250 252) / 0) 0%,
+    rgb(var(--hero-fade-rgb, 248 250 252) / .45) 50%,
+    rgb(var(--hero-fade-rgb, 248 250 252) / .9) 85%,
+    rgb(var(--hero-fade-rgb, 248 250 252)) 100%);
+}
+.hero-fade-top { position: relative; z-index: 2; }

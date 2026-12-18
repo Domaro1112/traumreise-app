@@ -70,8 +70,8 @@ export default async function KofferGepaeckPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageLd) }} />
 
         {/* ── Kopfbereich ─────────────────────────────────────────── */}
-        <section className="kg-hero">
-          <div className="kg-wrap kg-hero-grid">
+        <section className="kg-hero hero-fade">
+          <div className="kg-wrap kg-hero-grid hero-fade-top">
             <div>
               <span className="kg-pill">Koffer &amp; Gepäck</span>
               <h1>Der richtige Koffer <span>für jede Reise</span></h1>

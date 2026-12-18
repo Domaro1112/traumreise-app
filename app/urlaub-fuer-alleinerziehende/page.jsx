@@ -248,8 +248,9 @@ export default async function AlleinerziehendePage() {
       <main>
 
         {/* ── 1. HERO ──────────────────────────────────────────────────────────── */}
-        <section className="hero-full" style={{
+        <section className="hero-full hero-fade" style={{
           ...focusStyle(heroFocus),
+          '--hero-fade-rgb': '248 250 255',
           position: 'relative',
           paddingTop: 'clamp(100px, 12vw, 160px)',
           paddingBottom: 'clamp(60px, 8vw, 96px)',

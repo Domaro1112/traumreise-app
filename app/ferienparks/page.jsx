@@ -88,10 +88,10 @@ export default async function FerienparksPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageLd) }} />
 
         {/* ── Kopfbereich ─────────────────────────────────────────── */}
-        <section className="fp-hero">
+        <section className="fp-hero hero-fade">
           <div className="fp-hero-bg" aria-hidden="true" />
           <div className="fp-hero-glow" aria-hidden="true" />
-          <div className="fp-wrap fp-hero-grid">
+          <div className="fp-wrap fp-hero-grid hero-fade-top">
             <div className="fp-hero-copy">
               <span className="fp-pill">Ferienparks · Park-Finder</span>
               <h1>Der Ferienpark, <span>der zu euch passt</span></h1>
