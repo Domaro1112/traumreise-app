@@ -10,8 +10,9 @@ import PartnerOfferCard from '@/components/partner/PartnerOfferCard';
 import CreatorContentPreview, { CreatorAvatar } from '@/components/creator/CreatorContentPreview';
 import ErlebtSiegel from '@/components/creator/ErlebtSiegel';
 import CreatorQuestions from '@/components/creator/CreatorQuestions';
+import ShareButton from '@/components/share/ShareButton';
 import CreatorRichText, { parseBlocks } from '@/components/creator/CreatorRichText';
-import { CONTENT_META, readingMinutes } from '@/lib/creator-content';
+import { CONTENT_META, readingMinutes, contentHref } from '@/lib/creator-content';
 import { formatGermanDate } from '@/lib/format-date';
 import { normalizePartnerLinks, partnerNameFromUrl } from '@/lib/creator-partner-links';
 
@@ -202,6 +203,17 @@ export default function CreatorContentPage({ item, jsonLd, offers, destHref, mor
                     </p>
                   </section>
                 )}
+
+                {/* Teilen */}
+                <ShareButton
+                  variant="block"
+                  heading="Hat dir der Beitrag gefallen?"
+                  note="Teile ihn mit deiner Reisebegleitung – oder mit allen, die gerade planen."
+                  url={contentHref(item.type, item.slug)}
+                  title={item.title}
+                  text={`${meta.label} von ${creator.name} auf ApeAround`}
+                  image={images[0] || ''}
+                />
 
                 {/* Autorenkarte */}
                 <div className="ccx-card">

@@ -15,6 +15,7 @@ import ArticleSideOffer from '@/components/blog/ArticleSideOffer';
 import DestinationGallery from '@/components/destinations/DestinationGallery';
 import RelatedArticles from '@/components/blog/RelatedArticles';
 import ArticleFeedback from '@/components/blog/ArticleFeedback';
+import ShareButton from '@/components/share/ShareButton';
 import {
   getBlogArticleBySlugPublic,
   listPublishedBlogSlugs,
@@ -180,6 +181,15 @@ export default async function ArticlePage({ params }) {
                     <CreatorContentPreview items={creatorContent.items} title={creatorTitle} />
                   </div>
                 )}
+                <ShareButton
+                  variant="block"
+                  heading="Hat dir der Artikel geholfen? Teile ihn"
+                  note="Mit Reisebegleitung, Familie oder Freunden – zum gemeinsamen Planen."
+                  url={`/reiseblog/${article.slug}`}
+                  title={article.title}
+                  text="Gefunden im ApeAround Reiseblog"
+                  image={article.heroImageUrl || article.coverImageUrl || ''}
+                />
                 <ArticleDisclaimer lastUpdated={article.lastUpdated} date={article.date} />
                 <RelatedArticles
                   articles={relatedArticleData}
@@ -200,6 +210,17 @@ export default async function ArticlePage({ params }) {
                 relatedDestinations={relatedDestinations}
                 galleryImages={galleryImages}
                 creatorBox={creatorContent.items.length > 0 ? <CreatorContentPreview items={creatorContent.items} title={creatorTitle} /> : null}
+                shareBox={
+                  <ShareButton
+                    variant="light"
+                    label="Artikel teilen"
+                    heading="Artikel teilen"
+                    url={`/reiseblog/${article.slug}`}
+                    title={article.title}
+                    text="Gefunden im ApeAround Reiseblog"
+                    image={article.heroImageUrl || article.coverImageUrl || ''}
+                  />
+                }
                 offerBox={<ArticleSideOffer destinationName={article.destination} check24RegionId={check24RegionId} topicText={topicText} />}
               />
             </div>

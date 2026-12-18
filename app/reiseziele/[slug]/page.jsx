@@ -13,6 +13,7 @@ import { getDestinationBySlugPublic, listPublishedSlugs } from '@/repositories/d
 import { ogImagesFrom } from '@/lib/seo/og';
 import { parseInlineLinks, stripInlineLinks } from '@/lib/inline-links';
 import CreatorVideos from '@/components/creator/CreatorVideos';
+import ShareButton from '@/components/share/ShareButton';
 import { campingInfoFor, camperFitsDestination } from '@/lib/camping-config';
 import { loadPublishedVideos, videoJsonLd } from '@/lib/creator-videos-server';
 import CreatorContentPreview from '@/components/creator/CreatorContentPreview';
@@ -378,6 +379,15 @@ export default async function DestinationPage({ params }) {
                     <ArrowRight size={13} strokeWidth={2.5} />
                   </a>
                 ))}
+                <ShareButton
+                  variant="pill"
+                  placement="up"
+                  heading={`${dest.name} teilen`}
+                  url={`/reiseziele/${dest.slug}`}
+                  title={`${dest.name} – Reisetipps auf ApeAround`}
+                  text={dest.shortDescription ? String(dest.shortDescription).slice(0, 140) : ''}
+                  image={dest.heroImage || ''}
+                />
               </div>
             )}
           </Container>
@@ -673,6 +683,18 @@ export default async function DestinationPage({ params }) {
 
                 {/* FAQ (client accordion) */}
                 <DestinationFAQ faq={dest.faq} destinationName={dest.name} />
+
+                {!dest.isPlaceholder && (
+                  <ShareButton
+                    variant="block"
+                    heading={`Lust auf ${dest.name}? Teile die Seite`}
+                    note="Mit Reisebegleitung, Familie oder Freunden – zum gemeinsamen Planen."
+                    url={`/reiseziele/${dest.slug}`}
+                    title={`${dest.name} – Reisetipps auf ApeAround`}
+                    text={dest.shortDescription ? String(dest.shortDescription).slice(0, 140) : ''}
+                    image={dest.heroImage || ''}
+                  />
+                )}
 
                 <ArticleDisclaimer lastUpdated={dest.updatedAt} />
 

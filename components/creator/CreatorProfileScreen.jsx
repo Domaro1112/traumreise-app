@@ -21,6 +21,7 @@ import { partnerHref } from '@/components/partner/PartnerOfferCard';
 import { getEarningProviders } from '@/repositories/affiliate-settings';
 import { loadPublishedVideos, videoJsonLd } from '@/lib/creator-videos-server';
 import { loadPublishedQuestions, questionsJsonLd } from '@/lib/creator-questions-server';
+import ShareButton from '@/components/share/ShareButton';
 import CreatorQuestions from '@/components/creator/CreatorQuestions';
 import CreatorStyleCard from '@/components/creator/CreatorStyleCard';
 import CreatorPackingList from '@/components/creator/CreatorPackingList';
@@ -432,6 +433,17 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
                   {profile.website_url && (
                     <a href={profile.website_url} target="_blank" rel="noopener noreferrer me" aria-label="Website" className="cp-social"><Globe size={20} aria-hidden="true" /></a>
                   )}
+                  {profile.slug && profile.status === 'published' && (
+                    <ShareButton
+                      variant="bare"
+                      className="cp-social cp-share"
+                      label={`Profil von ${profile.display_name} teilen`}
+                      heading="Profil teilen"
+                      url={`/creator/${profile.slug}`}
+                      title={`${profile.display_name} auf ApeAround`}
+                      text={`Reisetipps von ${profile.display_name}`}
+                    />
+                  )}
                   {profile.slug && (
                     <a href="#fragen" className="cp-social cp-ask-chip"><MessageCircleQuestion size={19} aria-hidden="true" />Frag {first}</a>
                   )}
@@ -764,6 +776,7 @@ const CSS = `
 #fragen{scroll-margin-top:90px}
 .cp-social{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(11,19,36,.35);border:1px solid rgba(255,255,255,.25);color:#fff;backdrop-filter:blur(8px);transition:background .2s,transform .2s}
 .cp-social:hover{background:rgba(255,255,255,.24);transform:translateY(-2px)}
+button.cp-social{padding:0;font:inherit;cursor:pointer;display:grid}
 
 /* Dock: Kennzahlen + Reisefinder */
 .cp-dock-wrap{position:relative;z-index:2;margin-top:-64px}

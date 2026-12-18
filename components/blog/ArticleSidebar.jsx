@@ -12,7 +12,7 @@ const isSpecificDestination = d => typeof d === 'string' && d.trim().length > 1 
 
 // Bildergalerie: auf dem Computer hier in der Seitenleiste unter „Passende Reiseziele“,
 // auf Handy/Tablet im Artikel selbst (die Seitenleiste erscheint erst ab 1024 px).
-export default function ArticleSidebar({ tableOfContents, destination, relatedDestinations = [], galleryImages = [], creatorBox = null, offerBox = null }) {
+export default function ArticleSidebar({ tableOfContents, destination, relatedDestinations = [], galleryImages = [], creatorBox = null, offerBox = null, shareBox = null }) {
   const specific = isSpecificDestination(destination);
 
   return (
@@ -207,6 +207,7 @@ export default function ArticleSidebar({ tableOfContents, destination, relatedDe
           </p>
         </div>
 
+        {shareBox && (
         <div
           style={{
             background: '#F8FAFF',
@@ -224,31 +225,11 @@ export default function ArticleSidebar({ tableOfContents, destination, relatedDe
               fontWeight: 500,
             }}
           >
-            Diesen Guide teilen
+            Diesen Artikel teilen
           </p>
-          <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
-            {[
-              { label: 'Kopieren', href: '#' },
-              { label: 'WhatsApp', href: 'https://wa.me/?text=' },
-            ].map((s) => (
-              <span
-                key={s.label}
-                style={{
-                  padding: '7px 14px',
-                  borderRadius: '10px',
-                  background: '#FFFFFF',
-                  border: '1.5px solid #E2E8F0',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: '#475569',
-                  cursor: 'pointer',
-                }}
-              >
-                {s.label}
-              </span>
-            ))}
-          </div>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>{shareBox}</div>
         </div>
+        )}
 
         {/* ── Tipp von ApeAround ───────────────────────────────────────────── */}
         <div
