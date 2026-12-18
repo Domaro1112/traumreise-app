@@ -76,6 +76,7 @@ async function creatorPostsForBlog() {
     excerpt: it.excerpt ?? '',
     imageUrl: coverOf(it),
     date: it.publishedAt ? String(it.publishedAt).slice(0, 10) : null,
+    readingTime: it.readingMinutes ? `${it.readingMinutes} Min.` : '',
     category: 'Creator',
     tags: [contentLabel(it.type), it.destination].filter(Boolean),
     destination: it.destination, country: it.country,
