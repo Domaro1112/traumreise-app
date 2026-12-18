@@ -399,6 +399,17 @@ export default async function DestinationPage({ params }) {
                 .dest-qf-inline .dest-qf-row { border-bottom: 1px solid #EEF2F7; }
               }
               .dest-gallery-thumb:hover img { transform: scale(1.04); }
+              /* Genau ein passender Creator-Beitrag: am Computer rechts unter den Angebots-Kacheln,
+                 auf Handy und Tablet (keine Seitenleiste) wie bisher im Inhalt */
+              .dest-creator-side { display: none; }
+              @media (min-width: 960px) {
+                .dest-creator-main.is-single { display: none; }
+                .dest-creator-side { display: block; margin-bottom: 16px; padding: 18px; border-radius: 20px; background: linear-gradient(160deg,#FAF5FF 0%,#F0F9FF 100%); border: 1px solid #E9D5FF; }
+                .dest-creator-side .ccp-section { margin-bottom: 0; }
+                .dest-creator-side .ccp-sec-head { margin-bottom: 14px; }
+                .dest-creator-side .ccp-sec-h { font-size: 17px; line-height: 1.25; }
+                .dest-creator-side .ccp-grid { grid-template-columns: 1fr; }
+              }
             `}</style>
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 340px', gap: '48px', alignItems: 'start' }}
               className="destination-layout">
@@ -605,7 +616,7 @@ export default async function DestinationPage({ params }) {
 
                 {/* Beiträge von Creatorn zu diesem Ziel */}
                 {creatorMatched.length > 0 && (
-                  <div id="creator">
+                  <div id="creator" className={`dest-creator-main${creatorMatched.length === 1 ? ' is-single' : ''}`}>
                     <CreatorContentPreview
                       variant="section"
                       items={creatorMatched}
@@ -676,6 +687,18 @@ export default async function DestinationPage({ params }) {
                 {dest.carRentalRecommended && <PartnerOfferCard kind="car" destinationName={dest.name} />}
                 {camping && <PartnerOfferCard kind="camping" destinationName={dest.name} targetUrl={camping.url} placeLabel={camping.label} />}
                 {camper && <PartnerOfferCard kind="camper" destinationName={dest.name} />}
+
+                {/* Genau ein passender Creator-Beitrag: hier statt im Inhalt (nur am Computer) */}
+                {creatorMatched.length === 1 && (
+                  <div className="dest-creator-side">
+                    <CreatorContentPreview
+                      variant="section"
+                      headingLevel={3}
+                      items={creatorMatched}
+                      title={`${dest.name} – Tipp von unseren Creatorn`}
+                    />
+                  </div>
+                )}
 
                 {/* Weitere Creator-Beiträge als kleine Vorschau */}
                 {creatorOthers.length > 0 && (
