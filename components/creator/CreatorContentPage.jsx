@@ -217,7 +217,7 @@ export default function CreatorContentPage({ item, jsonLd, offers, destHref, mor
                   )}
                 </div>
                 <p className="ccx-note">
-                  Dieser Beitrag stammt von {creator.name}, Creator bei ApeAround. Er gibt die persönlichen Erfahrungen des Creators wieder.
+                  Dieser Beitrag stammt von {creator.name} aus dem ApeAround Creator Club und gibt persönliche Reiseerfahrungen wieder.
                 </p>
 
                 {/* Frag … – Fragen zu diesem Beitrag */}
