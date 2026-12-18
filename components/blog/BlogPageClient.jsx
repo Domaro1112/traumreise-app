@@ -212,7 +212,12 @@ export default function BlogPageClient({ articles: ownArticles, heroFocus, creat
             <p className="bp-lede">Ehrliche Guides, Spartipps und Inspiration für deinen nächsten Urlaub – recherchiert und kostenlos.</p>
             <div className="bp-stats">
               <span><b>{articles.length}</b> Artikel</span>
-              <span><b>{categories.length}</b> Themen</span>
+              <span><b>{categories.filter(([c]) => c !== 'Creator').length}</b> Themen</span>
+              {creatorPosts.length > 0 && (
+                <button type="button" className="bp-stat-btn" onClick={() => pickCategory('Creator')} title="Nur Creator-Beiträge anzeigen">
+                  <b>{creatorPosts.length}</b><span className="bp-stat-creator"><BadgeCheck size={13} strokeWidth={2.6} aria-hidden="true" />von Creatorn</span>
+                </button>
+              )}
               <span><b>100 %</b> kostenlos</span>
             </div>
           </div>
@@ -355,6 +360,10 @@ const CSS = `
 .bp-lede{margin:0;color:rgba(226,232,240,.9);font-size:clamp(15px,1.8vw,18px);line-height:1.6;max-width:540px}
 .bp-stats{display:flex;gap:24px;flex-wrap:wrap;margin-top:24px;color:rgba(226,232,240,.85);font-size:14px}
 .bp-stats b{display:block;color:#fff;font:800 22px/1.1 var(--font-heading,Poppins),sans-serif}
+.bp-stat-btn{all:unset;cursor:pointer;color:rgba(226,232,240,.85);font-size:14px;text-align:left}
+.bp-stat-btn:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:6px}
+.bp-stat-creator{display:inline-flex;align-items:center;gap:4px;color:#DDD6FE;text-decoration:underline;text-decoration-color:rgba(221,214,254,.45);text-underline-offset:3px}
+.bp-stat-btn:hover .bp-stat-creator{color:#fff;text-decoration-color:#fff}
 
 /* Highlight */
 .bp-hl{padding:clamp(28px,4vw,48px) 0 0;background:linear-gradient(180deg,#F1F5FF 0%,#FFFFFF 100%)}
