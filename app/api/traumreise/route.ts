@@ -1,6 +1,47 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { matchTraumreise } from '@/lib/traumreise/match';
 import { createSession, saveAnalysis } from '@/repositories/travel-funnel';
+import { createServerClient } from '@/lib/supabase/server';
+import { CATALOG } from '@/lib/traumreise/catalog';
+import { placeKey } from '@/lib/place-coords';
+
+type CatalogEntry = { id: string; destination: string; country: string; tagline?: string; whySurprising?: string; highlights?: string[] };
+
+// „Reise wie …“: Überraschungsziel aus den Orten des Creators (Lieblingsziele, Beiträge, Videos)
+// statt eines zufälligen Geheimtipps. Ohne passenden Ort gibt es kein Überraschungsziel.
+async function creatorSurprise(slug: string, taken: Set<string>) {
+  try {
+    const supabase = createServerClient();
+    const { data: profile } = await supabase.from('creator_profiles')
+      .select('id, display_name, destinations').eq('slug', slug).eq('status', 'published').maybeSingle();
+    if (!profile) return null;
+    const [{ data: posts }, { data: videos }] = await Promise.all([
+      supabase.from('creator_submissions').select('destination, country').eq('creator_profile_id', profile.id).eq('status', 'published').limit(100),
+      supabase.from('creator_videos').select('destination_slug').eq('creator_profile_id', profile.id).eq('status', 'published').limit(50),
+    ]);
+    const names: string[] = [
+      ...(profile.destinations ?? []),
+      ...(posts ?? []).flatMap(p => [p.destination, p.country]),
+      ...(videos ?? []).map(v => v.destination_slug),
+    ].filter(Boolean).map(String);
+    const keys = new Set(names.flatMap(n => [placeKey(n), ...placeKey(n).split('-')]).filter(k => k.length > 2));
+    const catalog = CATALOG as unknown as CatalogEntry[];
+    const hit = catalog.find(c => !taken.has(c.id) && !taken.has(placeKey(c.destination))
+      && (keys.has(placeKey(c.id)) || keys.has(placeKey(c.destination)) || keys.has(placeKey(c.destination.split(/[ (&]/)[0]))));
+    if (!hit) return null;
+    const first = String(profile.display_name ?? '').split(' ')[0];
+    return {
+      destination: hit.destination,
+      country: hit.country,
+      catalogId: hit.id,
+      tagline: hit.tagline,
+      whySurprising: `Ein Lieblingsziel von ${first}: ${hit.whySurprising || (hit.highlights ?? []).join(' · ')}`,
+      fromCreator: true,
+    };
+  } catch {
+    return null;
+  }
+}
 
 // Regelbasierter Reisefinder.
 // Wählt passende Ziele aus dem Traumreise-Katalog, speichert das Ergebnis in
@@ -45,7 +86,12 @@ export async function POST(request: NextRequest) {
   const analysis = matchTraumreise({ moodIds, interests, freeText, budget, duration, season, singleParent });
   // „Reise wie …“ aus einem Creator-Profil: Ergebnis zeigt dazu die Tipps dieses Creators
   const creatorSlug = typeof body.creator === 'string' && /^[a-z0-9-]{2,80}$/.test(body.creator) ? body.creator : null;
-  if (creatorSlug) (analysis as Record<string, unknown>).creatorSlug = creatorSlug;
+  if (creatorSlug) {
+    const a = analysis as Record<string, unknown> & { destinations: { catalogId?: string; destination: string }[] };
+    a.creatorSlug = creatorSlug;
+    const taken = new Set<string>(a.destinations.flatMap(d => [d.catalogId ?? '', placeKey(d.destination)]).filter(Boolean));
+    a.surprise = await creatorSurprise(creatorSlug, taken);
+  }
 
   if (!analysis.destinations.length) {
     return NextResponse.json({ error: 'Es konnten keine passenden Reiseziele gefunden werden.' }, { status: 500 });

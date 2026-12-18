@@ -1255,7 +1255,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
       ════════════════════════════════════════════════════════════════════════ */}
       {surprise && (
         <section aria-label="Überraschungsziel" style={{ ...card, marginBottom: '12px', background: 'linear-gradient(135deg,#FDF4FF 0%,#F0F9FF 100%)', border: '1.5px solid #E9D5FF', display: 'flex', flexDirection: 'column' }}>
-          <SectionTitle label="ApeAround-Überraschung" title="Dein geheimes Traumziel" icon={Sparkles} iconColor="#A855F7" iconBg="#F3E8FF" iconBorder="#E9D5FF" />
+          <SectionTitle label={surprise.fromCreator ? 'Aus dem Creator-Profil' : 'ApeAround-Überraschung'} title={surprise.fromCreator ? 'Noch ein Lieblingsziel für dich' : 'Dein geheimes Traumziel'} icon={Sparkles} iconColor="#A855F7" iconBg="#F3E8FF" iconBorder="#E9D5FF" />
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
             <div style={{ width: '42px', height: '42px', borderRadius: '13px', background: 'linear-gradient(135deg,#A855F7,#7C3AED)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <Sparkles size={18} strokeWidth={1.5} color="#FFFFFF" />
@@ -1270,7 +1270,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
           <p style={{ margin: '0 0 10px', fontSize: '13px', fontStyle: 'italic', color: '#6B21A8', lineHeight: 1.6, fontWeight: 500 }}>„{surprise.tagline}"</p>
           {surprise.whySurprising && (
             <div style={{ padding: '10px 12px', borderRadius: '10px', background: 'rgba(255,255,255,0.7)', border: '1px solid #DDD6FE', fontSize: '12px', color: '#4C1D95', lineHeight: 1.55 }}>
-              <strong style={{ color: '#7C3AED' }}>Warum überraschend? </strong>{surprise.whySurprising}
+              {!surprise.fromCreator && <strong style={{ color: '#7C3AED' }}>Warum überraschend? </strong>}{surprise.whySurprising}
             </div>
           )}
           {surprise.check24Url && earns(earning, 'check24') && (

@@ -144,6 +144,8 @@ export default function ResultPageClient({
         funnelType={funnelType}
         onComplete={({ email, newsletterQueued }) => {
           setGatePassed(true);
+          // Auswertung von oben zeigen, nicht an der Stelle des Formulars
+          requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
           if (newsletterQueued) {
             setNewsletterEmail(email);
             setShowNewsBanner(true);
