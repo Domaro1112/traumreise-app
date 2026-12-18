@@ -198,20 +198,15 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
     return `${href}${href.includes('?') ? '&' : '?'}ref=${encodeURIComponent(ref)}`;
   };
 
-  const ctaLabel = profile.cta_label || `Reise im Stil von ${first} planen`;
-  // Text neben dem Button passend zum Ziel: Reiseplaner im Stil des Creators, eigene Seite auf ApeAround oder externer Link
-  const ctaToFinder = !profile.cta_url || /^\/finder(\/|\?|#|$)/.test(profile.cta_url);
-  // Ohne eigenes Ziel: „Reise wie …“-Planer mit dem Reisestil des Creators
-  const ctaUrl   = ctaToFinder && profile.slug ? `/creator/${profile.slug}/reiseplaner` : withRef(profile.cta_url || '/finder');
-  const ctaExternal = !ctaUrl.startsWith('/');
-  const ctaHeading = ctaToFinder
-    ? `Plan deine Reise im Stil von ${first}`
-    : ctaExternal ? `Mehr von ${first}` : `${first} empfiehlt`;
-  const ctaText = ctaToFinder
-    ? 'Beantworte ein paar Fragen im Reisefinder und bekomm Vorschläge, die zu dir passen.'
-    : ctaExternal
-      ? `Entdecke weitere Reisetipps und Inhalte von ${first}.`
-      : `Schau dir an, was ${first} dir für deine nächste Reise ans Herz legt.`;
+  // Hauptknopf immer: „Reise im Stil von … planen“ (Reiseplaner mit dem Reisestil des Creators)
+  const plannerUrl = profile.slug ? `/creator/${profile.slug}/reiseplaner` : '/finder';
+  const plannerLabel = `Reise im Stil von ${first} planen`;
+  // Eigener Knopf des Creators (Call-to-Action im Profil-Formular) – zusätzlich daneben
+  const ownCtaUrl = profile.cta_url && !/^\/finder(\/|\?|#|$)/.test(profile.cta_url) ? withRef(profile.cta_url) : null;
+  const ownCtaLabel = ownCtaUrl ? (profile.cta_label || `Mehr von ${first}`) : null;
+  const ownCtaExternal = Boolean(ownCtaUrl && !ownCtaUrl.startsWith('/'));
+  const ctaHeading = `Plan deine Reise im Stil von ${first}`;
+  const ctaText = 'Beantworte ein paar Fragen und bekomm Reiseziele, die zu dir passen – dazu die Tipps von ' + first + '.';
 
   // Lieblingsziele mit Reiseziel-Seite und Bild
   const favourites = (profile.destinations ?? []).filter(Boolean).slice(0, 8).map(name => {
@@ -338,11 +333,14 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
       Number(b.items.some(i => i.kind !== 'fav')) - Number(a.items.some(i => i.kind !== 'fav')) || b.items.length - a.items.length);
   })();
 
-  const CtaButton = ({ className = 'cp-cta' }) => (ctaExternal ? (
-    <a href={ctaUrl} target="_blank" rel="noopener noreferrer" className={className}><Compass size={20} aria-hidden="true" />{ctaLabel}</a>
-  ) : (
-    <Link href={ctaUrl} className={className}><Compass size={20} aria-hidden="true" />{ctaLabel}</Link>
-  ));
+  const CtaButton = ({ className = 'cp-cta', ownClass = 'cp-cta-own' }) => (
+    <div className="cp-cta-group">
+      <Link href={plannerUrl} className={className}><Compass size={20} aria-hidden="true" />{plannerLabel}</Link>
+      {ownCtaUrl && (ownCtaExternal
+        ? <a href={ownCtaUrl} target="_blank" rel="noopener noreferrer" className={ownClass}>{ownCtaLabel}<ArrowUpRight size={18} aria-hidden="true" /></a>
+        : <Link href={ownCtaUrl} className={ownClass}>{ownCtaLabel}<ArrowRight size={18} aria-hidden="true" /></Link>)}
+    </div>
+  );
 
   return (
     <>
@@ -408,7 +406,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
                 ))}
               </dl>
             )}
-            <div className="cp-dock-cta">
+            <div className={`cp-dock-cta${ownCtaUrl ? ' has-own' : ''}`}>
               <div className="cp-dock-text">
                 <h2 className="cp-h3">{ctaHeading}</h2>
               </div>
@@ -604,7 +602,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
                 <p className="cp-outro-text">{ctaText}</p>
               </div>
             </div>
-            <CtaButton className="cp-cta cp-cta-light" />
+            <CtaButton className="cp-cta cp-cta-light" ownClass="cp-cta-own cp-cta-own-light" />
           </div>
         </section>
 
@@ -662,6 +660,14 @@ const CSS = `
 .cp-h3{margin:0;color:#0F172A;font-family:var(--font-heading,Poppins),sans-serif;font-size:20px;font-weight:700;letter-spacing:-.01em}
 .cp-muted{margin:0;color:#475569;font-size:15px;line-height:1.55}
 .cp-cta{min-height:56px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 28px;border-radius:14px;background:#C2410C;color:#fff;text-decoration:none;font-family:var(--font-heading,Poppins),sans-serif;font-weight:700;font-size:16.5px;text-align:center;flex-shrink:0;box-shadow:0 10px 24px rgba(194,65,12,.28);transition:background .2s,transform .2s,box-shadow .2s}
+.cp-cta-group{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:1;min-width:0}
+/* Mit eigenem Knopf des Creators: Überschrift weglassen, beide Knöpfe nebeneinander */
+.cp-dock-cta.has-own{justify-content:flex-end}
+.cp-dock-cta.has-own .cp-dock-text{display:none}
+.cp-cta-own{min-height:56px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 22px;border-radius:14px;border:2px solid #E2E8F0;background:#fff;color:#0F172A;text-decoration:none;font-family:var(--font-heading,Poppins),sans-serif;font-weight:700;font-size:15.5px;text-align:center}
+.cp-cta-own:hover{border-color:#0F172A}
+.cp-cta-own-light{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
+.cp-cta-own-light:hover{border-color:#fff;color:#fff}
 .cp-cta:hover{background:#9A3412;color:#fff;transform:translateY(-1px);box-shadow:0 14px 28px rgba(194,65,12,.34)}
 
 /* Abschnitte */
@@ -878,6 +884,8 @@ const CSS = `
   .cp-dock-cta{padding:16px;flex-direction:column;align-items:stretch;gap:12px}
   .cp-dock-text{display:none}
   .cp-cta{width:100%;padding:0 18px;font-size:16px}
+  .cp-cta-group{width:100%;flex-direction:column}
+  .cp-cta-own{width:100%;box-sizing:border-box}
   .cp-section{padding-top:56px}
   .cp-sechead{margin-bottom:20px}
   .cp-lead{font-size:22px}

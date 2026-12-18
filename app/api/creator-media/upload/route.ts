@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
+import { imageRightsStatus } from '@/lib/creator-consent-server';
 import {
   uploadCreatorProfileImage,
   uploadCreatorSubmissionImage,
@@ -59,6 +60,14 @@ export async function POST(request: NextRequest) {
     if (!VALID_TARGET_TYPES.has(targetType)) return NextResponse.json({ error: 'Ungültiger Zieltyp.' },              { status: 400 });
     if (!ALLOWED_MIME.has(file.type))       return NextResponse.json({ error: 'Nur JPG, PNG oder WebP erlaubt.' },   { status: 415 });
     if (file.size > MAX_BYTES)              return NextResponse.json({ error: 'Datei zu groß (max. 5 MB).' },        { status: 413 });
+
+    // Bildrechte müssen bestätigt sein (Nachweis in creator_consents)
+    {
+      const consent = await imageRightsStatus(profile.id);
+      if (!consent.acceptedAt && !consent.tableMissing) {
+        return NextResponse.json({ error: 'Bitte bestätige zuerst die Bildrechte (Häkchen im Creator-Bereich).' }, { status: 403 });
+      }
+    }
 
     // Für Submission-Uploads: prüfen ob Submission zu diesem Creator gehört
     if (['submission', 'routeStation'].includes(targetType)) {

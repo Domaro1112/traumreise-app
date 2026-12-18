@@ -27,6 +27,7 @@ export default function CreatorImageUploader({
   label,
   hint,
   aspectRatio = '16/7',
+  locked = false,          // true: Bildrechte noch nicht bestätigt – kein Upload möglich
 }) {
   const [uploading, setUploading] = useState(false);
   const [progress,  setProgress]  = useState(0);
@@ -84,7 +85,16 @@ export default function CreatorImageUploader({
         </label>
       )}
 
-      {value ? (
+      {/* Bildgröße – gut sichtbar über dem Bild */}
+      {hint && (
+        <p style={{ margin: '0 0 8px', padding: '8px 12px', borderRadius: '10px', background: '#FEF2F2', border: '1.5px solid #FCA5A5', color: '#B91C1C', fontSize: '12.5px', fontWeight: 700, lineHeight: 1.5 }}>📐 {hint}</p>
+      )}
+
+      {locked && !value ? (
+        <div style={{ border: '2px dashed #FCA5A5', borderRadius: '14px', background: '#FFF7F7', padding: '22px 18px', textAlign: 'center', color: '#B91C1C', fontSize: '13px', fontWeight: 700 }}>
+          🔒 Bitte bestätige zuerst oben die Bildrechte – dann kannst du Bilder hochladen.
+        </div>
+      ) : value ? (
         /* Preview */
         <div style={{ position: 'relative', borderRadius: '14px', overflow: 'hidden', border: '1.5px solid #E2E8F0', background: '#F1F5F9' }}>
           <img
@@ -103,7 +113,7 @@ export default function CreatorImageUploader({
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              disabled={uploading}
+              disabled={uploading || locked}
               style={{ padding: '6px 12px', borderRadius: '8px', background: 'rgba(255,255,255,0.92)', border: '1px solid #E2E8F0', fontSize: '12px', fontWeight: 700, color: '#0F172A', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
             >
               {uploading ? '…' : '↺ Ersetzen'}
@@ -161,9 +171,6 @@ export default function CreatorImageUploader({
 
       {error && (
         <p style={{ margin: '6px 0 0', fontSize: '12px', color: '#DC2626' }}>{error}</p>
-      )}
-      {hint && (
-        <p style={{ margin: '6px 0 0', fontSize: '11px', color: '#94A3B8', lineHeight: 1.5 }}>{hint}</p>
       )}
     </div>
   );

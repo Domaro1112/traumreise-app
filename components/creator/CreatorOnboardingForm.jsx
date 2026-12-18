@@ -5,6 +5,7 @@ import CreatorImageUploader  from '@/components/creator/CreatorImageUploader';
 import CreatorGalleryUploader from '@/components/creator/CreatorGalleryUploader';
 import { withPendingChanges } from '@/lib/creator-pending';
 import CreatorBioPreview from '@/components/creator/CreatorBioPreview';
+import ImageRightsConsent from '@/components/creator/ImageRightsConsent';
 
 const CREATOR_TYPES = [
   'Reiseblogger', 'Instagram Creator', 'TikTok Creator', 'YouTube Creator',
@@ -76,7 +77,7 @@ function GalleryCaptionsEditor({ images, captions, onChange }) {
   );
 }
 
-export default function CreatorOnboardingForm({ initialProfile, token }) {
+export default function CreatorOnboardingForm({ initialProfile, token, imageRightsAcceptedAt = null }) {
   // Veröffentlichtes Profil: Formular zeigt den Stand inklusive eingereichter Änderungen
   const isPublished = initialProfile?.status === 'published';
   const startProfile = isPublished ? withPendingChanges(initialProfile) : initialProfile;
@@ -90,6 +91,7 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
   const [done,       setDone]       = useState(false);
   const alreadySubmitted = initialProfile?.status === 'submitted';
   const [previewing, setPreviewing] = useState(false);
+  const [rightsAt, setRightsAt] = useState(imageRightsAcceptedAt);
   // Zuletzt gespeicherter Stand – die Vorschau speichert nur, wenn sich etwas geändert hat
   const savedSnapshot = useRef(null);
 
@@ -377,10 +379,8 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
 
           {/* Bilder */}
           <FormSection title="Profilbilder" icon="📸">
-            {/* Rechtlicher Hinweis */}
-            <div style={{ background: 'rgba(14,165,233,0.06)', border: '1px solid rgba(14,165,233,0.2)', borderRadius: '10px', padding: '10px 14px', fontSize: '12px', color: '#475569', lineHeight: 1.55 }}>
-              🔐 <strong>Bildrechte:</strong> Mit dem Hochladen bestätigst du, dass du die Rechte an den Bildern besitzt und ApeAround sie im Rahmen deines Creator-Profils und deiner eingereichten Inhalte verwenden darf.
-            </div>
+            {/* Bildrechte: Pflicht-Häkchen, wird als Nachweis gespeichert */}
+            <ImageRightsConsent token={token} acceptedAt={rightsAt} onAccepted={setRightsAt} context="profil" />
 
             <CreatorImageUploader
               value={form.profile_image_url}
@@ -388,8 +388,9 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
               token={token}
               targetType="profile"
               label="Profilbild"
-              hint="Quadratisches Foto von dir · wird kreisförmig angezeigt"
+              hint="Quadratisch, mind. 800 × 800 px · JPG, PNG oder WebP, max. 5 MB · Gesicht mittig, wird rund angezeigt"
               aspectRatio="1/1"
+              locked={!rightsAt}
             />
 
             <CreatorImageUploader
@@ -398,8 +399,9 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
               token={token}
               targetType="hero"
               label="Hero-Bild (Banner)"
-              hint="Breites Foto, z.B. 1600 × 600 px · erscheint groß im Profil-Header"
+              hint="Querformat 2400 × 900 px (mind. 1600 × 600 px) · max. 5 MB · Wichtiges in die Mitte, am Handy werden die Ränder abgeschnitten"
               aspectRatio="16/6"
+              locked={!rightsAt}
             />
 
             <div>
@@ -412,6 +414,8 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
                 token={token}
                 targetType="gallery"
                 maxImages={12}
+                hint="Querformat 1600 × 1200 px (4:3) empfohlen, mind. 1200 px breit · max. 5 MB pro Bild"
+                locked={!rightsAt}
               />
               <p style={hintStyle}>Zeige deine besten Reisemomente. Auf deinem Profil erscheinen die ersten 5 Bilder, alle weiteren in der Galerie-Ansicht.</p>
               <GalleryCaptionsEditor
@@ -464,7 +468,10 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
 
           {/* CTA */}
           <FormSection title="Call-to-Action (optional)" icon="🎯">
-            <p style={{ fontSize: '14px', color: '#64748B', margin: '0 0 12px' }}>Möchtest du Leser auf deine Website oder deinen Newsletter hinweisen?</p>
+            <p style={{ fontSize: '14px', color: '#64748B', margin: '0 0 12px', lineHeight: 1.6 }}>
+              Ganz oben in deinem Profil steht immer der Knopf <b>„Reise im Stil von {(form.display_name || 'dir').split(' ')[0]} planen“</b> – damit finden Besucher Reiseziele in deinem Stil. Mit einem eigenen Knopf kannst du <b>zusätzlich</b> auf deine Website, deinen Blog oder Newsletter hinweisen. Lässt du die Felder leer, steht dort nur der Reiseplaner-Knopf.
+            </p>
+            <CtaPreview name={form.display_name} label={form.cta_label} url={form.cta_url} />
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
               <FormField label="Button-Text">
                 <FInput value={form.cta_label} onChange={v => set('cta_label', v)} placeholder="z.B. Zum Blog" />
@@ -539,6 +546,28 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
 
       </div>
     </PageShell>
+  );
+}
+
+// ── Vorschau: so sehen die Knöpfe oben im Profil aus ─────────────────────────
+function CtaPreview({ name, label, url }) {
+  const first = String(name || 'dir').split(' ')[0];
+  const hasOwn = Boolean(String(url ?? '').trim());
+  return (
+    <div style={{ margin: '0 0 16px', padding: '14px', borderRadius: '14px', background: '#F8FAFC', border: '1.5px dashed #CBD5E1' }}>
+      <span style={{ display: 'block', fontSize: '11.5px', fontWeight: 800, color: '#64748B', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '10px' }}>
+        Vorschau: so sieht es oben in deinem Profil aus
+      </span>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', padding: '0 16px', borderRadius: '12px', background: '#C2410C', color: '#FFFFFF', fontWeight: 700, fontSize: '14px' }}>
+          🧭 Reise im Stil von {first} planen
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', padding: '0 16px', borderRadius: '12px', border: hasOwn ? '2px solid #E2E8F0' : '2px dashed #CBD5E1', background: '#FFFFFF', color: hasOwn ? '#0F172A' : '#94A3B8', fontWeight: 700, fontSize: '14px' }}>
+          {hasOwn ? `${String(label || '').trim() || `Mehr von ${first}`} ↗` : 'Dein eigener Knopf (optional)'}
+        </span>
+      </div>
+      {!hasOwn && <span style={{ display: 'block', marginTop: '8px', fontSize: '12.5px', color: '#64748B' }}>Leer gelassen: Nur der Reiseplaner-Knopf erscheint.</span>}
+    </div>
   );
 }
 

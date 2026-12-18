@@ -1,6 +1,7 @@
 import { createServerClient } from '@/lib/supabase/server';
 import CreatorOnboardingForm from '@/components/creator/CreatorOnboardingForm';
 import { LEGAL } from '@/lib/legal-config';
+import { imageRightsStatus } from '@/lib/creator-consent-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -63,5 +64,6 @@ export default async function CreatorOnboardingPage({ params }) {
     );
   }
 
-  return <CreatorOnboardingForm initialProfile={profile} token={token} />;
+  const rights = await imageRightsStatus(profile.id);
+  return <CreatorOnboardingForm initialProfile={profile} token={token} imageRightsAcceptedAt={rights.acceptedAt} />;
 }

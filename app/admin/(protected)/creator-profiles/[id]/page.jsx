@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { createServerClient } from '@/lib/supabase/server';
 import CreatorProfileEditClient from '@/components/admin/CreatorProfiles/CreatorProfileEditClient';
+import CreatorConsentLog from '@/components/admin/CreatorProfiles/CreatorConsentLog';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Creator-Profil bearbeiten | ApeAround Admin' };
@@ -23,5 +24,10 @@ export default async function EditCreatorProfilePage({ params }) {
     if (!profile) notFound();
   }
 
-  return <CreatorProfileEditClient initialProfile={profile} isNew={isNew} />;
+  return (
+    <>
+      <CreatorProfileEditClient initialProfile={profile} isNew={isNew} />
+      {!isNew && <CreatorConsentLog profileId={profile.id} />}
+    </>
+  );
 }

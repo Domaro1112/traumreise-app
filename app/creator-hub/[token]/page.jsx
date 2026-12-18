@@ -5,6 +5,7 @@ import Footer from '@/components/layout/Footer';
 import CreatorHubShell from '@/components/creator/hub/CreatorHubShell';
 import { loadPrograms, shareFor, canSettleDirect } from '@/lib/creator-program';
 import { SITE_URL } from '@/lib/site-config';
+import { imageRightsStatus } from '@/lib/creator-consent-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +27,7 @@ export default async function CreatorHubPage({ params }) {
   let shareActive = false;
   let linkTargets = { destinations: [], articles: [] };
   let videoDestinations = [];
+  let imageRightsAcceptedAt = null;
 
   try {
     const supabase = createServerClient();
@@ -69,6 +71,7 @@ export default async function CreatorHubPage({ params }) {
     }
 
     profile = profileData;
+    imageRightsAcceptedAt = (await imageRightsStatus(profile.id)).acceptedAt;
 
     const { data: subData } = await supabase
       .from('creator_submissions')
@@ -139,6 +142,7 @@ export default async function CreatorHubPage({ params }) {
       siteUrl={SITE_URL}
       linkTargets={linkTargets}
       videoDestinations={videoDestinations}
+      imageRightsAcceptedAt={imageRightsAcceptedAt}
     />
   );
 }

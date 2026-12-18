@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import CreatorGalleryUploader from '@/components/creator/CreatorGalleryUploader';
 import CreatorImageUploader   from '@/components/creator/CreatorImageUploader';
+import ImageRightsConsent     from '@/components/creator/ImageRightsConsent';
 import { MAX_PARTNER_LINKS, MAX_LABEL, isValidPartnerUrl, partnerNameFromUrl } from '@/lib/creator-partner-links';
 import { FUNDING, PARTY, MONTHS, normalizeExperience, experienceComplete } from '@/lib/creator-experience';
 
@@ -241,7 +242,7 @@ function buildPayload(form, type) {
   return base;
 }
 
-export default function CreatorHub({ profile, initialSubmissions, token, embedded = false }) {
+export default function CreatorHub({ profile, initialSubmissions, token, embedded = false, imageRightsAcceptedAt = null }) {
   const [submissions, setSubmissions] = useState(initialSubmissions);
   const [activeTab, setActiveTab]     = useState('content');
   const [editingId, setEditingId]     = useState(null);
@@ -251,6 +252,7 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
   const [error, setError]             = useState('');
   const [successMsg, setSuccessMsg]   = useState('');
   const [expMissing, setExpMissing]   = useState(false);
+  const [rightsAt, setRightsAt]       = useState(imageRightsAcceptedAt);
 
   const TABS = [
     { id: 'content', label: 'Meine Inhalte' },
@@ -656,6 +658,8 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
                       stationIndex={i}
                       label={`Stationsbild ${i + 1} (optional)`}
                       aspectRatio="16/7"
+                      hint="Querformat 1600 × 700 px · max. 5 MB"
+                      locked={!rightsAt}
                     />
                   ) : (
                     <input type="url" value={stop.image ?? ''} onChange={e => setForm(p => ({ ...p, stops: p.stops.map((s, idx) => idx === i ? { ...s, image: e.target.value } : s) }))} placeholder="Bild-URL (optional)" style={inp()} />
@@ -680,9 +684,9 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
 
           {/* Bilder */}
           <SectionTitle>Bilder</SectionTitle>
-          {/* Rechtlicher Hinweis */}
-          <div style={{ background: 'rgba(14,165,233,0.06)', border: '1px solid rgba(14,165,233,0.2)', borderRadius: '10px', padding: '10px 14px', fontSize: '12px', color: '#475569', lineHeight: 1.55, marginBottom: '16px' }}>
-            🔐 <strong>Bildrechte:</strong> Mit dem Hochladen bestätigst du, dass du die Rechte an den Bildern besitzt und ApeAround sie im Rahmen deiner eingereichten Inhalte verwenden darf.
+          {/* Bildrechte: Pflicht-Häkchen, wird als Nachweis gespeichert */}
+          <div style={{ marginBottom: '16px' }}>
+            <ImageRightsConsent token={token} acceptedAt={rightsAt} onAccepted={setRightsAt} context="beitrag" />
           </div>
           <CreatorGalleryUploader
             images={Array.isArray(form.images) ? form.images : []}
@@ -691,6 +695,8 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
             targetType="submission"
             submissionId={editingId ?? undefined}
             maxImages={8}
+            hint="Querformat 1600 × 1000 px empfohlen, mind. 1200 px breit · max. 5 MB pro Bild · das erste Bild ist das Titelbild"
+            locked={!rightsAt}
             disabled={!editingId}
             disabledHint={!editingId ? {
               primary: activeTab === 'guide'

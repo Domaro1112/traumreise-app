@@ -28,6 +28,8 @@ export default function CreatorGalleryUploader({
   maxImages = 8,
   disabled = false,
   disabledHint = '',
+  hint = '',               // Bildgröße (rot hervorgehoben)
+  locked = false,          // true: Bildrechte noch nicht bestätigt
 }) {
   const [uploading, setUploading] = useState(false);
   const [progress,  setProgress]  = useState({ index: 0, total: 0, percent: 0 });
@@ -35,7 +37,7 @@ export default function CreatorGalleryUploader({
   const [dragging,  setDragging]  = useState(false);
   const inputRef = useRef(null);
 
-  const canUpload = !disabled && images.length < maxImages;
+  const canUpload = !disabled && !locked && images.length < maxImages;
 
   async function uploadFile(file, index) {
     const fd = new FormData();
@@ -100,6 +102,14 @@ export default function CreatorGalleryUploader({
 
   return (
     <div>
+      {hint && (
+        <p style={{ margin: '0 0 8px', padding: '8px 12px', borderRadius: '10px', background: '#FEF2F2', border: '1.5px solid #FCA5A5', color: '#B91C1C', fontSize: '12.5px', fontWeight: 700, lineHeight: 1.5 }}>📐 {hint}</p>
+      )}
+      {locked && !disabled && (
+        <div style={{ border: '2px dashed #FCA5A5', borderRadius: '12px', background: '#FFF7F7', padding: '18px', textAlign: 'center', color: '#B91C1C', fontSize: '13px', fontWeight: 700, marginBottom: '12px' }}>
+          🔒 Bitte bestätige zuerst die Bildrechte – dann kannst du Bilder hochladen.
+        </div>
+      )}
       {/* Info-Hinweis wenn Upload deaktiviert (noch keine submissionId) */}
       {showDisabledHint && (
         <div style={{
@@ -122,7 +132,7 @@ export default function CreatorGalleryUploader({
       )}
 
       {/* Drop zone */}
-      {!disabled && (
+      {!disabled && !locked && (
       <div
         {...dropProps}
         onClick={() => canUpload && !uploading && inputRef.current?.click()}
