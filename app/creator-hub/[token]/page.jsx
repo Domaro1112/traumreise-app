@@ -83,10 +83,12 @@ export default async function CreatorHubPage({ params }) {
       const all = await loadPrograms();
       // Gibt es überhaupt einen aktiven Partner, der eine Beteiligung über ApeAround erlaubt?
       shareActive = all.some(p => p.active && p.settlement !== 'direct');
-      directPrograms = all.filter(p => p.active && p.settlement === 'direct').map(p => ({ key: p.key, label: p.label }));
+      // since: seit wann der Partner aktiv ist – für das „Neu“-Abzeichen (30 Tage)
+      const since = p => p.active_since ?? null;
+      directPrograms = all.filter(p => p.active && p.settlement === 'direct').map(p => ({ key: p.key, label: p.label, since: since(p) }));
       // Partner mit Beteiligung über ApeAround und der Anteil dieses Creators (null = nicht für ihn freigegeben)
       sharePrograms = all.filter(p => p.active && p.settlement !== 'direct')
-        .map(p => ({ key: p.key, label: p.label, share: profile.partner_enabled ? shareFor(profile, p.key) : null }));
+        .map(p => ({ key: p.key, label: p.label, since: since(p), share: profile.partner_enabled ? shareFor(profile, p.key) : null }));
     }
     if (profile.partner_enabled) {
       const all = await loadPrograms();

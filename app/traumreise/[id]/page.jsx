@@ -7,6 +7,8 @@ import { buildAffiliateUrls, DURATION_MAP } from '@/lib/travel/affiliateUrls';
 import { listPublishedDestinations } from '@/repositories/destinations-cms';
 import { check24PackageUrl as check24PackageFromRegion, check24RegionIdsForText } from '@/lib/check24-region';
 import { getEarningProviders } from '@/repositories/affiliate-settings';
+import { CATALOG } from '@/lib/traumreise/catalog';
+import { CATALOG_CHECK24_REGION } from '@/lib/traumreise/check24-catalog';
 
 const normName = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -113,6 +115,7 @@ export default async function TravelResultPage({ params }) {
     ownImages.get(`c24:${normName(String(dest.catalogId ?? '').replace(/-/g, ' '))}`)
     ?? ownImages.get(`c24:${normName(dest.destination)}`)
     ?? check24RegionIdsForText(dest.destination, ownImages.c24List ?? [])
+    ?? CATALOG_CHECK24_REGION[String(dest.catalogId ?? '')]
     ?? null;
 
   const results = analysis.destinations.map(dest => {
@@ -132,6 +135,14 @@ export default async function TravelResultPage({ params }) {
     };
   });
 
+  // Überraschungsziel: ebenfalls mit CHECK24-Link (ältere Ergebnisse haben noch keine catalogId → über den Namen)
+  const surpriseRaw = analysis.surprise ?? null;
+  const surprise = surpriseRaw ? (() => {
+    const catalogId = surpriseRaw.catalogId ?? CATALOG.find(c => c.destination === surpriseRaw.destination)?.id ?? null;
+    const regionId = check24RegionFor({ ...surpriseRaw, catalogId });
+    return { ...surpriseRaw, catalogId, check24Url: regionId ? check24PackageFromRegion(regionId) : null };
+  })() : null;
+
   // Map stored duration value → TravelResultView format
   // Handles both raw funnel values (e.g. 'one_week') and already-mapped API values (e.g. 'week')
   const displayDuration = DURATION_MAP[duration] ?? duration ?? 'week';
@@ -147,7 +158,7 @@ export default async function TravelResultPage({ params }) {
           personality={analysis.personality}
           interests={session.mood_selection ?? []}
           packingList={analysis.packingList}
-          surprise={analysis.surprise}
+          surprise={surprise}
           duration={displayDuration}
           budget={budget ?? null}
           needsEmailGate={!session.email_submitted_at}

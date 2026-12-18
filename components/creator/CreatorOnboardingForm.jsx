@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import CreatorImageUploader  from '@/components/creator/CreatorImageUploader';
 import CreatorGalleryUploader from '@/components/creator/CreatorGalleryUploader';
 import { withPendingChanges } from '@/lib/creator-pending';
@@ -89,6 +89,9 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
   const [error,      setError]      = useState('');
   const [done,       setDone]       = useState(false);
   const alreadySubmitted = initialProfile?.status === 'submitted';
+  const [previewing, setPreviewing] = useState(false);
+  // Zuletzt gespeicherter Stand – die Vorschau speichert nur, wenn sich etwas geändert hat
+  const savedSnapshot = useRef(null);
 
   const set = (field, val) => setForm(prev => ({ ...prev, [field]: val }));
 
@@ -117,6 +120,43 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
     status,
   });
 
+  const snapshot = () => JSON.stringify(buildPayload('draft'));
+  useEffect(() => { savedSnapshot.current = snapshot(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Vorschau: ungespeicherte Änderungen zwischenspeichern, dann das eigene Profil zeigen.
+  // Computer: neuer Tab (Formular bleibt offen). Handy: gleicher Tab, „Zurück zum Bearbeiten“ führt hierher.
+  const handlePreview = async () => {
+    setError('');
+    const url = `/creator-onboarding/${token}/vorschau`;
+    const newTab = typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches;
+    const win = newTab ? window.open('', '_blank') : null; // sofort öffnen, sonst blockt der Browser
+    const dirty = snapshot() !== savedSnapshot.current;
+    if (dirty) {
+      setPreviewing(true);
+      try {
+        if (!form.display_name.trim()) throw new Error('Bitte gib deinen Creator-Namen ein, bevor du die Vorschau öffnest.');
+        const res = await fetch(`/api/creator-onboarding/${token}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildPayload('draft')),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error ?? 'Fehler beim Speichern.');
+        savedSnapshot.current = snapshot();
+        if (isPublished) { setPendingAt(null); setSavedNote('Gespeichert. Reiche die Änderungen ein, damit sie nach der Prüfung online gehen.'); }
+        else setSavedNote(alreadySubmitted ? 'Gespeichert. Reiche dein Profil danach erneut zur Prüfung ein.' : 'Gespeichert.');
+      } catch (e) {
+        setError(e.message);
+        if (win) win.close();
+        setPreviewing(false);
+        return;
+      }
+      setPreviewing(false);
+    }
+    if (win) win.location.href = url;
+    else window.location.href = url;
+  };
+
   const handleSave = async () => {
     setError('');
     setSaving(true);
@@ -129,6 +169,7 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? 'Fehler beim Speichern.');
+      savedSnapshot.current = snapshot();
       if (isPublished) { setPendingAt(null); setSavedNote('Gespeichert. Reiche die Änderungen ein, damit sie nach der Prüfung online gehen.'); }
       else setSavedNote('Gespeichert.');
     } catch (e) { setError(e.message); setSavedNote(''); }
@@ -471,6 +512,29 @@ export default function CreatorOnboardingForm({ initialProfile, token }) {
               {submitting ? '⟳ Einreichen…' : isPublished ? '✅ Änderungen zur Prüfung einreichen' : '✅ Zur Prüfung einreichen'}
             </button>
           </div>
+        </div>
+
+        {/* Feste Leiste unten: Vorschau und Zwischenspeichern jederzeit erreichbar */}
+        <div className="cof-sticky" role="region" aria-label="Vorschau und Speichern">
+          {error && <p role="alert" className="cof-sticky-err">{error}</p>}
+          <div className="cof-sticky-row">
+            <button type="button" onClick={handlePreview} disabled={previewing || saving || submitting} className="cof-btn cof-btn-ghost">
+              {previewing ? '⟳ Einen Moment…' : '👁 Vorschau'}
+            </button>
+            <button type="button" onClick={handleSave} disabled={previewing || saving || submitting} className="cof-btn cof-btn-main">
+              {saving ? '⟳ Speichern…' : '💾 Speichern'}
+            </button>
+          </div>
+          <style>{`
+            .cof-sticky{position:sticky;bottom:0;z-index:30;margin:24px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid #E2E8F0;box-shadow:0 -6px 20px rgba(15,23,42,.06)}
+            .cof-sticky-row{display:flex;gap:10px;max-width:720px;margin:0 auto}
+            .cof-sticky-err{max-width:720px;margin:0 auto 8px;font-size:13px;color:#B91C1C;font-weight:600}
+            .cof-btn{flex:1;min-height:48px;padding:0 14px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.2;font-family:inherit;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+            .cof-btn:disabled{opacity:.6;cursor:wait}
+            .cof-btn-ghost{background:#FFFFFF;border:2px solid #CBD5E1;color:#0F172A}
+            .cof-btn-main{background:linear-gradient(135deg,#0EA5E9 0%,#06B6D4 100%);border:none;color:#FFFFFF}
+            @media (max-width:380px){.cof-btn{font-size:14px;padding:0 8px}}
+          `}</style>
         </div>
 
       </div>

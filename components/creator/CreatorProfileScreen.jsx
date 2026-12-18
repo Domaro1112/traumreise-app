@@ -59,7 +59,20 @@ const CONTENT_TYPE_META = {
 
 const STATUS_LABEL = { draft: 'Entwurf', submitted: 'Eingereicht', published: 'Veröffentlicht', archived: 'Archiviert' };
 
-function PreviewBar({ profile, withPending }) {
+// Platzhalter für leere Bereiche – nur in der Vorschau des Creators
+function Placeholder({ title, text, href }) {
+  return (
+    <section className="cp-wrap cp-section">
+      <div className="cp-ph">
+        <span className="cp-ph-title">{title}</span>
+        <span className="cp-ph-text">{text}</span>
+        {href && <a href={href} className="cp-ph-link">Jetzt ergänzen</a>}
+      </div>
+    </section>
+  );
+}
+
+function PreviewBar({ profile, withPending, creatorToken = null }) {
   return (
     <div className="cp-preview" role="status">
       <style>{`
@@ -72,14 +85,27 @@ function PreviewBar({ profile, withPending }) {
         .cp-preview a:hover{background:rgba(255,255,255,.2)}
         @media (max-width:560px){.cp-preview{font-size:13px;padding:12px}.cp-main{padding-bottom:140px}.cp-preview-actions{width:100%}.cp-preview a{flex:1;justify-content:center}}
       `}</style>
-      <span>
-        <b>Vorschau</b> – {withPending ? 'so sieht die Seite mit den eingereichten Änderungen aus' : 'so sieht die Seite nach der Freigabe aus'}
-        <span className="cp-preview-st">{STATUS_LABEL[profile.status] ?? profile.status}</span>
-      </span>
-      <span className="cp-preview-actions">
-        <a href={`/admin/creator-profiles/${profile.id}`}>Bearbeiten</a>
-        <a href="/admin/creator-profiles">Zurück zur Liste</a>
-      </span>
+      {creatorToken ? (
+        <>
+          <span>
+            <b>Vorschau</b> – so sehen Besucher dein Profil{profile.status === 'published' ? ' nach der Prüfung deiner Änderungen' : ''}. Nicht öffentlich.
+          </span>
+          <span className="cp-preview-actions">
+            <a href={`/creator-onboarding/${creatorToken}`}>← Zurück zum Bearbeiten</a>
+          </span>
+        </>
+      ) : (
+        <>
+          <span>
+            <b>Vorschau</b> – {withPending ? 'so sieht die Seite mit den eingereichten Änderungen aus' : 'so sieht die Seite nach der Freigabe aus'}
+            <span className="cp-preview-st">{STATUS_LABEL[profile.status] ?? profile.status}</span>
+          </span>
+          <span className="cp-preview-actions">
+            <a href={`/admin/creator-profiles/${profile.id}`}>Bearbeiten</a>
+            <a href="/admin/creator-profiles">Zurück zur Liste</a>
+          </span>
+        </>
+      )}
     </div>
   );
 }
@@ -110,7 +136,7 @@ const FALLBACK_HERO = '/images/regionen/alpen-1.jpg';
  * Komplette Creator-Seite. Öffentlich nur veröffentlichte Profile (slug);
  * mit previewId (nur Admin-Vorschau) auch Entwürfe und eingereichte Profile.
  */
-export default async function CreatorProfileScreen({ slug = null, previewId = null, withPending = false }) {
+export default async function CreatorProfileScreen({ slug = null, previewId = null, withPending = false, creatorToken = null }) {
   const preview = Boolean(previewId);
 
   let profile = null;
@@ -234,6 +260,9 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
   ].filter(Boolean);
 
   const [featuredPost, ...otherPosts] = publishedContent;
+  // Platzhalter für leere Bereiche nur in der Vorschau des Creators (nie öffentlich)
+  const showPh = preview && Boolean(creatorToken);
+  const editHref = creatorToken ? `/creator-onboarding/${creatorToken}` : null;
   const postHref = item => withRef(`/${(CONTENT_TYPE_META[item.type] ?? CONTENT_TYPE_META.guide).href}/${item.slug}`);
   const readTime = item => {
     const words = item.content ? String(item.content).split(/\s+/).length : 0;
@@ -259,7 +288,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
           ))}
         </>
       )}
-      {preview && <PreviewBar profile={profile} withPending={withPending} />}
+      {preview && <PreviewBar profile={profile} withPending={withPending} creatorToken={creatorToken} />}
       <Header />
       <style>{CSS}</style>
 
@@ -335,6 +364,8 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
             )}
           </section>
         )}
+
+        {showPh && !bio && <Placeholder title="Über dich" text="Hier erscheint deine ausführliche Bio. Der erste Satz wird groß als Überschrift gezeigt." href={editHref} />}
 
         {/* ── Lieblingsziele (Bento) ─────────────────────────────────── */}
         {favourites.length > 0 && (
@@ -412,6 +443,9 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
           </section>
         )}
 
+        {showPh && favourites.length === 0 && <Placeholder title="Lieblingsziele" text="Hier erscheinen deine Lieblingsziele als Bilderkacheln." href={editHref} />}
+        {showPh && !featuredPost && <Placeholder title="Beiträge" text="Hier erscheinen deine Reiseguides, Tipps und Routen, sobald sie veröffentlicht sind." />}
+
         {/* ── Tipps als Postkarten ───────────────────────────────────── */}
         {highlight && (
           <section className="cp-tipzone" aria-label={`Tipps von ${first}`}>
@@ -456,6 +490,8 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
           </section>
         )}
 
+        {showPh && !highlight && <Placeholder title="Persönliche Tipps" text="Hier erscheinen deine Reisetipps als Postkarten – Besucher können direkt zum Reiseziel klicken." href={editHref} />}
+
         {/* ── Videos ─────────────────────────────────────────────────── */}
         {videos.length > 0 && (
           <section className="cp-wrap cp-section" id="videos">
@@ -477,6 +513,8 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
             <CreatorGallery items={galleryItems(imgs, profile.gallery_captions).slice(0, 12)} name={first} />
           </section>
         )}
+
+        {showPh && imgs.length === 0 && <Placeholder title="Eindrücke" text="Hier erscheinen deine Fotos als Galerie, jeweils mit Bildtext." href={editHref} />}
 
         {/* ── Abschluss ──────────────────────────────────────────────── */}
         <section className="cp-wrap cp-section">
@@ -552,6 +590,10 @@ const CSS = `
 
 /* Abschnitte */
 .cp-section{padding-top:88px}
+.cp-ph{border:2px dashed #CBD5E1;border-radius:20px;padding:28px 24px;background:#FFFFFF80;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.cp-ph-title{font-family:var(--font-heading,Poppins),sans-serif;font-size:18px;font-weight:700;color:#334155}
+.cp-ph-text{font-size:15px;line-height:1.6;color:#64748B;max-width:60ch}
+.cp-ph-link{margin-top:6px;font-weight:700;font-size:14px;color:#0284C7;text-decoration:none}
 .cp-sechead{display:flex;flex-direction:column;gap:8px;margin-bottom:32px}
 .cp-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#0369A1}
 .cp-eyebrow::before{content:'';width:22px;height:2px;background:currentColor;border-radius:2px}
