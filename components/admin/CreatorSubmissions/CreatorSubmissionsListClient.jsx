@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Search } from 'lucide-react';
+import { ExternalLink, Search, Eye } from 'lucide-react';
 
 const TYPE_META = {
   guide: { label: 'Reiseguide', color: '#7C3AED', bg: 'rgba(124,58,237,0.10)', emoji: '📖' },
@@ -177,7 +177,9 @@ export default function CreatorSubmissionsListClient({ initialSubmissions }) {
                     <TypeBadge type={s.type} />
                     <StatusBadge status={s.status} />
                   </div>
-                  <p style={{ margin: '0 0 2px', fontWeight: 700, fontSize: '14px', color: '#0F172A' }}>{s.title}</p>
+                  <p style={{ margin: '0 0 2px', fontWeight: 700, fontSize: '14px' }}>
+                    <a href={`/admin/vorschau/beitrag/${s.id}`} target="_blank" rel="noopener" style={{ color: '#0F172A', textDecoration: 'none' }} title="Ganzen Beitrag ansehen">{s.title}</a>
+                  </p>
                   <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', fontSize: '12px', color: '#94A3B8' }}>
                     {creator?.display_name && (
                       <Link href={`/admin/creator-profiles/${creator.id}`} style={{ color: '#0EA5E9', textDecoration: 'none', fontWeight: 600 }}>
@@ -208,6 +210,9 @@ export default function CreatorSubmissionsListClient({ initialSubmissions }) {
 
                 {/* Quick actions */}
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', flexShrink: 0, alignItems: 'center' }}>
+                  <a href={`/admin/vorschau/beitrag/${s.id}`} target="_blank" rel="noopener" style={{ ...quickBtn('#0369A1', '#E0F2FE'), display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}>
+                    <Eye size={14} strokeWidth={2.2} aria-hidden="true" /> Ansehen
+                  </a>
                   {s.status !== 'published' && s.status !== 'archived' && (
                     <button onClick={() => changeStatus(s.id, 'published')} disabled={!!loading} style={quickBtn('#059669', '#ECFDF5')}>
                       Veröffentlichen
