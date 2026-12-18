@@ -12,6 +12,14 @@ import { project, viewFor, WORLD_W, WORLD_H } from '@/lib/world-projection';
 
 const ICON = { guide: BookOpen, tip: Lightbulb, route: Route, video: Play, fav: Heart };
 
+// Überschrift passend zum Ort: nur Lieblingsziel → „zieht es … hin“, sonst Beiträge/Videos
+function headline(place, name) {
+  const items = place?.items ?? [];
+  const onlyFav = items.length > 0 && items.every(i => i.kind === 'fav');
+  if (!name) return onlyFav ? 'Ein Lieblingsziel' : 'Hier erlebt';
+  return onlyFav ? `Hierhin zieht es ${name} immer wieder` : `Das hat ${name} hier erlebt`;
+}
+
 /**
  * places: [{ key, name, lat, lng, items: [{ kind, title, href, img, label, meta }], offerHref, destHref }]
  */
@@ -56,7 +64,7 @@ export default function CreatorTravelMap({ places = [], firstName = '' }) {
       {active && (
         <div className="ctm-panel" aria-live="polite">
           <span className="ctm-eyebrow"><MapPin size={14} strokeWidth={2.4} aria-hidden="true" />{active.name}</span>
-          <p className="ctm-h">{firstName ? `Das hat ${firstName} hier erlebt` : 'Hier erlebt'}</p>
+          <p className="ctm-h">{headline(active, firstName)}</p>
           <ul className="ctm-items">
             {active.items.map((it, i) => {
               const Icon = ICON[it.kind] ?? MapPin;

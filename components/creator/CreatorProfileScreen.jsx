@@ -27,7 +27,7 @@ import CreatorPackingList from '@/components/creator/CreatorPackingList';
 import { creatorStyle } from '@/lib/creator-style';
 import { normalizeTravelProfile, normalizePackingList, hasTravelProfile } from '@/lib/creator-extras';
 import { listActiveLuggageProducts } from '@/repositories/luggage-products';
-import { MessageCircleQuestion, Sparkles, BadgeCheck, Compass, MapPin, Heart, BookOpen, Route, Lightbulb, ArrowRight, Info, Globe, Quote, ArrowUpRight } from 'lucide-react';
+import { MessageCircleQuestion, Sparkles, BadgeCheck, Compass, MapPin, Heart, BookOpen, Route, Lightbulb, ArrowRight, Info, Globe, Quote, ArrowUpRight, Clock, Gift } from 'lucide-react';
 
 function jsonLd(profile) {
   const ld = {
@@ -287,6 +287,12 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
     since && { value: new Date(since).getFullYear(), label: 'Creator seit' },
   ].filter(Boolean);
 
+  // Kurzinfo in der Kennzahlen-Leiste (Desktop): Länder der Lieblingsziele + Reisestil
+  const dockCountries = [...new Set(favourites.map(f => f.country).filter(Boolean))].slice(0, 4);
+  const dockMoods = style.scores.length > 0 ? (style.labels ?? []).slice(0, 3) : [];
+  // Abschluss: bis zu drei Lieblingsziele als Bildkarten
+  const outroPics = favourites.filter(f => f.image).slice(0, 3);
+
   const [featuredPost, ...otherPosts] = publishedContent;
   // Platzhalter für leere Bereiche nur in der Vorschau des Creators (nie öffentlich)
   const showPh = preview && Boolean(creatorToken);
@@ -447,7 +453,22 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
             )}
             <div className={`cp-dock-cta${ownCtaUrl ? ' has-own' : ''}`}>
               <div className="cp-dock-text">
-                <h2 className="cp-h3">{ctaHeading}</h2>
+                {dockCountries.length > 0 || dockMoods.length > 0 ? (
+                  <div className="cp-dock-info">
+                    {dockCountries.length > 0 && (
+                      <div className="cp-dock-row">
+                        <span className="cp-dock-lab"><MapPin size={15} aria-hidden="true" />Unterwegs in</span>
+                        <span className="cp-dock-chips">{dockCountries.map(c => <span key={c} className="cp-dock-chip">{c}</span>)}</span>
+                      </div>
+                    )}
+                    {dockMoods.length > 0 && (
+                      <div className="cp-dock-row">
+                        <span className="cp-dock-lab"><Compass size={15} aria-hidden="true" />Reisestil</span>
+                        <span className="cp-dock-chips">{dockMoods.map(m => <span key={m} className="cp-dock-chip is-mood">{m}</span>)}</span>
+                      </div>
+                    )}
+                  </div>
+                ) : <h2 className="cp-h3">{ctaHeading}</h2>}
               </div>
               <CtaButton />
             </div>
@@ -667,17 +688,35 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
 
         {/* ── Abschluss ──────────────────────────────────────────────── */}
         <section className="cp-wrap cp-section">
-          <div className="cp-outro">
-            <div className="cp-outro-id">
-              {profile.profile_image_url
-                ? <img src={profile.profile_image_url} alt="" className="cp-outro-avatar" />
-                : <span className="cp-outro-avatar cp-avatar-empty" aria-hidden="true">{first.slice(0, 1).toUpperCase()}</span>}
-              <div>
-                <p className="cp-outro-title">{ctaHeading}</p>
-                <p className="cp-outro-text">{ctaText}</p>
+          <div className={`cp-outro${outroPics.length ? ' has-pics' : ''}`}>
+            <div className="cp-outro-main">
+              <div className="cp-outro-id">
+                {profile.profile_image_url
+                  ? <img src={profile.profile_image_url} alt="" className="cp-outro-avatar" />
+                  : <span className="cp-outro-avatar cp-avatar-empty" aria-hidden="true">{first.slice(0, 1).toUpperCase()}</span>}
+                <div>
+                  <span className="cp-outro-kicker">Dein persönlicher Reiseplaner</span>
+                  <p className="cp-outro-title">{ctaHeading}</p>
+                </div>
               </div>
+              <p className="cp-outro-text">{ctaText}</p>
+              <ul className="cp-outro-facts">
+                <li><Clock size={16} aria-hidden="true" />Nur ein paar Fragen</li>
+                <li><Gift size={16} aria-hidden="true" />Kostenlos</li>
+                <li><Heart size={16} aria-hidden="true" />Mit Tipps von {first}</li>
+              </ul>
+              <CtaButton className="cp-cta cp-cta-light" ownClass="cp-cta-own cp-cta-own-light" />
             </div>
-            <CtaButton className="cp-cta cp-cta-light" ownClass="cp-cta-own cp-cta-own-light" />
+            {outroPics.length > 0 && (
+              <div className={`cp-outro-pics n${outroPics.length}`} aria-hidden="true">
+                {outroPics.map((f, i) => (
+                  <figure key={f.name} className={`cp-pol p${i}`}>
+                    <img src={f.image} alt="" loading="lazy" />
+                    <figcaption>{f.name}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
@@ -707,7 +746,7 @@ const CSS = `
 .cp-hero-media{position:absolute;inset:0;overflow:hidden}
 .cp-hero-media::after{content:'';position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,rgba(248,250,255,0) 0%,rgba(248,250,255,.35) 35%,rgba(248,250,255,.85) 75%,#F8FAFF 100%);pointer-events:none}
 .cp-hero-img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02)}
-.cp-hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,19,36,.05) 0%,rgba(11,19,36,.3) 35%,rgba(11,19,36,.88) 72%,rgba(11,19,36,.7) 88%,rgba(11,19,36,.2) 100%),linear-gradient(90deg,rgba(11,19,36,.72) 0%,rgba(11,19,36,.25) 55%,rgba(11,19,36,0) 80%)}
+.cp-hero-shade{position:absolute;inset:0;background:radial-gradient(75% 60% at 18% 78%,rgba(11,19,36,.55) 0%,rgba(11,19,36,.28) 50%,rgba(11,19,36,0) 80%),linear-gradient(180deg,rgba(11,19,36,0) 0%,rgba(11,19,36,0) 45%,rgba(11,19,36,.32) 72%,rgba(11,19,36,.18) 88%,rgba(11,19,36,0) 100%)}
 .cp-hero-inner{position:relative;width:100%;display:flex;align-items:flex-end;gap:32px;padding-top:140px;padding-bottom:156px}
 .cp-avatar-ring{position:relative;flex-shrink:0;padding:5px;border-radius:50%;background:conic-gradient(from 210deg,#F97316,#FBBF24,#38BDF8,#0369A1,#F97316);box-shadow:0 18px 40px rgba(0,0,0,.35)}
 .cp-avatar{display:block;width:164px;height:164px;border-radius:50%;border:4px solid #0B1324;object-fit:cover;background:#CBD5E1}
@@ -716,12 +755,13 @@ const CSS = `
 .cp-id-text{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:760px}
 .cp-kicker{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#FDBA74}
 .cp-kicker::before{content:'';width:28px;height:2px;background:currentColor;border-radius:2px}
-.cp-name{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(40px,6vw,72px);font-weight:700;letter-spacing:-.03em;line-height:1;color:#fff;overflow-wrap:anywhere;text-shadow:0 4px 30px rgba(0,0,0,.25)}
-.cp-short{margin:0;font-size:19px;color:#E2E8F0;line-height:1.55;max-width:620px}
+.cp-name{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(40px,6vw,72px);font-weight:700;letter-spacing:-.03em;line-height:1;color:#fff;overflow-wrap:anywhere;text-shadow:0 2px 4px rgba(0,0,0,.35),0 4px 30px rgba(0,0,0,.45)}
+.cp-short{margin:0;font-size:19px;color:#F1F5F9;line-height:1.55;max-width:620px;text-shadow:0 1px 2px rgba(0,0,0,.55),0 2px 18px rgba(0,0,0,.45)}
+.cp-kicker{text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .cp-socials{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .cp-social.cp-ask-chip{width:auto;flex-shrink:0;white-space:nowrap;padding:0 16px;display:inline-flex;align-items:center;gap:8px;font:700 14px/1 var(--font-heading,Poppins),sans-serif;text-decoration:none;background:rgba(14,165,233,.35);border-color:rgba(125,211,252,.6)}
 #fragen{scroll-margin-top:90px}
-.cp-social{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;backdrop-filter:blur(8px);transition:background .2s,transform .2s}
+.cp-social{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(11,19,36,.35);border:1px solid rgba(255,255,255,.25);color:#fff;backdrop-filter:blur(8px);transition:background .2s,transform .2s}
 .cp-social:hover{background:rgba(255,255,255,.24);transform:translateY(-2px)}
 
 /* Dock: Kennzahlen + Reisefinder */
@@ -739,8 +779,17 @@ const CSS = `
 .cp-cta{min-height:56px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 28px;border-radius:14px;background:#C2410C;color:#fff;text-decoration:none;font-family:var(--font-heading,Poppins),sans-serif;font-weight:700;font-size:16.5px;text-align:center;flex-shrink:0;box-shadow:0 10px 24px rgba(194,65,12,.28);transition:background .2s,transform .2s,box-shadow .2s}
 .cp-cta-group{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:1;min-width:0}
 /* Mit eigenem Knopf des Creators: Überschrift weglassen, beide Knöpfe nebeneinander */
-.cp-dock-cta.has-own{justify-content:flex-end}
-.cp-dock-cta.has-own .cp-dock-text{display:none}
+.cp-dock-cta.has-own .cp-dock-text:not(:has(.cp-dock-info)){display:none}
+.cp-dock-cta.has-own{justify-content:space-between}
+.cp-dock-info{display:flex;flex-direction:column;gap:12px}
+.cp-dock-cta:has(.cp-dock-info){flex-wrap:wrap}
+.cp-dock-text:has(.cp-dock-info){flex:1 1 250px}
+.cp-dock-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cp-dock-lab{display:inline-flex;align-items:center;gap:6px;min-width:118px;color:#64748B;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.cp-dock-lab svg{color:#0369A1}
+.cp-dock-chips{display:flex;gap:6px;flex-wrap:wrap}
+.cp-dock-chip{padding:6px 12px;border-radius:999px;background:#F1F5F9;border:1px solid #E2E8F0;color:#0F172A;font-size:13.5px;font-weight:600;white-space:nowrap}
+.cp-dock-chip.is-mood{background:#FFF7ED;border-color:#FED7AA;color:#9A3412}
 .cp-cta-own{min-height:56px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 22px;border-radius:14px;border:2px solid #E2E8F0;background:#fff;color:#0F172A;text-decoration:none;font-family:var(--font-heading,Poppins),sans-serif;font-weight:700;font-size:15.5px;text-align:center}
 .cp-cta-own:hover{border-color:#0F172A}
 .cp-cta-own-light{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
@@ -889,13 +938,37 @@ const CSS = `
 .cp-gal:hover img{transform:scale(1.05)}
 
 /* Abschluss */
-.cp-outro{position:relative;overflow:hidden;border-radius:28px;padding:44px 48px;background:radial-gradient(120% 140% at 100% 0%,#1E3A5F 0%,#0B1324 55%);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap}
-.cp-outro::after{content:'';position:absolute;right:-80px;bottom:-120px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,.35),rgba(249,115,22,0) 70%);pointer-events:none}
-.cp-outro-id{position:relative;z-index:1;display:flex;align-items:center;gap:20px;min-width:0;flex:1 1 420px}
-.cp-outro-avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.85);flex-shrink:0;font-size:30px}
-.cp-outro-title{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(22px,2.4vw,28px);font-weight:700;letter-spacing:-.02em}
-.cp-outro-text{margin:6px 0 0;color:#CBD5E1;font-size:15.5px;line-height:1.55}
-.cp-outro .cp-cta{position:relative;z-index:1}
+.cp-outro{position:relative;overflow:hidden;border-radius:28px;padding:48px 52px;background:radial-gradient(60% 90% at 100% 100%,rgba(251,191,36,.55) 0%,rgba(251,191,36,0) 70%),linear-gradient(118deg,#0C4A6E 0%,#0369A1 34%,#0EA5E9 64%,#F97316 100%);color:#fff;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:32px;box-shadow:0 30px 70px rgba(3,105,161,.28)}
+.cp-outro.has-pics{grid-template-columns:minmax(0,1fr) 380px}
+.cp-outro::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.16) 1.2px,transparent 1.4px);background-size:22px 22px;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 100%);mask-image:linear-gradient(90deg,transparent 30%,#000 100%);pointer-events:none}
+.cp-outro::after{content:'';position:absolute;left:-90px;top:-140px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(125,211,252,.45),rgba(125,211,252,0) 70%);pointer-events:none}
+.cp-outro-main{position:relative;z-index:1;display:flex;flex-direction:column;gap:16px;min-width:0}
+.cp-outro-id{display:flex;align-items:center;gap:18px;min-width:0}
+.cp-outro-avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 10px 26px rgba(0,0,0,.25);flex-shrink:0;font-size:30px}
+.cp-outro-kicker{display:block;margin-bottom:4px;color:#FDE68A;font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.cp-outro-title{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(24px,2.8vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.15;text-shadow:0 2px 14px rgba(3,40,70,.35)}
+.cp-outro-text{margin:0;color:#F0F9FF;font-size:16.5px;line-height:1.55;max-width:560px}
+.cp-outro-facts{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.cp-outro-facts li{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);backdrop-filter:blur(6px);font-size:14px;font-weight:600}
+.cp-outro .cp-cta-group{justify-content:flex-start;margin-top:4px}
+.cp-outro .cp-cta{position:relative;z-index:1;background:#fff;color:#C2410C;box-shadow:0 16px 34px rgba(12,74,110,.35)}
+.cp-outro .cp-cta:hover{background:#FFF7ED;color:#9A3412}
+.cp-outro .cp-cta.is-locked{opacity:.85;color:#9A3412}
+.cp-outro .cp-cta-lockhint{color:rgba(255,255,255,.9);text-align:left}
+.cp-outro .cp-cta-own-light{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.1)}
+.cp-outro-pics{position:relative;z-index:1;height:300px}
+.cp-pol{position:absolute;margin:0;width:190px;padding:9px 9px 0;background:#fff;border-radius:10px;box-shadow:0 22px 44px rgba(12,40,70,.35);transition:transform .35s ease}
+.cp-pol img{display:block;width:100%;height:150px;object-fit:cover;border-radius:5px}
+.cp-pol figcaption{padding:9px 2px 11px;color:#0F172A;font:700 14px/1.2 var(--font-heading,Poppins),sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-pol.p0{left:0;top:58px;transform:rotate(-8deg);z-index:2}
+.cp-pol.p1{left:100px;top:0;transform:rotate(5deg);z-index:3}
+.cp-pol.p2{left:186px;top:96px;transform:rotate(-3deg);z-index:1}
+.cp-outro-pics.n1 .cp-pol.p0{left:90px;top:40px}
+.cp-outro-pics.n2 .cp-pol.p0{left:30px}.cp-outro-pics.n2 .cp-pol.p1{left:150px}
+.cp-outro:hover .cp-pol.p0{transform:rotate(-10deg) translateY(-4px)}
+.cp-outro:hover .cp-pol.p1{transform:rotate(7deg) translateY(-6px)}
+.cp-outro:hover .cp-pol.p2{transform:rotate(-1deg) translateY(-4px)}
+@media (max-width:1100px){.cp-outro.has-pics{grid-template-columns:minmax(0,1fr)}.cp-outro-pics{display:none}}
 .cp-cta.is-locked{opacity:.55;cursor:default;box-shadow:none}
 .cp-cta-lockhint{display:block;width:100%;margin-top:2px;color:#64748B;font-size:12.5px;text-align:right}
 @media (max-width:900px){.cp-cta-lockhint{text-align:center}}
@@ -949,7 +1022,8 @@ const CSS = `
   .cp-kicker{color:#C2410C;font-size:12px}
   .cp-kicker::before{display:none}
   .cp-name{color:#0F172A;font-size:34px;text-shadow:none}
-  .cp-short{color:#475569;font-size:16px}
+  .cp-short{color:#475569;font-size:16px;text-shadow:none}
+  .cp-kicker{text-shadow:none}
   .cp-socials{justify-content:center}
   .cp-social{background:#fff;border-color:#E2E8F0;color:#0F172A}
   .cp-social.cp-ask-chip{background:#E0F2FE;border-color:#7DD3FC;color:#0369A1}
@@ -1014,6 +1088,8 @@ const CSS = `
   .cp-outro-title{font-size:22px}
   .cp-outro-avatar{width:60px;height:60px}
   .cp-outro .cp-cta{width:100%}
+  .cp-outro .cp-cta-lockhint{text-align:center}
+  .cp-outro-facts li{font-size:13px;padding:7px 11px}
   .cp-note{padding-top:28px;padding-bottom:40px;font-size:12.5px}
 }
 @media (max-width:380px){

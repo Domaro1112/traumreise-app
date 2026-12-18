@@ -4,7 +4,7 @@
 // neue Frage. Antworten erscheinen erst nach Antwort des Creators und Freigabe.
 
 import { useState } from 'react';
-import { MessageCircleQuestion, Send, ChevronDown, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
+import { MessageCircleQuestion, Send, ChevronDown, CheckCircle2, Loader2, ShieldCheck, PenLine, MessageSquareReply, Globe2 } from 'lucide-react';
 import { QUESTION_MAX, QUESTION_MIN, NAME_MAX } from '@/lib/creator-questions';
 
 const SHOW = 4;
@@ -139,6 +139,27 @@ export default function CreatorQuestions({
           </form>
         )}
       </div>
+
+      {!compact && questions.length === 0 && (
+        <aside className="cq-side" aria-label={`So funktioniert „Frag ${first}“`}>
+          <div className="cq-side-top">
+            <Avatar src={creatorImage} name={first} size={64} />
+            <div>
+              <p className="cq-side-h">{first} antwortet persönlich</p>
+              <p className="cq-side-sub">Echte Erfahrungen statt Prospekt-Texte – frag, was du vor deiner Reise wissen willst.</p>
+            </div>
+          </div>
+          <ol className="cq-steps">
+            <li><span className="cq-step-ic"><PenLine size={18} aria-hidden="true" /></span><span><b>Frage stellen</b>Kurz und konkret – zu Zielen, Reisezeit, Unterkünften oder Ausflügen.</span></li>
+            <li><span className="cq-step-ic"><MessageSquareReply size={18} aria-hidden="true" /></span><span><b>{first} antwortet</b>Du brauchst kein Konto und hinterlässt keine Kontaktdaten.</span></li>
+            <li><span className="cq-step-ic"><Globe2 size={18} aria-hidden="true" /></span><span><b>Antwort erscheint hier</b>So hilft sie auch allen anderen, die dieselbe Frage haben.</span></li>
+          </ol>
+          <div className="cq-topics">
+            <span className="cq-topics-lab">Beliebte Themen</span>
+            {['Geheimtipps', 'Beste Reisezeit', 'Mit Kindern', 'Unterkünfte', 'Anreise', 'Budget'].map(t => <span key={t} className="cq-topic">{t}</span>)}
+          </div>
+        </aside>
+      )}
     </div>
   );
 }
@@ -146,6 +167,21 @@ export default function CreatorQuestions({
 const CSS = `
 .cq{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;align-items:start}
 .cq.is-empty,.cq.is-compact{grid-template-columns:minmax(0,1fr)}
+.cq.is-empty:not(.is-compact){grid-template-columns:minmax(0,640px) minmax(0,1fr);align-items:stretch}
+.cq-side{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:22px;padding:28px;border-radius:22px;background:linear-gradient(150deg,#0C4A6E 0%,#0369A1 55%,#0EA5E9 100%);color:#fff;box-shadow:0 18px 40px rgba(3,105,161,.22)}
+.cq-side::after{content:'?';position:absolute;right:-6px;bottom:-60px;font:800 240px/1 var(--font-heading,Poppins),sans-serif;color:rgba(255,255,255,.08);pointer-events:none}
+.cq-side-top{display:flex;align-items:center;gap:16px}
+.cq-side-top .cq-ava{border:3px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.2);flex-shrink:0}
+.cq-side-h{margin:0;font:700 20px/1.25 var(--font-heading,Poppins),sans-serif}
+.cq-side-sub{margin:4px 0 0;color:#E0F2FE;font-size:14.5px;line-height:1.5}
+.cq-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;position:relative;z-index:1}
+.cq-steps li{display:flex;gap:14px;align-items:flex-start}
+.cq-step-ic{flex-shrink:0;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}
+.cq-steps b{display:block;font:700 15.5px/1.3 var(--font-heading,Poppins),sans-serif;margin-bottom:2px}
+.cq-steps li > span:last-child{color:#E0F2FE;font-size:14px;line-height:1.5}
+.cq-topics{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:auto;position:relative;z-index:1}
+.cq-topics-lab{width:100%;color:#BAE6FD;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.cq-topic{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);font-size:13px;font-weight:600}
 .cq.is-empty .cq-ask{max-width:640px}
 .cq-list ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
 .cq-item{padding:20px 22px;border-radius:20px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 6px 22px rgba(15,23,42,.05)}
@@ -195,7 +231,8 @@ const CSS = `
 .cq-done-h{font:800 15.5px/1.35 var(--font-heading,Poppins),sans-serif!important}
 .cq-link{padding:6px 0;border:0;background:none;color:#047857;font:700 14px/1.2 var(--font-heading,Poppins),sans-serif;text-decoration:underline;cursor:pointer}
 @media (max-width:900px){
-  .cq{grid-template-columns:minmax(0,1fr);gap:20px}
+  .cq,.cq.is-empty:not(.is-compact){grid-template-columns:minmax(0,1fr);gap:20px}
+  .cq-side{display:none}
 }
 @media (max-width:600px){
   .cq-item{padding:16px;border-radius:18px}
