@@ -43,6 +43,9 @@ export async function POST(request: NextRequest) {
   }
 
   const analysis = matchTraumreise({ moodIds, interests, freeText, budget, duration, season, singleParent });
+  // „Reise wie …“ aus einem Creator-Profil: Ergebnis zeigt dazu die Tipps dieses Creators
+  const creatorSlug = typeof body.creator === 'string' && /^[a-z0-9-]{2,80}$/.test(body.creator) ? body.creator : null;
+  if (creatorSlug) (analysis as Record<string, unknown>).creatorSlug = creatorSlug;
 
   if (!analysis.destinations.length) {
     return NextResponse.json({ error: 'Es konnten keine passenden Reiseziele gefunden werden.' }, { status: 500 });

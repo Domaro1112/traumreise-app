@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
 import { sendCreatorContentSubmittedNotification } from '@/lib/email';
 import { normalizePartnerLinks, isMissingPartnerLinksColumn } from '@/lib/creator-partner-links';
+import { normalizeExperience, experienceComplete } from '@/lib/creator-experience';
 
 type Params = { params: Promise<{ token: string }> };
 
@@ -119,6 +120,12 @@ export async function POST(req: NextRequest, { params }: Params) {
       insert.submitted_at = new Date().toISOString();
     }
     if (Array.isArray(body.partner_links)) insert.partner_links = normalizePartnerLinks(body.partner_links);
+    // Erlebt-Siegel (beim Einreichen Pflicht: Reisezeit und Finanzierung)
+    const experience = normalizeExperience(body.experience);
+    if (submitNow && !experienceComplete(experience)) {
+      return NextResponse.json({ error: 'Bitte gib beim Erlebt-Siegel an, wann du dort warst und wie die Reise bezahlt wurde.' }, { status: 400 });
+    }
+    if (body.experience !== undefined) insert.experience = experience;
 
     let { data, error: insertErr } = await supabase
       .from('creator_submissions')
@@ -128,6 +135,11 @@ export async function POST(req: NextRequest, { params }: Params) {
     // Spalte für Partnerlinks noch nicht angelegt: ohne Partnerlinks speichern
     if (insertErr && 'partner_links' in insert && isMissingPartnerLinksColumn(insertErr)) {
       delete insert.partner_links;
+      ({ data, error: insertErr } = await supabase.from('creator_submissions').insert(insert).select().single());
+    }
+    // Spalte für das Erlebt-Siegel noch nicht angelegt: ohne speichern
+    if (insertErr && 'experience' in insert && /experience/.test(insertErr.message ?? '')) {
+      delete insert.experience;
       ({ data, error: insertErr } = await supabase.from('creator_submissions').insert(insert).select().single());
     }
 

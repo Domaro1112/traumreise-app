@@ -7,6 +7,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, Lightbulb, Route, ArrowRight, ChevronDown } from 'lucide-react';
+import ErlebtSiegel from '@/components/creator/ErlebtSiegel';
 
 const ICON = { guide: BookOpen, tip: Lightbulb, route: Route };
 const TABS = [
@@ -73,6 +74,7 @@ export default function CreatorPostsGrid({ posts = [], featuredId = null }) {
                     {item.isNew && !item.img && <span className="cpg-new is-inline">Neu</span>}
                   </span>
                   <span className="cp-post-title">{item.title}</span>
+                  <ErlebtSiegel experience={item.experience} variant="inline" />
                   {item.excerpt && <span className="cp-post-ex">{item.excerpt.length > 120 ? `${item.excerpt.slice(0, 118)}…` : item.excerpt}</span>}
                   <span className="cp-post-meta">
                     <span>{item.meta}</span>

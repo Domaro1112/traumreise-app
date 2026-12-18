@@ -5,6 +5,7 @@ import Link from 'next/link';
 import CreatorGalleryUploader from '@/components/creator/CreatorGalleryUploader';
 import CreatorImageUploader   from '@/components/creator/CreatorImageUploader';
 import { MAX_PARTNER_LINKS, MAX_LABEL, isValidPartnerUrl, partnerNameFromUrl } from '@/lib/creator-partner-links';
+import { FUNDING, PARTY, MONTHS, normalizeExperience, experienceComplete } from '@/lib/creator-experience';
 
 const TYPE_META = {
   guide: { label: 'Reiseguide', color: '#7C3AED', bg: 'rgba(124,58,237,0.10)', emoji: '📖' },
@@ -114,6 +115,70 @@ function PartnerLinksEditor({ links, onChange }) {
   );
 }
 
+// ── Erlebt-Siegel: wann, wie bezahlt, mit wem ───────────────────────────────
+function Pill({ on, onClick, children, tone = 'sky' }) {
+  const c = tone === 'amber' ? { b: '#F59E0B', bg: '#FFFBEB', fg: '#92400E' } : { b: '#0EA5E9', bg: '#F0F9FF', fg: '#0369A1' };
+  return (
+    <button type="button" onClick={onClick} aria-pressed={on}
+      style={{ minHeight: '40px', padding: '0 14px', borderRadius: '999px', border: `1.5px solid ${on ? c.b : '#E2E8F0'}`, background: on ? c.bg : '#FFFFFF', color: on ? c.fg : '#475569', fontSize: '13.5px', fontWeight: on ? 700 : 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+      {children}
+    </button>
+  );
+}
+
+function ExperienceEditor({ value, onChange, missing }) {
+  const e = value ?? {};
+  const set = patch => onChange({ ...e, ...patch });
+  const [year, month] = String(e.visited ?? '').split('-');
+  const thisYear = new Date().getFullYear();
+  const years = Array.from({ length: 11 }, (_, i) => String(thisYear - i));
+  const setVisited = (y, m) => set({ visited: y && m ? `${y}-${m}` : (y || m ? `${y ?? ''}-${m ?? ''}` : null) });
+  const selStyle = inp({ minHeight: '44px' });
+  return (
+    <div style={{ background: '#F8FAFC', border: `1.5px solid ${missing ? '#FCA5A5' : '#E2E8F0'}`, borderRadius: '14px', padding: '16px', marginBottom: '22px' }}>
+      <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#475569', lineHeight: 1.55 }}>
+        Erscheint als <b>Erlebt-Siegel</b> an deinem Beitrag – so sehen Leser, wie aktuell und unabhängig dein Tipp ist. Pflicht beim Einreichen: Reisezeit und Finanzierung.
+      </p>
+      <Label>Wann warst du zuletzt dort? *</Label>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.4fr) minmax(0,1fr)', gap: '10px', marginBottom: '16px' }}>
+        <select aria-label="Monat" value={month ?? ''} onChange={ev => setVisited(year, ev.target.value)} style={selStyle}>
+          <option value="">Monat</option>
+          {MONTHS.map((m, i) => <option key={m} value={String(i + 1).padStart(2, '0')}>{m}</option>)}
+        </select>
+        <select aria-label="Jahr" value={year ?? ''} onChange={ev => setVisited(ev.target.value, month)} style={selStyle}>
+          <option value="">Jahr</option>
+          {years.map(y => <option key={y} value={y}>{y}</option>)}
+        </select>
+      </div>
+      <Label>Wer hat die Reise bezahlt? *</Label>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
+        {Object.entries(FUNDING).map(([k, l]) => (
+          <Pill key={k} on={e.funding === k} onClick={() => set({ funding: k })} tone={k === 'self' ? 'sky' : 'amber'}>{l}</Pill>
+        ))}
+      </div>
+      {(e.funding === 'sponsored' || e.funding === 'partly') && (
+        <p style={{ margin: '-6px 0 16px', fontSize: '12.5px', color: '#92400E', lineHeight: 1.5 }}>
+          Danke für deine Ehrlichkeit. Der Beitrag wird dann für Leser als unterstützte bzw. gesponserte Reise gekennzeichnet.
+        </p>
+      )}
+      <Label>Mit wem warst du unterwegs?</Label>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        {Object.entries(PARTY).map(([k, l]) => (
+          <Pill key={k} on={e.party === k} onClick={() => set({ party: e.party === k ? null : k, kids: k === 'family' ? (e.kids ?? null) : null })}>{l}</Pill>
+        ))}
+      </div>
+      {e.party === 'family' && (
+        <div style={{ marginTop: '12px', maxWidth: '220px' }}>
+          <select aria-label="Anzahl Kinder" value={e.kids ?? ''} onChange={ev => set({ kids: ev.target.value ? Number(ev.target.value) : null })} style={selStyle}>
+            <option value="">Wie viele Kinder? (optional)</option>
+            {[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n === 1 ? '1 Kind' : `${n} Kinder`}</option>)}
+          </select>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const EMPTY_FORM = {
   title: '', excerpt: '', destination: '', country: '', category: '',
   tagsRaw: '', images: [], content: '',
@@ -121,6 +186,7 @@ const EMPTY_FORM = {
   routeStart: '', routeEnd: '', routeDuration: '', routeTravelType: '',
   stops: [],
   partnerLinks: [],
+  experience: { visited: null, funding: null, party: null, kids: null },
 };
 
 function formFromSubmission(s) {
@@ -142,6 +208,7 @@ function formFromSubmission(s) {
     routeTravelType:s.route_data?.travel_type ?? '',
     stops:          s.route_data?.stops ?? [],
     partnerLinks:   Array.isArray(s.partner_links) ? s.partner_links.map(l => ({ label: l.label ?? '', url: l.url ?? '' })) : [],
+    experience:     s.experience ?? { visited: null, funding: null, party: null, kids: null },
   };
 }
 
@@ -157,6 +224,7 @@ function buildPayload(form, type) {
     tags,
     images,
     partner_links: (form.partnerLinks ?? []).filter(l => String(l.url ?? '').trim()),
+    experience: normalizeExperience(form.experience),
   };
   if (type === 'guide') return { ...base, content: form.content || null };
   if (type === 'tip')   return { ...base, tip_data: { text: form.tipText, url: form.tipUrl || null } };
@@ -182,6 +250,7 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
   const [saving, setSaving]           = useState(false);
   const [error, setError]             = useState('');
   const [successMsg, setSuccessMsg]   = useState('');
+  const [expMissing, setExpMissing]   = useState(false);
 
   const TABS = [
     { id: 'content', label: 'Meine Inhalte' },
@@ -221,6 +290,13 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
   async function handleSave(status) {
     setError('');
     setSuccessMsg('');
+    if (status === 'submitted' && !experienceComplete(normalizeExperience(form.experience))) {
+      setExpMissing(true);
+      setError('Bitte fülle beim Erlebt-Siegel aus, wann du dort warst und wer die Reise bezahlt hat.');
+      document.getElementById('erlebt-siegel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    setExpMissing(false);
     setSaving(true);
     try {
       const type = editingType ?? activeTab;
@@ -484,6 +560,16 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
             <Field label="Tags" hint="kommagetrennt">
               <input type="text" value={form.tagsRaw} onChange={e => setForm(p => ({ ...p, tagsRaw: e.target.value }))} placeholder="z.B. Europa, Städtereise, Sommer" style={inp()} />
             </Field>
+          </div>
+
+          {/* Erlebt-Siegel */}
+          <div id="erlebt-siegel" style={{ scrollMarginTop: '100px' }}>
+            <SectionTitle>Erlebt-Siegel</SectionTitle>
+            <ExperienceEditor
+              value={form.experience}
+              onChange={v => { setForm(p => ({ ...p, experience: v })); if (expMissing) setExpMissing(false); }}
+              missing={expMissing}
+            />
           </div>
 
           {/* Typ-spezifische Felder */}

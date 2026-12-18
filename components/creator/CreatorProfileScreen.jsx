@@ -10,9 +10,13 @@ import { getDestinationImage } from '@/data/destinationImages';
 import CreatorVideos from '@/components/creator/CreatorVideos';
 import CreatorGallery from '@/components/creator/CreatorGallery';
 import CreatorPostsGrid from '@/components/creator/CreatorPostsGrid';
+import ErlebtSiegel from '@/components/creator/ErlebtSiegel';
 import { galleryItems } from '@/lib/creator-gallery';
 import { withPendingChanges } from '@/lib/creator-pending';
-import { check24RegionIdFrom, check24PackageUrl } from '@/lib/check24-region';
+import { check24RegionIdFrom, check24PackageUrl, check24RegionIdsForText } from '@/lib/check24-region';
+import { coordsFor } from '@/lib/place-coords';
+import CreatorTravelMap from '@/components/creator/CreatorTravelMap';
+import { visitedShort, normalizeExperience } from '@/lib/creator-experience';
 import { partnerHref } from '@/components/partner/PartnerOfferCard';
 import { getEarningProviders } from '@/repositories/affiliate-settings';
 import { loadPublishedVideos, videoJsonLd } from '@/lib/creator-videos-server';
@@ -163,16 +167,15 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
       const [contentRes, destRes, videoRows, earningList] = await Promise.all([
         supabase
           .from('creator_submissions')
-          .select('id, type, title, slug, excerpt, destination, images, content, published_at')
+          .select('*')
           .eq('creator_profile_id', data.id)
           .eq('status', 'published')
           .order('published_at', { ascending: false })
           .limit(200),
-        names.length || hasTips
-          ? supabase.from('destinations').select('slug, name, country, hero_image, check24_url').eq('status', 'published')
-          : Promise.resolve({ data: [] }),
+        // Reiseziele immer laden: für Lieblingsziele, Tipps und die Reisekarte
+        supabase.from('destinations').select('slug, name, country, hero_image, check24_url').eq('status', 'published'),
         loadPublishedVideos({ profileId: data.id, limit: 30 }),
-        hasTips ? getEarningProviders() : Promise.resolve([]),
+        getEarningProviders(),
       ]);
       earning = earningList ?? [];
       videos = videoRows;
@@ -196,10 +199,11 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
   };
 
   const ctaLabel = profile.cta_label || `Reise im Stil von ${first} planen`;
-  const ctaUrl   = withRef(profile.cta_url || '/finder');
-  const ctaExternal = !ctaUrl.startsWith('/');
-  // Text neben dem Button passend zum Ziel: Reisefinder, eigene Seite auf ApeAround oder externer Link
+  // Text neben dem Button passend zum Ziel: Reiseplaner im Stil des Creators, eigene Seite auf ApeAround oder externer Link
   const ctaToFinder = !profile.cta_url || /^\/finder(\/|\?|#|$)/.test(profile.cta_url);
+  // Ohne eigenes Ziel: „Reise wie …“-Planer mit dem Reisestil des Creators
+  const ctaUrl   = ctaToFinder && profile.slug ? `/creator/${profile.slug}/reiseplaner` : withRef(profile.cta_url || '/finder');
+  const ctaExternal = !ctaUrl.startsWith('/');
   const ctaHeading = ctaToFinder
     ? `Plan deine Reise im Stil von ${first}`
     : ctaExternal ? `Mehr von ${first}` : `${first} empfiehlt`;
@@ -289,8 +293,50 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
       img: Array.isArray(item.images) ? item.images[0] ?? null : null,
       href: postHref(item), meta: item.destination || readTime(item),
       isNew: isNew(item.published_at), typeLabel: m.label, typeBg: m.bg, typeFg: m.fg,
+      experience: item.experience ?? null,
     };
   });
+
+  // ── Reisekarte: Orte aus Beiträgen, Videos und Lieblingszielen ─────────────
+  const c24Dests = destRows.map(d => ({ name: d.name, check24RegionId: check24RegionIdFrom(d.check24_url) }));
+  const mapPlaces = (() => {
+    const groups = new Map();
+    const add = (name, country, item) => {
+      if (!name) return;
+      const ll = coordsFor(name, country);
+      if (!ll) return;
+      const key = `${ll[0].toFixed(1)},${ll[1].toFixed(1)}`;
+      if (!groups.has(key)) {
+        const row = findDest(name);
+        const regionId = check24Active
+          ? (row ? check24RegionIdFrom(row.check24_url) : null) ?? check24RegionIdsForText(name, c24Dests)
+          : null;
+        groups.set(key, {
+          key, name: row?.name ?? String(name).split(',')[0].trim(), lat: ll[0], lng: ll[1], items: [],
+          destHref: row ? withRef(`/reiseziele/${row.slug}`) : null,
+          offerHref: regionId ? partnerHref('package', row?.name ?? name, check24PackageUrl(regionId), ref) : null,
+        });
+      }
+      groups.get(key).items.push(item);
+    };
+    for (const post of publishedContent) {
+      const m = CONTENT_TYPE_META[post.type] ?? CONTENT_TYPE_META.guide;
+      const exp = normalizeExperience(post.experience);
+      add(post.destination || post.country, post.country, {
+        kind: post.type, label: m.label, title: post.title, href: postHref(post),
+        img: Array.isArray(post.images) ? post.images[0] ?? null : null,
+        meta: exp?.visited ? `Erlebt ${visitedShort(exp.visited)}` : '',
+      });
+    }
+    for (const v of videos) {
+      const row = v.destination_slug ? destRows.find(d => d.slug === v.destination_slug) : null;
+      add(row?.name ?? v.destination_slug, row?.country, { kind: 'video', label: 'Video', title: v.title, href: '#videos', img: v.cover_image_url ?? null, meta: '' });
+    }
+    for (const f of favourites) add(f.name, f.country, { kind: 'fav', label: 'Lieblingsziel', title: f.name, href: f.href, img: f.image, meta: '' });
+    // Orte mit Beiträgen zuerst, dann nach Anzahl
+    return [...groups.values()].sort((a, b) =>
+      Number(b.items.some(i => i.kind !== 'fav')) - Number(a.items.some(i => i.kind !== 'fav')) || b.items.length - a.items.length);
+  })();
 
   const CtaButton = ({ className = 'cp-cta' }) => (ctaExternal ? (
     <a href={ctaUrl} target="_blank" rel="noopener noreferrer" className={className}><Compass size={20} aria-hidden="true" />{ctaLabel}</a>
@@ -428,6 +474,17 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
           </section>
         )}
 
+        {/* ── Reisekarte ──────────────────────────────────────────────── */}
+        {mapPlaces.length >= 2 && (
+          <section className="cp-wrap cp-section" id="reisekarte">
+            <div className="cp-sechead">
+              <span className="cp-eyebrow">Reisekarte · {mapPlaces.length} Orte</span>
+              <h2 className="cp-h2">Hier war {first} schon unterwegs</h2>
+            </div>
+            <CreatorTravelMap places={mapPlaces} firstName={first} />
+          </section>
+        )}
+
         {/* ── Inhalte ────────────────────────────────────────────────── */}
         {featuredPost && (
           <section className="cp-wrap cp-section" id="beitraege">
@@ -448,6 +505,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
                       {isNew(featuredPost.published_at) && <span className="cpf-new">Neu</span>}
                     </span>
                     <span className="cp-feature-title">{featuredPost.title}</span>
+                    <ErlebtSiegel experience={featuredPost.experience} variant="inline" />
                     {featuredPost.excerpt && <span className="cp-feature-ex">{featuredPost.excerpt}</span>}
                     <span className="cp-post-meta">
                       <span>{[featuredPost.destination, readTime(featuredPost)].filter(Boolean).join(' · ')}</span>

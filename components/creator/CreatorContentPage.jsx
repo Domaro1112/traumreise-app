@@ -8,6 +8,7 @@ import Container from '@/components/layout/Container';
 import JsonLd from '@/components/seo/JsonLd';
 import PartnerOfferCard from '@/components/partner/PartnerOfferCard';
 import CreatorContentPreview, { CreatorAvatar } from '@/components/creator/CreatorContentPreview';
+import ErlebtSiegel from '@/components/creator/ErlebtSiegel';
 import CreatorRichText, { parseBlocks } from '@/components/creator/CreatorRichText';
 import { CONTENT_META, readingMinutes } from '@/lib/creator-content';
 import { formatGermanDate } from '@/lib/format-date';
@@ -100,6 +101,7 @@ export default function CreatorContentPage({ item, jsonLd, offers, destHref, mor
           <Container>
             <div className="ccx-layout">
               <article className="ccx-main">
+                <ErlebtSiegel experience={item.experience} creatorName={creator.name} />
                 {tags.length > 0 && (
                   <div className="ccx-tags">{tags.map(t => <span key={t}>#{t}</span>)}</div>
                 )}

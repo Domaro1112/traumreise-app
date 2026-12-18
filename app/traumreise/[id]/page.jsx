@@ -9,6 +9,7 @@ import { check24PackageUrl as check24PackageFromRegion, check24RegionIdsForText 
 import { getEarningProviders } from '@/repositories/affiliate-settings';
 import { CATALOG } from '@/lib/traumreise/catalog';
 import { CATALOG_CHECK24_REGION } from '@/lib/traumreise/check24-catalog';
+import CreatorStyleResult from '@/components/creator/CreatorStyleResult';
 
 const normName = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -151,6 +152,7 @@ export default async function TravelResultPage({ params }) {
     <>
       <Header />
       <main style={{ paddingTop: '88px', minHeight: '100vh' }}>
+        {analysis.creatorSlug && <CreatorStyleResult slug={analysis.creatorSlug} destinations={results} />}
         <ResultPageClient
           earning={await getEarningProviders()}
           sessionId={id}
@@ -165,6 +167,7 @@ export default async function TravelResultPage({ params }) {
           funnelType={session.funnel_type ?? null}
           season={season ?? null}
         />
+        {analysis.creatorSlug && <CreatorStyleResult slug={analysis.creatorSlug} destinations={results} part="posts" />}
       </main>
       <Footer />
     </>

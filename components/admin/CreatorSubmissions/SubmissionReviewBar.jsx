@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { FUNDING, visitedLabel, partyLabel, normalizeExperience } from '@/lib/creator-experience';
 
 // Feste Prüfleiste unten in der Admin-Vorschau eines Creator-Beitrags:
 // Status, Hinweise und Freigabe direkt auf der Seite.
@@ -74,6 +75,18 @@ export default function SubmissionReviewBar({ review }) {
             {review.submittedAt ? ` · eingereicht ${new Date(review.submittedAt).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' })}` : ''}
           </span>
         </div>
+
+        {(() => {
+          const e = normalizeExperience(review.experience);
+          const sponsored = e?.funding === 'sponsored' || e?.funding === 'partly';
+          return (
+            <p className="srb-exp" style={{ flex: '1 1 100%', margin: 0, fontSize: '13px', color: !e ? '#FCA5A5' : sponsored ? '#FDE68A' : '#A7F3D0' }}>
+              <b>Erlebt-Siegel:</b>{' '}
+              {e ? [e.visited && `zuletzt dort ${visitedLabel(e.visited)}`, e.funding && FUNDING[e.funding], partyLabel(e)].filter(Boolean).join(' · ') : 'nicht angegeben'}
+              {sponsored ? ' – wird als Werbung gekennzeichnet' : ''}
+            </p>
+          );
+        })()}
 
         {(!review.profilePublished || review.partnerLinks.length > 0) && (
           <div className="srb-notes">
