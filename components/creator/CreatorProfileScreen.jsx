@@ -9,13 +9,14 @@ import { ogImagesFrom } from '@/lib/seo/og';
 import { getDestinationImage } from '@/data/destinationImages';
 import CreatorVideos from '@/components/creator/CreatorVideos';
 import CreatorGallery from '@/components/creator/CreatorGallery';
+import CreatorPostsGrid from '@/components/creator/CreatorPostsGrid';
 import { galleryItems } from '@/lib/creator-gallery';
 import { withPendingChanges } from '@/lib/creator-pending';
 import { check24RegionIdFrom, check24PackageUrl } from '@/lib/check24-region';
 import { partnerHref } from '@/components/partner/PartnerOfferCard';
 import { getEarningProviders } from '@/repositories/affiliate-settings';
 import { loadPublishedVideos, videoJsonLd } from '@/lib/creator-videos-server';
-import { BadgeCheck, Compass, MapPin, Heart, BookOpen, Route, Lightbulb, ArrowRight, Info, Globe, Quote, ArrowUpRight } from 'lucide-react';
+import { Sparkles, BadgeCheck, Compass, MapPin, Heart, BookOpen, Route, Lightbulb, ArrowRight, Info, Globe, Quote, ArrowUpRight } from 'lucide-react';
 
 function jsonLd(profile) {
   const ld = {
@@ -162,11 +163,11 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
       const [contentRes, destRes, videoRows, earningList] = await Promise.all([
         supabase
           .from('creator_submissions')
-          .select('id, type, title, slug, excerpt, destination, images, content')
+          .select('id, type, title, slug, excerpt, destination, images, content, published_at')
           .eq('creator_profile_id', data.id)
           .eq('status', 'published')
           .order('published_at', { ascending: false })
-          .limit(9),
+          .limit(200),
         names.length || hasTips
           ? supabase.from('destinations').select('slug, name, country, hero_image, check24_url').eq('status', 'published')
           : Promise.resolve({ data: [] }),
@@ -269,6 +270,28 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
     return words > 150 ? `${Math.max(1, Math.round(words / 200))} Min. Lesezeit` : '';
   };
 
+  // „Neu“: in den letzten 14 Tagen veröffentlicht
+  const NEW_DAYS = 14;
+  const ageDays = d => (d ? Math.floor((Date.now() - new Date(d).getTime()) / 864e5) : Infinity);
+  const isNew = d => { const a = ageDays(d); return a >= 0 && a < NEW_DAYS; };
+  const agoText = d => { const a = ageDays(d); return a <= 0 ? 'heute' : a === 1 ? 'gestern' : `vor ${a} Tagen`; };
+  // Hinweis oben im Profil: das Neueste (Beitrag oder Video), wenn es frisch ist
+  const latestPost = publishedContent[0] ?? null;
+  const latestVideo = videos.find(v => v.published_at) ?? null;
+  const newest = [
+    latestPost && isNew(latestPost.published_at) && { kind: 'post', at: latestPost.published_at, title: latestPost.title, label: (CONTENT_TYPE_META[latestPost.type] ?? CONTENT_TYPE_META.guide).label, href: postHref(latestPost) },
+    latestVideo && isNew(latestVideo.published_at) && { kind: 'video', at: latestVideo.published_at, title: latestVideo.title, label: 'Video', href: '#videos' },
+  ].filter(Boolean).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0] ?? null;
+  const gridPosts = publishedContent.map(item => {
+    const m = CONTENT_TYPE_META[item.type] ?? CONTENT_TYPE_META.guide;
+    return {
+      id: item.id, type: item.type, title: item.title, excerpt: item.excerpt ?? '',
+      img: Array.isArray(item.images) ? item.images[0] ?? null : null,
+      href: postHref(item), meta: item.destination || readTime(item),
+      isNew: isNew(item.published_at), typeLabel: m.label, typeBg: m.bg, typeFg: m.fg,
+    };
+  });
+
   const CtaButton = ({ className = 'cp-cta' }) => (ctaExternal ? (
     <a href={ctaUrl} target="_blank" rel="noopener noreferrer" className={className}><Compass size={20} aria-hidden="true" />{ctaLabel}</a>
   ) : (
@@ -348,6 +371,20 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
           </section>
         </div>
 
+        {/* ── Neu veröffentlicht ─────────────────────────────────────── */}
+        {newest && (
+          <div className="cp-wrap cp-newwrap">
+            <Link href={newest.href} className="cp-new">
+              <span className="cp-new-badge"><Sparkles size={14} aria-hidden="true" />Neu</span>
+              <span className="cp-new-text">
+                <span className="cp-new-kicker">{newest.label} · {agoText(newest.at)} veröffentlicht</span>
+                <span className="cp-new-title">{newest.title}</span>
+              </span>
+              <span className="cp-new-go">{newest.kind === 'video' ? 'Ansehen' : 'Lesen'}<ArrowRight size={16} aria-hidden="true" /></span>
+            </Link>
+          </div>
+        )}
+
         {/* ── Über ───────────────────────────────────────────────────── */}
         {(bio || styleTags.length > 0) && (
           <section className="cp-wrap cp-section cp-about">
@@ -393,9 +430,9 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
 
         {/* ── Inhalte ────────────────────────────────────────────────── */}
         {featuredPost && (
-          <section className="cp-wrap cp-section">
+          <section className="cp-wrap cp-section" id="beitraege">
             <div className="cp-sechead">
-              <span className="cp-eyebrow">Guides, Routen &amp; Tipps</span>
+              <span className="cp-eyebrow">Guides, Routen &amp; Tipps{publishedContent.length > 1 ? ` · ${publishedContent.length} Beiträge` : ''}</span>
               <h2 className="cp-h2">Von {first} geschrieben</h2>
             </div>
             {(() => {
@@ -406,7 +443,10 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
                 <Link href={postHref(featuredPost)} className={`cp-feature${img ? '' : ' no-img'}`}>
                   {img && <div className="cp-feature-img"><img src={img} alt="" loading="lazy" /></div>}
                   <div className="cp-feature-body">
-                    <span className="cp-type" style={{ background: m.bg, color: m.fg }}><Icon size={15} aria-hidden="true" />{m.label}</span>
+                    <span className="cpf-chips">
+                      <span className="cp-type" style={{ background: m.bg, color: m.fg }}><Icon size={15} aria-hidden="true" />{m.label}</span>
+                      {isNew(featuredPost.published_at) && <span className="cpf-new">Neu</span>}
+                    </span>
                     <span className="cp-feature-title">{featuredPost.title}</span>
                     {featuredPost.excerpt && <span className="cp-feature-ex">{featuredPost.excerpt}</span>}
                     <span className="cp-post-meta">
@@ -417,29 +457,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
                 </Link>
               );
             })()}
-            {otherPosts.length > 0 && (
-              <div className={`cp-posts${otherPosts.length === 2 ? ' is-two' : otherPosts.length === 1 ? ' is-one' : ''}`}>
-                {otherPosts.map(item => {
-                  const m = CONTENT_TYPE_META[item.type] ?? CONTENT_TYPE_META.guide;
-                  const Icon = m.icon;
-                  const img = Array.isArray(item.images) ? item.images[0] : null;
-                  return (
-                    <Link key={item.id} href={postHref(item)} className="cp-post">
-                      {img && <div className="cp-post-img"><img src={img} alt="" loading="lazy" /></div>}
-                      <div className="cp-post-body">
-                        <span className="cp-type" style={{ background: m.bg, color: m.fg }}><Icon size={15} aria-hidden="true" />{m.label}</span>
-                        <span className="cp-post-title">{item.title}</span>
-                        {item.excerpt && <span className="cp-post-ex">{item.excerpt.length > 120 ? `${item.excerpt.slice(0, 118)}…` : item.excerpt}</span>}
-                        <span className="cp-post-meta">
-                          <span>{item.destination || readTime(item)}</span>
-                          <span className="cp-more">Lesen<ArrowRight size={16} aria-hidden="true" /></span>
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
+            <CreatorPostsGrid posts={gridPosts} featuredId={featuredPost.id} />
           </section>
         )}
 
@@ -632,6 +650,19 @@ const CSS = `
 .cp-bento-tile.is-big .cp-bento-name{font-size:clamp(26px,2.6vw,34px)}
 
 /* Beiträge */
+.cpf-chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cpf-new{padding:6px 10px;border-radius:8px;background:#EA580C;color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.cp-newwrap{margin-top:28px}
+.cp-new{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:20px;background:linear-gradient(120deg,#FFF7ED 0%,#FFFFFF 70%);border:1px solid #FDBA74;text-decoration:none;color:inherit;box-shadow:0 10px 30px rgba(234,88,12,.10);transition:box-shadow .25s,transform .25s;animation:cpNewIn .6s cubic-bezier(.2,.7,.2,1) both}
+.cp-new:hover{box-shadow:0 16px 36px rgba(234,88,12,.16);transform:translateY(-1px)}
+.cp-new-badge{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:#EA580C;color:#fff;font:800 12px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.08em;text-transform:uppercase;position:relative}
+.cp-new-badge::after{content:'';position:absolute;inset:-4px;border-radius:999px;border:2px solid rgba(234,88,12,.35);animation:cpNewPulse 2.2s ease-out infinite}
+.cp-new-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.cp-new-kicker{font-size:12.5px;font-weight:700;color:#C2410C;letter-spacing:.02em}
+.cp-new-title{font:700 17px/1.3 var(--font-heading,Poppins),sans-serif;color:#0F172A;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cp-new-go{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14.5px;color:#C2410C}
+@keyframes cpNewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cpNewPulse{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
 .cp-feature{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:#fff;border:1px solid #E2E8F0;border-radius:24px;overflow:hidden;text-decoration:none;color:inherit;transition:box-shadow .25s,transform .25s}
 .cp-feature.no-img{grid-template-columns:1fr}
 .cp-feature:hover{box-shadow:0 20px 44px rgba(15,23,42,.1);transform:translateY(-2px)}
@@ -729,6 +760,14 @@ const CSS = `
 
 @media (prefers-reduced-motion:reduce){
   .cp-main *{transition:none!important}
+  .cp-new,.cp-new-badge::after{animation:none!important}
+}
+@media (max-width:640px){
+  .cp-newwrap{margin-top:20px}
+  .cp-new{gap:12px;padding:14px;border-radius:18px;align-items:flex-start}
+  .cp-new-badge{padding:7px 10px}
+  .cp-new-title{font-size:15.5px}
+  .cp-new-go{display:none}
 }
 
 @media (max-width:1000px){
