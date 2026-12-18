@@ -3,7 +3,7 @@
 // „Frag …“: freigegebene Fragen und Antworten eines Creators + Formular für eine
 // neue Frage. Antworten erscheinen erst nach Antwort des Creators und Freigabe.
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { MessageCircleQuestion, Send, ChevronDown, CheckCircle2, Loader2, ShieldCheck, PenLine, MessageSquareReply, Globe2 } from 'lucide-react';
 import { QUESTION_MAX, QUESTION_MIN, NAME_MAX } from '@/lib/creator-questions';
 
@@ -18,7 +18,7 @@ function Avatar({ src, name, size = 34 }) {
 
 export default function CreatorQuestions({
   creatorSlug, creatorName, creatorImage, questions = [], submissionId = null,
-  compact = false, examples = [], place = '',
+  compact = false, examples = [], places = [],
 }) {
   const first = String(creatorName ?? '').trim().split(/\s+/)[0] || 'dem Creator';
   const [all, setAll] = useState(false);
@@ -33,16 +33,25 @@ export default function CreatorQuestions({
   const len = question.trim().length;
   const fieldId = `cq-q-${submissionId ?? 'p'}`;
 
-  // „Beliebte Themen“: Klick schreibt einen Satzanfang ins Fragefeld
-  const where = String(place ?? '').trim();
+  // „Beliebte Themen“: Klick schreibt eine Frage ins Fragefeld – „Ziel: Frage“,
+  // damit es bei jedem Zielnamen passt (ohne Artikel). Ziel zufällig aus den Lieblingszielen.
+  const pool = [...new Set((places ?? []).map(p => String(p ?? '').trim()).filter(Boolean))];
+  const lastPlace = useRef('');
   const TOPICS = [
-    ['Geheimtipps', where ? `Was ist dein Geheimtipp für ${where}?` : 'Was ist dein Geheimtipp für einen Kurztrip?'],
-    ['Beste Reisezeit', where ? `Wann ist die beste Reisezeit für ${where}?` : 'Wann ist die beste Reisezeit für deine Lieblingsziele?'],
-    ['Mit Kindern', where ? `Ist ${where} auch mit kleinen Kindern gut machbar?` : 'Welches deiner Ziele ist mit kleinen Kindern gut machbar?'],
-    ['Unterkünfte', where ? `Welche Unterkunft kannst du in ${where} empfehlen?` : 'Welche Unterkunft hat dir zuletzt richtig gut gefallen?'],
-    ['Anreise', where ? `Wie reist man am besten nach ${where} – mit Auto oder Bahn?` : 'Reist du lieber mit Auto oder Bahn – und warum?'],
-    ['Budget', where ? `Mit welchem Budget sollte man für ${where} rechnen?` : 'Mit welchem Budget planst du einen Kurztrip?'],
+    ['Geheimtipps', 'Was ist dein Geheimtipp dort?', 'Was ist dein Geheimtipp für einen Kurztrip?'],
+    ['Beste Reisezeit', 'Wann ist die beste Reisezeit?', 'Wann ist die beste Reisezeit für deine Lieblingsziele?'],
+    ['Mit Kindern', 'Ist das auch mit kleinen Kindern gut machbar?', 'Welches deiner Ziele ist mit kleinen Kindern gut machbar?'],
+    ['Unterkünfte', 'Welche Unterkunft kannst du empfehlen?', 'Welche Unterkunft hat dir zuletzt richtig gut gefallen?'],
+    ['Anreise', 'Wie reist man am besten an – mit Auto oder Bahn?', 'Reist du lieber mit Auto oder Bahn – und warum?'],
+    ['Budget', 'Mit welchem Budget sollte man rechnen?', 'Mit welchem Budget planst du einen Kurztrip?'],
   ];
+  function topicText(withPlace, fallback) {
+    if (!pool.length) return fallback;
+    const choices = pool.length > 1 ? pool.filter(p => p !== lastPlace.current) : pool;
+    const where = choices[Math.floor(Math.random() * choices.length)];
+    lastPlace.current = where;
+    return `${where}: ${withPlace}`;
+  }
   function pickTopic(text) {
     setQuestion(text);
     setDone(false);
@@ -181,8 +190,8 @@ export default function CreatorQuestions({
           </ol>
           <div className="cq-topics">
             <span className="cq-topics-lab">Beliebte Themen – antippen und Frage anpassen</span>
-            {TOPICS.map(([label, text]) => (
-              <button key={label} type="button" className="cq-topic" onClick={() => pickTopic(text)} aria-label={`Frage zum Thema ${label} vorbereiten`}>{label}</button>
+            {TOPICS.map(([label, withPlace, fallback]) => (
+              <button key={label} type="button" className="cq-topic" onClick={() => pickTopic(topicText(withPlace, fallback))} aria-label={`Frage zum Thema ${label} vorbereiten`}>{label}</button>
             ))}
           </div>
         </aside>

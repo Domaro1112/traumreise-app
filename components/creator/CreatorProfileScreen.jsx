@@ -664,7 +664,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
             <CreatorQuestions
               creatorSlug={profile.slug} creatorName={profile.display_name} creatorImage={profile.profile_image_url}
               questions={questions}
-              place={favourites[0]?.name ?? ''}
+              places={favourites.map(f => f.name)}
               examples={[
                 favourites[0] && `Was ist dein Geheimtipp für ${favourites[0].name}?`,
                 'Wann ist die beste Reisezeit für deine Lieblingsziele?',
