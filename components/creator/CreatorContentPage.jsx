@@ -100,6 +100,15 @@ export default function CreatorContentPage({ item, jsonLd, offers, destHref, mor
                   </span>
                 </div>
               </div>
+              <ShareButton
+                variant="pill"
+                placement="up"
+                heading="Beitrag teilen"
+                url={contentHref(item.type, item.slug)}
+                title={item.title}
+                text={`${meta.label} von ${creator.name} auf ApeAround`}
+                image={images[0] || ''}
+              />
             </div>
           </Container>
         </section>
@@ -328,6 +337,9 @@ const CSS = `
 .ccx-plinks-note{margin:12px 0 0;color:#78350F;font-size:12.5px;line-height:1.55}
 .ccx-author{display:inline-flex;align-items:center;gap:14px;padding:10px 18px 10px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:100%}
 .ccx-author-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ccx-hero .shr-wrap{margin:0 0 0 10px;vertical-align:middle}
+.ccx-hero .shr-pill{padding:13px 20px;border-radius:999px}
+@media (max-width:640px){.ccx-hero .shr-wrap{margin:12px 0 0;display:flex}}
 .ccx-author-name{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:#fff;font:800 16px/1.2 var(--font-heading,Poppins),sans-serif}
 .ccx-author-name a{color:#fff;text-decoration:none}
 .ccx-author-name a:hover{text-decoration:underline}

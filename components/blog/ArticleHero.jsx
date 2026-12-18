@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Clock, CalendarDays, User, ChevronRight } from 'lucide-react';
 import { focusVars } from '@/lib/image-focus';
+import ShareButton from '@/components/share/ShareButton';
 import { readingTimeLabel } from '@/lib/format-date';
 
 const CATEGORY_COLORS = {
@@ -179,6 +180,15 @@ export default function ArticleHero({ article }) {
               <Clock size={13} strokeWidth={2} />
               {readingTimeLabel(article.readingTime)}
             </span>
+            <ShareButton
+              variant="pill"
+              placement="up"
+              heading="Artikel teilen"
+              url={`/reiseblog/${article.slug}`}
+              title={article.title}
+              text="Gefunden im ApeAround Reiseblog"
+              image={article.heroImageUrl || article.coverImageUrl || ''}
+            />
           </div>
         </div>
       </div>
