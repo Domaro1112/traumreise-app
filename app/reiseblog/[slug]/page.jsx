@@ -11,6 +11,7 @@ import ArticleFAQ from '@/components/blog/ArticleFAQ';
 import ArticleDisclaimer from '@/components/blog/ArticleDisclaimer';
 import ArticleTravelCta from '@/components/blog/ArticleTravelCta';
 import ArticleSidebar from '@/components/blog/ArticleSidebar';
+import ArticleSideOffer from '@/components/blog/ArticleSideOffer';
 import DestinationGallery from '@/components/destinations/DestinationGallery';
 import RelatedArticles from '@/components/blog/RelatedArticles';
 import ArticleFeedback from '@/components/blog/ArticleFeedback';
@@ -123,6 +124,8 @@ export default async function ArticlePage({ params }) {
     relatedDestinations = rawSlugs.map(s => ({ slug: s, name: nameMap[s] ?? slugToName(s) }));
   }
 
+  const topicText = [article.title, article.category, ...(article.tags ?? [])].join(' ');
+
   // Creator-Beiträge zum Ziel des Artikels (sonst die neuesten) – rechts als Vorschau
   const creatorContent = await loadCreatorContent({ destination: article.destination, country: article.country, limit: 3 });
   const creatorTitle = creatorContent.matched > 0 && (article.destination || article.country)
@@ -136,6 +139,7 @@ export default async function ArticlePage({ params }) {
       <Header />
 
       <main style={{ paddingTop: '80px', background: '#FFFFFF', minHeight: '100vh' }}>
+        <style>{`.article-offer-inline{margin:0 0 32px}.article-offer-inline:empty{display:none}@media (min-width:1024px){.article-offer-inline{display:none}}`}</style>
         {/* Hero (breadcrumb + image + excerpt) */}
         <ArticleHero article={article} />
 
@@ -147,6 +151,10 @@ export default async function ArticlePage({ params }) {
               {/* ── Content column ─────────────────────────────────────────────── */}
               <div>
                 <ArticleKeyTakeaways takeaways={article.keyTakeaways} />
+                {/* Handy/Tablet: Angebot früh im Artikel (am Computer steht es oben rechts) */}
+                <div className="article-offer-inline">
+                  <ArticleSideOffer destinationName={article.destination} check24RegionId={check24RegionId} topicText={topicText} compact />
+                </div>
                 <ArticleContent
                   sections={article.contentSections}
                   internalLinks={article.internalLinks}
@@ -192,6 +200,7 @@ export default async function ArticlePage({ params }) {
                 relatedDestinations={relatedDestinations}
                 galleryImages={galleryImages}
                 creatorBox={creatorContent.items.length > 0 ? <CreatorContentPreview items={creatorContent.items} title={creatorTitle} /> : null}
+                offerBox={<ArticleSideOffer destinationName={article.destination} check24RegionId={check24RegionId} topicText={topicText} />}
               />
             </div>
 

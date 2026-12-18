@@ -12,12 +12,15 @@ const isSpecificDestination = d => typeof d === 'string' && d.trim().length > 1 
 
 // Bildergalerie: auf dem Computer hier in der Seitenleiste unter „Passende Reiseziele“,
 // auf Handy/Tablet im Artikel selbst (die Seitenleiste erscheint erst ab 1024 px).
-export default function ArticleSidebar({ tableOfContents, destination, relatedDestinations = [], galleryImages = [], creatorBox = null }) {
+export default function ArticleSidebar({ tableOfContents, destination, relatedDestinations = [], galleryImages = [], creatorBox = null, offerBox = null }) {
   const specific = isSpecificDestination(destination);
 
   return (
     <>
     <aside className="article-sidebar-desktop">
+
+      {/* Angebot ganz oben – sofort sichtbar, ohne bis ans Ende zu scrollen */}
+      {offerBox}
 
       {/* Sticky: nur das Inhaltsverzeichnis */}
       {tableOfContents?.length > 0 && (
