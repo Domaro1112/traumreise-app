@@ -489,7 +489,7 @@ const H1 = (t: string) => `<h1 style="margin:0 0 14px;font-size:24px;font-weight
 const firstName = (name: string) => String(name ?? '').trim().split(/\s+/)[0] || '';
 const legalText = () => [`${LEGAL.brand} · ${LEGAL.ownerName} · ${LEGAL.street}, ${LEGAL.zip} ${LEGAL.city}`, `Impressum: ${SITE_URL}/impressum`].join('\n');
 
-async function sendBranded(to: string, subject: string, opts: { title: string; preheader: string; bodyHtml: string; text: string; footerNote: string; from?: string }): Promise<MailResult> {
+async function sendBranded(to: string, subject: string, opts: { title: string; preheader: string; bodyHtml: string; text: string; footerNote: string; from?: string; attachments?: { filename: string; content: Buffer }[] }): Promise<MailResult> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return { sent: false, error: 'RESEND_API_KEY fehlt.' };
   try {
@@ -498,6 +498,7 @@ async function sendBranded(to: string, subject: string, opts: { title: string; p
       from: opts.from ?? FROM_ADDRESS, to, replyTo: LEGAL.email, subject,
       html: brandedMail({ title: opts.title, preheader: opts.preheader, bodyHtml: opts.bodyHtml, footerNote: opts.footerNote }),
       text: `${opts.text}\n\n---\n\n${legalText()}`,
+      ...(opts.attachments?.length ? { attachments: opts.attachments } : {}),
     });
     if (error) return { sent: false, error: String((error as Record<string, unknown>)['message'] ?? JSON.stringify(error)) };
     return { sent: true, id: data?.id ?? 'unknown' };
@@ -741,5 +742,24 @@ export async function sendCreatorNewQuestion(email: string, name: string, d: { q
     title: 'Neue Frage an dich', preheader: d.question.slice(0, 90),
     bodyHtml, footerNote: 'Du bekommst diese E-Mail, weil du Creator bei ApeAround bist.',
     text: `Neue Frage an dich${d.context ? ` (zu „${d.context}“)` : ''}:\n\n„${d.question}“\n\nAntworten: ${d.hubUrl}#fragen`,
+  });
+}
+
+/** Gutschrift zu einer Auszahlung (PDF im Anhang). */
+export async function sendCreatorCreditNote(email: string, name: string, d: { number: string; amount: number; paidAt: string | null; pdf: Buffer; filename: string; hubUrl: string | null }): Promise<MailResult> {
+  const fn = firstName(name);
+  const amount = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(Number(d.amount || 0));
+  const when = d.paidAt ? new Date(d.paidAt).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const bodyHtml = `
+        ${H1(`Deine Auszahlung ist unterwegs${fn ? `, ${esc(fn)}` : ''} 💸`)}
+        ${P(`Wir haben dir <strong>${esc(amount)}</strong>${when ? ` am ${esc(when)}` : ''} überwiesen. Je nach Bank ist das Geld in 1–2 Werktagen auf deinem Konto.`)}
+        ${P(`Im Anhang findest du die Gutschrift <strong>${esc(d.number)}</strong> als PDF. Sie ersetzt deine Rechnung – du musst uns also nichts schicken. Bitte prüf kurz die Angaben und heb die Gutschrift für deine Unterlagen auf.`)}
+        ${d.hubUrl ? BTN(`${d.hubUrl}`, 'Zum Creator-Bereich') : ''}
+        <p style="margin:16px 0 0;color:#94A3B8;font-size:12px;line-height:1.6;">Stimmt etwas nicht, antworte einfach auf diese E-Mail. Alle Gutschriften findest du auch in deinem Creator-Bereich unter „Auszahlungen“.</p>`;
+  return sendBranded(email, `Gutschrift ${d.number} – deine Auszahlung über ${amount}`, {
+    title: `Gutschrift ${d.number}`, preheader: `${amount} sind unterwegs – die Gutschrift liegt bei.`,
+    bodyHtml, footerNote: 'Du bekommst diese E-Mail, weil du am ApeAround Creator-Programm teilnimmst.',
+    text: `Deine Auszahlung über ${amount} ist unterwegs${when ? ` (überwiesen am ${when})` : ''}.\n\nIm Anhang findest du die Gutschrift ${d.number} als PDF. Sie ersetzt deine Rechnung.${d.hubUrl ? `\n\nCreator-Bereich: ${d.hubUrl}` : ''}`,
+    attachments: [{ filename: d.filename, content: d.pdf }],
   });
 }

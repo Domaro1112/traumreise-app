@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
+import { createCreditNoteForPayout, sendCreditNoteMail } from '@/lib/creator-credit-notes-server';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { createServerClient } from '@/lib/supabase/server';
 import { awinSync, lastAwinSync } from '@/lib/creator-awin-sync';
@@ -134,7 +135,30 @@ export async function POST(request: NextRequest) {
         if (error || !data) return bad('Auszahlung nicht gefunden oder schon bearbeitet.', 404);
         // Abgelehnt: Provisionen werden wieder auszahlbar
         if (body.status === 'rejected') await supabase.from('creator_commissions').update({ payout_id: null }).eq('payout_id', id);
+        // Überwiesen: Gutschrift anlegen und per E-Mail an den Creator schicken
+        if (body.status === 'paid') {
+          const cn = await createCreditNoteForPayout(id).catch(e => ({ error: String(e?.message ?? e) }));
+          if ('note' in cn && cn.note) {
+            const note = cn.note;
+            after(async () => {
+              const mail = await sendCreditNoteMail(note).catch(e => ({ sent: false, error: String(e) }));
+              if (!mail.sent) console.error('[credit-note] Mail nicht versendet:', mail.error);
+            });
+            return NextResponse.json({ payout: data, creditNote: { id: note.id, number: note.number, gross: note.gross, sent_at: null } });
+          }
+          return NextResponse.json({ payout: data, creditNoteError: 'error' in cn ? cn.error : 'Gutschrift konnte nicht erstellt werden.' });
+        }
         return NextResponse.json({ payout: data });
+      }
+
+      // Gutschrift (nach-)erstellen und erneut per E-Mail senden
+      case 'sendCreditNote': {
+        const id = String(body.payoutId ?? '');
+        const cn = await createCreditNoteForPayout(id);
+        if (!('note' in cn) || !cn.note) return bad(('error' in cn && cn.error) || 'Gutschrift konnte nicht erstellt werden.');
+        const mail = await sendCreditNoteMail(cn.note);
+        if (!mail.sent) return bad(`Gutschrift ${cn.note.number} erstellt, aber die E-Mail ging nicht raus: ${mail.error}`, 502);
+        return NextResponse.json({ creditNote: { id: cn.note.id, number: cn.note.number, gross: cn.note.gross, sent_at: new Date().toISOString() } });
       }
 
       // ── Partnerprogramme ──────────────────────────────────────────────────

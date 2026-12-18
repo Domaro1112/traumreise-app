@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
 import { profileByHubToken, MIN_PAYOUT, round2 } from '@/lib/creator-program';
+import { billingComplete, isMissingBillingTables } from '@/lib/creator-billing';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +14,11 @@ export async function POST(_request: Request, { params }: Params) {
   if (!profile || !profile.partner_enabled || !profile.terms_accepted_at) return NextResponse.json({ error: 'Nicht freigeschaltet.' }, { status: 403 });
 
   const supabase = createServerClient();
+  // Für die Gutschrift brauchen wir Anschrift, Steuernummer und IBAN
+  const { data: billing, error: bErr } = await supabase.from('creator_billing').select('*').eq('creator_id', profile.id).maybeSingle();
+  if (!(bErr && isMissingBillingTables(bErr)) && !billingComplete(billing)) {
+    return NextResponse.json({ error: 'Bitte trag zuerst deine Auszahlungsdaten ein (Anschrift, Steuernummer, IBAN).', needsBilling: true }, { status: 400 });
+  }
   const { data: open } = await supabase.from('creator_payouts').select('id').eq('creator_id', profile.id).eq('status', 'requested').limit(1);
   if (open?.length) return NextResponse.json({ error: 'Es läuft bereits eine Auszahlung.' }, { status: 409 });
 

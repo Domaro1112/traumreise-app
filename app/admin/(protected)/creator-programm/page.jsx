@@ -12,6 +12,8 @@ export default async function AdminCreatorProgramPage() {
   let payouts = [];
   let programs = [];
   let setupMissing = false;
+  let billing = {};
+  let creditNotes = [];
 
   try {
     const supabase = createServerClient();
@@ -58,6 +60,17 @@ export default async function AdminCreatorProgramPage() {
     setupMissing = true;
   }
 
+  // Gutschriften und Auszahlungsdaten – Tabellen fehlen evtl. noch
+  try {
+    const supabase = createServerClient();
+    const [b, n] = await Promise.all([
+      supabase.from('creator_billing').select('creator_id, full_name, street, zip, city, vat_status, tax_number, vat_id, account_holder, iban, updated_at'),
+      supabase.from('creator_credit_notes').select('id, number, payout_id, issued_at, gross, sent_at, sent_to'),
+    ]);
+    billing = Object.fromEntries((b.error ? [] : b.data ?? []).map(r => [r.creator_id, r]));
+    creditNotes = n.error ? [] : n.data ?? [];
+  } catch {}
+
   const lastSync = await lastAwinSync();
 
   return (
@@ -65,6 +78,8 @@ export default async function AdminCreatorProgramPage() {
       initialCreators={creators}
       initialCommissions={commissions}
       initialPayouts={payouts}
+      billing={billing}
+      initialCreditNotes={creditNotes}
       initialPrograms={programs}
       awinReady={Boolean(process.env.AWIN_API_TOKEN)}
       initialLastSync={lastSync}

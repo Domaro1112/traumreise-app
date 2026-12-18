@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import PartnerReport from '@/components/admin/CreatorProgram/PartnerReport';
-import { Search, X, Info, Plane, Tent, House, Globe, RefreshCw, Plus, Trash2, Check, Ban, ExternalLink } from 'lucide-react';
+import { Search, X, Info, Plane, Tent, House, Globe, RefreshCw, Plus, Trash2, Check, Ban, ExternalLink, FileText, Send, AlertTriangle, Copy } from 'lucide-react';
+import { VAT_STATUS, formatIban, billingComplete } from '@/lib/creator-billing';
 
 const eur = n => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(Number(n || 0));
 const num = n => new Intl.NumberFormat('de-DE').format(Number(n || 0));
@@ -142,12 +143,14 @@ function CreatorEditor({ creator, programs, onSaved, onClose }) {
 }
 
 // ── Hauptkomponente ──────────────────────────────────────────────────────────
-export default function CreatorProgramClient({ initialCreators, initialCommissions, initialPayouts, initialPrograms, awinReady, initialLastSync = null, setupMissing }) {
+export default function CreatorProgramClient({ billing = {}, initialCreditNotes = [], initialCreators, initialCommissions, initialPayouts, initialPrograms, awinReady, initialLastSync = null, setupMissing }) {
   const [lastSync, setLastSync] = useState(initialLastSync);
   const [tab, setTab] = useState('creators');
   const [creators, setCreators] = useState(initialCreators);
   const [commissions, setCommissions] = useState(initialCommissions);
   const [payouts, setPayouts] = useState(initialPayouts);
+  const [creditNotes, setCreditNotes] = useState(initialCreditNotes);
+  const noteFor = payoutId => creditNotes.find(n => n.payout_id === payoutId) ?? null;
   const [programs, setPrograms] = useState(initialPrograms);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(null);
@@ -228,9 +231,26 @@ export default function CreatorProgramClient({ initialCreators, initialCommissio
       : window.confirm('Auszahlung ablehnen? Das Guthaben wird wieder auszahlbar.');
     if (!ok) return;
     try {
-      const { payout } = await api({ action: 'updatePayout', id: p.id, status });
-      setPayouts(l => l.map(x => (x.id === p.id ? payout : x)));
+      const r = await api({ action: 'updatePayout', id: p.id, status });
+      setPayouts(l => l.map(x => (x.id === p.id ? r.payout : x)));
+      if (r.creditNote) {
+        setCreditNotes(l => [...l, { ...r.creditNote, payout_id: p.id }]);
+        setNote({ ok: true, text: `Gutschrift ${r.creditNote.number} erstellt und an den Creator geschickt.` });
+      } else if (r.creditNoteError) {
+        setNote({ ok: false, text: `Als überwiesen markiert. Gutschrift noch nicht erstellt: ${r.creditNoteError}` });
+      }
     } catch (e) { setNote({ ok: false, text: e.message }); }
+  }
+
+  async function sendCreditNote(p) {
+    const existing = noteFor(p.id);
+    if (existing && !window.confirm(`Gutschrift ${existing.number} noch einmal per E-Mail an den Creator senden?`)) return;
+    setBusy(`cn-${p.id}`); setNote(null);
+    try {
+      const { creditNote } = await api({ action: 'sendCreditNote', payoutId: p.id });
+      setCreditNotes(l => [...l.filter(n => n.payout_id !== p.id), { ...creditNote, payout_id: p.id }]);
+      setNote({ ok: true, text: `Gutschrift ${creditNote.number} wurde per E-Mail verschickt.` });
+    } catch (e) { setNote({ ok: false, text: e.message }); } finally { setBusy(''); }
   }
 
   // Programme
@@ -432,21 +452,44 @@ export default function CreatorProgramClient({ initialCreators, initialCommissio
         <section className="cpa-card" style={{ overflow: 'hidden' }}>
           <div className="cpa-tablewrap">
             <table className="cpa-table">
-              <thead><tr><th>Creator</th><th>Angefordert</th><th className="r">Betrag</th><th>Status</th><th className="r">Aktion</th></tr></thead>
+              <thead><tr><th>Creator</th><th>Auszahlungsdaten</th><th>Angefordert</th><th className="r">Betrag</th><th>Status</th><th>Gutschrift</th><th className="r">Aktion</th></tr></thead>
               <tbody>
-                {payouts.length === 0 && <tr><td colSpan={5} className="cpa-empty">Noch keine Auszahlungen angefordert.</td></tr>}
+                {payouts.length === 0 && <tr><td colSpan={7} className="cpa-empty">Noch keine Auszahlungen angefordert.</td></tr>}
                 {payouts.map(p => {
                   const c = byId.get(p.creator_id);
+                  const b = billing[p.creator_id];
+                  const cn = noteFor(p.id);
                   return (
                     <tr key={p.id}>
                       <td><span className="cpa-name">{c?.display_name ?? '–'}</span>{c?.contact_email && <a className="cpa-sub" href={`mailto:${c.contact_email}`} style={{ display: 'block' }}>{c.contact_email}</a>}</td>
+                      <td className="cpa-bill">
+                        {p.status !== 'requested' ? <span className="cpa-sub">{cn ? 'siehe Gutschrift' : '–'}</span> : billingComplete(b) ? (
+                          <>
+                            <span className="cpa-name" style={{ fontSize: 13 }}>{b.account_holder}</span>
+                            <button type="button" className="cpa-iban" title="IBAN kopieren" onClick={() => navigator.clipboard?.writeText(b.iban)}>{formatIban(b.iban)}<Copy size={13} aria-hidden="true" /></button>
+                            <span className="cpa-sub">{VAT_STATUS[b.vat_status]?.short} · {b.tax_number || b.vat_id}</span>
+                            <span className="cpa-sub">{b.full_name}, {b.street}, {b.zip} {b.city}</span>
+                          </>
+                        ) : <span className="cpa-warn"><AlertTriangle size={14} aria-hidden="true" />Noch nicht eingetragen</span>}
+                      </td>
                       <td>{date(p.requested_at)}</td>
                       <td className="r" style={{ fontWeight: 600 }}>{eur(p.amount)}</td>
                       <td><span className={`cpa-pill is-${p.status}`}>{p.status === 'paid' ? `Überwiesen ${date(p.paid_at)}` : p.status === 'rejected' ? 'Abgelehnt' : 'Offen'}</span></td>
+                      <td>
+                        {cn ? (
+                          <span className="cpa-cn">
+                            <a href={`/api/admin/credit-notes/${cn.id}`} target="_blank" rel="noopener noreferrer"><FileText size={15} aria-hidden="true" />{cn.number}</a>
+                            <span className="cpa-sub">{cn.sent_at ? `gesendet ${date(cn.sent_at)}` : 'wird gesendet …'}</span>
+                            <button type="button" className="cpa-linkbtn" disabled={busy === `cn-${p.id}`} onClick={() => sendCreditNote(p)}><Send size={13} aria-hidden="true" />{busy === `cn-${p.id}` ? 'Sendet …' : 'Erneut senden'}</button>
+                          </span>
+                        ) : p.status === 'paid' ? (
+                          <button type="button" className="cpa-btn cpa-btn-ghost cpa-btn-s" disabled={busy === `cn-${p.id}`} onClick={() => sendCreditNote(p)}><FileText size={15} aria-hidden="true" />{busy === `cn-${p.id}` ? 'Moment …' : 'Erstellen & senden'}</button>
+                        ) : <span className="cpa-sub">{p.status === 'requested' ? 'entsteht beim Überweisen' : '–'}</span>}
+                      </td>
                       <td className="r">
                         {p.status === 'requested' && (
                           <span className="cpa-row" style={{ gap: 8, justifyContent: 'flex-end' }}>
-                            <button type="button" className="cpa-btn cpa-btn-dark cpa-btn-s" onClick={() => setPayout(p, 'paid')}><Check size={16} aria-hidden="true" />Überwiesen</button>
+                            <button type="button" className="cpa-btn cpa-btn-dark cpa-btn-s" disabled={!billingComplete(b)} title={billingComplete(b) ? undefined : 'Der Creator hat noch keine Auszahlungsdaten eingetragen'} onClick={() => setPayout(p, 'paid')}><Check size={16} aria-hidden="true" />Überwiesen</button>
                             <button type="button" className="cpa-btn cpa-btn-ghost cpa-btn-s" onClick={() => setPayout(p, 'rejected')}><Ban size={16} aria-hidden="true" />Ablehnen</button>
                           </span>
                         )}
@@ -457,7 +500,7 @@ export default function CreatorProgramClient({ initialCreators, initialCommissio
               </tbody>
             </table>
           </div>
-          <p className="cpa-foot"><Info size={16} aria-hidden="true" />Die Überweisung machst du selbst. Lass dir vom Creator eine Rechnung oder Gutschrift über den Betrag geben.</p>
+          <p className="cpa-foot"><Info size={16} aria-hidden="true" />Die Überweisung machst du selbst an die angezeigte IBAN. Danach auf „Überwiesen“ klicken: Dann entsteht automatisch eine fortlaufend nummerierte Gutschrift (PDF), die per E-Mail an den Creator geht. Gutschriften werden nicht gelöscht – bitte zusätzlich für deine Buchhaltung ablegen.</p>
         </section>
       )}
 
@@ -536,6 +579,15 @@ const CSS = `
 .cpa-h2{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cpa-muted{margin:0;color:#475569;font-size:14px}
 .cpa-sub{font-size:12.5px;color:#64748B;font-weight:400}
+.cpa-bill{min-width:220px}
+.cpa-bill > *{display:block}
+.cpa-iban{display:inline-flex!important;align-items:center;gap:6px;margin:2px 0;padding:2px 6px;border:1px dashed #CBD5E1;border-radius:6px;background:#F8FAFC;color:#0F172A;font:600 12.5px/1.4 ui-monospace,Menlo,monospace;cursor:copy;white-space:nowrap}
+.cpa-warn{display:inline-flex;align-items:center;gap:5px;color:#B45309;font-size:12.5px;font-weight:600}
+.cpa-cn{display:flex;flex-direction:column;gap:2px;min-width:140px}
+.cpa-cn a{display:inline-flex;align-items:center;gap:5px;color:#0369A1;font-weight:700;font-size:13px;text-decoration:none}
+.cpa-cn a:hover{text-decoration:underline}
+.cpa-linkbtn{display:inline-flex;align-items:center;gap:4px;padding:2px 0;border:0;background:none;color:#475569;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.cpa-linkbtn:disabled{opacity:.5}
 .cpa-row{display:flex;align-items:center}
 .cpa-between{justify-content:space-between}
 .cpa-stack{display:flex;flex-direction:column}

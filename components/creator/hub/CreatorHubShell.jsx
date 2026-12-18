@@ -13,6 +13,7 @@ import CreatorVideosManager from '@/components/creator/hub/CreatorVideosManager'
 import AwinDirectCard from '@/components/creator/hub/AwinDirectCard';
 import EarnOverview from '@/components/creator/hub/EarnOverview';
 import CreatorQuestionsManager from '@/components/creator/hub/CreatorQuestionsManager';
+import BillingCard from '@/components/creator/hub/BillingCard';
 
 // ── Hilfsfunktionen ──────────────────────────────────────────────────────────
 const eur = n => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(Number(n || 0));
@@ -361,8 +362,15 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
     try {
       const res = await fetch(`/api/creator-hub/${token}/payout`, { method: 'POST' });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Fehler');
-      setPayoutMsg('Auszahlung angefordert. Wir melden uns, sobald sie überwiesen ist.');
+      if (!res.ok) {
+        // Ohne Auszahlungsdaten: direkt zum Formular
+        if (data.needsBilling) {
+          setSection('payouts');
+          setTimeout(() => document.getElementById('auszahlungsdaten')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+        }
+        throw new Error(data.error || 'Fehler');
+      }
+      setPayoutMsg('Auszahlung angefordert. Wir melden uns, sobald sie überwiesen ist. Die Gutschrift bekommst du automatisch per E-Mail.');
       load();
     } catch (e) { setPayoutMsg(e.message); } finally { setPayoutBusy(false); }
   }
@@ -631,6 +639,7 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
                 </div>
               </section>
             )}
+            {enabled && <BillingCard token={token} />}
           </>
         )}
 
