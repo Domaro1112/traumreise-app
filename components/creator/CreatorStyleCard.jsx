@@ -4,7 +4,7 @@
 // mit wem, Unterkunft – und „Passt zu dir“ aus den Angaben des Besuchers.
 // Die Angaben des Besuchers bleiben in seinem Browser (localStorage), kein Server.
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Wallet, Gauge, Users, Tent, Sparkles, RotateCcw } from 'lucide-react';
 import { STYLE_MOODS } from '@/lib/creator-style';
 import { optionLabel, matchPercent, readVisitorStyle, saveVisitorStyle, TRAVEL_PROFILE_FIELDS } from '@/lib/creator-extras';
@@ -28,7 +28,15 @@ export function useVisitorStyle() {
   return useSyncExternalStore(subscribe, snapshot, () => null);
 }
 
-export function MatchRing({ percent, size = 64 }) {
+export function MatchRing({ percent, size = 64, animate = false }) {
+  // Beim ersten Anzeigen von 0 auf den Wert hochlaufen
+  const [shown, setShown] = useState(animate ? 0 : percent);
+  useEffect(() => {
+    if (!animate) { setShown(percent); return undefined; }
+    setShown(0);
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(percent)));
+    return () => cancelAnimationFrame(id);
+  }, [percent, animate]);
   const r = (size - 8) / 2;
   const c = 2 * Math.PI * r;
   const tone = percent >= 75 ? '#059669' : percent >= 55 ? '#0284C7' : '#64748B';
@@ -37,11 +45,19 @@ export function MatchRing({ percent, size = 64 }) {
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#E2E8F0" strokeWidth="6" />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={tone} strokeWidth="6" strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - percent / 100)} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+          strokeDasharray={c} strokeDashoffset={c * (1 - shown / 100)} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
       </svg>
       <b style={{ color: tone }}>{percent}%</b>
     </span>
   );
+}
+
+/** Kurzes Urteil zur Passung */
+export function matchVerdict(percent, firstName) {
+  if (percent >= 80) return `Ihr reist sehr ähnlich – ${firstName}s Tipps sind wie für dich gemacht.`;
+  if (percent >= 65) return `Gute Übereinstimmung – bei ${firstName} findest du viel Passendes.`;
+  if (percent >= 50) return `Teilweise passend – ${firstName} bringt neue Ideen mit.`;
+  return `${firstName} reist anders als du – vielleicht genau die richtige Inspiration.`;
 }
 
 export function VisitorStylePicker({ initial, onDone, compact = false }) {
@@ -84,7 +100,20 @@ export default function CreatorStyleCard({ firstName, moods = [], scores = [], t
   const visitor = useVisitorStyle();
   const [mounted, setMounted] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [fresh, setFresh] = useState(false);
+  const matchRef = useRef(null);
   useEffect(() => setMounted(true), []);
+  // Nach „Passung anzeigen“: Ergebnis kurz hervorheben und ins Bild holen
+  useEffect(() => {
+    if (!fresh) return undefined;
+    const el = matchRef.current;
+    if (el) {
+      const r = el.getBoundingClientRect();
+      if (r.top < 80 || r.bottom > window.innerHeight) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    const t = setTimeout(() => setFresh(false), 2600);
+    return () => clearTimeout(t);
+  }, [fresh]);
   const percent = mounted && visitor ? matchPercent({ moods, travel }, visitor) : null;
   const facts = [
     travel.budget && { icon: Wallet, label: 'Budget', value: `${TRAVEL_PROFILE_FIELDS.budget.options.find(o => o.id === travel.budget)?.icon ?? ''} ${optionLabel('budget', travel.budget)}` },
@@ -126,18 +155,19 @@ export default function CreatorStyleCard({ firstName, moods = [], scores = [], t
 
       {tags.length > 0 && <div className="csc-tags">{tags.slice(0, 6).map(t => <span key={t}>{t}</span>)}</div>}
 
-      <div className="csc-match">
+      <div className="csc-match" ref={matchRef}>
         {percent !== null && !picking ? (
-          <div className="csc-result">
-            <MatchRing percent={percent} />
+          <div className={`csc-result${fresh ? ' is-fresh' : ''}`} role="status" aria-live="polite">
+            {fresh && <span className="csc-fresh-tag">✨ Dein Ergebnis</span>}
+            <MatchRing percent={percent} animate={fresh} />
             <div className="csc-result-txt">
               <p className="csc-result-h">Passt zu dir: {percent} %</p>
-              <p className="csc-result-sub">{common.length ? `Ihr mögt beide ${common.join(' & ')}.` : `${firstName} reist etwas anders als du – vielleicht genau die richtige Inspiration.`}</p>
+              <p className="csc-result-sub">{matchVerdict(percent, firstName)}{common.length ? ` Gemeinsam: ${common.join(', ')}.` : ''}</p>
               <button type="button" className="csc-link" onClick={() => setPicking(true)}><RotateCcw size={13} aria-hidden="true" />Angaben ändern</button>
             </div>
           </div>
         ) : picking ? (
-          <VisitorStylePicker initial={visitor} onDone={() => setPicking(false)} compact />
+          <VisitorStylePicker initial={visitor} onDone={() => { setPicking(false); setFresh(true); }} compact />
         ) : (
           <button type="button" className="csc-cta" onClick={() => setPicking(true)}>
             <Sparkles size={18} aria-hidden="true" />
@@ -184,7 +214,11 @@ const CSS = `
 .csc-cta span{display:flex;flex-direction:column;gap:2px}
 .csc-cta b{font:800 16px/1.25 var(--font-heading,Poppins),sans-serif}
 .csc-cta small{font-size:13px;opacity:.9}
-.csc-result{display:flex;align-items:center;gap:14px}
+.csc-result{position:relative;display:flex;align-items:center;gap:14px;border-radius:16px;transition:background .6s,box-shadow .6s,padding .3s}
+.csc-result.is-fresh{padding:22px 14px 14px;background:#F0FDF4;box-shadow:0 0 0 2px #34D399,0 10px 28px rgba(5,150,105,.18);animation:cscpop .5s cubic-bezier(.2,.9,.3,1.3)}
+.csc-fresh-tag{position:absolute;top:-11px;left:14px;padding:4px 10px;border-radius:999px;background:#059669;color:#fff;font:700 11.5px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.02em;animation:cscfade .3s ease}
+@keyframes cscpop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+@keyframes cscfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .csc-ring{position:relative;flex-shrink:0;display:grid;place-items:center}
 .csc-ring svg{position:absolute;inset:0}
 .csc-ring b{position:relative;font:800 15px/1 var(--font-heading,Poppins),sans-serif}
@@ -197,5 +231,5 @@ const CSS = `
   .csc{padding:18px;border-radius:20px}
   .csc-bars li{grid-template-columns:86px minmax(0,1fr)}
 }
-@media (prefers-reduced-motion:reduce){.csc-ring circle:last-child{transition:none}}
+@media (prefers-reduced-motion:reduce){.csc-ring circle:last-child{transition:none}.csc-result.is-fresh,.csc-fresh-tag{animation:none}}
 `;
