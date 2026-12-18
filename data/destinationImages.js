@@ -63,6 +63,22 @@ const CATALOG_REGION = {
   kanada: 'mountains', kapstadt: 'atlantic', kenia: 'tropical',
 };
 
+// Stichwörter im Namen (z. B. Lieblingsziele von Creatorn: „Ostfriesland“, „Belgische Ardennen“)
+const KEYWORD_REGIONS = [
+  [/nordsee|ostsee|ostfriesland|friesland|k(ü|ue)ste|sylt|amrum|f(ö|oe)hr|norderney|borkum|juist|langeoog|spiekeroog|wangerooge|r(ü|ue)gen|usedom|fehmarn|darß|darss|strand|bucht|beach|zeeland/, 'beach'],
+  [/insel|inseln|eiland/, 'island'],
+  [/alpen|tirol|allg(ä|ae)u|berchtesgaden|zugspitze|dolomiten|s(ü|ue)dtirol/, 'alps'],
+  [/harz|gebirge|rh(ö|oe)n|erzgebirge|fichtelgebirge|riesengebirge|tatra|pyren(ä|ae)en/, 'mountains'],
+  [/ardennen|eifel|mosel|sauerland|siegerland|schwarzwald|odenwald|spessart|westerwald|hunsr(ü|ue)ck|pf(ä|ae)lzer|vogesen|wald|see\b|seen|luxemburg|luxembourg|m(ü|ue)llerthal|nationalpark|naturpark/, 'nature'],
+  [/fjord|lappland|schweden|norwegen|finnland/, 'nordics'],
+];
+function keywordRegion(raw) {
+  const t = String(raw ?? '').toLowerCase();
+  if (!t) return null;
+  for (const [re, region] of KEYWORD_REGIONS) if (re.test(t)) return region;
+  return null;
+}
+
 // ── Step 3b: Country → Region (used when country is not in DESTINATION_IMAGES) ─
 const COUNTRY_TO_REGION = {
   // DACH
@@ -335,6 +351,10 @@ export function getDestinationImage(destination, fallbackUrl, country = null, op
     }
     return countryResult.img;
   }
+
+  // 2b. Stichwort im Namen (Nordsee → Strand, Ardennen → Natur …), genauer als das Land
+  const kwRegion = keywordRegion(destination);
+  if (kwRegion && REGION_SETS[kwRegion]) return pick(kwRegion);
 
   // 3. Country → Region cascade
   const region = getRegionKey(country) || getRegionKey(destination);

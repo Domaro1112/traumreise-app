@@ -222,13 +222,20 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
   const ctaText = 'Beantworte ein paar Fragen und bekomm Reiseziele, die zu dir passen – dazu die Tipps von ' + first + '.';
 
   // Lieblingsziele mit Reiseziel-Seite und Bild
+  // Ohne eigene Reiseziel-Seite: passendes Regionsbild nach Name (Nordsee → Strand …),
+  // und keine zwei Kacheln mit demselben Bild
+  const usedImages = new Set();
   const favourites = (profile.destinations ?? []).filter(Boolean).slice(0, 8).map(name => {
     const row = destRows.find(d => norm(d.name) === norm(name) || norm(d.slug) === norm(name));
+    const image = row?.hero_image
+      || getDestinationImage(name, null, row?.country ?? null, { avoid: usedImages, catalogId: norm(name).replace(/\s+/g, '-') })
+      || '/images/regionen/natur-1.jpg';
+    usedImages.add(image);
     return {
       name: row?.name ?? name,
       country: row?.country ?? null,
       href: withRef(row ? `/reiseziele/${row.slug}` : '/finder'),
-      image: row?.hero_image || getDestinationImage(name, '/images/regionen/natur-1.jpg', row?.country ?? null),
+      image,
     };
   });
 
@@ -354,9 +361,14 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
       Number(b.items.some(i => i.kind !== 'fav')) - Number(a.items.some(i => i.kind !== 'fav')) || b.items.length - a.items.length);
   })();
 
+  // Der Reiseplaner gibt es erst für veröffentlichte Profile – in der Vorschau nur andeuten
+  const plannerReady = profile.status === 'published';
   const CtaButton = ({ className = 'cp-cta', ownClass = 'cp-cta-own' }) => (
     <div className="cp-cta-group">
-      <Link href={plannerUrl} className={className}><Compass size={20} aria-hidden="true" />{plannerLabel}</Link>
+      {plannerReady
+        ? <Link href={plannerUrl} className={className}><Compass size={20} aria-hidden="true" />{plannerLabel}</Link>
+        : <span className={`${className} is-locked`} title="Der Reiseplaner ist nach der Freigabe des Profils verfügbar."><Compass size={20} aria-hidden="true" />{plannerLabel}</span>}
+      {!plannerReady && <span className="cp-cta-lockhint">Wird nach der Freigabe freigeschaltet</span>}
       {ownCtaUrl && (ownCtaExternal
         ? <a href={ownCtaUrl} target="_blank" rel="noopener noreferrer" className={ownClass}>{ownCtaLabel}<ArrowUpRight size={18} aria-hidden="true" /></a>
         : <Link href={ownCtaUrl} className={ownClass}>{ownCtaLabel}<ArrowRight size={18} aria-hidden="true" /></Link>)}
@@ -884,6 +896,9 @@ const CSS = `
 .cp-outro-title{margin:0;font-family:var(--font-heading,Poppins),sans-serif;font-size:clamp(22px,2.4vw,28px);font-weight:700;letter-spacing:-.02em}
 .cp-outro-text{margin:6px 0 0;color:#CBD5E1;font-size:15.5px;line-height:1.55}
 .cp-outro .cp-cta{position:relative;z-index:1}
+.cp-cta.is-locked{opacity:.55;cursor:default;box-shadow:none}
+.cp-cta-lockhint{display:block;width:100%;margin-top:2px;color:#64748B;font-size:12.5px;text-align:right}
+@media (max-width:900px){.cp-cta-lockhint{text-align:center}}
 
 .cp-note{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:#64748B;line-height:1.6;padding-top:40px;padding-bottom:64px}
 .cp-note svg{flex-shrink:0;margin-top:2px}
