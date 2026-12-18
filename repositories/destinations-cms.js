@@ -83,7 +83,7 @@ export async function listDestinationsAdmin() {
   const supabase = createServerClient();
   const { data, error } = await supabase
     .from('destinations')
-    .select('id, name, slug, country, continent, status, created_at, updated_at, published_at')
+    .select('id, name, slug, country, continent, status, created_at, updated_at, published_at, check24_url')
     .order('created_at', { ascending: false });
   if (error) throw new Error(error.message);
   return data ?? [];

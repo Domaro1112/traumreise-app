@@ -1,6 +1,10 @@
 'use client';
 
 import { useState, useMemo, useTransition, useEffect } from 'react';
+import { check24RegionIdFrom } from '@/lib/check24-region';
+
+// CHECK24-Link fehlt oder ist nicht lesbar → der Pauschalreise-Knopf öffnet nur die leere Suche
+const check24State = d => (!String(d.check24_url ?? '').trim() ? 'missing' : check24RegionIdFrom(d.check24_url) ? 'ok' : 'invalid');
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -176,7 +180,8 @@ export default function DestinationsListClient({ initialData }) {
         || d.name?.toLowerCase().includes(q)
         || d.slug?.toLowerCase().includes(q)
         || d.country?.toLowerCase().includes(q);
-      const matchStatus = statusFilter === 'all' || d.status === statusFilter;
+      const matchStatus = statusFilter === 'all'
+        || (statusFilter === 'nocheck24' ? d.status !== 'archived' && check24State(d) !== 'ok' : d.status === statusFilter);
       return matchSearch && matchStatus;
     });
   }, [rows, search, statusFilter]);
@@ -187,6 +192,8 @@ export default function DestinationsListClient({ initialData }) {
     published: rows.filter(d => d.status === 'published').length,
     draft:     rows.filter(d => d.status === 'draft').length,
     archived:  rows.filter(d => d.status === 'archived').length,
+    nocheck24: rows.filter(d => d.status !== 'archived' && check24State(d) !== 'ok').length,
+    nocheck24Live: rows.filter(d => d.status === 'published' && check24State(d) !== 'ok').length,
   }), [rows]);
 
   // ── Generic action helper ──────────────────────────────────────────────────
@@ -365,6 +372,7 @@ export default function DestinationsListClient({ initialData }) {
           { key: 'published', label: `Veröffentlicht (${counts.published})` },
           { key: 'draft',     label: `Entwürfe (${counts.draft})` },
           { key: 'archived',  label: `Archiviert (${counts.archived})` },
+          ...(counts.nocheck24 > 0 ? [{ key: 'nocheck24', label: `CHECK24-Link fehlt (${counts.nocheck24})`, warn: true }] : []),
         ].map(tab => (
           <button
             key={tab.key}
@@ -373,9 +381,9 @@ export default function DestinationsListClient({ initialData }) {
               padding: '6px 14px',
               borderRadius: '8px',
               border: '1.5px solid',
-              borderColor: statusFilter === tab.key ? '#0EA5E9' : '#E2E8F0',
-              background: statusFilter === tab.key ? '#EFF6FF' : '#FAFAFA',
-              color: statusFilter === tab.key ? '#0EA5E9' : '#64748B',
+              borderColor: statusFilter === tab.key ? (tab.warn ? '#EA580C' : '#0EA5E9') : (tab.warn ? '#FDBA74' : '#E2E8F0'),
+              background: statusFilter === tab.key ? (tab.warn ? '#FFF7ED' : '#EFF6FF') : (tab.warn ? '#FFF7ED' : '#FAFAFA'),
+              color: statusFilter === tab.key ? (tab.warn ? '#C2410C' : '#0EA5E9') : (tab.warn ? '#C2410C' : '#64748B'),
               fontSize: '12px',
               fontWeight: 600,
               cursor: 'pointer',
@@ -386,6 +394,24 @@ export default function DestinationsListClient({ initialData }) {
           </button>
         ))}
       </div>
+
+      {/* ── Hinweis: veröffentlichte Reiseziele ohne CHECK24-Link ── */}
+      {counts.nocheck24Live > 0 && statusFilter !== 'nocheck24' && (
+        <div style={{ marginBottom: '14px', padding: '12px 14px', borderRadius: '12px', background: '#FFF7ED', border: '1px solid #FDBA74', display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ flex: '1 1 260px', fontSize: '13px', color: '#9A3412', lineHeight: 1.5 }}>
+            <b>{counts.nocheck24Live} veröffentlichte{counts.nocheck24Live === 1 ? 's Reiseziel' : ' Reiseziele'} ohne gültigen CHECK24-Link.</b>{' '}
+            Dort öffnet „Pauschalreise finden“ nur die leere CHECK24-Suche statt der Hotels fürs Ziel.
+          </span>
+          <button type="button" onClick={() => setStatusFilter('nocheck24')} style={{ minHeight: '36px', padding: '0 14px', borderRadius: '10px', border: 'none', background: '#EA580C', color: '#FFFFFF', fontSize: '13px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+            Anzeigen
+          </button>
+        </div>
+      )}
+      {statusFilter === 'nocheck24' && (
+        <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#64748B', lineHeight: 1.55 }}>
+          So geht’s: Auf check24.net/pauschalreisen-vergleich das Ziel suchen, die Adresse der Ergebnisseite kopieren und im Reiseziel ins Feld „CHECK24-Link“ einfügen. Archivierte Reiseziele sind nicht mitgezählt.
+        </p>
+      )}
 
       {/* ── Success banner ── */}
       {successMessage && (
@@ -474,6 +500,11 @@ export default function DestinationsListClient({ initialData }) {
                       <div style={{ fontSize: '11px', color: '#94A3B8', fontFamily: 'monospace' }}>
                         /{dest.slug}
                       </div>
+                      {dest.status !== 'archived' && check24State(dest) !== 'ok' && (
+                        <Link href={`/admin/reiseziele/${dest.id}`} style={{ display: 'inline-block', marginTop: '5px', fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#FFEDD5', color: '#C2410C', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+                          {check24State(dest) === 'invalid' ? 'CHECK24-Link ungültig' : 'CHECK24-Link fehlt'}
+                        </Link>
+                      )}
                     </td>
                     {/* Country */}
                     <td style={{ padding: '12px 14px', color: '#64748B' }}>

@@ -3,6 +3,8 @@ import { MapPin } from 'lucide-react';
 import DestinationsListClient from '@/components/admin/destinations/DestinationsListClient';
 import { listDestinationsAdmin } from '@/repositories/destinations-cms';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata = {
   title: 'Reiseziele verwalten | ApeAround Admin',
 };
