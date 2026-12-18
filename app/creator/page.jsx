@@ -6,6 +6,7 @@ import { listPublishedCreators, loadCreatorContent } from '@/lib/creator-content
 import CreatorContentPreview from '@/components/creator/CreatorContentPreview';
 import CreatorDirectoryGrid from '@/components/creator/CreatorDirectoryGrid';
 import { BadgeCheck, ArrowRight, Sparkles } from 'lucide-react';
+import { withOg } from '@/lib/seo/og';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Creator-Verzeichnis: alle freigegebenen Creator zum Durchstöbern
@@ -13,7 +14,7 @@ import { BadgeCheck, ArrowRight, Sparkles } from 'lucide-react';
 
 export const revalidate = 300;
 
-export const metadata = {
+export const metadata = withOg({
   title: 'Unsere Creator – echte Reisende, echte Tipps | ApeAround',
   description: 'Entdecke die Creator von ApeAround: Reiseblogger, Familien, Camper und Insider teilen Reiseguides, Tipps und Routen aus eigener Erfahrung.',
   alternates: { canonical: '/creator' },
@@ -21,8 +22,9 @@ export const metadata = {
     title: 'Unsere Creator | ApeAround',
     description: 'Echte Reisende, echte Tipps: Reiseguides, Reisetipps und Routen von den Creatorn bei ApeAround.',
     type: 'website', siteName: 'ApeAround', locale: 'de_DE',
+    url: '/creator',
   },
-};
+}, 'creator');
 
 
 export default async function CreatorDirectoryPage() {
