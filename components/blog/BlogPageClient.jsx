@@ -174,17 +174,14 @@ export default function BlogPageClient({ articles: ownArticles, heroFocus, creat
 
   const q = query.trim().toLowerCase();
   const filtering = q !== '' || category !== 'Alle';
-  // Bei wenigen Artikeln die Highlight-Artikel unten nicht ausblenden, sonst bliebe die Liste leer
-  const hideTop = !filtering && articles.length > 8;
+  // „Alle Artikel“ zeigt wirklich alle – auch die oben im Highlight und Creator-Beiträge
   const shown = useMemo(() => {
-    const top = new Set([lead, ...side].filter(Boolean).map(a => a.slug));
     return sorted.filter(a => {
-      if (hideTop && top.has(a.slug)) return false; // stehen schon im Highlight
       if (category !== 'Alle' && a.category !== category) return false;
       if (!q) return true;
       return [a.title, a.destination, a.country, a.category, ...(a.tags ?? []), a.excerpt, a.creatorName].join(' ').toLowerCase().includes(q);
     });
-  }, [sorted, lead, side, hideTop, category, q]);
+  }, [sorted, category, q]);
 
   const scrollToList = () => setTimeout(() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
   const pickCategory = c => { setCategory(c); setVisible(PAGE_SIZE); scrollToList(); };
@@ -425,7 +422,7 @@ const CSS = `
 .bp-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 20px;border:1.5px dashed #CBD5E1;border-radius:20px;text-align:center;color:#64748B}
 
 /* Seitenleiste */
-.bp-aside{position:sticky;top:96px;display:flex;flex-direction:column;gap:18px}
+.bp-aside{display:flex;flex-direction:column;gap:18px}
 .bp-box{padding:20px;border-radius:20px;background:#F8FAFC;border:1px solid #E2E8F0}
 .bp-box-h{display:flex;align-items:center;gap:6px;margin:0 0 12px;font:800 13px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0F172A}
 .bp-search{position:relative;display:flex;align-items:center}

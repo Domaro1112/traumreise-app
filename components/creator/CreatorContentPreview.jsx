@@ -10,10 +10,13 @@ import { contentHref, contentLabel, coverOf, initials } from '@/lib/creator-cont
 
 const TYPE_ICON = { guide: BookOpen, tip: Lightbulb, route: Route };
 
+// Immer rund – auch auf Seiten, auf denen die Stile dieser Datei nicht geladen sind
+const AVA = { borderRadius: '50%', objectFit: 'cover', flexShrink: 0, display: 'inline-block' };
+
 export function CreatorAvatar({ creator, size = 24 }) {
   return creator?.image
-    ? <img src={creator.image} alt="" width={size} height={size} loading="lazy" className="ccp-ava" style={{ width: size, height: size }} />
-    : <span className="ccp-ava ccp-ava-txt" style={{ width: size, height: size, fontSize: Math.round(size * 0.4) }} aria-hidden="true">{initials(creator?.name)}</span>;
+    ? <img src={creator.image} alt="" width={size} height={size} loading="lazy" className="ccp-ava" style={{ ...AVA, width: size, height: size }} />
+    : <span className="ccp-ava ccp-ava-txt" style={{ ...AVA, width: size, height: size, fontSize: Math.round(size * 0.4) }} aria-hidden="true">{initials(creator?.name)}</span>;
 }
 
 function TypeChip({ type, light = false }) {
