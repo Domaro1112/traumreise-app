@@ -9,6 +9,8 @@
 --   • abgelehnte Creator-Bewerbungen                        → 6 Monate nach der Entscheidung
 --   • Newsletter: nie bestätigte Anmeldungen                → nach 30 Tagen
 --   • Newsletter: Abmeldungen (Einwilligungsnachweis)       → nach 3 Jahren
+--   • Fragen an Creator, nicht veröffentlicht               → nach 12 Monaten
+--   • Fragen an Creator: Spam-Prüfkürzel                    → nach 24 Stunden
 --
 -- VOR DEM AUSFÜHREN: In Supabase unter Database → Extensions „pg_cron“ aktivieren
 -- (ist schon aktiv, wenn du newsletter-zeitplan.sql ausgeführt hast).
@@ -42,7 +44,8 @@ begin
       'blog_aufrufe|blog_article_views|created_at < now() - interval ''24 months''',
       'creator_bewerbungen_abgelehnt|creator_applications|status = ''rejected'' and updated_at < now() - interval ''6 months''',
       'newsletter_unbestaetigt|newsletter_subscribers|status = ''pending'' and created_at < now() - interval ''30 days''',
-      'newsletter_abgemeldet|newsletter_subscribers|status = ''unsubscribed'' and coalesce(unsubscribed_at, created_at) < now() - interval ''3 years'''
+      'newsletter_abgemeldet|newsletter_subscribers|status = ''unsubscribed'' and coalesce(unsubscribed_at, created_at) < now() - interval ''3 years''',
+      'creator_fragen_unveroeffentlicht|creator_questions|status <> ''published'' and created_at < now() - interval ''12 months'''
     ])
   loop
     declare
@@ -62,6 +65,18 @@ begin
       result := result || jsonb_build_object(label, 'Fehler: ' || sqlerrm);
     end;
   end loop;
+
+  -- Fragen an Creator: Spam-Prüfkürzel nach 24 Stunden entfernen (wird nur für die Stundengrenze gebraucht)
+  if to_regclass('public.creator_questions') is not null then
+    begin
+      update public.creator_questions set ip_hash = null
+        where ip_hash is not null and created_at < now() - interval '24 hours';
+      get diagnostics n = row_count;
+      result := result || jsonb_build_object('creator_fragen_pruefkuerzel', n);
+    exception when others then
+      result := result || jsonb_build_object('creator_fragen_pruefkuerzel', 'Fehler: ' || sqlerrm);
+    end;
+  end if;
 
   return result;
 end;
