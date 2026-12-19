@@ -4,7 +4,7 @@ import { isAdminRequest } from '@/lib/admin-auth';
 import { createServerClient } from '@/lib/supabase/server';
 import { awinSync, lastAwinSync } from '@/lib/creator-awin-sync';
 import {
-  loadPrograms, clearProgramCache, shareFor, round2, normalizeRefCode, isValidRefCode,
+  loadPrograms, clearProgramCache, shareFor, round2, normalizeRefCode, isValidRefCode, awinVerified,
   type ProgramShares,
 } from '@/lib/creator-program';
 
@@ -67,6 +67,32 @@ export async function POST(request: NextRequest) {
 
         const { data, error } = await supabase.from('creator_profiles').update(patch).eq('id', id)
           .select('id, ref_code, partner_enabled, commission_share, program_shares').single();
+        if (error) return bad(error.message, 500);
+        return NextResponse.json({ creator: data });
+      }
+
+      // ── Eigene Awin-ID: Annahme beim Partner bestätigen oder zurücknehmen ──
+      // Die Bestätigung gilt nur für die aktuell eingetragene Awin-ID.
+      case 'verifyAwin': {
+        const id = String(body.id ?? '');
+        const key = String(body.program ?? '');
+        const { data: cur, error: curErr } = await supabase.from('creator_profiles')
+          .select('id, awin_publisher_id, awin_direct_programs, awin_verified_programs, awin_verified_id').eq('id', id).maybeSingle();
+        if (curErr) return bad(/awin_verified/.test(curErr.message) ? 'Bitte zuerst supabase/creator-hinweise-awin.sql in Supabase ausführen.' : curErr.message, 500);
+        if (!cur) return bad('Creator nicht gefunden.', 404);
+        const awinId = String(cur.awin_publisher_id ?? '').trim();
+        if (!awinId) return bad('Der Creator hat keine Awin-ID eingetragen.');
+        const programs = await loadPrograms(true);
+        if (!programs.some(p => p.key === key && p.settlement === 'direct')) return bad('Unbekanntes Programm mit Direktabrechnung.');
+
+        // Bestätigungen für eine frühere ID verfallen
+        const base: string[] = String(cur.awin_verified_id ?? '').trim() === awinId ? (cur.awin_verified_programs ?? []) : [];
+        const verified = body.verified ? Array.from(new Set([...base, key])) : base.filter(k => k !== key);
+        const state = { awin_publisher_id: awinId, awin_verified_programs: verified, awin_verified_id: awinId };
+        const open = (cur.awin_direct_programs ?? []).filter((k: string) => !awinVerified(state, k));
+        const { data, error } = await supabase.from('creator_profiles')
+          .update({ awin_verified_programs: verified, awin_verified_id: awinId, ...(open.length ? {} : { awin_check_requested_at: null }) })
+          .eq('id', id).select('id, awin_verified_programs, awin_verified_id').single();
         if (error) return bad(error.message, 500);
         return NextResponse.json({ creator: data });
       }

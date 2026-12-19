@@ -39,7 +39,7 @@ function Avatar({ c, size = 40 }) {
 }
 
 // ── Bearbeiten eines Creators ────────────────────────────────────────────────
-function CreatorEditor({ creator, programs, onSaved, onClose }) {
+function CreatorEditor({ creator, programs, onSaved, onClose, awinCheckMissing = false }) {
   const [enabled, setEnabled] = useState(!!creator.partner_enabled);
   const [code, setCode] = useState(creator.ref_code ?? '');
   const [share, setShare] = useState(String(creator.commission_share ?? 30));
@@ -133,6 +133,8 @@ function CreatorEditor({ creator, programs, onSaved, onClose }) {
         <span className="cpa-sub">Leer = Standard-Beteiligung.</span>
       </div>
 
+      <AwinCheck creator={creator} programs={programs.filter(p => p.active)} onSaved={onSaved} missing={awinCheckMissing} />
+
       {msg && <p className={`cpa-msg${msg.ok ? ' is-ok' : ''}`} role="status">{msg.text}</p>}
       <div className="cpa-grid2">
         <Link href={`/admin/creator-profiles/${creator.id}`} className="cpa-btn cpa-btn-ghost">Profil öffnen</Link>
@@ -142,8 +144,63 @@ function CreatorEditor({ creator, programs, onSaved, onClose }) {
   );
 }
 
+// ── Eigene Awin-ID prüfen (Direktabrechnung, z. B. CHECK24) ─────────────────
+// Klicks laufen erst mit der ID des Creators, wenn hier bestätigt ist, dass der
+// Partner ihn bei Awin angenommen hat. Die Bestätigung gilt nur für diese ID.
+const awinOk = (c, key) => !!c.awin_publisher_id && c.awin_verified_id === c.awin_publisher_id && (c.awin_verified_programs ?? []).includes(key);
+const awinOpen = c => (c.awin_publisher_id ? (c.awin_direct_programs ?? []).filter(k => !awinOk(c, k)) : []);
+
+function AwinCheck({ creator, programs, onSaved, missing }) {
+  const [busy, setBusy] = useState('');
+  const [msg, setMsg] = useState(null);
+  const direct = programs.filter(p => p.settlement === 'direct');
+  if (!creator.awin_publisher_id || !direct.length) return null;
+
+  async function set(key, verified) {
+    setBusy(key); setMsg(null);
+    try {
+      const { creator: saved } = await api({ action: 'verifyAwin', id: creator.id, program: key, verified });
+      onSaved(saved);
+    } catch (e) { setMsg(e.message); } finally { setBusy(''); }
+  }
+
+  return (
+    <div className="cpa-field" style={{ gap: 10 }}>
+      <span>Eigene Awin-ID</span>
+      <div className="cpa-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <code style={{ fontSize: 15, fontWeight: 700, background: '#F1F5F9', borderRadius: 8, padding: '6px 10px' }}>{creator.awin_publisher_id}</code>
+        <button type="button" className="cpa-iconbtn" aria-label="Awin-ID kopieren" onClick={() => navigator.clipboard?.writeText(creator.awin_publisher_id)}><Copy size={17} aria-hidden="true" /></button>
+      </div>
+      {direct.map(p => {
+        const ticked = (creator.awin_direct_programs ?? []).includes(p.key);
+        const ok = awinOk(creator, p.key);
+        const tone = ok ? { c: '#047857', bg: '#ECFDF5', t: 'Bestätigt – Klicks laufen mit seiner ID' }
+          : ticked ? { c: '#B45309', bg: '#FFFBEB', t: 'Zu prüfen – Klicks laufen noch über deine ID' }
+          : { c: '#64748B', bg: '#F1F5F9', t: 'Vom Creator nicht angehakt' };
+        return (
+          <div key={p.key} className="cpa-awin">
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 14, fontWeight: 700 }}>{p.label}</div>
+              <span style={{ display: 'inline-block', marginTop: 4, fontSize: 12.5, fontWeight: 600, color: tone.c, background: tone.bg, borderRadius: 6, padding: '3px 8px' }}>{tone.t}</span>
+            </div>
+            {ok
+              ? <button type="button" className="cpa-btn cpa-btn-ghost" onClick={() => set(p.key, false)} disabled={!!busy}>{busy === p.key ? '…' : 'Zurücknehmen'}</button>
+              : <button type="button" className="cpa-btn cpa-btn-dark" onClick={() => set(p.key, true)} disabled={!!busy || missing}><Check size={16} aria-hidden="true" />{busy === p.key ? 'Speichert…' : 'Annahme bestätigt'}</button>}
+          </div>
+        );
+      })}
+      <span className="cpa-sub" style={{ fontWeight: 400 }}>
+        {missing
+          ? 'Bitte zuerst supabase/creator-hinweise-awin.sql in Supabase ausführen.'
+          : 'Lass dir einen Screenshot aus dem Awin-Konto des Creators schicken, auf dem der Partner als „aktiv“ steht. Erst dann bestätigen.'}
+      </span>
+      {msg && <p className="cpa-msg" role="alert">{msg}</p>}
+    </div>
+  );
+}
+
 // ── Hauptkomponente ──────────────────────────────────────────────────────────
-export default function CreatorProgramClient({ billing = {}, initialCreditNotes = [], initialCreators, initialCommissions, initialPayouts, initialPrograms, awinReady, initialLastSync = null, setupMissing }) {
+export default function CreatorProgramClient({ billing = {}, initialCreditNotes = [], initialCreators, initialCommissions, initialPayouts, initialPrograms, awinReady, initialLastSync = null, setupMissing, awinCheckMissing = false }) {
   const [lastSync, setLastSync] = useState(initialLastSync);
   const [tab, setTab] = useState('creators');
   const [creators, setCreators] = useState(initialCreators);
@@ -164,7 +221,7 @@ export default function CreatorProgramClient({ billing = {}, initialCreditNotes 
   const sel = selected ? byId.get(selected) : null;
 
   function mergeCreator(saved) {
-    setCreators(list => list.map(c => (c.id === saved.id ? { ...c, ...saved, commission_share: Number(saved.commission_share) } : c)));
+    setCreators(list => list.map(c => (c.id === saved.id ? { ...c, ...saved, commission_share: Number(saved.commission_share ?? c.commission_share) } : c)));
   }
 
   async function quickToggle(c, on) {
@@ -273,7 +330,7 @@ export default function CreatorProgramClient({ billing = {}, initialCreditNotes 
   };
 
   const TABS = [
-    { id: 'creators', label: 'Creator' },
+    { id: 'creators', label: 'Creator', badge: creators.filter(c => awinOpen(c).length).length || null },
     { id: 'bookings', label: 'Buchungen', badge: commissions.filter(c => c.status === 'pending').length || null },
     { id: 'payouts', label: 'Auszahlungen', badge: openPayouts.length || null },
     { id: 'programs', label: 'Partnerprogramme' },
@@ -326,6 +383,7 @@ export default function CreatorProgramClient({ billing = {}, initialCreditNotes 
                             <span style={{ minWidth: 0 }}>
                               <span className="cpa-name">{c.display_name}</span>
                               <span className="cpa-sub">{c.ref_code ? `ref=${c.ref_code}` : 'kein Ref-Code'}{c.status !== 'published' ? ` · ${c.status}` : ''}{c.partner_enabled && !c.terms_accepted_at ? ' · Bedingungen offen' : ''}{c.awin_publisher_id ? ` · eigene Awin-ID ${c.awin_publisher_id}${c.awin_direct_programs?.length ? ` (${c.awin_direct_programs.join(', ')})` : ''}` : ''}</span>
+                              {awinOpen(c).length > 0 && <span className="cpa-awin-flag">Awin-ID prüfen</span>}
                             </span>
                           </button>
                         </td>
@@ -348,7 +406,7 @@ export default function CreatorProgramClient({ billing = {}, initialCreditNotes 
             </div>
             <p className="cpa-foot"><Info size={16} aria-hidden="true" />Beteiligung = Anteil des Creators an der Provision, die ApeAround vom Partner erhält.</p>
           </section>
-          {sel && <CreatorEditor key={sel.id} creator={sel} programs={programs} onSaved={mergeCreator} onClose={() => setSelected(null)} />}
+          {sel && <CreatorEditor key={sel.id} creator={sel} programs={programs} onSaved={mergeCreator} onClose={() => setSelected(null)} awinCheckMissing={awinCheckMissing} />}
         </div>
       )}
 
@@ -638,6 +696,8 @@ const CSS = `
 .cpa-foot{margin:0;padding:12px 14px;border-top:1px solid #F1F5F9;display:flex;gap:8px;align-items:center;font-size:13px;color:#475569}
 .cpa-foot svg{flex-shrink:0}
 .cpa-editor{padding:20px;display:flex;flex-direction:column;gap:18px;position:sticky;top:84px}
+.cpa-awin{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px}
+.cpa-awin-flag{display:block;width:fit-content;margin-top:4px;font-size:12px;font-weight:700;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:6px;padding:2px 7px}
 .cpa-box{background:#F8FAFC;border-radius:12px;padding:4px 14px;gap:12px}
 .cpa-field{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600}
 .cpa-field>span:first-child{font-size:13px;color:#334155}

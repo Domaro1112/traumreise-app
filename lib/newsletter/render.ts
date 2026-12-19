@@ -19,7 +19,7 @@ const C = {
 };
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
-type Campaign = { id?: string; subject?: string; preheader?: string; blocks?: unknown; title?: string };
+type Campaign = { id?: string; subject?: string; preheader?: string; blocks?: unknown; title?: string; audience?: string };
 type Ctx = { dests: Map<string, NlDestination>; arts: Map<string, NlArticle>; preview: boolean; utm: string };
 
 function esc(s: unknown): string {
@@ -231,8 +231,12 @@ export async function renderCampaign(campaign: Campaign, opts: { preview?: boole
     dests: new Map(dests.map(d => [d.slug, d])),
     arts: new Map(arts.map(a => [a.slug, a])),
     preview: !!opts.preview,
-    utm: `utm_source=newsletter&utm_medium=email&utm_campaign=${slugify(campaign.title || campaign.subject || '')}`,
+    utm: `utm_source=${campaign.audience === 'creators' ? 'creator-mail' : 'newsletter'}&utm_medium=email&utm_campaign=${slugify(campaign.title || campaign.subject || '')}`,
   };
+  const forCreators = campaign.audience === 'creators';
+  const why = forCreators
+    ? 'Du bekommst diese E-Mail als Creator im ApeAround Creator Club – mit Neuigkeiten zum Creator-Programm.'
+    : 'Du bekommst diese E-Mail, weil du dich auf apearound.de für den ApeAround-Newsletter angemeldet und die Anmeldung bestätigt hast.';
 
   const parts = blocks.map(b => renderBlock(b, ctx));
   const bodyHtml = parts.map(p => p.html).join('');
@@ -243,7 +247,7 @@ export async function renderCampaign(campaign: Campaign, opts: { preview?: boole
   // Logo mit eigenem weißem Hintergrund: bleibt auch im Dunkelmodus von Mail-Apps lesbar
   const logo = `${SITE_URL}/images/newsletter/mail-logo-hell-bg.png`;
   const footerLinks = [
-    `<a href="${UNSUB_PLACEHOLDER}" style="color:${C.muted};text-decoration:underline;">Vom Newsletter abmelden</a>`,
+    `<a href="${UNSUB_PLACEHOLDER}" style="color:${C.muted};text-decoration:underline;">${forCreators ? 'Creator-Rundmails abbestellen' : 'Vom Newsletter abmelden'}</a>`,
     `<a href="${SITE_URL}/impressum" style="color:${C.muted};text-decoration:underline;">Impressum</a>`,
     `<a href="${SITE_URL}/datenschutz" style="color:${C.muted};text-decoration:underline;">Datenschutz</a>`,
   ].join(' &nbsp;·&nbsp; ');
@@ -272,7 +276,7 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;c
       ${bodyHtml || row(`<p style="font-size:15px;color:${C.light};font-family:${FONT};text-align:center;">Noch keine Inhalte – füge links Bausteine hinzu.</p>`)}
       <tr><td style="padding:24px 32px 28px;background:#F8FAFC;border-top:1px solid ${C.line};">
         <p style="margin:0 0 10px;font-size:12px;line-height:1.6;color:${C.muted};font-family:${FONT};text-align:center;">
-          Du bekommst diese E-Mail, weil du dich auf apearound.de für den ApeAround-Newsletter angemeldet und die Anmeldung bestätigt hast.
+          ${why}
         </p>
         <p style="margin:0 0 10px;font-size:12px;line-height:1.6;color:${C.muted};font-family:${FONT};text-align:center;">${footerLinks}</p>
         <p style="margin:0;font-size:11px;line-height:1.6;color:${C.light};font-family:${FONT};text-align:center;">
@@ -289,8 +293,8 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;c
     preheader,
     bodyText,
     '---',
-    'Du bekommst diese E-Mail, weil du dich auf apearound.de für den ApeAround-Newsletter angemeldet hast.',
-    `Abmelden: ${UNSUB_PLACEHOLDER}`,
+    forCreators ? why : 'Du bekommst diese E-Mail, weil du dich auf apearound.de für den ApeAround-Newsletter angemeldet hast.',
+    `${forCreators ? 'Creator-Rundmails abbestellen' : 'Abmelden'}: ${UNSUB_PLACEHOLDER}`,
     `Impressum: ${SITE_URL}/impressum`,
   ].filter(Boolean).join('\n\n');
 

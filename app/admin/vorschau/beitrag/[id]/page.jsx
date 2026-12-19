@@ -21,7 +21,7 @@ async function loadSubmission(id) {
     .select(`*, creator_profiles!creator_profile_id(${fields})`)
     .eq('id', id)
     .maybeSingle();
-  let { data, error } = await run(`${PROFILE}, awin_publisher_id, awin_direct_programs`);
+  let { data, error } = await run(`${PROFILE}, awin_publisher_id, awin_direct_programs, awin_verified_programs, awin_verified_id`);
   if (error) ({ data } = await run(PROFILE));
   return data ? cdnDeep(data) : null;
 }

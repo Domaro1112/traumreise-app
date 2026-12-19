@@ -33,11 +33,25 @@ export type ProgramShares = Record<string, { enabled?: boolean; share?: number |
 export type PartnerCreator = {
   id: string; ref_code: string; partner_enabled: boolean; commission_share: number; program_shares: ProgramShares;
   awin_publisher_id?: string | null; awin_direct_programs?: string[] | null;
+  /** Von ApeAround geprüft: Partner hat genau diese Awin-ID angenommen */
+  awin_verified_programs?: string[] | null; awin_verified_id?: string | null;
 };
+type AwinFields = Pick<PartnerCreator, 'awin_publisher_id' | 'awin_direct_programs' | 'awin_verified_programs' | 'awin_verified_id'>;
 
-/** Darf dieser Creator das Programm mit eigener Awin-ID abrechnen? */
-export function canSettleDirect(creator: Pick<PartnerCreator, 'awin_publisher_id' | 'awin_direct_programs'>, programKey: string): boolean {
-  return isValidAwinId(creator.awin_publisher_id ?? '') && (creator.awin_direct_programs ?? []).includes(programKey);
+/** Spalten der Direktabrechnung – mit Prüfung durch ApeAround (supabase/creator-hinweise-awin.sql) */
+export const AWIN_FIELDS = 'awin_publisher_id, awin_direct_programs, awin_verified_programs, awin_verified_id';
+
+/** Hat ApeAround bestätigt, dass der Partner diese Awin-ID angenommen hat? */
+export function awinVerified(creator: AwinFields, programKey: string): boolean {
+  const id = String(creator.awin_publisher_id ?? '').trim();
+  return !!id && String(creator.awin_verified_id ?? '').trim() === id && (creator.awin_verified_programs ?? []).includes(programKey);
+}
+
+/** Darf dieser Creator das Programm mit eigener Awin-ID abrechnen?
+ *  Nur wenn er die Freischaltung angehakt hat UND ApeAround sie geprüft hat.
+ *  Sonst laufen seine Klicks über die Publisher-ID von ApeAround. */
+export function canSettleDirect(creator: AwinFields, programKey: string): boolean {
+  return isValidAwinId(creator.awin_publisher_id ?? '') && (creator.awin_direct_programs ?? []).includes(programKey) && awinVerified(creator, programKey);
 }
 
 // ── Programme (kurz zwischengespeichert) ──────────────────────────────────────
@@ -86,8 +100,9 @@ export async function findPartnerCreator(code: string): Promise<PartnerCreator |
     const supabase = createServerClient();
     const base = 'id, ref_code, partner_enabled, commission_share, program_shares, status, terms_accepted_at';
     let { data, error } = await supabase.from('creator_profiles')
-      .select(`${base}, awin_publisher_id, awin_direct_programs`).ilike('ref_code', code).maybeSingle();
-    // Falls die Spalten für die Direktabrechnung noch nicht angelegt sind
+      .select(`${base}, ${AWIN_FIELDS}`).ilike('ref_code', code).maybeSingle();
+    // Falls die Spalten für die Direktabrechnung oder die Prüfung noch nicht angelegt sind:
+    // ohne Awin-Daten – Klicks laufen dann über die Publisher-ID von ApeAround
     if (error) ({ data } = await supabase.from('creator_profiles').select(base).ilike('ref_code', code).maybeSingle());
     if (data && data.partner_enabled && data.terms_accepted_at && data.status !== 'archived') creator = data as PartnerCreator;
   } catch { creator = null; }
@@ -220,7 +235,7 @@ export async function profileByHubToken(token: string) {
   if (!token || token.length < 32) return null;
   const supabase = createServerClient();
   let { data, error } = await supabase.from('creator_profiles')
-    .select(`${HUB_PROFILE_FIELDS}, awin_publisher_id, awin_direct_programs`).eq('onboarding_token', token).maybeSingle();
+    .select(`${HUB_PROFILE_FIELDS}, ${AWIN_FIELDS}`).eq('onboarding_token', token).maybeSingle();
   if (error) ({ data } = await supabase.from('creator_profiles').select(HUB_PROFILE_FIELDS).eq('onboarding_token', token).maybeSingle());
   if (!data || data.status === 'archived') return null;
   const exp = data.onboarding_token_expires_at;

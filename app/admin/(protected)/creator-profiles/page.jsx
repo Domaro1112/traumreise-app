@@ -18,10 +18,22 @@ export default async function AdminCreatorProfilesPage() {
       .from('creator_profiles').select('id, pending_submitted_at').not('pending_submitted_at', 'is', null);
     const pendingAt = new Map((pendErr ? [] : pend ?? []).map(p => [p.id, p.pending_submitted_at]));
 
+    // Zuletzt im Creator-Bereich – separat, falls die Spalte noch fehlt
+    const { data: seen, error: seenErr } = await supabase
+      .from('creator_profiles').select('id, hub_last_seen_at').not('hub_last_seen_at', 'is', null);
+    const seenAt = new Map((seenErr ? [] : seen ?? []).map(p => [p.id, p.hub_last_seen_at]));
+
+    // Löschanträge und bereits gelöschte (gesperrte) Einträge – separat, falls die Spalten fehlen
+    const { data: del, error: delErr } = await supabase
+      .from('creator_profiles').select('id, deletion_requested_at, deleted_at')
+      .or('deletion_requested_at.not.is.null,deleted_at.not.is.null');
+    const delInfo = new Map((delErr ? [] : del ?? []).map(p => [p.id, p]));
+
     // Zu prüfende Profile zuerst (eingereicht oder mit eingereichten Änderungen), sonst Reihenfolge der Abfrage
-    const needsReview = p => p.status === 'submitted' || !!p.pending_submitted_at;
+    const needsReview = p => p.status === 'submitted' || !!p.pending_submitted_at || !!p.deletion_requested_at;
     profiles = (data ?? [])
-      .map(p => ({ ...p, pending_submitted_at: pendingAt.get(p.id) ?? null }))
+      .map(p => ({ ...p, pending_submitted_at: pendingAt.get(p.id) ?? null, hub_last_seen_at: seenAt.get(p.id) ?? null, deletion_requested_at: delInfo.get(p.id)?.deletion_requested_at ?? null }))
+      .filter(p => !delInfo.get(p.id)?.deleted_at)
       .sort((a, b) => Number(needsReview(b)) - Number(needsReview(a)));
   } catch {}
 

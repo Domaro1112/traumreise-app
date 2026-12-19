@@ -13,7 +13,7 @@ const pct = n => `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 })
 
 // „So verdienst du“: zeigt je Partner, wie der Creator vergütet wird –
 // Beteiligung über ApeAround, 100 % direkt über die eigene Awin-ID oder gar nicht.
-export default function EarnOverview({ sharePrograms = [], directPrograms = [], awinId = '', awinDirect = [], onSetupAwin, compact = false }) {
+export default function EarnOverview({ sharePrograms = [], directPrograms = [], awinId = '', awinDirect = [], awinVerified = [], onSetupAwin, compact = false }) {
   const shares = sharePrograms.filter(p => p.share !== null && p.share !== undefined);
   const rows = [
     ...shares.map(p => ({
@@ -22,14 +22,18 @@ export default function EarnOverview({ sharePrograms = [], directPrograms = [], 
       text: `Du bekommst ${pct(p.share)} der Provision, die ApeAround von ${p.label} erhält. Auszahlung hier unter „Auszahlungen“.`,
     })),
     ...directPrograms.map(p => {
-      const ready = Boolean(String(awinId || '').trim()) && awinDirect.includes(p.key);
+      const ticked = Boolean(String(awinId || '').trim()) && awinDirect.includes(p.key);
+      const ready = ticked && awinVerified.includes(p.key);
+      const checking = ticked && !ready;
       return {
         key: p.key, name: p.label, icon: BadgeCheck, tone: 'green', isNew: isNew(p.since),
         value: '100 %', title: 'Direkt mit deiner eigenen Awin-ID',
         text: ready
           ? `Klicks laufen mit deiner Awin-ID. ${p.label} zahlt die ganze Provision direkt an dich – du siehst sie in deinem Awin-Konto, nicht hier.`
-          : `Nur mit eigener Awin-ID und Freischaltung bei ${p.label}. Solange das fehlt, bekommst du bei ${p.label} nichts.`,
-        missing: !ready,
+          : checking
+            ? `Wir prüfen gerade deine Freischaltung bei ${p.label}. Sobald wir sie bestätigt haben, laufen Klicks mit deiner Awin-ID.`
+            : `Nur mit eigener Awin-ID und Freischaltung bei ${p.label}. Solange das fehlt, bekommst du bei ${p.label} nichts.`,
+        missing: !ticked,
       };
     }),
   ];

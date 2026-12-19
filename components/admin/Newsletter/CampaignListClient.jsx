@@ -33,6 +33,9 @@ function Row({ c, onDuplicate, onDelete, busy }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '3px', flexWrap: 'wrap' }}>
           <Link href={`/admin/newsletter/kampagnen/${c.id}`} style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A', textDecoration: 'none' }}>{c.title || 'Ohne Namen'}</Link>
           <Chip status={c.status} />
+          {c.audience === 'creators' && (
+            <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#7C3AED', padding: '3px 9px', borderRadius: '999px', background: '#F5F3FF', border: '1px solid #DDD6FE' }}>An alle Creator</span>
+          )}
         </div>
         <div style={{ fontSize: '13px', color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {c.subject ? `Betreff: ${c.subject}` : <em>Noch kein Betreff</em>}

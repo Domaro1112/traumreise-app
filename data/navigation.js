@@ -34,6 +34,7 @@ export const footerNav = {
     { label: 'Partner werden', href: '/partner-werden' },
     { label: 'Unsere Creator', href: '/creator' },
     { label: 'Creator werden', href: '/creator-werden' },
+    { label: 'Creator-Login', href: '/creator-login' },
   ],
 };
 

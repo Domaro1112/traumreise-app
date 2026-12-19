@@ -3,7 +3,8 @@ import { createServerClient } from '@/lib/supabase/server';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CreatorHubShell from '@/components/creator/hub/CreatorHubShell';
-import { loadPrograms, shareFor, canSettleDirect } from '@/lib/creator-program';
+import { loadPrograms, shareFor, canSettleDirect, awinVerified } from '@/lib/creator-program';
+import { noticesForCreator } from '@/lib/creator-notices';
 import { SITE_URL } from '@/lib/site-config';
 import { imageRightsStatus } from '@/lib/creator-consent-server';
 
@@ -28,6 +29,7 @@ export default async function CreatorHubPage({ params }) {
   let linkTargets = { destinations: [], articles: [] };
   let videoDestinations = [];
   let imageRightsAcceptedAt = null;
+  let notices = [];
 
   try {
     const supabase = createServerClient();
@@ -46,6 +48,10 @@ export default async function CreatorHubPage({ params }) {
       const { data: aw, error: awErr } = await supabase.from('creator_profiles')
         .select('awin_publisher_id, awin_direct_programs').eq('id', profileData.id).maybeSingle();
       if (!awErr && aw) Object.assign(profileData, aw);
+      // Prüfung durch ApeAround (supabase/creator-hinweise-awin.sql)
+      const { data: vf, error: vfErr } = await supabase.from('creator_profiles')
+        .select('awin_verified_programs, awin_verified_id').eq('id', profileData.id).maybeSingle();
+      if (!vfErr && vf) Object.assign(profileData, vf);
     }
 
     const expires = profileData.onboarding_token_expires_at;
@@ -72,6 +78,7 @@ export default async function CreatorHubPage({ params }) {
 
     profile = profileData;
     imageRightsAcceptedAt = (await imageRightsStatus(profile.id)).acceptedAt;
+    notices = await noticesForCreator(profile);
 
     const { data: subData } = await supabase
       .from('creator_submissions')
@@ -128,6 +135,8 @@ export default async function CreatorHubPage({ params }) {
     terms_accepted_at: profile.terms_accepted_at ?? null,
     awin_publisher_id: profile.awin_publisher_id ?? '',
     awin_direct_programs: profile.awin_direct_programs ?? [],
+    // Von ApeAround geprüfte Freischaltungen (gelten nur für die aktuelle Awin-ID)
+    awin_verified_programs: (profile.awin_direct_programs ?? []).filter(k => awinVerified(profile, k)),
   };
 
   return (
@@ -143,6 +152,7 @@ export default async function CreatorHubPage({ params }) {
       linkTargets={linkTargets}
       videoDestinations={videoDestinations}
       imageRightsAcceptedAt={imageRightsAcceptedAt}
+      notices={notices}
     />
   );
 }

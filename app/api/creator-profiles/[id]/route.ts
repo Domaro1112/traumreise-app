@@ -3,7 +3,8 @@ import { createServerClient } from '@/lib/supabase/server';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { validateProfileBody } from '@/lib/creator-profiles-validation';
 import { isMissingCaptionsColumn } from '@/lib/creator-gallery';
-import { sendCreatorProfileLive } from '@/lib/email';
+import { sendCreatorProfileLive, sendCreatorDeleted } from '@/lib/email';
+import { executeCreatorDeletion } from '@/lib/creator-deletion-server';
 import { creatorEmail, hubUrl, profileUrl } from '@/lib/creator-links';
 import { revalidateCreatorPages } from '@/lib/creator-revalidate';
 
@@ -101,14 +102,19 @@ export async function DELETE(request: NextRequest, { params }: Params) {
   const { id } = await params;
   try {
     const supabase = createServerClient();
-    const { data: gone } = await supabase.from('creator_profiles').select('slug').eq('id', id).maybeSingle();
-    const { error } = await supabase
-      .from('creator_profiles')
-      .delete()
-      .eq('id', id);
-    if (error) throw error;
-    revalidateCreatorPages(gone?.slug);
-    return NextResponse.json({ success: true });
+    const { data: gone } = await supabase.from('creator_profiles').select('*').eq('id', id).maybeSingle();
+    if (!gone) return NextResponse.json({ error: 'Profil nicht gefunden.' }, { status: 404 });
+    // Adresse vorher holen – danach ist sie gelöscht
+    const email = gone.deletion_requested_at ? await creatorEmail(gone) : null;
+
+    // Sicher löschen: Abrechnungsdaten bleiben (Aufbewahrungspflicht), alles andere geht
+    const r = await executeCreatorDeletion(id);
+    if (!r.ok) return NextResponse.json({ error: r.error }, { status: 409 });
+    revalidateCreatorPages(gone.slug);
+
+    // Bestätigung an den Creator, wenn er die Löschung selbst beantragt hat
+    if (email) after(async () => { try { await sendCreatorDeleted(email, gone.display_name); } catch (e) { console.error('[creator deleted mail]', e); } });
+    return NextResponse.json({ success: true, mode: r.mode, mailed: !!email });
   } catch (err) {
     console.error('[creator-profiles DELETE]', err);
     return NextResponse.json({ error: 'Fehler beim Löschen.' }, { status: 500 });

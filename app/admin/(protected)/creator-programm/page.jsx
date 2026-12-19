@@ -14,6 +14,7 @@ export default async function AdminCreatorProgramPage() {
   let setupMissing = false;
   let billing = {};
   let creditNotes = [];
+  let awinCheckMissing = false;
 
   try {
     const supabase = createServerClient();
@@ -31,6 +32,10 @@ export default async function AdminCreatorProgramPage() {
       supabase.from('creator_profiles').select('id, awin_publisher_id, awin_direct_programs'),
     ]);
     const awin = new Map((awinRes.error ? [] : awinRes.data ?? []).map(a => [a.id, a]));
+    // Prüfung durch ApeAround (supabase/creator-hinweise-awin.sql) – fehlt evtl. noch
+    const vfRes = await supabase.from('creator_profiles').select('id, awin_verified_programs, awin_verified_id, awin_check_requested_at');
+    const verify = new Map((vfRes.error ? [] : vfRes.data ?? []).map(a => [a.id, a]));
+    awinCheckMissing = !!vfRes.error;
     if (profRes.error && /ref_code|partner_enabled/.test(profRes.error.message)) setupMissing = true;
     if (commRes.error) setupMissing = true;
 
@@ -50,6 +55,8 @@ export default async function AdminCreatorProgramPage() {
         program_shares: p.program_shares ?? {},
         awin_publisher_id: awin.get(p.id)?.awin_publisher_id ?? null,
         awin_direct_programs: awin.get(p.id)?.awin_direct_programs ?? [],
+        awin_verified_programs: verify.get(p.id)?.awin_verified_programs ?? [],
+        awin_verified_id: verify.get(p.id)?.awin_verified_id ?? null,
         clicks30: clicks.get(p.id) ?? 0,
         visits30: visits.get(p.id) ?? 0,
         pending: round2(mine.filter(c => c.status === 'pending').reduce((s, c) => s + Number(c.creator_amount), 0)),
@@ -84,6 +91,7 @@ export default async function AdminCreatorProgramPage() {
       awinReady={Boolean(process.env.AWIN_API_TOKEN)}
       initialLastSync={lastSync}
       setupMissing={setupMissing}
+      awinCheckMissing={awinCheckMissing}
     />
   );
 }

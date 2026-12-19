@@ -215,15 +215,16 @@ function monthlyTemplate(content) {
 }
 
 // ── Editor ───────────────────────────────────────────────────────────────────
-export default function CampaignEditorClient({ initial, recipients, adminEmail }) {
+export default function CampaignEditorClient({ initial, recipients, creatorRecipients = 0, adminEmail }) {
   const router = useRouter();
   const isWelcome = initial.kind === 'welcome';
   const [c, setC] = useState(initial);
   const [title, setTitle] = useState(initial.title ?? '');
   const [subject, setSubject] = useState(initial.subject ?? '');
   const [preheader, setPreheader] = useState(initial.preheader ?? '');
+  const [audience, setAudience] = useState(initial.audience === 'creators' ? 'creators' : 'subscribers');
   const [blocks, setBlocks] = useState(() => withIds(initial.blocks));
-  const [saved, setSaved] = useState(() => JSON.stringify({ t: initial.title ?? '', s: initial.subject ?? '', p: initial.preheader ?? '', b: initial.blocks ?? [] }));
+  const [saved, setSaved] = useState(() => JSON.stringify({ t: initial.title ?? '', s: initial.subject ?? '', p: initial.preheader ?? '', a: initial.audience === 'creators' ? 'creators' : 'subscribers', b: initial.blocks ?? [] }));
   const [content, setContent] = useState({ destinations: [], articles: [], loaded: false });
   const [previewHtml, setPreviewHtml] = useState('');
   const [device, setDevice] = useState('desktop');
@@ -234,7 +235,9 @@ export default function CampaignEditorClient({ initial, recipients, adminEmail }
   const [adding, setAdding] = useState(false);
 
   const readOnly = ['sending', 'sent'].includes(c.status);
-  const current = useMemo(() => JSON.stringify({ t: title, s: subject, p: preheader, b: strip(blocks) }), [title, subject, preheader, blocks]);
+  const current = useMemo(() => JSON.stringify({ t: title, s: subject, p: preheader, a: audience, b: strip(blocks) }), [title, subject, preheader, audience, blocks]);
+  const forCreators = audience === 'creators';
+  const recipientCount = forCreators ? creatorRecipients : recipients;
   const dirty = !readOnly && current !== saved;
 
   // Inhalte für die Auswahl laden
@@ -249,11 +252,11 @@ export default function CampaignEditorClient({ initial, recipients, adminEmail }
     const t = setTimeout(() => {
       fetch('/api/admin/newsletter/preview', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, subject, preheader, blocks: strip(blocks) }),
+        body: JSON.stringify({ title, subject, preheader, audience, blocks: strip(blocks) }),
       }).then(r => r.json()).then(d => d.html && setPreviewHtml(d.html)).catch(() => {});
     }, 500);
     return () => clearTimeout(t);
-  }, [title, subject, preheader, blocks]);
+  }, [title, subject, preheader, audience, blocks]);
 
   // Warnung beim Verlassen mit ungespeicherten Änderungen
   useEffect(() => {
@@ -280,13 +283,13 @@ export default function CampaignEditorClient({ initial, recipients, adminEmail }
   }
 
   const save = useCallback(async (silent = false) => {
-    const payload = { title, subject, preheader, blocks: strip(blocks) };
+    const payload = { title, subject, preheader, blocks: strip(blocks), ...(isWelcome ? {} : { audience }) };
     const { campaign } = await api(`/api/admin/newsletter/campaigns/${c.id}`, { method: 'PUT', body: JSON.stringify(payload) });
     setC(x => ({ ...x, ...campaign }));
-    setSaved(JSON.stringify({ t: campaign.title ?? '', s: campaign.subject ?? '', p: campaign.preheader ?? '', b: campaign.blocks ?? [] }));
+    setSaved(JSON.stringify({ t: campaign.title ?? '', s: campaign.subject ?? '', p: campaign.preheader ?? '', a: campaign.audience === 'creators' ? 'creators' : 'subscribers', b: campaign.blocks ?? [] }));
     if (!silent) setState({ busy: '', msg: 'Gespeichert.', err: '' });
     return campaign;
-  }, [title, subject, preheader, blocks, c.id]);
+  }, [title, subject, preheader, audience, blocks, c.id, isWelcome]);
 
   async function run(label, fn) {
     setState({ busy: label, msg: '', err: '' });
@@ -296,7 +299,7 @@ export default function CampaignEditorClient({ initial, recipients, adminEmail }
 
   const doSave = () => run('save', () => save());
   const doTest = () => run('test', async () => {
-    await api('/api/admin/newsletter/test', { method: 'POST', body: JSON.stringify({ email: testTo, title, subject, preheader, blocks: strip(blocks) }) });
+    await api('/api/admin/newsletter/test', { method: 'POST', body: JSON.stringify({ email: testTo, title, subject, preheader, audience, blocks: strip(blocks) }) });
     setState({ busy: '', msg: `Testmail an ${testTo} verschickt.`, err: '' });
   });
   const action = (name, extra = {}) => api(`/api/admin/newsletter/campaigns/${c.id}/action`, { method: 'POST', body: JSON.stringify({ action: name, ...extra }) });
@@ -386,6 +389,28 @@ export default function CampaignEditorClient({ initial, recipients, adminEmail }
           <section style={S.card}>
             <h3 style={S.h3}>Allgemein</h3>
             <fieldset disabled={readOnly} style={{ border: 'none', margin: 0, padding: 0 }}>
+              {!isWelcome && (
+                <Field label="Empfänger" hint={forCreators
+                  ? 'Alle freigeschalteten Creator, die die Rundmails nicht abbestellt haben. Nur für Neuigkeiten zum Creator-Programm – keine Werbung.'
+                  : 'Alle Abonnenten, die ihre Anmeldung bestätigt haben.'}>
+                  <div role="radiogroup" aria-label="Empfänger" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '8px' }}>
+                    {[
+                      { key: 'subscribers', label: 'Newsletter-Abonnenten', count: recipients, note: 'Reisetipps & Angebote' },
+                      { key: 'creators', label: 'Alle Creator', count: creatorRecipients, note: 'Neuigkeiten zum Creator-Programm' },
+                    ].map(o => {
+                      const on = audience === o.key;
+                      return (
+                        <button key={o.key} type="button" role="radio" aria-checked={on} onClick={() => setAudience(o.key)}
+                          style={{ textAlign: 'left', padding: '11px 13px', borderRadius: '12px', cursor: readOnly ? 'default' : 'pointer', fontFamily: 'inherit',
+                            border: on ? '2px solid #0EA5E9' : '1.5px solid #E2E8F0', background: on ? '#F0F9FF' : '#FFFFFF' }}>
+                          <span style={{ display: 'block', fontSize: '13.5px', fontWeight: 700, color: on ? '#0369A1' : '#0F172A' }}>{o.label}</span>
+                          <span style={{ display: 'block', fontSize: '12px', color: '#64748B', marginTop: '2px' }}>{o.count} Empfänger · {o.note}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Field>
+              )}
               {!isWelcome && <Field label="Interner Name" hint="Nur für dich, z. B. „März 2027“."><Text value={title} onChange={setTitle} /></Field>}
               <Field label="Betreff" hint={`${subject.length} Zeichen · ideal sind 30–50, damit er auf dem Handy nicht abgeschnitten wird.`}>
                 <Text value={subject} onChange={setSubject} placeholder="z. B. Wohin im März? 5 Ziele für den Frühling 🌸" />
@@ -489,7 +514,9 @@ export default function CampaignEditorClient({ initial, recipients, adminEmail }
           <div style={{ background: '#FFFFFF', borderRadius: '18px', padding: '26px', maxWidth: '440px', width: '100%' }}>
             <h3 style={{ margin: '0 0 10px', fontSize: '18px', fontWeight: 800, color: '#0F172A' }}>Newsletter jetzt versenden?</h3>
             <p style={{ margin: '0 0 8px', fontSize: '14px', color: '#475569', lineHeight: 1.6 }}>
-              „{subject || '(ohne Betreff)'}“ geht sofort an <strong>{recipients} bestätigte Abonnent{recipients === 1 ? '' : 'en'}</strong>.
+              „{subject || '(ohne Betreff)'}“ geht sofort an <strong>{forCreators
+                ? `${recipientCount} Creator`
+                : `${recipientCount} bestätigte Abonnent${recipientCount === 1 ? '' : 'en'}`}</strong>.
             </p>
             <p style={{ margin: '0 0 20px', fontSize: '13px', color: '#B45309', lineHeight: 1.6 }}>Ein Versand lässt sich nicht zurückholen. Schick dir vorher am besten eine Testmail.</p>
             <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>

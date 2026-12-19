@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import Link from 'next/link';
 import {
   LayoutDashboard, Link2, FileText, Wallet, UserRound, ExternalLink, Copy, Share2, Check, Clock,
-  MousePointerClick, Luggage, Percent, ShieldCheck, Info, Plane, Tent, House, Globe, Lock, ArrowRight, MessageCircleQuestion,
+  MousePointerClick, Luggage, Percent, ShieldCheck, Info, Plane, Tent, House, Globe, Lock, ArrowRight, MessageCircleQuestion, Lightbulb,
 } from 'lucide-react';
 import CreatorHub from '@/components/creator/CreatorHub';
 import ThemeLinks from '@/components/creator/hub/ThemeLinks';
@@ -14,6 +14,10 @@ import AwinDirectCard from '@/components/creator/hub/AwinDirectCard';
 import EarnOverview from '@/components/creator/hub/EarnOverview';
 import CreatorQuestionsManager from '@/components/creator/hub/CreatorQuestionsManager';
 import BillingCard from '@/components/creator/hub/BillingCard';
+import MailSettingsCard from '@/components/creator/hub/MailSettingsCard';
+import CreatorFeedback from '@/components/creator/hub/CreatorFeedback';
+import DeleteProfileCard from '@/components/creator/hub/DeleteProfileCard';
+import CreatorNotices from '@/components/creator/hub/CreatorNotices';
 
 // ── Hilfsfunktionen ──────────────────────────────────────────────────────────
 const eur = n => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(Number(n || 0));
@@ -37,6 +41,8 @@ const NAV = [
   { id: 'questions', label: 'Fragen an dich', short: 'Fragen', icon: MessageCircleQuestion },
   { id: 'payouts',  label: 'Auszahlungen', short: 'Geld',     icon: Wallet },
   { id: 'profile',  label: 'Profil',      short: 'Profil',    icon: UserRound },
+  // Am Handy nicht in der unteren Leiste (zu eng) – erreichbar über „Profil“
+  { id: 'feedback', label: 'Ideen & Feedback', short: 'Ideen', icon: Lightbulb, desktopOnly: true },
 ];
 
 // ── Link-Generator ───────────────────────────────────────────────────────────
@@ -263,7 +269,7 @@ function DirectEarnCard({ directNames, onLinks, onContent }) {
 }
 
 // ── Hauptkomponente ──────────────────────────────────────────────────────────
-export default function CreatorHubShell({ profile, initialSubmissions, token, programs, directPrograms = [], sharePrograms = [], shareActive = false, siteUrl, linkTargets, videoDestinations = [], imageRightsAcceptedAt = null }) {
+export default function CreatorHubShell({ profile, initialSubmissions, token, programs, directPrograms = [], sharePrograms = [], shareActive = false, siteUrl, linkTargets, videoDestinations = [], imageRightsAcceptedAt = null, notices = [] }) {
   // Auszahlungen über ApeAround gibt es nur, wenn ein aktiver Partner eine Beteiligung erlaubt
   const navItems = shareActive ? NAV : NAV.filter(n => n.id !== 'payouts');
   const directNames = directPrograms.map(p => p.label).join(', ');
@@ -272,7 +278,7 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
   const shareNames = myShares.map(p => p.label).join(', ');
   const shareValues = [...new Set(myShares.map(p => Number(p.share)))];
   const goAwin = () => { setSection('links'); setTimeout(() => document.getElementById('awin-direkt')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120); };
-  const earnOverview = <EarnOverview sharePrograms={sharePrograms} directPrograms={directPrograms} awinId={profile.awin_publisher_id} awinDirect={profile.awin_direct_programs} onSetupAwin={goAwin} />;
+  const earnOverview = <EarnOverview sharePrograms={sharePrograms} directPrograms={directPrograms} awinId={profile.awin_publisher_id} awinDirect={profile.awin_direct_programs} awinVerified={profile.awin_verified_programs ?? []} onSetupAwin={goAwin} />;
   const [section, setSection] = useState('overview');
   // Fragen an den Creator: einmal laden, Zähler für die Navigation
   const [questions, setQuestions] = useState([]);
@@ -280,6 +286,17 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
   const [qErr, setQErr] = useState('');
   const [qMissing, setQMissing] = useState(false);
   const openQuestions = questions.filter(q => q.status === 'new').length;
+  // „Online“-Anzeige im Admin: alle 2 Minuten melden, solange der Tab sichtbar ist
+  useEffect(() => {
+    const ping = () => {
+      if (document.visibilityState !== 'visible') return;
+      fetch(`/api/creator-hub/${token}/ping`, { method: 'POST', keepalive: true }).catch(() => {});
+    };
+    ping();
+    const t = setInterval(ping, 120_000);
+    document.addEventListener('visibilitychange', ping);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', ping); };
+  }, [token]);
   useEffect(() => {
     let off = false;
     (async () => {
@@ -299,6 +316,7 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
   // Link aus der E-Mail (…#fragen) öffnet direkt die Fragen
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location.hash === '#fragen') setSection('questions');
+    if (typeof window !== 'undefined' && window.location.hash === '#feedback') setSection('feedback');
   }, []);
   const [days, setDays] = useState(30);
   const [stats, setStats] = useState(null);
@@ -445,6 +463,7 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
       </header>
 
       <main className="ch-main">
+        <CreatorNotices token={token} notices={notices} />
         {section === 'overview' && (
           <>
             <header className="ch-head">
@@ -592,7 +611,7 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
                   <p className="ch-hint">Bitte kennzeichne deine Beiträge mit „Werbung“ oder „Anzeige“, wenn du Links teilst, an denen du verdienst. Alle Regeln stehen in den <a href="/creator-programm/bedingungen" target="_blank" rel="noopener" style={{ color: '#0369A1', fontWeight: 600 }}>Teilnahmebedingungen</a>.</p>
                 </section>
                 {earnOverview}
-                <AwinDirectCard token={token} programs={directPrograms} initialId={profile.awin_publisher_id} initialDirect={profile.awin_direct_programs} />
+                <AwinDirectCard token={token} programs={directPrograms} initialId={profile.awin_publisher_id} initialDirect={profile.awin_direct_programs} initialVerified={profile.awin_verified_programs} />
               </>
             )}
           </>
@@ -660,13 +679,28 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
                 <span className="ch-row ch-link" style={{ gap: 4, marginTop: 'auto' }}>Bearbeiten<ArrowRight size={16} aria-hidden="true" /></span>
               </Link>
             </section>
+            <button type="button" className="ch-card ch-pad ch-tile ch-feedback-tile" onClick={() => { setSection('feedback'); window.scrollTo({ top: 0 }); }}>
+              <Lightbulb size={24} aria-hidden="true" style={{ color: '#F59E0B' }} />
+              <span className="ch-h2">Ideen & Feedback</span>
+              <span className="ch-muted">Was wünschst du dir? Was können wir besser machen? Schreib uns – wir lesen alles.</span>
+              <span className="ch-row ch-link" style={{ gap: 4, marginTop: 'auto' }}>Feedback geben<ArrowRight size={16} aria-hidden="true" /></span>
+            </button>
+            {profile.status === 'published' && <MailSettingsCard token={token} />}
+            <DeleteProfileCard token={token} displayName={profile.display_name} onGoPayouts={shareActive ? () => { setSection('payouts'); window.scrollTo({ top: 0 }); } : undefined} />
+          </>
+        )}
+
+        {section === 'feedback' && (
+          <>
+            <header className="ch-head"><div className="ch-stack" style={{ gap: 6 }}><h1 className="ch-h1">Ideen & Feedback</h1><p className="ch-muted">Hilf uns, den Creator Club besser zu machen. Wir antworten dir hier und per E-Mail.</p></div></header>
+            <CreatorFeedback token={token} />
           </>
         )}
       </main>
 
       {/* Navigation unten (Handy) */}
       <nav className="ch-tabbar" aria-label="Creator-Bereich">
-        {navItems.map(({ id, short, icon: Icon }) => (
+        {navItems.filter(n => !n.desktopOnly).map(({ id, short, icon: Icon }) => (
           <button key={id} type="button" className={`ch-tab${section === id ? ' is-on' : ''}`} aria-current={section === id ? 'page' : undefined} onClick={() => { setSection(id); window.scrollTo({ top: 0 }); }}>
             <span className="ch-tabic"><Icon size={22} aria-hidden="true" />{id === 'questions' && openQuestions > 0 && <span className="ch-tabnum" aria-label={`${openQuestions} offen`}>{openQuestions}</span>}</span><span>{short}</span>
           </button>
@@ -763,6 +797,7 @@ const CSS = `
 .ch-steps code{background:#F1F5F9;border-radius:6px;padding:1px 6px;font-size:13.5px}
 .ch-tile{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;min-height:180px}
 .ch-tile:hover{border-color:#BAE6FD}
+.ch-feedback-tile{width:100%;margin-top:16px;text-align:left;font:inherit;cursor:pointer;min-height:0;align-items:flex-start}
 .ch-iconbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.08);color:#fff}
 .ch-embed{margin:-8px -16px 0}
 .ch-embed.ch-embed-after{margin-top:0}

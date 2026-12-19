@@ -3,7 +3,7 @@ import { Resend } from 'resend';
 import { createServerClient } from '@/lib/supabase/server';
 import { SITE_URL } from '@/lib/site-config';
 import { renderCampaign, personalize } from '@/lib/newsletter/render';
-import { unsubscribeUrl } from '@/lib/newsletter/unsubscribe';
+import { unsubscribeUrl, creatorUnsubscribeUrl } from '@/lib/newsletter/unsubscribe';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Versand von Newsletter-Kampagnen über Resend.
@@ -34,8 +34,8 @@ function resendClient(): Resend {
   return new Resend(key);
 }
 
-function mailFor(snapshot: Snapshot, subscriberId: string, to: string) {
-  const unsub = unsubscribeUrl(subscriberId);
+function mailFor(snapshot: Snapshot, subscriberId: string, to: string, unsubOverride?: string) {
+  const unsub = unsubOverride ?? unsubscribeUrl(subscriberId);
   const replyTo = process.env.NEWSLETTER_REPLY_TO;
   return {
     from: fromAddress(),
@@ -94,11 +94,12 @@ export async function processCampaign(id: string, deadline: number) {
   if (!(await claim(id))) return { id, skipped: 'gesperrt' as const };
 
   try {
-    const { data: c } = await supabase
-      .from('newsletter_campaigns')
-      .select('id, kind, title, subject, preheader, blocks, status, scheduled_at, html_snapshot')
-      .eq('id', id)
-      .maybeSingle();
+    const fields = 'id, kind, title, subject, preheader, blocks, status, scheduled_at, html_snapshot';
+    let { data: c, error: cErr } = await supabase
+      .from('newsletter_campaigns').select(`${fields}, audience`).eq('id', id).maybeSingle();
+    if (cErr && /audience/i.test(cErr.message)) {
+      ({ data: c } = await supabase.from('newsletter_campaigns').select(fields).eq('id', id).maybeSingle());
+    }
     if (!c || c.kind !== 'campaign') return { id, skipped: 'unbekannt' as const };
 
     if (c.status === 'scheduled') {
@@ -118,6 +119,47 @@ export async function processCampaign(id: string, deadline: number) {
     const snapshot: Snapshot = JSON.parse(c.html_snapshot);
     const resend = resendClient();
     let sentNow = 0;
+
+    // Creator-Rundmail: eigene Empfänger, eigenes Protokoll, eigener Abmeldelink
+    if ((c as { audience?: string }).audience === 'creators') {
+      while (Date.now() < deadline) {
+        const { data: recipients, error: rErr } = await supabase.rpc('newsletter_next_creator_recipients', { p_campaign: id, p_limit: BATCH_SIZE });
+        if (rErr) throw new Error(rErr.message);
+        if (!recipients?.length) {
+          await supabase.from('newsletter_campaigns').update({ status: 'sent', sent_at: new Date().toISOString() }).eq('id', id);
+          return { id, sentNow, done: true };
+        }
+        const { data: reserved, error: qErr } = await supabase
+          .from('newsletter_creator_sends')
+          .upsert(recipients.map((r: { id: string }) => ({ campaign_id: id, creator_id: r.id, status: 'queued' })),
+            { onConflict: 'campaign_id,creator_id', ignoreDuplicates: true })
+          .select('id, creator_id');
+        if (qErr) throw new Error(qErr.message);
+        if (!reserved?.length) continue;
+
+        const byId = new Map(recipients.map((r: { id: string; email: string }) => [r.id, r.email]));
+        const batch = reserved.map(row => ({
+          row,
+          mail: mailFor(snapshot, row.creator_id, byId.get(row.creator_id) as string, creatorUnsubscribeUrl(row.creator_id)),
+        }));
+        const { data, error } = await resend.batch.send(batch.map(b => b.mail), { idempotencyKey: `nlc-${id}-${reserved[0].id}` });
+        const now = new Date().toISOString();
+        if (error) {
+          const msg = error.message ?? JSON.stringify(error);
+          await supabase.from('newsletter_creator_sends').update({ status: 'failed', error: msg.slice(0, 500) }).in('id', reserved.map(r => r.id));
+          await supabase.from('newsletter_campaigns').update({ status: 'failed', last_error: msg.slice(0, 500) }).eq('id', id);
+          return { id, sentNow, done: false, error: msg };
+        }
+        const ids = data?.data ?? [];
+        await Promise.all(batch.map((b, i) => supabase
+          .from('newsletter_creator_sends')
+          .update({ status: 'sent', resend_id: ids[i]?.id ?? null, sent_at: now })
+          .eq('id', b.row.id)));
+        sentNow += batch.length;
+        await sleep(PAUSE_MS);
+      }
+      return { id, sentNow, done: false };
+    }
 
     while (Date.now() < deadline) {
       const { data: recipients, error: rErr } = await supabase.rpc('newsletter_next_recipients', { p_campaign: id, p_limit: BATCH_SIZE });

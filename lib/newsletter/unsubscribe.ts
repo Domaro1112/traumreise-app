@@ -28,3 +28,21 @@ export function verifySubscriber(subscriberId: string, signature: string): boole
 export function unsubscribeUrl(subscriberId: string): string {
   return `${SITE_URL}/api/newsletter/unsubscribe?u=${encodeURIComponent(subscriberId)}&s=${signSubscriber(subscriberId)}`;
 }
+
+// ── Creator-Rundmails ────────────────────────────────────────────────────────
+// Eigener Link (?c=<creator-id>&s=<sig>): bestellt nur die Creator-Rundmails ab,
+// nicht den normalen Newsletter und nicht die Mails zum Konto (Gutschriften usw.).
+
+export function signCreator(creatorId: string): string {
+  return crypto.createHmac('sha256', secret()).update(`creator-unsub:${creatorId}`).digest('hex').slice(0, 32);
+}
+
+export function verifyCreator(creatorId: string, signature: string): boolean {
+  if (!creatorId || !signature || signature.length !== 32) return false;
+  const expected = signCreator(creatorId);
+  return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature));
+}
+
+export function creatorUnsubscribeUrl(creatorId: string): string {
+  return `${SITE_URL}/api/newsletter/unsubscribe?c=${encodeURIComponent(creatorId)}&s=${signCreator(creatorId)}`;
+}

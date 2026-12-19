@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
 import { hashToken } from '@/lib/tokens';
 import { SITE_URL } from '@/lib/site-config';
-import { verifySubscriber } from '@/lib/newsletter/unsubscribe';
+import { verifySubscriber, verifyCreator } from '@/lib/newsletter/unsubscribe';
 
 // Abmeldung vom Newsletter.
 //
@@ -29,6 +29,26 @@ async function unsubscribeById(id: string) {
   return error ? ('error' as const) : ('done' as const);
 }
 
+async function creatorOptOut(id: string) {
+  const supabase = createServerClient();
+  const { data, error: selErr } = await supabase.from('creator_profiles').select('id, program_mails_opt_out_at').eq('id', id).maybeSingle();
+  if (selErr) return 'error' as const;
+  if (!data) return 'notfound' as const;
+  if (data.program_mails_opt_out_at) return 'already' as const;
+  const { error } = await supabase.from('creator_profiles').update({ program_mails_opt_out_at: new Date().toISOString() }).eq('id', id);
+  return error ? ('error' as const) : ('done' as const);
+}
+
+function creatorResultPage(r: 'notfound' | 'already' | 'done' | 'error' | 'invalid') {
+  switch (r) {
+    case 'done':    return page('✅', 'Creator-Rundmails abbestellt', 'Du bekommst keine Rundmails zum Creator-Programm mehr. Mails zu deinem Konto – etwa Gutschriften oder neue Fragen – kommen weiterhin. Im Creator-Bereich kannst du die Rundmails jederzeit wieder einschalten.', 200);
+    case 'already': return page('✅', 'Bereits abbestellt', 'Du hast die Creator-Rundmails bereits abbestellt. Im Creator-Bereich kannst du sie jederzeit wieder einschalten.', 200);
+    case 'notfound': return page('⚠️', 'Nicht gefunden', 'Zu diesem Link gibt es kein Creator-Profil (mehr).', 404);
+    case 'invalid': return page('⚠️', 'Ungültiger Link', 'Dieser Link ist ungültig. Schreib uns gern, dann tragen wir dich von Hand aus.', 400);
+    default:        return page('⚠️', 'Fehler', 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.', 500);
+  }
+}
+
 function resultPage(r: 'notfound' | 'already' | 'done' | 'error' | 'invalid') {
   switch (r) {
     case 'done':     return page('✅', 'Abmeldung erfolgreich', 'Du wurdest vom ApeAround-Newsletter abgemeldet und erhältst ab jetzt keine weiteren E-Mails mehr.', 200);
@@ -44,6 +64,17 @@ export async function GET(request: NextRequest) {
 
   if (sp.get('test') === '1') {
     return page('🧪', 'Testmail', 'Das war eine Testmail – der Abmeldelink funktioniert erst in echten Newsletter-Mails.', 200);
+  }
+
+  // Creator-Rundmails (?c=…&s=…)
+  const c = sp.get('c');
+  if (c) {
+    const sig = sp.get('s');
+    if (!sig || !verifyCreator(c, sig)) return creatorResultPage('invalid');
+    const action = `${SITE_URL}/api/newsletter/unsubscribe?c=${encodeURIComponent(c)}&amp;s=${encodeURIComponent(sig)}`;
+    return page('✋', 'Creator-Rundmails abbestellen?',
+      'Du bekommst dann keine Neuigkeiten zum Creator-Programm mehr per E-Mail. Mails zu deinem Konto kommen weiterhin.', 200,
+      `<form method="post" action="${action}"><button type="submit" class="btn">Ja, abbestellen</button></form>`);
   }
 
   const u = sp.get('u'); const s = sp.get('s');
@@ -70,6 +101,12 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const sp = request.nextUrl.searchParams;
+  const c = sp.get('c');
+  if (c) {
+    const sig = sp.get('s');
+    if (!sig || !verifyCreator(c, sig)) return creatorResultPage('invalid');
+    return creatorResultPage(await creatorOptOut(c));
+  }
   const u = sp.get('u'); const s = sp.get('s');
   if (!u || !s || !verifySubscriber(u, s)) return resultPage('invalid');
   return resultPage(await unsubscribeById(u));

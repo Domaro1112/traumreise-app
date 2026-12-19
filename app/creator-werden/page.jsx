@@ -304,6 +304,10 @@ export default function CreatorWerdenPage() {
                   Mehr erfahren
                 </a>
               </div>
+              <p style={{ margin: '18px 0 0', fontSize: '14px', color: '#94A3B8' }}>
+                Schon Creator?{' '}
+                <a href="/creator-login" style={{ color: '#7DD3FC', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: '3px' }}>Zum Creator-Login</a>
+              </p>
             </div>
 
             {/* Bild: Affe als Reise-Creator */}

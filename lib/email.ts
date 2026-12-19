@@ -526,6 +526,24 @@ export async function sendCreatorOnboardingLink(email: string, name: string, url
   });
 }
 
+/** Creator-Login: Zugangslink auf Anfrage (Seite /creator-login). */
+export async function sendCreatorLoginLink(email: string, name: string, url: string, kind: 'hub' | 'onboarding'): Promise<MailResult> {
+  const fn = firstName(name);
+  const target = kind === 'hub' ? 'deinem Creator-Bereich' : 'der Einrichtung deines Creator-Profils';
+  const bodyHtml = `
+        ${H1(`Hallo${fn ? ` ${esc(fn)}` : ''}, hier ist dein Zugang`)}
+        ${P(`Du hast gerade einen Link zu ${target} angefordert. Mit einem Klick bist du wieder drin – ganz ohne Passwort.`)}
+        ${BTN(url, kind === 'hub' ? 'Zum Creator-Bereich' : 'Profil weiter einrichten')}
+        <p style="margin:16px 0 6px;color:#94A3B8;font-size:13px;line-height:1.6;">Falls der Button nicht funktioniert, kopiere diesen Link in deinen Browser:</p>
+        <p style="margin:0 0 14px;word-break:break-all;"><a href="${url}" style="color:#0284C7;font-size:13px;">${url}</a></p>
+        <p style="margin:0;color:#94A3B8;font-size:12px;line-height:1.6;">Tipp: Speichere dir den Link als Lesezeichen. Der Link ist persönlich – bitte gib ihn nicht weiter. Du hast nichts angefordert? Dann kannst du diese E-Mail einfach ignorieren.</p>`;
+  return sendBranded(email, 'Dein Zugang zum ApeAround Creator-Bereich', {
+    title: 'Dein Zugangslink', preheader: 'Mit einem Klick zurück in deinen Creator-Bereich.',
+    bodyHtml, footerNote: 'Du bekommst diese E-Mail, weil auf apearound.de/creator-login ein Zugangslink für diese Adresse angefordert wurde.',
+    text: `Hallo${fn ? ` ${fn}` : ''},\n\nhier ist dein Link zu ${target}:\n${url}\n\nDu hast nichts angefordert? Dann ignoriere diese E-Mail einfach.`,
+  });
+}
+
 /** Profil ist veröffentlicht – mit Link zum Profil und zum Creator-Bereich. */
 export async function sendCreatorProfileLive(email: string, name: string, profileUrl: string, hubUrl: string): Promise<MailResult> {
   const fn = firstName(name);
@@ -761,5 +779,80 @@ export async function sendCreatorCreditNote(email: string, name: string, d: { nu
     bodyHtml, footerNote: 'Du bekommst diese E-Mail, weil du am ApeAround Creator-Programm teilnimmst.',
     text: `Deine Auszahlung über ${amount} ist unterwegs${when ? ` (überwiesen am ${when})` : ''}.\n\nIm Anhang findest du die Gutschrift ${d.number} als PDF. Sie ersetzt deine Rechnung.${d.hubUrl ? `\n\nCreator-Bereich: ${d.hubUrl}` : ''}`,
     attachments: [{ filename: d.filename, content: d.pdf }],
+  });
+}
+
+// ── Löschung & Feedback (Creator) ───────────────────────────────────────────
+
+const eurMail = (n: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(n);
+
+/** Hinweis an dich (Admin): Löschantrag, neues Feedback … */
+export async function sendCreatorAdminNotice(d: { subject: string; title: string; intro: string; rows: [string, string | null | undefined][]; href: string; button: string }): Promise<MailResult> {
+  const rowHtml = (label: string, value: string) => `<tr><td style="padding:10px 0;border-bottom:1px solid #F1F5F9;font-family:${MAIL_FONT};"><p style="margin:0;font-size:12px;color:#94A3B8;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">${esc(label)}</p><p style="margin:3px 0 0;font-size:14.5px;color:#0F172A;white-space:pre-line;">${esc(value)}</p></td></tr>`;
+  const bodyHtml = `
+        ${H1(esc(d.title))}
+        ${P(esc(d.intro))}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;">
+          ${d.rows.filter(([, v]) => v).map(([l, v]) => rowHtml(l, String(v))).join('')}
+        </table>
+        ${BTN(`${SITE_URL}${d.href}`, d.button)}`;
+  return sendBranded(adminNotifyAddress(), d.subject, {
+    title: d.title, preheader: d.intro, bodyHtml, footerNote: 'Automatische Benachrichtigung aus dem ApeAround-Admin.',
+    text: `${d.title}\n\n${d.intro}\n\n${d.rows.filter(([, v]) => v).map(([l, v]) => `${l}: ${v}`).join('\n')}\n\n${SITE_URL}${d.href}`,
+  });
+}
+
+/** Bestätigung an den Creator: Löschantrag ist eingegangen, Profil ist offline. */
+export async function sendCreatorDeletionRequested(email: string, name: string, d: { lapses: number; payoutOpen: boolean }): Promise<MailResult> {
+  const fn = firstName(name);
+  const bodyHtml = `
+        ${H1(`Dein Löschantrag ist eingegangen`)}
+        ${P(`Hallo${fn ? ` ${esc(fn)}` : ''}, wir haben deinen Antrag erhalten. Dein Profil ist ab sofort nicht mehr öffentlich sichtbar, und dein Zugang zum Creator-Bereich ist gesperrt.`)}
+        ${P(`Wir löschen dein Profil mit Beiträgen, Videos, Fragen und Bildern innerhalb von 30 Tagen und schicken dir dann eine Bestätigung.${d.payoutOpen ? ' Deine angeforderte Auszahlung überweisen wir vorher noch.' : ''}`)}
+        ${d.lapses > 0 ? P(`Hinweis: Ein Guthaben von ${eurMail(d.lapses)} unterhalb der Auszahlungsgrenze bzw. noch nicht bestätigte Provisionen verfallen mit der Löschung.`) : ''}
+        ${P('Abrechnungsunterlagen wie Gutschriften müssen wir aus steuerlichen Gründen bis zu 10 Jahre aufbewahren. Sie werden gesperrt und für nichts anderes genutzt.')}
+        ${P('Du hast es dir anders überlegt? Antworte einfach auf diese E-Mail, solange die Löschung noch nicht durchgeführt ist.')}`;
+  return sendBranded(email, 'Dein Löschantrag bei ApeAround', {
+    title: 'Löschantrag eingegangen', preheader: 'Dein Profil ist offline und wird innerhalb von 30 Tagen gelöscht.',
+    bodyHtml, footerNote: 'Du bekommst diese E-Mail, weil im ApeAround Creator-Bereich die Löschung deines Profils beantragt wurde.',
+    text: `Hallo${fn ? ` ${fn}` : ''},\n\ndein Löschantrag ist eingegangen. Dein Profil ist offline und wird innerhalb von 30 Tagen gelöscht.${d.lapses > 0 ? `\n\nEin Guthaben von ${eurMail(d.lapses)} verfällt mit der Löschung.` : ''}\n\nGutschriften müssen wir bis zu 10 Jahre aufbewahren.\n\nAnders überlegt? Antworte einfach auf diese E-Mail.`,
+  });
+}
+
+/** Bestätigung an den Creator: Profil ist gelöscht. */
+export async function sendCreatorDeleted(email: string, name: string): Promise<MailResult> {
+  const fn = firstName(name);
+  const bodyHtml = `
+        ${H1('Dein Profil wurde gelöscht')}
+        ${P(`Hallo${fn ? ` ${esc(fn)}` : ''}, wie gewünscht haben wir dein Creator-Profil mit allen Beiträgen, Videos, Fragen und Bildern gelöscht.`)}
+        ${P('Aufbewahrt bleiben nur Abrechnungsunterlagen wie Gutschriften, weil wir sie aus steuerlichen Gründen bis zu 10 Jahre aufheben müssen. Sie sind gesperrt.')}
+        ${P('Danke, dass du dabei warst – und alles Gute für deine nächsten Reisen!')}`;
+  return sendBranded(email, 'Dein ApeAround-Profil wurde gelöscht', {
+    title: 'Profil gelöscht', preheader: 'Dein Creator-Profil wurde wie gewünscht gelöscht.',
+    bodyHtml, footerNote: 'Das ist die letzte E-Mail zu deinem Creator-Profil.',
+    text: `Hallo${fn ? ` ${fn}` : ''},\n\ndein Creator-Profil wurde mit allen Beiträgen, Videos, Fragen und Bildern gelöscht. Aufbewahrt bleiben nur Abrechnungsunterlagen (bis zu 10 Jahre).\n\nDanke, dass du dabei warst!`,
+  });
+}
+
+/** Antwort auf eine Idee / ein Feedback eines Creators. */
+export async function sendCreatorFeedbackReply(email: string, name: string, d: { kindLabel: string; message: string; reply: string; statusLabel: string; hubUrl: string | null }): Promise<MailResult> {
+  const fn = firstName(name);
+  const short = d.message.length > 300 ? `${d.message.slice(0, 297)}…` : d.message;
+  const bodyHtml = `
+        ${H1('Antwort auf dein Feedback')}
+        ${P(`Hallo${fn ? ` ${esc(fn)}` : ''}, danke für deine Nachricht! Hier ist unsere Antwort.`)}
+        <div style="margin:0 0 16px;padding:14px 16px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;">
+          <p style="margin:0 0 6px;font-size:12px;color:#94A3B8;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">Deine ${esc(d.kindLabel)}</p>
+          <p style="margin:0;font-size:14.5px;color:#475569;line-height:1.6;white-space:pre-line;">${esc(short)}</p>
+        </div>
+        <div style="margin:0 0 20px;padding:14px 16px;border-radius:12px;background:#F0F9FF;border:1px solid #BAE6FD;">
+          <p style="margin:0 0 6px;font-size:12px;color:#0369A1;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">Unsere Antwort · ${esc(d.statusLabel)}</p>
+          <p style="margin:0;font-size:15px;color:#0F172A;line-height:1.65;white-space:pre-line;">${esc(d.reply)}</p>
+        </div>
+        ${d.hubUrl ? BTN(`${d.hubUrl}#feedback`, 'Zum Creator-Bereich') : ''}`;
+  return sendBranded(email, 'Antwort auf dein Feedback an ApeAround', {
+    title: 'Antwort auf dein Feedback', preheader: d.reply.slice(0, 90),
+    bodyHtml, footerNote: 'Du bekommst diese E-Mail, weil du im ApeAround Creator-Bereich Feedback geschickt hast.',
+    text: `Hallo${fn ? ` ${fn}` : ''},\n\ndeine ${d.kindLabel}:\n${short}\n\nUnsere Antwort (${d.statusLabel}):\n${d.reply}${d.hubUrl ? `\n\n${d.hubUrl}#feedback` : ''}`,
   });
 }

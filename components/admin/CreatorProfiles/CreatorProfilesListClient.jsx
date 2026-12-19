@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, Edit2, Trash2, Plus, Search, Eye } from 'lucide-react';
+import { presenceInfo } from '@/lib/creator-presence';
 
 const STATUS_META = {
   draft:     { label: 'Entwurf',        color: '#D97706', bg: 'rgba(245,158,11,0.10)'  },
@@ -10,6 +11,20 @@ const STATUS_META = {
   published: { label: 'Veröffentlicht', color: '#059669', bg: 'rgba(5,150,105,0.10)'   },
   archived:  { label: 'Archiviert',     color: '#64748B', bg: 'rgba(100,116,139,0.10)' },
 };
+
+/** „Gerade online“ bzw. „Zuletzt vor …“ im Creator-Bereich; aktualisiert sich jede Minute */
+function Presence({ ts }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(t); }, []);
+  const { online, label, title } = presenceInfo(ts, now);
+  return (
+    <div title={title ? `Zuletzt im Creator-Bereich: ${title}` : 'Hat den Creator-Bereich noch nicht geöffnet'}
+      style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', margin: '2px 0 4px', fontSize: '12px', fontWeight: 600, color: online ? '#047857' : '#64748B' }}>
+      <span aria-hidden="true" style={{ width: '8px', height: '8px', borderRadius: '50%', background: online ? '#10B981' : (ts ? '#CBD5E1' : '#E2E8F0'), boxShadow: online ? '0 0 0 3px rgba(16,185,129,.2)' : 'none' }} />
+      {label}
+    </div>
+  );
+}
 
 function StatusBadge({ status }) {
   const m = STATUS_META[status] ?? STATUS_META.draft;
@@ -40,11 +55,12 @@ export default function CreatorProfilesListClient({ initialProfiles }) {
   });
 
   const handleDelete = async (id) => {
-    if (!confirm('Profil wirklich löschen? Dies kann nicht rückgängig gemacht werden.')) return;
+    if (!confirm('Profil jetzt endgültig löschen?\n\nGelöscht werden Profil, Beiträge, Videos, Fragen, Feedback und Bilder. Provisionen, Auszahlungen und Gutschriften bleiben wegen der Aufbewahrungspflicht gesperrt erhalten.\n\nDas kann nicht rückgängig gemacht werden.')) return;
     setLoading(id + '_del');
     try {
       const res = await fetch(`/api/creator-profiles/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Fehler beim Löschen.');
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || 'Fehler beim Löschen.');
       setProfiles(prev => prev.filter(p => p.id !== id));
     } catch (e) { alert(e.message); }
     finally { setLoading(null); }
@@ -155,6 +171,11 @@ export default function CreatorProfilesListClient({ initialProfiles }) {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '3px' }}>
                     <span style={{ fontWeight: 700, fontSize: '14px', color: '#0F172A' }}>{p.display_name}</span>
                     <StatusBadge status={p.status} />
+                    {p.deletion_requested_at && (
+                      <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#B91C1C', padding: '2px 9px', borderRadius: '10px', background: '#FEF2F2', border: '1px solid #FECACA' }}>
+                        Löschung beantragt
+                      </span>
+                    )}
                     {p.status === 'published' && p.pending_submitted_at && (
                       <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#B45309', padding: '2px 9px', borderRadius: '10px', background: '#FEF3C7', border: '1px solid #FCD34D' }}>
                         Änderungen eingereicht
@@ -166,6 +187,7 @@ export default function CreatorProfilesListClient({ initialProfiles }) {
                       </span>
                     )}
                   </div>
+                  <Presence ts={p.hub_last_seen_at} />
                   <div style={{ fontSize: '12px', color: '#94A3B8', fontFamily: 'monospace' }}>
                     /{p.slug}
                     {p.short_bio && (

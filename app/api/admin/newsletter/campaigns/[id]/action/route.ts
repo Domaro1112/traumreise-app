@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse, after } from 'next/server';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { createServerClient } from '@/lib/supabase/server';
-import { getCampaign, setCampaignStatus, duplicateCampaign, countConfirmedSubscribers } from '@/lib/newsletter/campaigns';
+import { getCampaign, setCampaignStatus, duplicateCampaign, countRecipients } from '@/lib/newsletter/campaigns';
 import { processCampaign } from '@/lib/newsletter/send';
 import { sanitizeBlocks } from '@/lib/newsletter/blocks';
 import { unauthorized, fail, readJson } from '../../../_shared';
@@ -58,7 +58,9 @@ export async function POST(request: NextRequest, { params }: Ctx) {
       }
       case 'send_now': {
         const e = readyToSend(c); if (e) return bad(e);
-        if ((await countConfirmedSubscribers()) === 0) return bad('Es gibt noch keine bestätigten Abonnenten.');
+        if ((await countRecipients(c.audience)) === 0) {
+          return bad(c.audience === 'creators' ? 'Es gibt noch keine freigeschalteten Creator mit E-Mail-Adresse.' : 'Es gibt noch keine bestätigten Abonnenten.');
+        }
         const updated = await setCampaignStatus(id, { status: 'scheduled', scheduled_at: new Date().toISOString() }, ['draft', 'scheduled']);
         if (!updated) return bad('Diese Kampagne kann nicht mehr versendet werden.');
         after(async () => {
@@ -75,7 +77,7 @@ export async function POST(request: NextRequest, { params }: Ctx) {
         if (c.status !== 'failed') return bad('Nur nach einem Fehler möglich.');
         const supabase = createServerClient();
         // Fehlgeschlagene Empfänger freigeben, damit sie erneut drankommen
-        await supabase.from('newsletter_sends').delete().eq('campaign_id', id).eq('status', 'failed');
+        await supabase.from(c.audience === 'creators' ? 'newsletter_creator_sends' : 'newsletter_sends').delete().eq('campaign_id', id).eq('status', 'failed');
         const { data: snap } = await supabase.from('newsletter_campaigns').select('html_snapshot').eq('id', id).single();
         const patch = snap?.html_snapshot
           ? { status: 'sending', last_error: null }

@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard, MapPin, FileText, Image as ImageIcon,
   Users, TrendingUp, Search, Settings, LogOut, X, ExternalLink, Sparkles, Compass, Handshake, Mail, Bell, Star, BadgeCheck, PenLine, Zap, MousePointerClick,
-  Crop, Scale, Briefcase, TreePine, HandCoins,
+  Crop, Scale, Briefcase, TreePine, HandCoins, Lightbulb, Megaphone,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
@@ -29,6 +29,8 @@ const NAV_ITEMS = [
   { label: 'Creator-Profile',    href: '/admin/creator-profiles',     icon: BadgeCheck },
   { label: 'Creator-Inhalte',   href: '/admin/creator-submissions',  icon: PenLine    },
   { label: 'Creator-Programm',  href: '/admin/creator-programm',     icon: HandCoins  },
+  { label: 'Creator-Feedback',  href: '/admin/creator-feedback',     icon: Lightbulb  },
+  { label: 'Creator-Hinweise',  href: '/admin/creator-hinweise',     icon: Megaphone  },
   { label: 'Newsletter',       href: '/admin/newsletter',          icon: Bell            },
   { label: 'Monetarisierung', href: '/admin/affiliate',            icon: TrendingUp      },
   { label: 'SEO & LLMO',      href: '/admin/seo-llmo',             icon: Search          },

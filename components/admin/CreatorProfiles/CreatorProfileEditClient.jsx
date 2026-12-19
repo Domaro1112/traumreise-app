@@ -196,11 +196,13 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
   };
 
   const handleDelete = async () => {
-    if (!confirm('Profil wirklich löschen? Dies kann nicht rückgängig gemacht werden.')) return;
+    if (!confirm('Profil jetzt endgültig löschen?\n\nGelöscht werden Profil, Beiträge, Videos, Fragen, Feedback und Bilder. Provisionen, Auszahlungen und Gutschriften bleiben wegen der Aufbewahrungspflicht gesperrt erhalten.\n\nDas kann nicht rückgängig gemacht werden.')) return;
     setDeleting(true);
     try {
       const res = await fetch(`/api/creator-profiles/${initialProfile.id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Fehler beim Löschen.');
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || 'Fehler beim Löschen.');
+      if (d.mailed) alert('Gelöscht. Der Creator bekommt eine Bestätigung per E-Mail.');
       router.push('/admin/creator-profiles');
     } catch (e) {
       alert(e.message);
@@ -211,6 +213,24 @@ export default function CreatorProfileEditClient({ initialProfile, isNew }) {
 
   return (
     <div style={{ maxWidth: '800px' }}>
+      {initialProfile?.deletion_requested_at && (
+        <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start', flexWrap: 'wrap', padding: '16px 18px', marginBottom: '20px', borderRadius: '14px', background: '#FEF2F2', border: '1.5px solid #FECACA' }}>
+          <div style={{ flex: '1 1 320px' }}>
+            <div style={{ fontSize: '15px', fontWeight: 800, color: '#991B1B' }}>
+              Löschung beantragt am {new Date(initialProfile.deletion_requested_at).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' })}
+            </div>
+            <div style={{ fontSize: '13px', color: '#7F1D1D', marginTop: '4px', lineHeight: 1.55 }}>
+              Das Profil ist offline. Bitte spätestens am {new Date(new Date(initialProfile.deletion_requested_at).getTime() + 30 * 864e5).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' })} löschen.
+              Eine angeforderte Auszahlung vorher überweisen.
+              {initialProfile.deletion_reason && <><br /><strong>Grund:</strong> {initialProfile.deletion_reason}</>}
+            </div>
+          </div>
+          <button type="button" onClick={handleDelete} disabled={deleting}
+            style={{ padding: '10px 16px', borderRadius: '10px', border: 'none', background: '#B91C1C', color: '#FFFFFF', fontWeight: 700, fontSize: '13px', cursor: 'pointer', fontFamily: 'inherit' }}>
+            {deleting ? 'Wird gelöscht …' : 'Jetzt löschen'}
+          </button>
+        </div>
+      )}
       {/* Breadcrumb */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px', flexWrap: 'wrap' }}>
         <Link href="/admin/creator-profiles" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '13px', color: '#64748B', textDecoration: 'none' }}>
