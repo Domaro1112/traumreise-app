@@ -120,17 +120,22 @@ function CreatorEditor({ creator, programs, onSaved, onClose, awinCheckMissing =
             <div key={p.key} className="cpa-prog">
               <Icon size={18} aria-hidden="true" style={{ color: '#0369A1', flexShrink: 0 }} />
               <span style={{ flex: 1, fontWeight: 600, fontSize: 14 }}>{p.label}</span>
-              <span className="cpa-row" style={{ gap: 4 }}>
-                <input className="cpa-input cpa-num" inputMode="decimal" placeholder={String(baseNum)} value={v.share ?? ''} aria-label={`Eigener Satz ${p.label}`}
-                  onChange={e => setShares(s => ({ ...s, [p.key]: { ...v, share: e.target.value } }))} disabled={!v.enabled} />
-                <span style={{ fontWeight: 600 }}>%</span>
-              </span>
+              {p.settlement === 'direct' ? (
+                // Direktabrechnung: keine Beteiligung über ApeAround – der Partner zahlt den Creator über dessen eigene Awin-ID
+                <span className="cpa-direct" title="Keine Beteiligung über ApeAround – der Partner zahlt direkt an den Creator">eigene Awin-ID</span>
+              ) : (
+                <span className="cpa-row" style={{ gap: 4 }}>
+                  <input className="cpa-input cpa-num" inputMode="decimal" placeholder={String(baseNum)} value={v.share ?? ''} aria-label={`Eigener Satz ${p.label}`}
+                    onChange={e => setShares(s => ({ ...s, [p.key]: { ...v, share: e.target.value } }))} disabled={!v.enabled} />
+                  <span style={{ fontWeight: 600 }}>%</span>
+                </span>
+              )}
               <input type="checkbox" className="cpa-check" checked={v.enabled} aria-label={`${p.label} für ${creator.display_name} aktiv`}
                 onChange={e => setShares(s => ({ ...s, [p.key]: { ...v, enabled: e.target.checked } }))} />
             </div>
           );
         })}
-        <span className="cpa-sub">Leer = Standard-Beteiligung.</span>
+        <span className="cpa-sub">Leer = Standard-Beteiligung.{programs.some(p => p.active && p.settlement === 'direct') ? ' „Eigene Awin-ID“: keine Beteiligung über ApeAround, der Partner zahlt direkt an den Creator.' : ''}</span>
       </div>
 
       <AwinCheck creator={creator} programs={programs.filter(p => p.active)} onSaved={onSaved} missing={awinCheckMissing} />
@@ -703,6 +708,7 @@ const CSS = `
 .cpa-field>span:first-child{font-size:13px;color:#334155}
 .cpa-range{width:100%;accent-color:#0369A1;height:28px}
 .cpa-prog{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #F1F5F9}
+.cpa-direct{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:8px;background:#ECFDF5;color:#047857;font-size:12.5px;font-weight:700;white-space:nowrap}
 .cpa-check{width:22px;height:22px;accent-color:#0369A1;flex-shrink:0}
 .cpa-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cpa-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:10px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;border:0;white-space:nowrap}
