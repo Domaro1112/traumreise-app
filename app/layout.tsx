@@ -30,11 +30,11 @@ export const metadata: Metadata = {
   other: { verification: "cc7c379370f8101d62125b12574ba4fb" },
   title: "ApeAround – Finde deine Traumreise",
   description:
-    "Beantworte ein paar Fragen und entdecke Reiseziele, die zu dir passen – mit Reiseguides, Kostenüberblick und passenden Angeboten für Hotels, Pauschalreisen und Campingplätze. Kostenlos & ohne Anmeldung.",
-  keywords: ["Reise", "Reisefinder", "Reiseplaner", "Traumreise", "Urlaub", "Reiseinspiration"],
+    "Beantworte ein paar Fragen und entdecke Reiseziele, die zu dir passen – mit Reiseguides, Kostenüberblick und Tipps zu Hotels, Ferienhäusern, Ferienparks, Camping und Wohnmobil. Kostenlos und unverbindlich.",
+  keywords: ["Reisefinder", "Reiseplaner", "Traumreise", "Urlaub", "Reiseinspiration", "Ferienhaus", "Ferienwohnung", "Ferienpark", "Campingurlaub", "Wohnmobil mieten", "Urlaub für Alleinerziehende", "Familienurlaub"],
   openGraph: {
     title: "ApeAround – Finde deine Traumreise",
-    description: "Persönliche Reiseideen in wenigen Klicks. Kostenlos & sofort verfügbar.",
+    description: "Persönliche Reiseideen in wenigen Klicks – vom Strandurlaub bis zum Ferienhaus, Ferienpark oder Wohnmobil. Kostenlos und unverbindlich.",
     type: "website",
     siteName: "ApeAround",
     locale: "de_DE",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "ApeAround – Finde deine Traumreise",
-    description: "Persönliche Reiseideen in wenigen Klicks. Kostenlos & sofort verfügbar.",
+    description: "Persönliche Reiseideen in wenigen Klicks – vom Strandurlaub bis zum Ferienhaus, Ferienpark oder Wohnmobil. Kostenlos und unverbindlich.",
     images: ogImages("startseite").map((i) => i.url),
   },
   // Indexierung erlaubt. Einzelne Seiten (Admin, Ergebnisse, Packlisten) setzen selbst „noindex“.
