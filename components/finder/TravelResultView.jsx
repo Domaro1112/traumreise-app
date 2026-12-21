@@ -1065,9 +1065,9 @@ export default function TravelResultView({ earning = [], packingListHref = null,
         {cur.activities?.length > 0 && (
           <section aria-label="Empfohlene Aktivitäten" style={{ ...card, marginBottom: '12px' }}>
             <SectionTitle label="Aktivitäten" title="Perfekt für dich ausgewählt" icon={MapPinned} iconColor="#EA580C" iconBg="#FFF7ED" iconBorder="#FED7AA" />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(170px,1fr))', gap: '8px', marginBottom: '10px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px', marginBottom: '10px' }}>
               {cur.activities.map((act, i) => (
-                <div key={i} style={{ padding: '12px', borderRadius: '12px', background: '#F8FAFF', border: '1px solid #E2E8F0' }}>
+                <div key={i} style={{ flex: '1 1 200px', maxWidth: '280px', padding: '14px', borderRadius: '12px', background: '#F8FAFF', border: '1px solid #E2E8F0' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '5px' }}>
                     <div style={{ fontSize: '9px', fontWeight: 700, color: ACCENT, textTransform: 'uppercase', letterSpacing: '1px' }}>{act.category}</div>
                     {act.price && <div style={{ fontSize: '10px', fontWeight: 600, color: '#64748B' }}>{act.price}</div>}
@@ -1086,32 +1086,52 @@ export default function TravelResultView({ earning = [], packingListHref = null,
         )}
 
         {/* ── GEHEIMTIPP ──────────────────────────────────────────────────── */}
-        {(cur.highlights?.length > 0 || (cur.activities?.length > 0 && !phase2Loading)) && (
-          <section aria-label="ApeAround-Geheimtipp" style={{ ...card, marginBottom: '12px', background: 'linear-gradient(135deg,#FFFBEB 0%,#FFF7ED 100%)', border: '1.5px solid #FDE68A' }}>
-            <SectionTitle label="ApeAround-Geheimtipp" title={`Unser Tipp für ${cur.destination}`} icon={Sparkles} iconColor="#D97706" iconBg="#FEF3C7" iconBorder="#FDE68A" />
-            <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-              <div style={{ width: '42px', height: '42px', borderRadius: '13px', background: 'linear-gradient(135deg,#F59E0B,#FBBF24)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Sparkles size={18} strokeWidth={1.5} color="#FFFFFF" />
+        {(cur.highlights?.length > 0 || (cur.activities?.length > 0 && !phase2Loading)) && (() => {
+          const act = !phase2Loading ? cur.activities?.[1] : null;
+          const tipTitle = act?.name || cur.highlights?.[1] || cur.highlights?.[0] || cur.destination;
+          const tipText = act?.why || cur.highlights?.[2] || `${cur.destination} hat weit mehr zu bieten als die typischen Touristenpfade.`;
+          return (
+            <section aria-label="ApeAround-Geheimtipp" className="ape-gem">
+              <Sparkles className="ape-gem-deco" size={180} strokeWidth={0.8} aria-hidden="true" />
+              <div className="ape-gem-inner">
+                <div className="ape-gem-icon"><Sparkles size={26} strokeWidth={1.8} color="#78350F" /></div>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                    <span className="ape-gem-label">ApeAround-Geheimtipp</span>
+                    <span className="ape-gem-badge">★ Nur bei uns</span>
+                  </div>
+                  <div className="ape-gem-dest">Unser Tipp für {cur.destination}</div>
+                  <h3 className="ape-gem-title">{tipTitle}</h3>
+                  <p className="ape-gem-text">{tipText}</p>
+                  {act?.price && <span className="ape-gem-price">{act.price}</span>}
+                </div>
               </div>
-              <div style={{ flex: 1 }}>
-                {cur.activities?.[1] && !phase2Loading ? (
-                  <>
-                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#92400E', marginBottom: '4px', fontFamily: 'var(--font-heading)' }}>{cur.activities[1].name}</div>
-                    {cur.activities[1].why && <div style={{ fontSize: '12px', color: '#78350F', lineHeight: 1.6 }}>{cur.activities[1].why}</div>}
-                    {cur.activities[1].price && <div style={{ marginTop: '6px', display: 'inline-flex', padding: '2px 9px', borderRadius: '20px', background: '#FEF3C7', border: '1px solid #FDE68A', fontSize: '11px', color: '#92400E', fontWeight: 600 }}>{cur.activities[1].price}</div>}
-                  </>
-                ) : (
-                  <>
-                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#92400E', marginBottom: '4px', fontFamily: 'var(--font-heading)' }}>{cur.highlights?.[1] || cur.highlights?.[0] || cur.destination}</div>
-                    <div style={{ fontSize: '12px', color: '#78350F', lineHeight: 1.6 }}>
-                      {cur.highlights?.[2] || `${cur.destination} hat weit mehr zu bieten als die typischen Touristenpfade. Ein Blick in unsere Reiseziel-Guides lohnt sich.`}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </section>
-        )}
+              <style>{`
+                .ape-gem { position: relative; overflow: hidden; margin-bottom: 12px; border-radius: 22px; padding: clamp(20px, 4vw, 32px);
+                  background: radial-gradient(circle at 12% 20%, rgba(251,191,36,0.28) 0%, rgba(251,191,36,0) 38%),
+                              radial-gradient(circle at 88% 85%, rgba(168,85,247,0.35) 0%, rgba(168,85,247,0) 45%),
+                              linear-gradient(135deg, #0F172A 0%, #1E1B4B 55%, #3B0764 100%);
+                  border: 1.5px solid rgba(251,191,36,0.55); box-shadow: 0 18px 44px rgba(30,27,75,0.35), inset 0 0 0 1px rgba(255,255,255,0.04); }
+                .ape-gem::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+                  background-image: radial-gradient(1.5px 1.5px at 20% 30%, #FDE68A 50%, transparent 51%), radial-gradient(1px 1px at 70% 20%, #fff 50%, transparent 51%),
+                    radial-gradient(1.5px 1.5px at 85% 55%, #FDE68A 50%, transparent 51%), radial-gradient(1px 1px at 40% 80%, #fff 50%, transparent 51%),
+                    radial-gradient(1px 1px at 60% 60%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 10% 75%, #FDE68A 50%, transparent 51%); }
+                .ape-gem-deco { position: absolute; right: -30px; top: -30px; color: rgba(251,191,36,0.14); pointer-events: none; }
+                .ape-gem-inner { position: relative; display: flex; gap: 18px; align-items: flex-start; }
+                .ape-gem-icon { width: 58px; height: 58px; border-radius: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+                  background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%); box-shadow: 0 0 0 6px rgba(251,191,36,0.15), 0 0 30px rgba(251,191,36,0.55); }
+                .ape-gem-label { font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: #FCD34D; }
+                .ape-gem-badge { font-size: 11px; font-weight: 700; color: #1E1B4B; background: linear-gradient(135deg, #FDE68A, #FBBF24); border-radius: 999px; padding: 3px 10px; }
+                .ape-gem-dest { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 4px; }
+                .ape-gem-title { margin: 0 0 8px; font-family: var(--font-heading); font-size: clamp(22px, 3vw, 30px); font-weight: 900; line-height: 1.15; letter-spacing: -0.02em;
+                  background: linear-gradient(90deg, #FFFFFF 0%, #FDE68A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; overflow-wrap: anywhere; }
+                .ape-gem-text { margin: 0; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.88); max-width: 640px; }
+                .ape-gem-price { display: inline-flex; margin-top: 12px; padding: 4px 12px; border-radius: 999px; background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.5); font-size: 12px; font-weight: 700; color: #FDE68A; }
+                @media (max-width: 480px) { .ape-gem-inner { flex-direction: column; gap: 14px; } .ape-gem-icon { width: 50px; height: 50px; } }
+              `}</style>
+            </section>
+          );
+        })()}
 
         {/* ── KOSTENSCHÄTZUNG ─────────────────────────────────────────────── */}
         {cur.costEstimate && (() => {
