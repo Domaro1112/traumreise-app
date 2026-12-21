@@ -1520,22 +1520,38 @@ export default function TravelResultView({ earning = [], packingListHref = null,
       )}
       {packingList && (
         <section aria-label="Packliste" style={{ ...card, marginBottom: '12px' }}>
+          <style>{`
+            .ape-pack { display: grid; grid-template-columns: 1fr; gap: 16px; }
+            .ape-pack-img { order: -1; display: block; width: 100%; height: 170px; object-fit: cover; object-position: center 40%; border-radius: 16px; box-shadow: 0 10px 28px rgba(15,23,42,0.12); }
+            .ape-pack-cats { display: grid; grid-template-columns: 1fr; gap: 6px; }
+            .ape-pack-link { text-align: left; }
+            @media (min-width: 560px) { .ape-pack-cats { grid-template-columns: 1fr 1fr; } .ape-pack-img { height: 210px; } }
+            @media (min-width: 860px) {
+              .ape-pack { grid-template-columns: minmax(0,1fr) 300px; gap: 28px; align-items: start; }
+              .ape-pack-img { order: 0; width: 300px; height: 300px; object-position: center; border-radius: 20px; }
+            }
+          `}</style>
+          <div className="ape-pack">
+          <div style={{ minWidth: 0 }}>
           <SectionTitle label="Packliste" title="Was du einpacken solltest" icon={Backpack} />
+          <p style={{ margin: '-4px 0 12px', fontSize: '13.5px', color: '#475569', lineHeight: 1.55 }}>
+            Passend zu deinem Reiseziel und deiner Reisezeit – klapp die Bereiche auf und sieh auf einen Blick, was mit muss.
+          </p>
           {packingListHref && (
             <a href={packingListHref} target="_blank" rel="noopener" className="ape-cta-auto" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', minHeight: '44px', padding: '0 20px', marginBottom: '10px', borderRadius: '12px', background: '#F0F9FF', border: '1.5px solid #BAE6FD', color: '#0369A1', fontWeight: 700, fontSize: '13px', textDecoration: 'none' }}>
               <FileText size={14} strokeWidth={2} /> Packliste zum Ausdrucken (PDF)
             </a>
           )}
-          <a href="/koffer-gepaeck" style={{ display: 'block', margin: '0 0 10px', fontSize: '12.5px', fontWeight: 600, color: '#0284C7', textDecoration: 'none', textAlign: 'center' }}>
+          <a href="/koffer-gepaeck" className="ape-pack-link" style={{ display: 'block', margin: '0 0 12px', fontSize: '12.5px', fontWeight: 600, color: '#0284C7', textDecoration: 'none' }}>
             Noch kein passender Koffer? Handgepäck-Maße &amp; Koffer-Tipps →
           </a>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: '6px' }}>
+          <div className="ape-pack-cats">
             {packCategories.map(cat => {
               const items = packingList[cat.key] || [];
               if (!items.length) return null;
               const isOpen = openPackCategory === cat.key;
               return (
-                <div key={cat.key} style={{ borderRadius: '10px', border: '1px solid #F1F5F9', overflow: 'hidden' }}>
+                <div key={cat.key} style={{ borderRadius: '10px', border: '1px solid #F1F5F9', overflow: 'hidden', gridColumn: isOpen ? '1 / -1' : 'auto' }}>
                   <button type="button" onClick={() => setOpenPackCategory(isOpen ? null : cat.key)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px', background: isOpen ? '#EFF6FF' : '#F8FAFF', border: 'none', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
                     <div style={{ width: '22px', height: '22px', borderRadius: '6px', background: isOpen ? cat.color + '20' : '#E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       <cat.Icon size={11} strokeWidth={2} color={isOpen ? cat.color : '#64748B'} />
@@ -1559,11 +1575,22 @@ export default function TravelResultView({ earning = [], packingListHref = null,
               );
             })}
           </div>
+          </div>
+          <img
+            src="/images/packliste/koffer-packliste.webp"
+            alt="Geöffneter Koffer mit Sommerkleidung, Sonnenhut, Reisepass, Kopfhörern und Kulturbeutel"
+            width={800}
+            height={800}
+            loading="lazy"
+            decoding="async"
+            className="ape-pack-img"
+          />
+          </div>
         </section>
       )}
 
-      <div style={{ fontSize: '11px', color: '#CBD5E1', textAlign: 'center', paddingBottom: '16px' }}>
-        * Affiliate-Links – für dich entstehen keine Mehrkosten
+      <div style={{ fontSize: '11px', color: '#94A3B8', textAlign: 'center', paddingBottom: '16px' }}>
+        Partnerlinks (Anzeige) – bei einer Buchung erhalten wir eine Provision, für dich ändert sich am Preis nichts.
       </div>
 
       {showShare && (
