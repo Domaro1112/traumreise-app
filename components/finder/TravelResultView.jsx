@@ -284,17 +284,18 @@ function NextStepCard({ result, onEmail }) {
           </div>
         </div>
         {cta1 && (
-        <div style={{ display: 'grid', gridTemplateColumns: cta2 ? '1fr 1fr' : '1fr', gap: '8px' }}>
-          <a href={goUrl(cta1.provider, cta1.href)} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '11px 12px', borderRadius: '11px', background: 'linear-gradient(135deg,#0EA5E9,#06B6D4)', color: '#FFFFFF', textDecoration: 'none', fontSize: '12px', fontWeight: 700, textAlign: 'center' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+          <a href={goUrl(cta1.provider, cta1.href)} target="_blank" rel="sponsored noopener noreferrer" className="ape-cta-auto" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '7px', minHeight: '44px', padding: '11px 22px', borderRadius: '12px', background: 'linear-gradient(135deg,#0EA5E9,#06B6D4)', color: '#FFFFFF', textDecoration: 'none', fontSize: '13px', fontWeight: 700, textAlign: 'center' }}>
             <StepIcon size={12} strokeWidth={2} />{cta1.label}
           </a>
           {cta2 && (
-          <a href={goUrl(cta2.provider, cta2.href)} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '11px 12px', borderRadius: '11px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', color: '#E2E8F0', textDecoration: 'none', fontSize: '12px', fontWeight: 600, textAlign: 'center' }}>
+          <a href={goUrl(cta2.provider, cta2.href)} target="_blank" rel="sponsored noopener noreferrer" className="ape-cta-auto" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', minHeight: '44px', padding: '11px 22px', borderRadius: '12px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', color: '#E2E8F0', textDecoration: 'none', fontSize: '12px', fontWeight: 600, textAlign: 'center' }}>
             {cta2.label}
           </a>
           )}
         </div>
         )}
+        {cta1 && <div style={{ marginTop: '6px', paddingLeft: '4px', fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.55)' }}>Anzeige</div>}
       </div>
     </section>
   );
@@ -1078,7 +1079,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
               ))}
             </div>
             {earns(earning, 'getyourguide') && cur.gygUrl && (
-            <a href={goUrl('getyourguide', cur.gygUrl)} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', background: 'linear-gradient(135deg,#FF5533,#FF8C00)', color: '#FFFFFF', borderRadius: '10px', textDecoration: 'none', fontSize: '13px', fontWeight: 700 }}>
+            <a href={goUrl('getyourguide', cur.gygUrl)} target="_blank" rel="sponsored noopener noreferrer" className="ape-cta-auto" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', padding: '10px 20px', background: 'linear-gradient(135deg,#FF5533,#FF8C00)', color: '#FFFFFF', borderRadius: '10px', textDecoration: 'none', fontSize: '13px', fontWeight: 700 }}>
               <MapPinned size={13} strokeWidth={2} /> Alle Aktivitäten in {cur.destination} – GetYourGuide
             </a>
             )}
@@ -1340,7 +1341,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                 {cur.flightTime && <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>{cur.flightTime}{earns(earning, 'skyscanner') ? ' · via Skyscanner' : ' · Flug + Hotel im Paket'}</div>}
               </div>
             </div>
-            <a href={earns(earning, 'skyscanner') ? goUrl('skyscanner', cur.skyUrl) : goUrl('check24', cur.check24Url)} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 14px', background: 'linear-gradient(135deg,#0770e3,#00a0de)', color: '#FFFFFF', borderRadius: '12px', textDecoration: 'none', fontSize: '13px', fontWeight: 700 }}>
+            <a href={earns(earning, 'skyscanner') ? goUrl('skyscanner', cur.skyUrl) : goUrl('check24', cur.check24Url)} target="_blank" rel="sponsored noopener noreferrer" className="ape-cta-auto" style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', padding: '11px 18px', background: 'linear-gradient(135deg,#0770e3,#00a0de)', color: '#FFFFFF', borderRadius: '12px', textDecoration: 'none', fontSize: '13px', fontWeight: 700 }}>
               <Plane size={13} strokeWidth={2} /> {earns(earning, 'skyscanner') ? `Flüge nach ${cur.destination} suchen` : `Flug + Hotel nach ${cur.destination} – CHECK24`}
               <ArrowRight size={13} strokeWidth={2.5} style={{ marginLeft: 'auto' }} />
             </a>
@@ -1363,7 +1364,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                 </div>
               </div>
               {cur.carRental.recommended && earns(earning, 'check24') && (
-                <a href={goUrl('check24_mietwagen', buildCheck24CarRentalUrl({ pickupLocation: cur.destination }))} target="_blank" rel="noopener noreferrer" style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 14px', background: 'linear-gradient(135deg,#003399,#e30613)', color: '#FFFFFF', borderRadius: '12px', textDecoration: 'none', fontSize: '13px', fontWeight: 700 }}>
+                <a href={goUrl('check24_mietwagen', buildCheck24CarRentalUrl({ pickupLocation: cur.destination }))} target="_blank" rel="sponsored noopener noreferrer" className="ape-cta-auto" style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', padding: '11px 18px', background: 'linear-gradient(135deg,#003399,#e30613)', color: '#FFFFFF', borderRadius: '12px', textDecoration: 'none', fontSize: '13px', fontWeight: 700 }}>
                   <Car size={13} strokeWidth={2} /> Mietwagen – CHECK24
                 </a>
               )}
@@ -1378,7 +1379,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
         <div style={{ marginBottom: '12px' }}>
           <div className="ape-action-row">
 {earns(earning, 'check24') && cur.check24Url && (
-            <a href={goUrl('check24', cur.check24Url)} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '13px 16px', background: 'linear-gradient(135deg,#003399,#e30613)', color: '#FFFFFF', borderRadius: '14px', textDecoration: 'none', fontSize: '13px', fontWeight: 700, boxShadow: '0 4px 16px rgba(227,6,19,0.22)' }}>
+            <a href={goUrl('check24', cur.check24Url)} target="_blank" rel="sponsored noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '13px 16px', background: 'linear-gradient(135deg,#003399,#e30613)', color: '#FFFFFF', borderRadius: '14px', textDecoration: 'none', fontSize: '13px', fontWeight: 700, boxShadow: '0 4px 16px rgba(227,6,19,0.22)' }}>
               <Briefcase size={15} strokeWidth={2} />
               Pauschalreise nach {cur.destination} – CHECK24
               <ArrowRight size={13} strokeWidth={2.5} style={{ marginLeft: 'auto' }} />
@@ -1405,6 +1406,8 @@ export default function TravelResultView({ earning = [], packingListHref = null,
           </button>
         </div>
         <style>{`
+          .ape-cta-auto { max-width: 100%; }
+          @media (max-width: 480px) { .ape-cta-auto { display: flex !important; width: 100%; justify-content: center; align-self: stretch !important; } }
           .ape-bottom-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; align-items: start; }
           @media (min-width: 760px) { .ape-bottom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
           .ape-action-row { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: stretch; }
@@ -1478,7 +1481,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
           {kiInfo && 'Die persönlichen Texte auf dieser Seite wurden mit KI erstellt. '}
           Reiseziele, Kosten und Reisedaten stammen aus unserer redaktionell gepflegten Ziel-Liste und sind unverbindliche Richtwerte. Bitte prüfe Preise, Verfügbarkeit, Einreisebestimmungen und die{' '}
           <a href="https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/reise-und-sicherheitshinweise" target="_blank" rel="noopener noreferrer" style={{ color: '#0284C7', textDecoration: 'underline' }}>aktuellen Reisehinweise des Auswärtigen Amts</a>{' '}
-          vor deiner Buchung selbst. Alle Angaben ohne Gewähr.
+          vor deiner Buchung selbst. Links zu Buchungsportalen sind Partnerlinks (Anzeige): Bei einer Buchung erhalten wir eine Provision, für dich ändert sich am Preis nichts. Alle Angaben ohne Gewähr.
         </span>
       </p>
 
@@ -1495,7 +1498,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
         <section aria-label="Packliste" style={{ ...card, marginBottom: '12px' }}>
           <SectionTitle label="Packliste" title="Was du einpacken solltest" icon={Backpack} />
           {packingListHref && (
-            <a href={packingListHref} target="_blank" rel="noopener" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', minHeight: '44px', marginBottom: '10px', borderRadius: '12px', background: '#F0F9FF', border: '1.5px solid #BAE6FD', color: '#0369A1', fontWeight: 700, fontSize: '13px', textDecoration: 'none' }}>
+            <a href={packingListHref} target="_blank" rel="noopener" className="ape-cta-auto" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', minHeight: '44px', padding: '0 20px', marginBottom: '10px', borderRadius: '12px', background: '#F0F9FF', border: '1.5px solid #BAE6FD', color: '#0369A1', fontWeight: 700, fontSize: '13px', textDecoration: 'none' }}>
               <FileText size={14} strokeWidth={2} /> Packliste zum Ausdrucken (PDF)
             </a>
           )}
