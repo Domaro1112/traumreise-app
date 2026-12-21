@@ -9,6 +9,11 @@ import { withOg } from '@/lib/seo/og';
 import FewoDirektCard from '@/components/partner/FewoDirektCard';
 import { getActiveProviderId } from '@/repositories/affiliate-settings';
 import { fewoDirektUrl } from '@/lib/traumreise/fewo-direkt';
+import { listPublishedBlogArticles } from '@/repositories/blog-cms';
+import {
+  Wallet, ClipboardList, ShieldCheck, BedDouble, Route, Puzzle, Coffee,
+  Check, Clock, ArrowRight, Sparkles, ChevronDown, HeartHandshake, MessageCircleQuestion, ListChecks,
+} from 'lucide-react';
 
 export const revalidate = 60;
 
@@ -95,18 +100,18 @@ const jsonLd = {
 };
 
 const PROBLEM_POINTS = [
-  { label: 'Knappes Budget', text: 'Ein Einkommen muss Unterkunft, Anreise und Aktivitäten für zwei oder mehr Personen abdecken.' },
-  { label: 'Hoher Organisationsaufwand', text: 'Packen, buchen, planen – alles liegt an einer einzigen Person.' },
-  { label: 'Sicherheitsbedürfnis', text: 'Fremde Orte mit Kind allein zu erkunden, erfordert mehr Vertrauen ins Ziel und die Umgebung.' },
-  { label: 'Passende Unterkunft', text: 'Nicht jedes Hotel oder Apartment ist auf eine erwachsene Person mit Kind ausgelegt.' },
-  { label: 'Kurze Wege', text: 'Lange Transfers und komplizierte Verbindungen kosten Energie, die fehlt.' },
-  { label: 'Beschäftigung für Kinder', text: 'Das Kind soll Spaß haben – das schränkt die Zielauswahl ein und erhöht den Planungsdruck.' },
-  { label: 'Kaum Erholung', text: 'Wenn keine zweite erwachsene Person da ist, die mal übernimmt, fehlt echte Auszeit.' },
+  { Icon: Wallet, label: 'Knappes Budget', text: 'Ein Einkommen muss Unterkunft, Anreise und Aktivitäten für zwei oder mehr Personen abdecken.' },
+  { Icon: ClipboardList, label: 'Hoher Organisationsaufwand', text: 'Packen, buchen, planen – alles liegt an einer einzigen Person.' },
+  { Icon: ShieldCheck, label: 'Sicherheitsbedürfnis', text: 'Fremde Orte mit Kind allein zu erkunden, erfordert mehr Vertrauen ins Ziel und die Umgebung.' },
+  { Icon: BedDouble, label: 'Passende Unterkunft', text: 'Nicht jedes Hotel oder Apartment ist auf eine erwachsene Person mit Kind ausgelegt.' },
+  { Icon: Route, label: 'Kurze Wege', text: 'Lange Transfers und komplizierte Verbindungen kosten Energie, die fehlt.' },
+  { Icon: Puzzle, label: 'Beschäftigung für Kinder', text: 'Das Kind soll Spaß haben – das schränkt die Zielauswahl ein und erhöht den Planungsdruck.' },
+  { Icon: Coffee, label: 'Kaum Erholung', text: 'Wenn keine zweite erwachsene Person da ist, die mal übernimmt, fehlt echte Auszeit.' },
 ];
 
 const BENEFIT_POINTS = [
-  { label: 'Einfache Anreise', text: 'Kurze Flug- oder Bahnverbindungen, keine Umsteigestress, direkte Transfers.' },
-  { label: 'Familienfreundliche Unterkünfte', text: 'Apartements oder Resorts mit Küche, Schlafbereich für das Kind und kindsicherer Ausstattung.' },
+  { label: 'Einfache Anreise', text: 'Kurze Flug- oder Bahnverbindungen, kein Umsteigestress, direkte Transfers.' },
+  { label: 'Familienfreundliche Unterkünfte', text: 'Apartments oder Resorts mit Küche, Schlafbereich für das Kind und kindsicherer Ausstattung.' },
   { label: 'Kindgerechte Aktivitäten', text: 'Ausflüge und Aktivitäten, die für das Alter des Kindes passen.' },
   { label: 'Sichere Umgebung', text: 'Gut erschlossene, touristisch vertraute Ziele mit überschaubarer Infrastruktur.' },
   { label: 'Faire Budgeteinschätzung', text: 'Realistische Kosten statt versteckter Zusatzpreise – damit das Budget verlässlich bleibt.' },
@@ -208,50 +213,78 @@ const FAQ_ITEMS = [
   },
 ];
 
-const BTN_PRIMARY = {
-  display: 'inline-flex', alignItems: 'center', gap: '8px',
-  padding: '14px 28px', borderRadius: '14px',
-  background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%)',
-  color: '#FFFFFF', textDecoration: 'none',
-  fontSize: '15px', fontWeight: 700,
-  boxShadow: '0 6px 24px rgba(14,165,233,0.40)',
-  fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-};
+// Ratgeber aus dem Reiseblog: passende Artikel aus dem Admin (Alleinerziehende zuerst),
+// sonst diese festen Einträge. Bilder nur aus dem eigenen Speicher.
+const BLOG_FALLBACK = [
+  {
+    slug: 'urlaub-fuer-alleinerziehende-tipps',
+    title: 'Urlaub für Alleinerziehende: Tipps für entspannte Reisen mit Kind',
+    excerpt: 'Praktische Tipps zu Planung, Budget, Unterkunft, Anreise und stressarmen Reisezielen für Alleinerziehende mit Kind.',
+    category: 'Familienurlaub',
+    image: '/images/alleinerziehende/nordsee.jpg',
+  },
+  {
+    slug: 'malediven-familienurlaub',
+    title: 'Malediven mit Kindern – So klappt der Traumurlaub wirklich',
+    excerpt: 'Kinderfreundliche Resorts, sichere Aktivitäten und Tipps zu günstigen Guesthouses – Familienurlaub auf den Malediven ist machbarer als gedacht.',
+    category: 'Familienurlaub',
+    image: '/images/alleinerziehende/all-inclusive.jpg',
+  },
+];
 
-const BTN_GHOST = {
-  display: 'inline-flex', alignItems: 'center', gap: '8px',
-  padding: '14px 28px', borderRadius: '14px',
-  background: 'rgba(255,255,255,0.08)', border: '1.5px solid rgba(255,255,255,0.18)',
-  color: '#E2E8F0', textDecoration: 'none',
-  fontSize: '15px', fontWeight: 600,
-  fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-};
+async function familyArticles() {
+  try {
+    const all = await listPublishedBlogArticles();
+    const text = a => [a.title, a.category, ...(a.tags ?? [])].join(' ');
+    const single = all.filter(a => /alleinerzieh|single[- ]?(mama|papa|eltern)|allein mit kind/i.test(text(a)));
+    const family = all.filter(a => !single.includes(a) && /kind|famili/i.test(text(a)));
+    const list = [...single, ...family].slice(0, 4).map(a => ({
+      slug: a.slug,
+      title: a.title,
+      excerpt: a.excerpt,
+      category: a.category,
+      readingTime: a.readingTime,
+      image: a.coverImageUrl || a.heroImageUrl || null,
+    }));
+    return list.length ? list : BLOG_FALLBACK;
+  } catch {
+    return BLOG_FALLBACK;
+  }
+}
 
-const ARROW_ICON = (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-  </svg>
-);
+const PARK_GUIDES = [
+  { slug: 'center-parcs', name: 'Center Parcs', color: '#005EB8', tagline: 'Kurzurlaub mit Aqua Mundo' },
+  { slug: 'landal',       name: 'Landal GreenParks', color: '#00843D', tagline: 'Natur & Hundeurlaub' },
+  { slug: 'roompot',      name: 'Roompot',      color: '#E87722', tagline: 'Küste & Niederlande' },
+  { slug: 'topparken',    name: 'TopParken',    color: '#1D6FA4', tagline: 'Kleine ruhige Parks in NL' },
+  { slug: 'sunparks',     name: 'Sunparks',     color: '#D97706', tagline: 'Wasserpark in Belgien' },
+  { slug: 'eurocamp',     name: 'Eurocamp',     color: '#2E7D32', tagline: 'Mobilheim in ganz Europa' },
+  { slug: 'novasol',      name: 'NOVASOL',      color: '#C0392B', tagline: 'Ferienhäuser europaweit' },
+];
 
-const CHECK_ICON = (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="20 6 9 17 4 12"/>
-  </svg>
-);
+const PLAN_STEPS = [
+  { Icon: MessageCircleQuestion, title: 'Ein paar Fragen', text: 'Alter deines Kindes, Anreise, Budget und was euch wichtig ist.' },
+  { Icon: ListChecks, title: 'Passende Reiseideen', text: 'Vorschläge, die zu euch zwei passen – nicht zu einer Durchschnittsfamilie.' },
+  { Icon: HeartHandshake, title: 'Entspannt entscheiden', text: 'Kosten, Reisezeit und Tipps auf einen Blick, gebucht wird beim Anbieter.' },
+];
+
+const HERO_CHIPS = ['Kurze Anreise', 'Kinderfreundlich', 'Budget im Blick'];
 
 export default async function AlleinerziehendePage() {
   const heroFocus = await getHeroFocus('alleinerziehende');
   // FeWo-direkt (CJ): nur mit aktiver PID im Admin
   const fewoPid = await getActiveProviderId('fewodirekt');
   const fewoUrl = fewoPid ? fewoDirektUrl(fewoPid) : null;
+  const articles = await familyArticles();
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <style>{CSS}</style>
       <Header />
-      <main>
+      <main className="ae">
 
         {/* ── 1. HERO ──────────────────────────────────────────────────────────── */}
         <section className="hero-full hero-fade" style={{
@@ -259,270 +292,148 @@ export default async function AlleinerziehendePage() {
           '--hero-fade-rgb': '248 250 255',
           position: 'relative',
           paddingTop: 'clamp(100px, 12vw, 160px)',
-          paddingBottom: 'clamp(60px, 8vw, 96px)',
+          paddingBottom: 'clamp(70px, 9vw, 110px)',
           overflow: 'hidden',
-          minHeight: 'clamp(520px, 70vh, 760px)',
+          minHeight: 'clamp(540px, 72vh, 780px)',
           display: 'flex',
           alignItems: 'center',
         }}>
-          {/* Full-width background image */}
           <Image
             src="/images/urlaub-fuer-alleinerziehende-hero.jpg"
-            alt="urlaub-fuer-alleinerziehende"
+            alt="Urlaub für Alleinerziehende mit Kind"
             fill
             priority
             sizes="100vw"
             className="hero-focus-img"
             style={{ objectFit: 'cover' }}
           />
-
-          {/* Dark gradient overlay – keeps text readable over any photo */}
-          <div aria-hidden="true" style={{
+          <div aria-hidden="true" className="ae-hero-shade" style={{
             position: 'absolute', inset: 0,
-            background: 'linear-gradient(90deg, rgba(8,25,45,0.55) 0%, rgba(8,25,45,0.38) 36%, rgba(8,25,45,0.02) 100%, rgba(8,25,45,0.10) 100%)',
+            background: 'linear-gradient(90deg, rgba(8,25,45,0.62) 0%, rgba(8,25,45,0.40) 38%, rgba(8,25,45,0.04) 100%)',
             zIndex: 1,
           }} />
-
           <Container style={{ position: 'relative', zIndex: 2, width: '100%' }}>
             <div style={{ maxWidth: '640px' }}>
-              {/* Badge */}
-              <div style={{
-                display: 'inline-flex', alignItems: 'center', gap: '8px',
-                padding: '6px 16px', borderRadius: '40px', marginBottom: '24px',
-                background: 'rgba(12,26,58,0.55)', border: '1px solid rgba(56,189,248,0.55)', backdropFilter: 'blur(6px)',
-              }}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
-                </svg>
-                <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#BAE6FD', fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)' }}>
-                  Reisen mit Kind
-                </span>
+              <div className="ae-hero-badge">
+                <Sparkles size={13} strokeWidth={2.4} aria-hidden="true" />
+                <span>Reisen mit Kind</span>
               </div>
-
-              <h1 style={{
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                fontSize: 'clamp(28px, 5vw, 56px)', fontWeight: 900,
-                lineHeight: 1.12, letterSpacing: '-0.03em',
-                color: '#FFFFFF', margin: '0 0 20px',
-                textShadow: '0 2px 20px rgba(0,0,0,0.45)',
-              }}>
-                Urlaub für{' '}
-                <span style={{
-                  background: 'linear-gradient(135deg, #38BDF8 0%, #22D3EE 100%)',
-                  WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-                }}>
-                  Alleinerziehende
-                </span>
-                {' '}mit Kind
+              <h1 className="ae-hero-title">
+                Urlaub für <span>Alleinerziehende</span> mit Kind
               </h1>
-
-              <p style={{
-                fontSize: 'clamp(15px, 1.8vw, 18px)', color: '#CBD5E1',
-                lineHeight: 1.7, margin: '0 0 36px', maxWidth: '520px',
-              }}>
+              <p className="ae-hero-text">
                 Finde Reiseideen, die zu deinem Alltag passen: bezahlbar, kinderfreundlich, sicher und ohne unnötigen Planungsstress.
               </p>
-
-              <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-                <a href="/urlaub-fuer-alleinerziehende/planen" style={BTN_PRIMARY}>
-                  Urlaub mit Kind planen
-                  {ARROW_ICON}
+              <div className="ae-hero-actions">
+                <a href="/urlaub-fuer-alleinerziehende/planen" className="ae-btn ae-btn-primary">
+                  Urlaub mit Kind planen <ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" />
                 </a>
-                <a href="#reiseideen" style={BTN_GHOST}>
-                  Reiseideen ansehen
-                </a>
+                <a href="#reiseideen" className="ae-btn ae-btn-ghost">Reiseideen ansehen</a>
               </div>
-            </div>
-          </Container>
-        </section>
-
-        {/* ── 2. PROBLEM / EINFÜHLUNG ─────────────────────────────────────────── */}
-        <section style={{ background: '#F8FAFF', paddingTop: '80px', paddingBottom: '80px' }}>
-          <Container>
-            <div style={{ maxWidth: '760px', margin: '0 auto' }}>
-              <p style={{
-                fontSize: '12px', fontWeight: 700, letterSpacing: '0.12em',
-                textTransform: 'uppercase', color: '#0EA5E9', marginBottom: '16px',
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              }}>
-                Die Realität
-              </p>
-              <h2 style={{
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                fontSize: 'clamp(22px, 3.5vw, 36px)', fontWeight: 800,
-                color: '#0F172A', margin: '0 0 20px', lineHeight: 1.2,
-              }}>
-                Warum Urlaub für Alleinerziehende oft anspruchsvoller ist
-              </h2>
-              <p style={{
-                fontSize: '16px', color: '#475569', lineHeight: 1.75,
-                margin: '0 0 40px',
-              }}>
-                Wer als alleinerziehende Person mit Kind verreist, trägt die komplette Organisation allein. Keine zweite Person, die mal kurz übernimmt, beim Koffer tragen hilft oder das Kind beschäftigt, während man sich kurz hinsetzt. Das ist kein Mitleid – das ist schlicht die Ausgangslage, die gute Reiseplanung berücksichtigen muss.
-              </p>
-
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                gap: '16px',
-              }}>
-                {PROBLEM_POINTS.map((p) => (
-                  <div key={p.label} style={{
-                    background: '#FFFFFF',
-                    border: '1px solid #E2E8F0',
-                    borderRadius: '16px',
-                    padding: '20px 24px',
-                    display: 'flex', gap: '14px', alignItems: 'flex-start',
-                  }}>
-                    <div style={{
-                      flexShrink: 0,
-                      width: '32px', height: '32px', borderRadius: '10px',
-                      background: 'rgba(14,165,233,0.08)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      marginTop: '2px',
-                    }}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-                      </svg>
-                    </div>
-                    <div>
-                      <p style={{ fontWeight: 700, fontSize: '14px', color: '#0F172A', margin: '0 0 4px', fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)' }}>
-                        {p.label}
-                      </p>
-                      <p style={{ fontSize: '14px', color: '#64748B', margin: 0, lineHeight: 1.6 }}>
-                        {p.text}
-                      </p>
-                    </div>
-                  </div>
+              <ul className="ae-hero-chips">
+                {HERO_CHIPS.map(c => (
+                  <li key={c}><Check size={13} strokeWidth={3} aria-hidden="true" />{c}</li>
                 ))}
-              </div>
+              </ul>
             </div>
           </Container>
         </section>
 
-        {/* ── 3. VORTEILE / WAS APEAROUND BEACHTET ───────────────────────────── */}
-        <section style={{ background: '#FFFFFF', paddingTop: '80px', paddingBottom: '80px' }}>
+        {/* ── 2. SO HILFT DIR APEAROUND ───────────────────────────────────────── */}
+        <section className="ae-steps-wrap">
           <Container>
-            <div style={{ maxWidth: '760px', margin: '0 auto' }}>
-              <p style={{
-                fontSize: '12px', fontWeight: 700, letterSpacing: '0.12em',
-                textTransform: 'uppercase', color: '#0EA5E9', marginBottom: '16px',
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              }}>
-                Unser Ansatz
-              </p>
-              <h2 style={{
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                fontSize: 'clamp(22px, 3.5vw, 36px)', fontWeight: 800,
-                color: '#0F172A', margin: '0 0 16px', lineHeight: 1.2,
-              }}>
-                Worauf ApeAround bei Reiseideen für Alleinerziehende achtet
-              </h2>
-              <p style={{ fontSize: '16px', color: '#475569', lineHeight: 1.75, margin: '0 0 40px' }}>
-                Gute Reisevorschläge für Alleinerziehende unterscheiden sich von allgemeinen Familienreisen. Sie berücksichtigen die praktische Seite: Was ist wirklich machbar, wenn man allein plant und allein reist?
-              </p>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {BENEFIT_POINTS.map((b) => (
-                  <div key={b.label} style={{
-                    display: 'flex', gap: '14px', alignItems: 'flex-start',
-                    padding: '20px 24px',
-                    border: '1px solid #F1F5F9',
-                    borderRadius: '16px',
-                    background: '#FAFCFF',
-                  }}>
-                    <div style={{ flexShrink: 0, marginTop: '2px' }}>
-                      {CHECK_ICON}
-                    </div>
-                    <div>
-                      <p style={{ fontWeight: 700, fontSize: '15px', color: '#0F172A', margin: '0 0 4px', fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)' }}>
-                        {b.label}
-                      </p>
-                      <p style={{ fontSize: '14px', color: '#64748B', margin: 0, lineHeight: 1.65 }}>
-                        {b.text}
-                      </p>
-                    </div>
-                  </div>
+            <div className="ae-steps">
+              <div className="ae-steps-head">
+                <p className="ae-eyebrow">In wenigen Minuten zum Plan</p>
+                <h2 className="ae-h2 ae-h2-sm">So findest du euren Urlaub</h2>
+              </div>
+              <ol className="ae-steps-list">
+                {PLAN_STEPS.map(({ Icon, title, text }, i) => (
+                  <li key={title} className="ae-step">
+                    <span className="ae-step-icon"><Icon size={20} strokeWidth={2} aria-hidden="true" /><b>{i + 1}</b></span>
+                    <span>
+                      <strong>{title}</strong>
+                      <span>{text}</span>
+                    </span>
+                  </li>
                 ))}
-              </div>
+              </ol>
+              <a href="/urlaub-fuer-alleinerziehende/planen" className="ae-btn ae-btn-primary ae-steps-cta">
+                Jetzt starten <ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" />
+              </a>
             </div>
           </Container>
         </section>
 
-        {/* ── 4. REISEIDEEN ───────────────────────────────────────────────────── */}
-        <section id="reiseideen" style={{ background: '#F8FAFF', paddingTop: '80px', paddingBottom: '80px' }}>
+        {/* ── 3. REISEARTEN ────────────────────────────────────────────────────── */}
+        <section id="reiseideen" className="ae-sec ae-bg-soft">
           <Container>
-            <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-              <p style={{
-                fontSize: '12px', fontWeight: 700, letterSpacing: '0.12em',
-                textTransform: 'uppercase', color: '#0EA5E9', marginBottom: '16px',
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              }}>
-                Urlaubsarten
-              </p>
-              <h2 style={{
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                fontSize: 'clamp(22px, 3.5vw, 36px)', fontWeight: 800,
-                color: '#0F172A', margin: '0 0 16px', lineHeight: 1.2,
-              }}>
-                Passende Reisearten für Alleinerziehende mit Kind
-              </h2>
-              <p style={{ fontSize: '16px', color: '#475569', lineHeight: 1.75, margin: '0 0 48px', maxWidth: '600px' }}>
-                Nicht jede Reiseart ist gleich gut geeignet. Diese sechs Varianten funktionieren erfahrungsgemäß gut, wenn man allein mit Kind unterwegs ist.
-              </p>
-
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-                gap: '24px',
-              }}>
-                {TRAVEL_TYPES.map((t) => (
-                  <div key={t.title} style={{
-                    background: '#FFFFFF',
-                    border: '1px solid #E2E8F0',
-                    borderRadius: '20px',
-                    overflow: 'hidden',
-                    boxShadow: '0 2px 12px rgba(15,23,42,0.05)',
-                  }}>
-                    <div aria-hidden="true" style={{
-                      position: 'relative',
-                      aspectRatio: '16 / 9',
-                      backgroundImage: `url(${t.image})`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                    }}>
-                      <div style={{
-                        position: 'absolute', left: 0, right: 0, top: 0, bottom: '-2px',
-                        background: 'linear-gradient(to bottom, rgba(255,255,255,0) 45%, rgba(255,255,255,0.75) 80%, #FFFFFF 98%)',
-                      }} />
-                    </div>
-                    <div style={{ padding: '0 24px 28px', marginTop: '-14px', position: 'relative' }}>
-                    <h3 style={{
-                      fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                      fontSize: '17px', fontWeight: 700, color: '#0F172A',
-                      margin: '0 0 10px',
-                    }}>
-                      {t.title}
-                    </h3>
-                    <p style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.7, margin: 0 }}>
-                      {t.text}
-                    </p>
+            <div className="ae-head ae-center">
+              <p className="ae-eyebrow">Urlaubsarten</p>
+              <h2 className="ae-h2">Passende Reisearten für Alleinerziehende mit Kind</h2>
+              <p className="ae-lead">Nicht jede Reiseart ist gleich gut geeignet. Diese sechs Varianten funktionieren erfahrungsgemäß gut, wenn man allein mit Kind unterwegs ist.</p>
+            </div>
+            <div className="ae-types">
+              {TRAVEL_TYPES.map(t => (
+                <article key={t.title} className="ae-type">
+                  <div className="ae-type-img">
+                    <Image src={t.image} alt={t.title} fill sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 380px" style={{ objectFit: 'cover' }} />
+                    <span className="ae-type-icon" aria-hidden="true">{t.icon}</span>
+                  </div>
+                  <div className="ae-type-body">
+                    <h3>{t.title}</h3>
+                    <p>{t.text}</p>
                     {t.href && (
-                      <Link href={t.href} style={{ display: 'inline-block', marginTop: '12px', fontSize: '14px', fontWeight: 700, color: '#0284C7', textDecoration: 'none' }}>
-                        {t.linkLabel} →
-                      </Link>
+                      <Link href={t.href} className="ae-link">{t.linkLabel} <ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" /></Link>
                     )}
-                    </div>
                   </div>
+                </article>
+              ))}
+            </div>
+          </Container>
+        </section>
+
+        {/* ── 4. RATGEBER AUS DEM REISEBLOG (untereinander) ───────────────────── */}
+        <section className="ae-sec">
+          <Container>
+            <div className="ae-narrow">
+              <div className="ae-head">
+                <p className="ae-eyebrow">Reiseblog</p>
+                <h2 className="ae-h2">Ratgeber für deine Planung</h2>
+                <p className="ae-lead">Diese Artikel helfen dir, den Urlaub mit Kind entspannter, günstiger und besser vorbereitet zu planen.</p>
+              </div>
+              <div className="ae-posts">
+                {articles.map((a, i) => (
+                  <Link key={a.slug} href={`/reiseblog/${a.slug}`} className="ae-post">
+                    <span className="ae-post-img">
+                      {a.image
+                        ? <img src={a.image} alt="" loading="lazy" />
+                        : <img src={TRAVEL_TYPES[i % TRAVEL_TYPES.length].image} alt="" loading="lazy" />}
+                    </span>
+                    <span className="ae-post-body">
+                      <span className="ae-post-meta">
+                        {a.category && <span className="ae-chip">{a.category}</span>}
+                        {a.readingTime && <span className="ae-post-time"><Clock size={12} strokeWidth={2.2} aria-hidden="true" />{a.readingTime}</span>}
+                      </span>
+                      <span className="ae-post-title">{a.title}</span>
+                      {a.excerpt && <span className="ae-post-text">{a.excerpt}</span>}
+                      <span className="ae-link">Ratgeber lesen <ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" /></span>
+                    </span>
+                  </Link>
                 ))}
+              </div>
+              <div className="ae-center" style={{ marginTop: '28px' }}>
+                <Link href="/reiseblog" className="ae-btn ae-btn-soft">
+                  Alle Ratgeber im Reiseblog <ArrowRight size={15} strokeWidth={2.5} aria-hidden="true" />
+                </Link>
               </div>
               {fewoUrl && (
-                <div style={{ marginTop: '28px' }}>
+                <div style={{ marginTop: '40px' }}>
                   <FewoDirektCard
                     variant="banner"
                     url={fewoUrl}
                     title="Ferienwohnung statt Hotelzimmer?"
-                    text="Eigene Küche, ein Schlafzimmer für dein Kind und kein Frühstücksbuffet-Stress: Gerade allein mit Kind ist eine Ferienwohnung oft entspannter. Passende Unterkünfte findest du bei FeWo-direkt."
+                    text="Eigene Küche, ein eigener Schlafbereich für dein Kind und kein Frühstücksbuffet-Stress: Gerade allein mit Kind ist eine Ferienwohnung oft entspannter. Passende Unterkünfte findest du bei FeWo-direkt."
                   />
                 </div>
               )}
@@ -530,370 +441,60 @@ export default async function AlleinerziehendePage() {
           </Container>
         </section>
 
-        {/* ── 5. EHRLICHER HINWEIS ────────────────────────────────────────────── */}
-        <section style={{ background: '#FFFFFF', paddingTop: '72px', paddingBottom: '72px' }}>
+        {/* ── 5. REALITÄT & ANSATZ ─────────────────────────────────────────────── */}
+        <section className="ae-sec ae-bg-soft">
           <Container>
-            <div style={{
-              maxWidth: '720px', margin: '0 auto',
-              background: 'linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%)',
-              border: '1px solid #BAE6FD',
-              borderRadius: '24px', padding: '40px 48px',
-            }}>
-              <p style={{
-                fontSize: '12px', fontWeight: 700, letterSpacing: '0.12em',
-                textTransform: 'uppercase', color: '#0EA5E9', marginBottom: '12px',
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              }}>
-                Ehrliche Einschätzung
-              </p>
-              <h2 style={{
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                fontSize: 'clamp(20px, 3vw, 28px)', fontWeight: 800,
-                color: '#0F172A', margin: '0 0 16px',
-              }}>
-                Nicht jedes Reiseziel passt zu jeder Familie
-              </h2>
-              <p style={{ fontSize: '15px', color: '#475569', lineHeight: 1.75, margin: '0 0 16px' }}>
-                Was für eine Familie mit zwei Erwachsenen entspannend ist, kann für eine alleinerziehende Person mit Kleinkind anstrengend sein – und umgekehrt. Alter des Kindes, eigenes Budget, verfügbare Urlaubszeit, Anreiseweg und gewünschter Komfortgrad spielen alle eine entscheidende Rolle.
-              </p>
-              <p style={{ fontSize: '15px', color: '#475569', lineHeight: 1.75, margin: 0 }}>
-                Genau deshalb fragt unser Reiseplaner gezielt nach eurer Situation: Statt allgemeiner Listen bekommst du Vorschläge, die zu deiner konkreten Situation passen – nicht zu einer Durchschnittsfamilie.
-              </p>
+            <div className="ae-head ae-center">
+              <p className="ae-eyebrow">Die Realität</p>
+              <h2 className="ae-h2">Warum Urlaub für Alleinerziehende oft anspruchsvoller ist</h2>
+              <p className="ae-lead">Wer als alleinerziehende Person mit Kind verreist, trägt die komplette Organisation allein. Keine zweite Person, die mal kurz übernimmt, beim Koffer tragen hilft oder das Kind beschäftigt, während man sich kurz hinsetzt. Das ist kein Mitleid – das ist schlicht die Ausgangslage, die gute Reiseplanung berücksichtigen muss.</p>
             </div>
-          </Container>
-        </section>
-
-        {/* ── 6. CTA ──────────────────────────────────────────────────────────── */}
-        <section id="alleinerziehend" style={{
-          position: 'relative',
-          paddingTop: '96px', paddingBottom: '96px',
-          background: 'linear-gradient(135deg, #0F172A 0%, #12324a 60%, #0EA5E9 160%)',
-          overflow: 'hidden',
-        }}>
-          <div aria-hidden="true" style={{
-            position: 'absolute', top: '-10%', right: '-5%',
-            width: '450px', height: '450px', borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(14,165,233,0.15) 0%, transparent 70%)',
-            pointerEvents: 'none',
-          }} />
-          <Container>
-            <div style={{ maxWidth: '640px', margin: '0 auto', textAlign: 'center', position: 'relative', zIndex: 2 }}>
-              <h2 style={{
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                fontSize: 'clamp(24px, 4vw, 42px)', fontWeight: 900,
-                lineHeight: 1.15, letterSpacing: '-0.02em',
-                color: '#FFFFFF', margin: '0 0 20px',
-              }}>
-                Lass ApeAround passende Reiseideen für dich finden
-              </h2>
-              <p style={{
-                fontSize: 'clamp(15px, 1.8vw, 17px)', color: '#CBD5E1',
-                lineHeight: 1.7, margin: '0 0 40px',
-              }}>
-                Beantworte wenige Fragen und erhalte Reisevorschläge, die besser zu dir, deinem Kind und eurem Budget passen.
-              </p>
-              <a href="/urlaub-fuer-alleinerziehende/planen" style={{
-                ...BTN_PRIMARY,
-                padding: '16px 36px',
-                fontSize: '16px',
-              }}>
-                Urlaub mit Kind planen
-                {ARROW_ICON}
-              </a>
-            </div>
-          </Container>
-        </section>
-
-        {/* ── 7. REISEBLOG-LINKS ──────────────────────────────────────────────── */}
-        <section style={{ background: '#FFFFFF', paddingTop: '80px', paddingBottom: '80px' }}>
-          <Container>
-            <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-              <p style={{
-                fontSize: '12px', fontWeight: 700, letterSpacing: '0.12em',
-                textTransform: 'uppercase', color: '#0EA5E9', marginBottom: '16px',
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              }}>
-                Reiseblog
-              </p>
-              <h2 style={{
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                fontSize: 'clamp(22px, 3.5vw, 36px)', fontWeight: 800,
-                color: '#0F172A', margin: '0 0 16px', lineHeight: 1.2,
-              }}>
-                Passende Ratgeber aus dem Reiseblog
-              </h2>
-              <p style={{ fontSize: '16px', color: '#475569', lineHeight: 1.75, margin: '0 0 48px', maxWidth: '600px' }}>
-                Noch mehr Tipps für deine Reiseplanung: Diese Ratgeber helfen dir dabei, den Urlaub mit Kind entspannter, günstiger und besser vorbereitet zu planen.
-              </p>
-
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))',
-                gap: '24px',
-              }}>
-                {/* ── Karte 1: Alleinerziehende Tipps ── */}
-                <article style={{
-                  background: '#FFFFFF', border: '1px solid #E2E8F0',
-                  borderRadius: '20px', overflow: 'hidden',
-                  boxShadow: '0 2px 12px rgba(15,23,42,0.05)',
-                  display: 'flex', flexDirection: 'column',
-                }}>
-                  <div style={{
-                    height: '120px', flexShrink: 0,
-                    background: 'linear-gradient(135deg, #0F172A 0%, #12324a 60%, #0EA5E9 140%)',
-                    display: 'flex', alignItems: 'flex-end', padding: '16px',
-                  }}>
-                    <span style={{
-                      display: 'inline-block', padding: '4px 10px', borderRadius: '20px',
-                      background: '#FFF1F2', border: '1px solid #FECDD3', color: '#BE123C',
-                      fontSize: '10px', fontWeight: 700, letterSpacing: '0.5px',
-                      textTransform: 'uppercase',
-                      fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                    }}>
-                      Familienurlaub
-                    </span>
-                  </div>
-                  <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                    <h3 style={{
-                      fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                      fontSize: '16px', fontWeight: 700, color: '#0F172A',
-                      margin: '0 0 10px', lineHeight: 1.35,
-                    }}>
-                      Urlaub für Alleinerziehende: Tipps für entspannte Reisen mit Kind
-                    </h3>
-                    <p style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.7, margin: '0 0 20px', flex: 1 }}>
-                      Praktische Tipps zu Planung, Budget, Unterkunft, Anreise und stressarmen Reisezielen für Alleinerziehende mit Kind.
-                    </p>
-                    <Link
-                      href="/reiseblog/urlaub-fuer-alleinerziehende-tipps"
-                      style={{
-                        display: 'inline-flex', alignItems: 'center', gap: '6px',
-                        fontSize: '13px', fontWeight: 700, color: '#0EA5E9',
-                        textDecoration: 'none',
-                        fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                      }}
-                    >
-                      Ratgeber lesen
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-                      </svg>
-                    </Link>
-                  </div>
-                </article>
-
-                {/* ── Karte 2: Malediven Familienurlaub ── */}
-                <article style={{
-                  background: '#FFFFFF', border: '1px solid #E2E8F0',
-                  borderRadius: '20px', overflow: 'hidden',
-                  boxShadow: '0 2px 12px rgba(15,23,42,0.05)',
-                  display: 'flex', flexDirection: 'column',
-                }}>
-                  <div style={{
-                    height: '120px', flexShrink: 0,
-                    background: 'linear-gradient(135deg, #0C4A6E 0%, #0369A1 50%, #38BDF8 140%)',
-                    display: 'flex', alignItems: 'flex-end', padding: '16px',
-                  }}>
-                    <span style={{
-                      display: 'inline-block', padding: '4px 10px', borderRadius: '20px',
-                      background: '#FFF1F2', border: '1px solid #FECDD3', color: '#BE123C',
-                      fontSize: '10px', fontWeight: 700, letterSpacing: '0.5px',
-                      textTransform: 'uppercase',
-                      fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                    }}>
-                      Familienurlaub
-                    </span>
-                  </div>
-                  <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                    <h3 style={{
-                      fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                      fontSize: '16px', fontWeight: 700, color: '#0F172A',
-                      margin: '0 0 10px', lineHeight: 1.35,
-                    }}>
-                      Malediven mit Kindern – So klappt der Traumurlaub wirklich
-                    </h3>
-                    <p style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.7, margin: '0 0 20px', flex: 1 }}>
-                      Kinderfreundliche Resorts, sichere Aktivitäten und Tipps zu günstigen Guesthouses – Familienurlaub auf den Malediven ist machbarer als gedacht.
-                    </p>
-                    <Link
-                      href="/reiseblog/malediven-familienurlaub"
-                      style={{
-                        display: 'inline-flex', alignItems: 'center', gap: '6px',
-                        fontSize: '13px', fontWeight: 700, color: '#0EA5E9',
-                        textDecoration: 'none',
-                        fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                      }}
-                    >
-                      Ratgeber lesen
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-                      </svg>
-                    </Link>
-                  </div>
-                </article>
-
-                {/* ── Karte 3: Reiseplaner ── */}
-                <article style={{
-                  background: '#FFFFFF', border: '1px solid #E2E8F0',
-                  borderRadius: '20px', overflow: 'hidden',
-                  boxShadow: '0 2px 12px rgba(15,23,42,0.05)',
-                  display: 'flex', flexDirection: 'column',
-                }}>
-                  <div style={{
-                    height: '120px', flexShrink: 0,
-                    background: 'linear-gradient(135deg, #1E1B4B 0%, #3730A3 50%, #818CF8 140%)',
-                    display: 'flex', alignItems: 'flex-end', padding: '16px',
-                  }}>
-                    <span style={{
-                      display: 'inline-block', padding: '4px 10px', borderRadius: '20px',
-                      background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1D4ED8',
-                      fontSize: '10px', fontWeight: 700, letterSpacing: '0.5px',
-                      textTransform: 'uppercase',
-                      fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                    }}>
-                      Reiseplaner
-                    </span>
-                  </div>
-                  <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                    <h3 style={{
-                      fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                      fontSize: '16px', fontWeight: 700, color: '#0F172A',
-                      margin: '0 0 10px', lineHeight: 1.35,
-                    }}>
-                      In wenigen Minuten zu passenden Reiseideen für euch
-                    </h3>
-                    <p style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.7, margin: '0 0 20px', flex: 1 }}>
-                      Ein paar Fragen zu Alter, Anreise und Urlaubsart – und du bekommst familienfreundliche Reiseziele, die zu euch passen. Ideal, wenn wenig Zeit zum Planen bleibt.
-                    </p>
-                    <Link
-                      href="/urlaub-fuer-alleinerziehende/planen"
-                      style={{
-                        display: 'inline-flex', alignItems: 'center', gap: '6px',
-                        fontSize: '13px', fontWeight: 700, color: '#0EA5E9',
-                        textDecoration: 'none',
-                        fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                      }}
-                    >
-                      Ratgeber lesen
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-                      </svg>
-                    </Link>
-                  </div>
-                </article>
+            <div className="ae-compare">
+              <div className="ae-col ae-col-plain">
+                <h3>Das ist allein schwieriger</h3>
+                <ul>
+                  {PROBLEM_POINTS.map(({ Icon, label, text }) => (
+                    <li key={label}>
+                      <span className="ae-col-icon"><Icon size={17} strokeWidth={2} aria-hidden="true" /></span>
+                      <span><strong>{label}</strong>{text}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
+              <div className="ae-col ae-col-good">
+                <p className="ae-eyebrow">Unser Ansatz</p>
+                <h3>Darauf achtet ApeAround bei Reiseideen für Alleinerziehende</h3>
+                <ul>
+                  {BENEFIT_POINTS.map(p => (
+                    <li key={p.label}>
+                      <span className="ae-col-icon"><Check size={16} strokeWidth={3} aria-hidden="true" /></span>
+                      <span><strong>{p.label}</strong>{p.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </Container>
+        </section>
 
-              {/* Link zur Blog-Übersicht */}
-              <div style={{ marginTop: '40px', textAlign: 'center' }}>
-                <Link
-                  href="/reiseblog"
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: '8px',
-                    fontSize: '14px', fontWeight: 600, color: '#0EA5E9',
-                    textDecoration: 'none', padding: '10px 20px',
-                    border: '1.5px solid #BAE6FD', borderRadius: '12px',
-                    background: '#F0F9FF',
-                    fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                  }}
-                >
-                  Alle Reiseguides im Blog entdecken
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-                  </svg>
+        {/* ── 6. FERIENPARKS ───────────────────────────────────────────────────── */}
+        <section className="ae-sec">
+          <Container>
+            <div className="ae-parks">
+              <div className="ae-parks-intro">
+                <p className="ae-eyebrow">Ferienparks &amp; Familienunterkünfte</p>
+                <h2 className="ae-h2">Ferienparks für Alleinerziehende: Ratgeber &amp; Vergleich</h2>
+                <p className="ae-lead">Center Parcs, Landal, Roompot &amp; Co. – ehrliche Einschätzungen, welcher Anbieter sich wirklich für Alleinerziehende eignet. Keine Werbetexte, sondern Ratgeber mit Vorteilen, Nachteilen und Tipps.</p>
+                <Link href="/urlaub-fuer-alleinerziehende/ferienparks-vergleich" className="ae-btn ae-btn-dark">
+                  Alle Ferienparks vergleichen <ArrowRight size={15} strokeWidth={2.5} aria-hidden="true" />
                 </Link>
               </div>
-            </div>
-          </Container>
-        </section>
-
-        {/* ── 8. FERIENPARK-RATGEBER CLUSTER ──────────────────────────────────── */}
-        <section style={{ background: '#FFFFFF', paddingTop: '80px', paddingBottom: '80px' }}>
-          <Container>
-            <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-              <p style={{
-                fontSize: '12px', fontWeight: 700, letterSpacing: '0.12em',
-                textTransform: 'uppercase', color: '#0EA5E9', marginBottom: '8px',
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              }}>
-                Ferienparks &amp; Familienunterkünfte
-              </p>
-              <h2 style={{
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                fontSize: 'clamp(22px, 3.5vw, 36px)', fontWeight: 800,
-                color: '#0F172A', margin: '0 0 12px', lineHeight: 1.2,
-              }}>
-                Ferienparks für Alleinerziehende: Ratgeber & Vergleich
-              </h2>
-              <p style={{ fontSize: '15px', color: '#475569', lineHeight: 1.75, margin: '0 0 32px', maxWidth: '640px' }}>
-                Center Parcs, Landal, Roompot & Co. – ehrliche Einschätzungen, welcher Anbieter sich wirklich für Alleinerziehende eignet. Keine Werbetexte, sondern Ratgeber mit Vorteilen, Nachteilen und Tipps.
-              </p>
-
-              {/* Vergleichs-CTA */}
-              <Link
-                href="/urlaub-fuer-alleinerziehende/ferienparks-vergleich"
-                style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '8px',
-                  padding: '13px 22px', borderRadius: '12px',
-                  background: '#0F172A', color: '#FFFFFF',
-                  textDecoration: 'none', fontSize: '14px', fontWeight: 700,
-                  marginBottom: '36px',
-                  fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                }}
-              >
-                Alle Ferienparks vergleichen
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-                </svg>
-              </Link>
-
-              {/* Anbieter-Kacheln */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '14px' }}>
-                {[
-                  { slug: 'center-parcs', name: 'Center Parcs', color: '#005EB8', bg: '#EBF4FF', tagline: 'Kurzurlaub mit Aqua Mundo' },
-                  { slug: 'landal',       name: 'Landal GreenParks', color: '#00843D', bg: '#ECFDF5', tagline: 'Natur & Hundeurlaub' },
-                  { slug: 'roompot',      name: 'Roompot',      color: '#E87722', bg: '#FFF7ED', tagline: 'Küste & Niederlande' },
-                  { slug: 'topparken',    name: 'TopParken',    color: '#1D6FA4', bg: '#EFF6FF', tagline: 'Kleine ruhige Parks in NL' },
-                  { slug: 'sunparks',     name: 'Sunparks',     color: '#F5A623', bg: '#FFFBEB', tagline: 'Wasserpark in Belgien' },
-                  { slug: 'eurocamp',     name: 'Eurocamp',     color: '#2E7D32', bg: '#F0FDF4', tagline: 'Mobilheim in ganz Europa' },
-                  { slug: 'novasol',      name: 'NOVASOL',      color: '#C0392B', bg: '#FEF2F2', tagline: 'Ferienhäuser europaweit' },
-                ].map(({ slug, name, color, bg, tagline }) => (
-                  <Link
-                    key={slug}
-                    href={`/urlaub-fuer-alleinerziehende/${slug}`}
-                    style={{
-                      display: 'flex', flexDirection: 'column', gap: '8px',
-                      padding: '18px 20px', borderRadius: '16px',
-                      background: bg, border: `1.5px solid ${color}28`,
-                      textDecoration: 'none',
-                      transition: 'box-shadow 0.15s',
-                    }}
-                  >
-                    <div style={{
-                      width: '36px', height: '36px', borderRadius: '10px',
-                      background: color + '22', flexShrink: 0,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: '11px', fontWeight: 900, color: color,
-                      fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                    }}>
-                      {name.slice(0, 2).toUpperCase()}
-                    </div>
-                    <p style={{
-                      fontSize: '14px', fontWeight: 700, color: '#0F172A', margin: 0,
-                      fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                    }}>
-                      {name}
-                    </p>
-                    <p style={{ fontSize: '12px', color: '#64748B', margin: 0, lineHeight: 1.5 }}>
-                      {tagline}
-                    </p>
-                    <span style={{
-                      display: 'inline-flex', alignItems: 'center', gap: '4px',
-                      fontSize: '11px', fontWeight: 700, color: color, marginTop: '4px',
-                    }}>
-                      Ratgeber lesen
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-                      </svg>
-                    </span>
+              <div className="ae-park-grid">
+                {PARK_GUIDES.map(({ slug, name, color, tagline }) => (
+                  <Link key={slug} href={`/urlaub-fuer-alleinerziehende/${slug}`} className="ae-park" style={{ '--c': color }}>
+                    <span className="ae-park-name">{name}</span>
+                    <span className="ae-park-tag">{tagline}</span>
+                    <span className="ae-park-link">Ratgeber lesen <ArrowRight size={12} strokeWidth={2.5} aria-hidden="true" /></span>
                   </Link>
                 ))}
               </div>
@@ -901,44 +502,46 @@ export default async function AlleinerziehendePage() {
           </Container>
         </section>
 
-        {/* ── 9. FAQ ──────────────────────────────────────────────────────────── */}
-        <section style={{ background: '#F8FAFF', paddingTop: '80px', paddingBottom: '80px' }}>
+        {/* ── 7. EHRLICHE EINSCHÄTZUNG + CTA ───────────────────────────────────── */}
+        <section id="alleinerziehend" className="ae-cta">
           <Container>
-            <div style={{ maxWidth: '760px', margin: '0 auto' }}>
-              <p style={{
-                fontSize: '12px', fontWeight: 700, letterSpacing: '0.12em',
-                textTransform: 'uppercase', color: '#0EA5E9', marginBottom: '16px',
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              }}>
-                Häufige Fragen
-              </p>
-              <h2 style={{
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                fontSize: 'clamp(22px, 3.5vw, 36px)', fontWeight: 800,
-                color: '#0F172A', margin: '0 0 48px', lineHeight: 1.2,
-              }}>
-                Fragen zu Urlaub für Alleinerziehende
-              </h2>
+            <div className="ae-cta-grid">
+              <div>
+                <p className="ae-eyebrow ae-eyebrow-light">Ehrliche Einschätzung</p>
+                <h2 className="ae-h2 ae-h2-light">Nicht jedes Reiseziel passt zu jeder Familie</h2>
+                <p>Was für eine Familie mit zwei Erwachsenen entspannend ist, kann für eine alleinerziehende Person mit Kleinkind anstrengend sein – und umgekehrt. Alter des Kindes, eigenes Budget, verfügbare Urlaubszeit, Anreiseweg und gewünschter Komfortgrad spielen alle eine entscheidende Rolle.</p>
+                <p>Genau deshalb fragt unser Reiseplaner gezielt nach eurer Situation: Statt allgemeiner Listen bekommst du Vorschläge, die zu deiner konkreten Situation passen – nicht zu einer Durchschnittsfamilie.</p>
+              </div>
+              <div className="ae-cta-card">
+                <span className="ae-cta-icon"><Sparkles size={24} strokeWidth={1.9} aria-hidden="true" /></span>
+                <h3>Lass ApeAround passende Reiseideen für dich finden</h3>
+                <p>Beantworte wenige Fragen und erhalte Reisevorschläge, die besser zu dir, deinem Kind und eurem Budget passen.</p>
+                <a href="/urlaub-fuer-alleinerziehende/planen" className="ae-btn ae-btn-primary">
+                  Urlaub mit Kind planen <ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" />
+                </a>
+                <span className="ae-cta-note">Kostenlos und unverbindlich</span>
+              </div>
+            </div>
+          </Container>
+        </section>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {FAQ_ITEMS.map((item) => (
-                  <div key={item.q} style={{
-                    background: '#FFFFFF',
-                    border: '1px solid #E2E8F0',
-                    borderRadius: '16px',
-                    padding: '28px 32px',
-                  }}>
-                    <h3 style={{
-                      fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                      fontSize: '16px', fontWeight: 700, color: '#0F172A',
-                      margin: '0 0 12px', lineHeight: 1.35,
-                    }}>
-                      {item.q}
-                    </h3>
-                    <p style={{ fontSize: '14px', color: '#475569', lineHeight: 1.75, margin: 0 }}>
-                      {item.a}
-                    </p>
-                  </div>
+        {/* ── 8. FAQ ───────────────────────────────────────────────────────────── */}
+        <section className="ae-sec ae-bg-soft">
+          <Container>
+            <div className="ae-narrow">
+              <div className="ae-head ae-center">
+                <p className="ae-eyebrow">Häufige Fragen</p>
+                <h2 className="ae-h2">Fragen zu Urlaub für Alleinerziehende</h2>
+              </div>
+              <div className="ae-faq">
+                {FAQ_ITEMS.map((item, i) => (
+                  <details key={item.q} open={i === 0}>
+                    <summary>
+                      <h3>{item.q}</h3>
+                      <ChevronDown size={18} strokeWidth={2.4} aria-hidden="true" />
+                    </summary>
+                    <p>{item.a}</p>
+                  </details>
                 ))}
               </div>
             </div>
@@ -950,3 +553,139 @@ export default async function AlleinerziehendePage() {
     </>
   );
 }
+
+const HEAD = 'var(--font-heading, "Poppins", system-ui, sans-serif)';
+const CSS = `
+.ae{background:#fff}
+.ae-eyebrow{margin:0 0 10px;font-family:${HEAD};font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0EA5E9}
+.ae-eyebrow-light{color:#7DD3FC}
+.ae-h2{margin:0 0 14px;font-family:${HEAD};font-size:clamp(24px,3.4vw,38px);font-weight:800;line-height:1.18;letter-spacing:-.02em;color:#0F172A}
+.ae-h2-sm{font-size:clamp(20px,2.4vw,26px);margin:0}
+.ae-h2-light{color:#fff}
+.ae-lead{margin:0;font-size:clamp(15px,1.6vw,17px);line-height:1.7;color:#475569}
+.ae-head{margin-bottom:clamp(28px,4vw,44px)}
+.ae-center{text-align:center}
+.ae-center .ae-lead{max-width:720px;margin:0 auto}
+.ae-narrow{max-width:920px;margin:0 auto}
+.ae-sec{padding:clamp(56px,8vw,96px) 0}
+.ae-bg-soft{background:#F8FAFF}
+.ae-link{display:inline-flex;align-items:center;gap:6px;font-family:${HEAD};font-size:13.5px;font-weight:700;color:#0284C7;text-decoration:none}
+
+.ae-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 24px;border-radius:14px;font-family:${HEAD};font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;transition:transform .15s,box-shadow .15s,background .15s}
+.ae-btn:hover{transform:translateY(-1px)}
+.ae-btn-primary{background:linear-gradient(135deg,#0EA5E9 0%,#06B6D4 100%);color:#fff;box-shadow:0 8px 26px rgba(14,165,233,.38)}
+.ae-btn-ghost{background:rgba(255,255,255,.10);border:1.5px solid rgba(255,255,255,.28);color:#F1F5F9;backdrop-filter:blur(6px)}
+.ae-btn-soft{background:#F0F9FF;border:1.5px solid #BAE6FD;color:#0369A1;font-size:14px}
+.ae-btn-dark{background:#0F172A;color:#fff;font-size:14px;margin-top:22px}
+@media (max-width:480px){.ae-btn{width:100%}}
+
+.ae-hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:40px;margin-bottom:22px;background:rgba(12,26,58,.55);border:1px solid rgba(56,189,248,.55);backdrop-filter:blur(6px);color:#BAE6FD;font-family:${HEAD};font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.ae-hero-badge svg{color:#38BDF8}
+.ae-hero-title{margin:0 0 18px;font-family:${HEAD};font-size:clamp(32px,5.4vw,60px);font-weight:900;line-height:1.08;letter-spacing:-.03em;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.45)}
+.ae-hero-title span{background:linear-gradient(135deg,#38BDF8 0%,#22D3EE 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ae-hero-text{margin:0 0 30px;max-width:520px;font-size:clamp(15px,1.8vw,18px);line-height:1.7;color:#E2E8F0;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.ae-hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.ae-hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.ae-hero-chips li{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:600}
+.ae-hero-chips svg{color:#4ADE80}
+@media (max-width:700px){.ae-hero-shade{background:linear-gradient(180deg,rgba(8,25,45,.45) 0%,rgba(8,25,45,.62) 55%,rgba(8,25,45,.70) 100%)!important}}
+
+.ae-steps-wrap{background:#F8FAFF;padding:0 0 clamp(8px,2vw,16px);position:relative;z-index:3}
+.ae-steps{margin-top:-56px;display:grid;grid-template-columns:1fr;gap:18px;padding:clamp(20px,3vw,28px);border-radius:24px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 18px 50px rgba(15,23,42,.10)}
+.ae-steps-list{display:grid;grid-template-columns:1fr;gap:14px;margin:0;padding:0;list-style:none}
+.ae-step{display:flex;gap:12px;align-items:flex-start}
+.ae-step>span:last-child{display:flex;flex-direction:column;gap:2px;font-size:13.5px;line-height:1.55;color:#64748B}
+.ae-step strong{font-family:${HEAD};font-size:15px;color:#0F172A}
+.ae-step-icon{position:relative;width:44px;height:44px;flex-shrink:0;border-radius:14px;background:#E0F2FE;color:#0284C7;display:flex;align-items:center;justify-content:center}
+.ae-step-icon b{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#0EA5E9;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.ae-steps-cta{justify-self:start}
+@media (min-width:980px){
+  .ae-steps{grid-template-columns:1fr auto;align-items:center;gap:20px 28px;padding:28px 32px}
+  .ae-steps-list{grid-column:1 / -1;grid-row:2;grid-template-columns:repeat(3,1fr);gap:28px;padding-top:20px;border-top:1px solid #F1F5F9}
+  .ae-steps-cta{grid-column:2;grid-row:1}
+}
+@media (min-width:640px) and (max-width:979px){.ae-steps-list{grid-template-columns:repeat(3,1fr)}}
+
+.ae-types{display:grid;grid-template-columns:1fr;gap:20px}
+@media (min-width:700px){.ae-types{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1100px){.ae-types{grid-template-columns:repeat(3,1fr);gap:24px}}
+.ae-type{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:#fff;border:1px solid #E2E8F0;box-shadow:0 4px 18px rgba(15,23,42,.06);transition:box-shadow .2s,transform .2s}
+.ae-type:hover{box-shadow:0 16px 40px rgba(15,23,42,.10);transform:translateY(-2px)}
+.ae-type-img{position:relative;aspect-ratio:16/10;background:#E2E8F0}
+.ae-type-icon{position:absolute;left:16px;bottom:-20px;width:44px;height:44px;border-radius:14px;background:#fff;color:#0284C7;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(15,23,42,.14);z-index:1}
+.ae-type-icon svg{width:21px;height:21px}
+.ae-type-body{display:flex;flex-direction:column;gap:8px;padding:30px 22px 22px;flex:1}
+.ae-type-body h3{margin:0;font-family:${HEAD};font-size:18px;font-weight:800;line-height:1.3;color:#0F172A}
+.ae-type-body p{margin:0;font-size:14.5px;line-height:1.7;color:#64748B;flex:1}
+.ae-type-body .ae-link{margin-top:6px}
+
+.ae-posts{display:flex;flex-direction:column;gap:16px}
+.ae-post{display:grid;grid-template-columns:1fr;border-radius:20px;overflow:hidden;background:#fff;border:1px solid #E2E8F0;box-shadow:0 4px 18px rgba(15,23,42,.05);text-decoration:none;color:inherit;transition:box-shadow .2s,border-color .2s}
+.ae-post:hover{box-shadow:0 14px 36px rgba(15,23,42,.10);border-color:#BAE6FD}
+.ae-post-img{position:relative;display:block;aspect-ratio:16/9;background:#E2E8F0}
+.ae-post-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ae-post-body{display:flex;flex-direction:column;gap:8px;padding:18px 20px 20px}
+.ae-post-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ae-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#FFF1F2;border:1px solid #FECDD3;color:#BE123C;font-family:${HEAD};font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.ae-post-time{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#94A3B8}
+.ae-post-title{font-family:${HEAD};font-size:clamp(16px,1.9vw,19px);font-weight:800;line-height:1.35;color:#0F172A}
+.ae-post-text{font-size:14.5px;line-height:1.65;color:#64748B;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ae-post .ae-link{margin-top:4px}
+@media (max-width:699px){
+  .ae-post{grid-template-columns:104px 1fr}
+  .ae-post-img{aspect-ratio:auto;min-height:100%}
+  .ae-post-body{padding:14px 14px 14px 16px;gap:6px}
+  .ae-post-text{-webkit-line-clamp:2;font-size:13.5px}
+  .ae-post .ae-link{display:none}
+}
+@media (min-width:700px){
+  .ae-post{grid-template-columns:260px 1fr}
+  .ae-post-img{aspect-ratio:auto;min-height:170px}
+  .ae-post-body{padding:22px 26px;justify-content:center}
+}
+
+.ae-compare{display:grid;grid-template-columns:1fr;gap:20px}
+@media (min-width:900px){.ae-compare{grid-template-columns:1fr 1fr;gap:24px}}
+.ae-col{border-radius:24px;padding:clamp(22px,3vw,32px)}
+.ae-col h3{margin:0 0 18px;font-family:${HEAD};font-size:clamp(18px,2vw,21px);font-weight:800;line-height:1.3;color:#0F172A}
+.ae-col ul{display:flex;flex-direction:column;gap:14px;margin:0;padding:0;list-style:none}
+.ae-col li{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.6;color:#64748B}
+.ae-col li strong{display:block;font-family:${HEAD};font-size:14.5px;color:#0F172A;margin-bottom:1px}
+.ae-col-icon{width:36px;height:36px;flex-shrink:0;border-radius:11px;display:flex;align-items:center;justify-content:center}
+.ae-col-plain{background:#fff;border:1px solid #E2E8F0}
+.ae-col-plain .ae-col-icon{background:#F1F5F9;color:#64748B}
+.ae-col-good{background:linear-gradient(160deg,#ECFEFF 0%,#F0F9FF 60%,#fff 100%);border:1.5px solid #A5F3FC;box-shadow:0 12px 32px rgba(14,165,233,.10)}
+.ae-col-good .ae-col-icon{background:#0EA5E9;color:#fff}
+
+.ae-parks{display:grid;grid-template-columns:1fr;gap:28px;align-items:start}
+@media (min-width:980px){.ae-parks{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}}
+.ae-park-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:420px){.ae-park-grid{grid-template-columns:1fr}}
+.ae-park{position:relative;display:flex;flex-direction:column;gap:4px;padding:16px 16px 16px 20px;border-radius:16px;background:#fff;border:1px solid #E2E8F0;text-decoration:none;overflow:hidden;transition:box-shadow .2s,border-color .2s}
+.ae-park::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.ae-park:hover{box-shadow:0 10px 26px rgba(15,23,42,.08);border-color:color-mix(in srgb,var(--c) 40%,#E2E8F0)}
+.ae-park-name{font-family:${HEAD};font-size:15px;font-weight:800;color:#0F172A}
+.ae-park-tag{font-size:13px;color:#64748B;line-height:1.45}
+.ae-park-link{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:12px;font-weight:700;color:var(--c)}
+
+.ae-cta{position:relative;overflow:hidden;padding:clamp(56px,8vw,96px) 0;background:radial-gradient(circle at 85% 15%,rgba(14,165,233,.35) 0%,transparent 45%),radial-gradient(circle at 10% 90%,rgba(139,92,246,.22) 0%,transparent 45%),linear-gradient(135deg,#0F172A 0%,#12324A 100%)}
+.ae-cta-grid{display:grid;grid-template-columns:1fr;gap:28px;align-items:center}
+@media (min-width:980px){.ae-cta-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px}}
+.ae-cta-grid>div>p{margin:0 0 14px;font-size:15.5px;line-height:1.75;color:#CBD5E1}
+.ae-cta-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:clamp(22px,3vw,30px);border-radius:24px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px)}
+.ae-cta-card h3{margin:0;font-family:${HEAD};font-size:clamp(19px,2.2vw,23px);font-weight:800;line-height:1.3;color:#fff}
+.ae-cta-card p{margin:0;font-size:14.5px;line-height:1.65;color:#CBD5E1}
+.ae-cta-card .ae-btn{margin-top:6px}
+.ae-cta-icon{width:48px;height:48px;border-radius:15px;background:rgba(14,165,233,.22);border:1px solid rgba(56,189,248,.45);color:#7DD3FC;display:flex;align-items:center;justify-content:center}
+.ae-cta-note{font-size:12px;color:#94A3B8}
+
+.ae-faq{display:flex;flex-direction:column;gap:12px}
+.ae-faq details{border-radius:16px;background:#fff;border:1px solid #E2E8F0;transition:box-shadow .2s,border-color .2s}
+.ae-faq details[open]{border-color:#BAE6FD;box-shadow:0 10px 28px rgba(15,23,42,.06)}
+.ae-faq summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;list-style:none;min-height:48px}
+.ae-faq summary::-webkit-details-marker{display:none}
+.ae-faq summary h3{margin:0;font-family:${HEAD};font-size:15.5px;font-weight:700;line-height:1.4;color:#0F172A}
+.ae-faq summary svg{flex-shrink:0;color:#0EA5E9;transition:transform .2s}
+.ae-faq details[open] summary svg{transform:rotate(180deg)}
+.ae-faq details p{margin:0;padding:0 22px 20px;font-size:14.5px;line-height:1.75;color:#475569}
+`;
