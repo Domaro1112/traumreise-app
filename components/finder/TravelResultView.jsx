@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Fragment } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowRight, Sparkles, Share2, CheckCircle2,
   MapPin, Mail, RotateCcw, Plane, Compass, Briefcase,
   Car, CalendarDays, Backpack, Sun, ChevronDown, ChevronUp,
   Euro, Wallet, Gem, Hotel, MapPinned,
-  Info, FileText, Shirt, Smartphone, Heart, Package, Award, AlertTriangle, Caravan, Tent, TentTree,
+  Info, FileText, Check, Shirt, Smartphone, Heart, Package, Award, AlertTriangle, Caravan, Tent, TentTree,
 } from 'lucide-react';
 import { moodOptions } from '@/data/finderOptions';
 import { getDestinationImage } from '@/data/destinationImages';
@@ -264,38 +264,82 @@ function NextStepCard({ result, onEmail }) {
   // Knöpfe nur für Partner, die freigeschaltet sind (Vertrag + Partner-ID im Admin)
   if (cta2 && !earns(earning, cta2.provider)) cta2 = null;
   if (cta1 && !earns(earning, cta1.provider)) { cta1 = cta2; cta2 = null; }
+  const stepShort = StepIcon === Hotel ? 'Unterkunft sichern' : StepIcon === Car ? 'Flug + Mietwagen' : 'Flüge vergleichen';
+  const progress = [
+    { label: 'Reiseziel gefunden', state: 'done' },
+    { label: stepShort, state: 'now' },
+    { label: 'Koffer packen', state: 'next' },
+  ];
   return (
-    <section aria-label="Nächster Schritt" style={{ marginBottom: '12px', borderRadius: '18px', padding: '20px 22px', background: 'linear-gradient(135deg,#0F172A 0%,#1E293B 100%)', position: 'relative', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', bottom: -30, left: -30, width: '160px', height: '160px', borderRadius: '50%', background: 'radial-gradient(circle,rgba(14,165,233,0.12) 0%,transparent 70%)', pointerEvents: 'none' }} />
-      <div style={{ position: 'relative' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-          <div style={{ width: '28px', height: '28px', borderRadius: '8px', background: 'rgba(14,165,233,0.2)', border: '1px solid rgba(14,165,233,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <ArrowRight size={13} strokeWidth={2.5} color="#38BDF8" />
+    <section aria-label="Nächster Schritt" className="ape-next">
+      <style>{`
+        .ape-next { position: relative; overflow: hidden; margin-bottom: 12px; border-radius: 20px; padding: clamp(18px,3vw,26px); background: radial-gradient(circle at 100% 0%, rgba(139,92,246,0.22) 0%, transparent 45%), radial-gradient(circle at 0% 100%, rgba(14,165,233,0.20) 0%, transparent 50%), linear-gradient(135deg,#0F172A 0%,#1E293B 100%); }
+        .ape-next-grid { position: relative; display: grid; grid-template-columns: 1fr; gap: 18px; }
+        .ape-next-main { display: flex; align-items: flex-start; gap: 14px; }
+        .ape-next-icon { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 8px 22px rgba(0,0,0,0.25); }
+        .ape-next-title { margin: 0 0 6px; font-family: var(--font-heading); font-size: clamp(18px,2.3vw,22px); font-weight: 800; color: #F8FAFC; line-height: 1.25; letter-spacing: -0.01em; }
+        .ape-next-reason { margin: 0; font-size: 13.5px; color: #94A3B8; line-height: 1.6; }
+        .ape-next-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 16px; }
+        .ape-next-step { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+        .ape-next-step[data-s="done"] { background: rgba(34,197,94,0.14); color: #86EFAC; border: 1px solid rgba(34,197,94,0.3); }
+        .ape-next-step[data-s="now"]  { background: rgba(14,165,233,0.2); color: #E0F2FE; border: 1px solid rgba(56,189,248,0.6); box-shadow: 0 0 0 3px rgba(14,165,233,0.12); }
+        .ape-next-step[data-s="next"] { background: rgba(255,255,255,0.05); color: #94A3B8; border: 1px solid rgba(255,255,255,0.1); }
+        .ape-next-dot { width: 16px; height: 16px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; }
+        .ape-next-sep { color: #475569; font-size: 12px; }
+        .ape-next-cta { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
+        .ape-next-cta a { width: 100%; }
+        @media (max-width: 520px) {
+          .ape-next-sep { display: none; }
+          .ape-next-step { padding: 5px 9px; font-size: 11px; }
+        }
+        @media (min-width: 820px) {
+          .ape-next-grid { grid-template-columns: minmax(0,1fr) 280px; gap: 28px; align-items: center; }
+        }
+      `}</style>
+      <div className="ape-next-grid">
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+            <div style={{ width: '28px', height: '28px', borderRadius: '8px', background: 'rgba(14,165,233,0.2)', border: '1px solid rgba(14,165,233,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <ArrowRight size={13} strokeWidth={2.5} color="#38BDF8" />
+            </div>
+            <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', color: '#38BDF8', fontFamily: 'var(--font-heading)' }}>Dein sinnvollster nächster Schritt</span>
           </div>
-          <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', color: '#38BDF8', fontFamily: 'var(--font-heading)' }}>Dein sinnvollster nächster Schritt</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', padding: '14px 16px', borderRadius: '13px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)', marginBottom: '12px' }}>
-          <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <StepIcon size={17} strokeWidth={1.75} color={iconColor} />
+          <div className="ape-next-main">
+            <div className="ape-next-icon" style={{ background: iconBg }}>
+              <StepIcon size={22} strokeWidth={1.75} color={iconColor} />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <h3 className="ape-next-title">{step}</h3>
+              <p className="ape-next-reason">{reason}</p>
+            </div>
           </div>
-          <div>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#F8FAFC', marginBottom: '4px', fontFamily: 'var(--font-heading)', lineHeight: 1.35 }}>{step}</div>
-            <div style={{ fontSize: '12px', color: '#94A3B8', lineHeight: 1.6 }}>{reason}</div>
+          <div className="ape-next-steps" aria-label="Deine Reiseplanung">
+            {progress.map((s, i) => (
+              <Fragment key={s.label}>
+                {i > 0 && <span className="ape-next-sep" aria-hidden="true">→</span>}
+                <span className="ape-next-step" data-s={s.state}>
+                  <span className="ape-next-dot" style={{ background: s.state === 'done' ? '#22C55E' : s.state === 'now' ? '#0EA5E9' : 'rgba(255,255,255,0.12)', color: '#fff' }}>
+                    {s.state === 'done' ? <Check size={10} strokeWidth={3.5} /> : i + 1}
+                  </span>
+                  {s.label}
+                </span>
+              </Fragment>
+            ))}
           </div>
         </div>
         {cta1 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-          <a href={goUrl(cta1.provider, cta1.href)} target="_blank" rel="sponsored noopener noreferrer" className="ape-cta-auto" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '7px', minHeight: '44px', padding: '11px 22px', borderRadius: '12px', background: 'linear-gradient(135deg,#0EA5E9,#06B6D4)', color: '#FFFFFF', textDecoration: 'none', fontSize: '13px', fontWeight: 700, textAlign: 'center' }}>
-            <StepIcon size={12} strokeWidth={2} />{cta1.label}
-          </a>
-          {cta2 && (
-          <a href={goUrl(cta2.provider, cta2.href)} target="_blank" rel="sponsored noopener noreferrer" className="ape-cta-auto" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', minHeight: '44px', padding: '11px 22px', borderRadius: '12px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', color: '#E2E8F0', textDecoration: 'none', fontSize: '12px', fontWeight: 600, textAlign: 'center' }}>
-            {cta2.label}
-          </a>
-          )}
-        </div>
+          <div className="ape-next-cta">
+            <a href={goUrl(cta1.provider, cta1.href)} target="_blank" rel="sponsored noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '7px', minHeight: '46px', padding: '11px 18px', borderRadius: '12px', background: 'linear-gradient(135deg,#0EA5E9,#06B6D4)', color: '#FFFFFF', textDecoration: 'none', fontSize: '13.5px', fontWeight: 700, textAlign: 'center', boxShadow: '0 8px 22px rgba(14,165,233,0.35)' }}>
+              <StepIcon size={13} strokeWidth={2} />{cta1.label}
+            </a>
+            {cta2 && (
+              <a href={goUrl(cta2.provider, cta2.href)} target="_blank" rel="sponsored noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', minHeight: '44px', padding: '11px 18px', borderRadius: '12px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', color: '#E2E8F0', textDecoration: 'none', fontSize: '12.5px', fontWeight: 600, textAlign: 'center' }}>
+                {cta2.label}
+              </a>
+            )}
+            <div style={{ fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.55)', textAlign: 'center' }}>Anzeige</div>
+          </div>
         )}
-        {cta1 && <div style={{ marginTop: '6px', paddingLeft: '4px', fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.55)' }}>Anzeige</div>}
       </div>
     </section>
   );
