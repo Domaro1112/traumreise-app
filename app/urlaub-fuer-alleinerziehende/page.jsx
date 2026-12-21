@@ -6,9 +6,9 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Container from '@/components/layout/Container';
 import { withOg } from '@/lib/seo/og';
-import FewoDirektCard from '@/components/partner/FewoDirektCard';
+import FewoDirektCard, { FewoDirektChips } from '@/components/partner/FewoDirektCard';
 import { getActiveProviderId } from '@/repositories/affiliate-settings';
-import { fewoDirektUrl } from '@/lib/traumreise/fewo-direkt';
+import { fewoDirektUrl, fewoDirektSearchUrl } from '@/lib/traumreise/fewo-direkt';
 import { listPublishedBlogArticles } from '@/repositories/blog-cms';
 import {
   Wallet, ClipboardList, ShieldCheck, BedDouble, Route, Puzzle, Coffee,
@@ -133,6 +133,8 @@ const TRAVEL_TYPES = [
   {
     title: 'Urlaub an der Nordsee oder Ostsee',
     image: '/images/alleinerziehende/nordsee.jpg',
+    // FeWo-direkt: Auswahl Nordsee / Ostsee (nur mit aktiver PID im Admin)
+    fewo: [{ label: 'Nordsee', term: 'Nordsee, Deutschland' }, { label: 'Ostsee', term: 'Ostsee, Deutschland' }],
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
@@ -177,6 +179,14 @@ const TRAVEL_TYPES = [
   {
     title: 'Städtetrip mit kurzer Anreise',
     image: '/images/alleinerziehende/staedtetrip.jpg',
+    fewo: [
+      { label: 'Hamburg', term: 'Hamburg, Deutschland' },
+      { label: 'Berlin', term: 'Berlin, Deutschland' },
+      { label: 'Dresden', term: 'Dresden, Deutschland' },
+      { label: 'Wien', term: 'Wien, Österreich' },
+      { label: 'Prag', term: 'Prag, Tschechien' },
+    ],
+    fewoHeading: 'Stadtwohnung bei FeWo-direkt',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
@@ -385,6 +395,12 @@ export default async function AlleinerziehendePage() {
                     <p>{t.text}</p>
                     {t.href && (
                       <Link href={t.href} className="ae-link">{t.linkLabel} <ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" /></Link>
+                    )}
+                    {fewoPid && t.fewo && (
+                      <FewoDirektChips
+                        heading={t.fewoHeading}
+                        links={t.fewo.map(f => ({ label: f.label, url: fewoDirektSearchUrl(fewoPid, f.term) }))}
+                      />
                     )}
                   </div>
                 </article>

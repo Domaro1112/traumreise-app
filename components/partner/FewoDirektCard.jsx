@@ -14,6 +14,39 @@ function count(url, place) {
   try { navigator.sendBeacon?.('/api/click', JSON.stringify({ provider: 'fewodirekt', url, destination: place || null })); } catch { /* optional */ }
 }
 
+// Kleine Auswahl-Knöpfe für mehrere Orte (z. B. Nordsee / Ostsee) in einer Inhaltskarte
+export function FewoDirektChips({ links = [], heading = 'Ferienwohnungen bei FeWo-direkt' }) {
+  const list = links.filter(l => l?.url);
+  if (!list.length) return null;
+  return (
+    <div className="fewo-chips">
+      <style>{CHIPS_CSS}</style>
+      <span className="fewo-chips-head">
+        <span>{heading}</span>
+        <span className="fewo-chips-ad">Anzeige</span>
+      </span>
+      <span className="fewo-chips-row">
+        {list.map(l => (
+          <a key={l.label} href={l.url} target="_blank" rel="sponsored nofollow noopener noreferrer"
+            onClick={() => count(l.url, l.label)} className="fewo-chip"
+            aria-label={`Ferienwohnungen ${l.label} bei FeWo-direkt ansehen (Anzeige, öffnet in neuem Tab)`}>
+            <Home size={13} strokeWidth={2.2} aria-hidden="true" />{l.label}<ArrowUpRight size={13} strokeWidth={2.4} aria-hidden="true" />
+          </a>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+const CHIPS_CSS = `
+.fewo-chips{display:flex;flex-direction:column;gap:8px;margin-top:6px;padding-top:14px;border-top:1px dashed #FED7AA}
+.fewo-chips-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:#9A3412}
+.fewo-chips-ad{font-size:10.5px;font-weight:700;color:#64748B;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;padding:1px 6px}
+.fewo-chips-row{display:flex;flex-wrap:wrap;gap:8px}
+.fewo-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:12px;background:#FFF7ED;border:1.5px solid #FDBA74;color:#C2410C;font-size:13.5px;font-weight:700;text-decoration:none;transition:background .15s,border-color .15s}
+.fewo-chip:hover{background:#FFEDD5;border-color:#F97316}
+`;
+
 export default function FewoDirektCard({ url, place, variant = 'card', title, text, compact = false }) {
   if (!url) return null;
   const heading = title ?? 'Lieber Ferienhaus statt Hotel?';
