@@ -242,6 +242,8 @@ export default async function DestinationPage({ params }) {
   const earningProviders = await getEarningProviders();
   // Wohnmobil-Hinweis (TUI CAMPER) nur bei Campingzielen und klassischen Camper-Ländern
   const camper = earningProviders.includes('tuicamper') && camperFitsDestination(dest);
+  // Link zu unserem Ratgeber /wohnmobil-mieten (eigene Seite, keine Anzeige)
+  const camperGuide = camperFitsDestination(dest);
   const videos = await loadPublishedVideos({ destinationSlug: dest.slug || slug, limit: 12 });
   // Creator-Beiträge: passende als eigene Rubrik, die übrigen rechts als Vorschau
   // Sind es mehr als 3 passende, führt ein Link zu allen im Reiseblog (nichts verschwindet).
@@ -577,6 +579,11 @@ export default async function DestinationPage({ params }) {
                   {dest.carRentalRecommended && <PartnerOfferCard kind="car" destinationName={dest.name} compact />}
                   {camping && <PartnerOfferCard kind="camping" destinationName={dest.name} targetUrl={camping.url} placeLabel={camping.label} compact />}
                   {camper && <PartnerOfferCard kind="camper" destinationName={dest.name} compact />}
+                  {camperGuide && (
+                    <Link href="/wohnmobil-mieten" style={{ display: 'flex', alignItems: 'center', gap: '6px', minHeight: '44px', margin: '-8px 0 12px', padding: '0 4px', fontSize: '13.5px', fontWeight: 700, color: '#0284C7', textDecoration: 'none' }}>
+                      <ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" /> Tipps zum Wohnmobil mieten
+                    </Link>
+                  )}
                 </div>
 
                 {/* Insider tips */}
@@ -714,6 +721,11 @@ export default async function DestinationPage({ params }) {
                 {dest.carRentalRecommended && <PartnerOfferCard kind="car" destinationName={dest.name} />}
                 {camping && <PartnerOfferCard kind="camping" destinationName={dest.name} targetUrl={camping.url} placeLabel={camping.label} />}
                 {camper && <PartnerOfferCard kind="camper" destinationName={dest.name} />}
+                {camperGuide && (
+                  <Link href="/wohnmobil-mieten" style={{ display: 'flex', alignItems: 'center', gap: '6px', minHeight: '44px', margin: '-8px 0 12px', padding: '0 4px', fontSize: '13.5px', fontWeight: 700, color: '#0284C7', textDecoration: 'none' }}>
+                    <ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" /> Tipps zum Wohnmobil mieten
+                  </Link>
+                )}
 
                 {/* Genau ein passender Creator-Beitrag: hier statt im Inhalt (nur am Computer) */}
                 {creatorMatched.length === 1 && (

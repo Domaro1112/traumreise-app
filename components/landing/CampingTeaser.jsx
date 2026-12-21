@@ -50,7 +50,10 @@ export default function CampingTeaser() {
 
         <div className="ct-foot">
           <p className="ct-note">Die Kacheln führen zu camping.info, unserem Partner für Campingplätze.</p>
-          <Link href="/campingurlaub" className="ct-more">Tipps, Packliste & Camping-Arten<ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" /></Link>
+          <div className="ct-links">
+            <Link href="/wohnmobil-mieten" className="ct-more ct-more-light">Wohnmobil mieten<ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" /></Link>
+            <Link href="/campingurlaub" className="ct-more">Tipps, Packliste & Camping-Arten<ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" /></Link>
+          </div>
         </div>
       </Container>
     </section>
@@ -75,6 +78,9 @@ const CSS = `
 .ct-note{margin:0;font-size:13px;color:#64748B}
 .ct-more{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 20px;border-radius:12px;background:#0F172A;color:#fff;font-weight:700;font-size:14.5px;text-decoration:none}
 .ct-more:hover{background:#1E293B}
+.ct-links{display:flex;flex-wrap:wrap;gap:10px}
+.ct-more-light{background:#fff;color:#0F172A;border:1.5px solid #CBD5E1}
+.ct-more-light:hover{background:#F1F5F9}
 @media (max-width:900px){.ct-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
 @media (max-width:560px){
   .ct-grid{gap:12px}
@@ -87,6 +93,7 @@ const CSS = `
   .ct-cta-short{display:inline}
   .ct-ad{top:8px;right:8px;font-size:10px}
   .ct-foot{flex-direction:column;align-items:stretch;text-align:center}
+  .ct-links{flex-direction:column}
   .ct-more{justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){.ct-tile,.ct-img{transition:none}}
