@@ -1471,12 +1471,16 @@ export default function TravelResultView({ earning = [], packingListHref = null,
         </section>
       )}
 
-      {kiInfo && (
-        <p role="note" style={{ margin: '0 0 12px', padding: '10px 14px', borderRadius: '12px', background: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: '12px', color: '#64748B', lineHeight: 1.55, display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-          <Info size={14} strokeWidth={2} style={{ flexShrink: 0, marginTop: '2px' }} />
-          <span>Die persönlichen Texte auf dieser Seite wurden mit KI erstellt. Reiseziele, Kosten und Reisedaten stammen aus unserer geprüften Ziel-Liste. Alle Angaben ohne Gewähr.</span>
-        </p>
-      )}
+      {/* Hinweis immer anzeigen; der KI-Satz nur, wenn die Texte mit KI erstellt wurden */}
+      <p role="note" style={{ margin: '0 0 12px', padding: '10px 14px', borderRadius: '12px', background: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: '12px', color: '#64748B', lineHeight: 1.55, display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+        <Info size={14} strokeWidth={2} style={{ flexShrink: 0, marginTop: '2px' }} />
+        <span>
+          {kiInfo && 'Die persönlichen Texte auf dieser Seite wurden mit KI erstellt. '}
+          Reiseziele, Kosten und Reisedaten stammen aus unserer redaktionell gepflegten Ziel-Liste und sind unverbindliche Richtwerte. Bitte prüfe Preise, Verfügbarkeit, Einreisebestimmungen und die{' '}
+          <a href="https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/reise-und-sicherheitshinweise" target="_blank" rel="noopener noreferrer" style={{ color: '#0284C7', textDecoration: 'underline' }}>aktuellen Reisehinweise des Auswärtigen Amts</a>{' '}
+          vor deiner Buchung selbst. Alle Angaben ohne Gewähr.
+        </span>
+      </p>
 
       {/* ═══════════════════════════════════════════════════════════════════════
           PACKLISTE (global)
