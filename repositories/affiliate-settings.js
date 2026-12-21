@@ -30,6 +30,17 @@ export async function getCachedAffiliateSettings() {
   return _cache;
 }
 
+/** Partner-ID eines Anbieters, nur wenn im Admin aktiv und eingetragen (sonst null). */
+export async function getActiveProviderId(provider) {
+  try {
+    const s = (await getCachedAffiliateSettings())?.[provider];
+    const id = String(s?.affiliate_id ?? '').trim();
+    return s?.enabled && id ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Partner, die gerade Provision bringen: im Admin aktiviert und mit eingetragener Partner-ID.
  * @returns {Promise<string[]>} z. B. ['check24']

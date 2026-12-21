@@ -224,6 +224,21 @@ const PROVIDERS = [
     network:     'awin',
     merchantId:  '118655',
   },
+  {
+    // CJ (nicht Awin): als ID die CJ-Website-ID (PID) eintragen. Links kommen
+    // unverändert aus dem CJ-Export (lib/traumreise/fewo-direkt.js).
+    id:          'fewodirekt',
+    name:        'FeWo-direkt',
+    icon:        Hotel,
+    param:       'PID',
+    placeholder: 'CJ-Website-ID (PID)',
+    color:       '#C2410C',
+    bg:          '#FFF7ED',
+    href:        'https://members.cj.com/',
+    category:    'Ferienhäuser',
+    network:     'cj',
+    merchantId:  '2691623',
+  },
 ];
 
 const PROVIDER_LABELS = Object.fromEntries(PROVIDERS.map(p => [p.id, p.name]));
@@ -484,7 +499,7 @@ export default function AffiliateAdminClient() {
                         <p style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A', margin: 0 }}>{p.name}</p>
                         <p style={{ fontSize: '11px', color: '#94A3B8', margin: 0, fontFamily: 'monospace' }}>
                           ?{p.param}=…
-                          {p.network && <span style={{ fontFamily: 'inherit', marginLeft: '6px', color: '#0EA5E9', fontWeight: 600 }}>AWIN #{p.merchantId}</span>}
+                          {p.network && <span style={{ fontFamily: 'inherit', marginLeft: '6px', color: '#0EA5E9', fontWeight: 600 }}>{p.network === 'cj' ? 'CJ' : 'AWIN'} #{p.merchantId}</span>}
                         </p>
                         {p.category && <p style={{ fontSize: '10px', color: '#64748B', margin: '2px 0 0', letterSpacing: '0.04em' }}>{p.category}</p>}
                       </div>

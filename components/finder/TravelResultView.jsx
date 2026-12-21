@@ -7,7 +7,7 @@ import {
   MapPin, Mail, RotateCcw, Plane, Compass, Briefcase,
   Car, CalendarDays, Backpack, Sun, ChevronDown, ChevronUp,
   Euro, Wallet, Gem, Hotel, MapPinned,
-  Info, FileText, Check, Shirt, Smartphone, Heart, Package, Award, AlertTriangle, Caravan, Tent, TentTree,
+  Info, FileText, Check, Home, Shirt, Smartphone, Heart, Package, Award, AlertTriangle, Caravan, Tent, TentTree,
 } from 'lucide-react';
 import { moodOptions } from '@/data/finderOptions';
 import { getDestinationImage } from '@/data/destinationImages';
@@ -166,6 +166,43 @@ function CampingOffers({ offers, earning, destination, style }) {
       <p style={{ margin: '12px 0 0', fontSize: '11px', color: '#94A3B8', lineHeight: 1.5 }}>
         Partnerlinks: Bei einer Buchung erhalten wir eine Provision. Für dich ändert sich am Preis nichts.
       </p>
+    </section>
+  );
+}
+
+// Hinweis „Ferienhaus statt Hotel?“ (lib/traumreise/fewo-direkt.js).
+// Direkter CJ-Link (unverändert), kein Pixel, keine Preise, als Anzeige gekennzeichnet.
+function FewoOffer({ url, earning, destination, style }) {
+  if (!url || !earns(earning, 'fewodirekt')) return null;
+  return (
+    <section aria-label="Ferienhäuser" className="ape-fewo" style={style}>
+      <style>{`
+        .ape-fewo { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: center; padding: clamp(16px,3vw,22px); border-radius: 20px; background: linear-gradient(135deg,#FFF7ED 0%,#FFFBEB 100%); border: 1px solid #FED7AA; }
+        .ape-fewo-main { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+        .ape-fewo-cta { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+        @media (min-width: 760px) { .ape-fewo { grid-template-columns: minmax(0,1fr) auto; gap: 24px; } .ape-fewo-cta { align-items: center; } }
+      `}</style>
+      <div className="ape-fewo-main">
+        <span style={{ width: '46px', height: '46px', borderRadius: '14px', background: '#FFEDD5', border: '1px solid #FDBA74', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <Home size={21} strokeWidth={1.9} color="#C2410C" />
+        </span>
+        <div style={{ minWidth: 0 }}>
+          <h2 style={{ margin: '0 0 4px', fontSize: 'clamp(16px,2.2vw,19px)', fontWeight: 800, color: '#7C2D12', fontFamily: 'var(--font-heading)', lineHeight: 1.3 }}>
+            Lieber Ferienhaus statt Hotel?
+          </h2>
+          <p style={{ margin: 0, fontSize: '13.5px', color: '#9A3412', lineHeight: 1.6 }}>
+            Mehr Platz, eine eigene Küche und Ruhe – gerade mit Familie oder Freunden oft die entspanntere Wahl. Ferienhäuser und -wohnungen für {destination} findest du bei FeWo-direkt.
+          </p>
+        </div>
+      </div>
+      <div className="ape-fewo-cta">
+        <a href={url} target="_blank" rel="sponsored nofollow noopener noreferrer"
+          onClick={() => { try { navigator.sendBeacon?.('/api/click', JSON.stringify({ provider: 'fewodirekt', url, destination })); } catch { /* Zählung optional */ } }}
+          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '7px', minHeight: '46px', padding: '11px 20px', borderRadius: '12px', background: 'linear-gradient(135deg,#EA580C,#F97316)', color: '#FFFFFF', textDecoration: 'none', fontSize: '13.5px', fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 8px 20px rgba(234,88,12,0.25)' }}>
+          <Home size={14} strokeWidth={2} /> Ferienhäuser ansehen – FeWo-direkt
+        </a>
+        <span style={{ fontSize: '11px', fontWeight: 600, color: '#9A3412', opacity: 0.75, textAlign: 'center' }}>Anzeige</span>
+      </div>
     </section>
   );
 }
@@ -975,6 +1012,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
         )}
 
         <CampingOffers offers={cur.campingOffers} earning={earning} destination={cur.destination} style={{ marginBottom: '12px' }} />
+        <FewoOffer url={cur.fewoUrl} earning={earning} destination={cur.destination} style={{ marginBottom: '12px' }} />
 
         {/* ── HOTELS ─────────────────────────────────────────────────────── */}
         {showHotelSection && !realHotels.length && phase2Loading && (
@@ -1549,7 +1587,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
           {kiInfo && 'Die persönlichen Texte auf dieser Seite wurden mit KI erstellt. '}
           Reiseziele, Kosten und Reisedaten stammen aus unserer redaktionell gepflegten Ziel-Liste und sind unverbindliche Richtwerte. Bitte prüfe Preise, Verfügbarkeit, Einreisebestimmungen und die{' '}
           <a href="https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/reise-und-sicherheitshinweise" target="_blank" rel="noopener noreferrer" style={{ color: '#0284C7', textDecoration: 'underline' }}>aktuellen Reisehinweise des Auswärtigen Amts</a>{' '}
-          vor deiner Buchung selbst. Links zu Buchungsportalen sind Partnerlinks (Anzeige): Bei einer Buchung erhalten wir eine Provision, für dich ändert sich am Preis nichts. Alle Angaben ohne Gewähr.
+          vor deiner Buchung selbst. Links zu Buchungsportalen sind Partnerlinks (Anzeige): Bei einer Buchung erhalten wir eine Provision, für dich ändert sich am Preis nichts. Alle Angaben ohne Gewähr.{earns(earning, 'fewodirekt') && results.some(r => r.fewoUrl) && ' FeWo-direkt ist eine Marke von Expedia, Inc.'}
         </span>
       </p>
 

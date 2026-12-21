@@ -10,6 +10,9 @@ import {
 import { MAP_COUNTRIES, projectPoint, mapViewFor } from '@/lib/ferienparks-map';
 import { withOg } from '@/lib/seo/og';
 import { SITE_URL } from '@/lib/site-config';
+import FewoDirektCard from '@/components/partner/FewoDirektCard';
+import { getActiveProviderId } from '@/repositories/affiliate-settings';
+import { fewoDirektUrl, FEWO_THEME_LINKS } from '@/lib/traumreise/fewo-direkt';
 
 export const revalidate = 60;
 
@@ -58,6 +61,8 @@ export default async function FerienparksPage() {
   const heroView = mapViewFor(parks);
   const providerCounts = PARK_PROVIDERS.map(p => ({ ...p, count: parks.filter(x => x.provider === p.id).length })).filter(p => p.count > 0);
   const countryCount = new Set(parks.map(p => p.country)).size;
+  const fewoPid = await getActiveProviderId('fewodirekt');
+  const fewoUrl = fewoPid ? fewoDirektUrl(fewoPid, FEWO_THEME_LINKS.familie) : null;
   const withPool = parks.filter(p => p.features?.includes('badeparadies') || p.features?.includes('hallenbad')).length;
   const atWater = parks.filter(p => p.features?.includes('meer') || p.features?.includes('see')).length;
 
@@ -188,6 +193,18 @@ export default async function FerienparksPage() {
             </div>
           </div>
         </section>
+
+        {/* ── FeWo-direkt (CJ): nur mit aktiver PID im Admin ─────── */}
+        {fewoUrl && (
+          <section className="fp-wrap" style={{ marginTop: '-8px' }}>
+            <FewoDirektCard
+              variant="banner"
+              url={fewoUrl}
+              title="Lieber ein eigenes Ferienhaus?"
+              text="Kein Park, sondern ein Haus nur für euch: mit Garten, eigener Küche und Platz für die ganze Familie. Ferienhäuser und -wohnungen findest du bei FeWo-direkt."
+            />
+          </section>
+        )}
 
         {/* ── Anbieter ──────────────────────────────────────────── */}
         <section className="fp-wrap fp-sec" id="anbieter">

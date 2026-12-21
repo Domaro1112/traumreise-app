@@ -6,11 +6,12 @@ import { getSession } from '@/repositories/travel-funnel';
 import { buildAffiliateUrls, DURATION_MAP } from '@/lib/travel/affiliateUrls';
 import { listPublishedDestinations } from '@/repositories/destinations-cms';
 import { check24PackageUrl as check24PackageFromRegion, check24RegionIdsForText } from '@/lib/check24-region';
-import { getEarningProviders } from '@/repositories/affiliate-settings';
+import { getEarningProviders, getCachedAffiliateSettings } from '@/repositories/affiliate-settings';
 import { CATALOG } from '@/lib/traumreise/catalog';
 import { CATALOG_CHECK24_REGION } from '@/lib/traumreise/check24-catalog';
 import { safetyNoteFor } from '@/lib/traumreise/safety-notes';
 import { wantsCamping, campingOffersFor } from '@/lib/traumreise/camping-offers';
+import { fewoDirektUrlFor } from '@/lib/traumreise/fewo-direkt';
 import CreatorStyleResult from '@/components/creator/CreatorStyleResult';
 
 const normName = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -124,6 +125,13 @@ export default async function TravelResultPage({ params }) {
   // Camping-Wunsch: neue Ergebnisse speichern ihn, ältere über den Freitext erkennen
   const campingWish = analysis.campingWish ?? wantsCamping({ freeText: session.personal_note ?? '' });
 
+  // FeWo-direkt (CJ): nur mit eingetragener Website-ID (PID) im Admin
+  let fewoPid = null;
+  try {
+    const s = (await getCachedAffiliateSettings())?.fewodirekt;
+    if (s?.enabled) fewoPid = String(s.affiliate_id ?? '').trim() || null;
+  } catch { /* ohne FeWo-Hinweis */ }
+
   const results = analysis.destinations.map(dest => {
     const urls = buildAffiliateUrls(dest, {
       budget, season, duration,
@@ -140,6 +148,7 @@ export default async function TravelResultPage({ params }) {
       check24Url: regionId ? check24PackageFromRegion(regionId) : urls.check24Url,
       safetyNote: safetyNoteFor(dest.catalogId),
       campingOffers: campingWish ? campingOffersFor(dest) : [],
+      fewoUrl: fewoPid ? fewoDirektUrlFor(dest, fewoPid) : null,
     };
   });
 

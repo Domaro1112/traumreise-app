@@ -43,6 +43,7 @@ const PROVIDER_COLORS = {
   getyourguide:     { bg: '#F0FDF4', color: '#15803D' },
   expedia:          { bg: '#EFF6FF', color: '#1E40AF' },
   holidaycheck:     { bg: '#FFF7ED', color: '#B45309' },
+  fewodirekt:       { bg: '#FFF7ED', color: '#C2410C' },
 };
 
 function ProviderBadge({ provider }) {
@@ -169,7 +170,7 @@ export default async function AffiliateClicksPage({ searchParams }) {
           Affiliate-Klicks
         </h2>
         <p style={{ fontSize: '14px', color: '#64748B', margin: 0 }}>
-          Klicks auf Affiliate-Links via /go/[provider]. Gezählt werden nur echte Klicks – Bots, Doppelklicks,
+          Klicks auf Affiliate-Links via /go/[provider] (FeWo-direkt: direkter CJ-Link, der Klick wird separat mitgezählt). Gezählt werden nur echte Klicks – Bots, Doppelklicks,
           Klick-Serien und deine eigenen Klicks (als Admin angemeldet) werden aussortiert.
         </p>
         {!filterReady && (
