@@ -1090,12 +1090,34 @@ export default function TravelResultView({ earning = [], packingListHref = null,
           const act = !phase2Loading ? cur.activities?.[1] : null;
           const tipTitle = act?.name || cur.highlights?.[1] || cur.highlights?.[0] || cur.destination;
           const tipText = act?.why || cur.highlights?.[2] || `${cur.destination} hat weit mehr zu bieten als die typischen Touristenpfade.`;
-          // Zwei Sätze zum Geheimtipp: von der KI, sonst ein freundlicher Standardtext
-          const tipStory = cur.kiTip || `Viele hetzen bei ihrer Reise nach ${cur.destination} von Sehenswürdigkeit zu Sehenswürdigkeit – und verpassen genau diesen Moment. Plane ihn fest mit ein, er wird dir oft länger in Erinnerung bleiben als jedes bekannte Fotomotiv.`;
+          // Zwei Sätze zum Geheimtipp: von der KI, sonst aus den Daten des Ziels zusammengesetzt –
+          // je Ziel eine andere Variante, damit die drei Ergebnisse nicht gleich klingen.
+          const tipStory = cur.kiTip || (() => {
+            const seed = [...String(cur.destination)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+            const name = act?.name || tipTitle;
+            const why = (act?.why || cur.highlights?.[2] || '').replace(/[.!]+$/, '');
+            const other = (cur.highlights || []).find(h => h && h !== name && h !== why);
+            // Ohne Zielnamen im Satz, damit die Grammatik immer passt („die Provence“, „nach Kanada“ …)
+            const first = [
+              why ? `${why} – genau das macht ${name} zu einem Erlebnis, das viele auf ihrer Reise verpassen.` : `${name} zeigt dir eine Seite, die auf den bekannten Fotos fehlt.`,
+              `Wer mehr als die bekannten Fotomotive sehen will, sollte ${name} auf keinen Fall auslassen.`,
+              `${name} gehört zu den Momenten, die du so nicht erwartest.`,
+            ];
+            const second = [
+              other ? `Kombiniere es mit ${other}, dann wird aus einem schönen Tag ein unvergesslicher.` : 'Plane dafür ruhig etwas mehr Zeit ein, es lohnt sich.',
+              'Nimm dir dafür bewusst Zeit statt es nur schnell abzuhaken – genau dann wird es zum Höhepunkt deiner Reise.',
+              why ? `${why} – so etwas erlebst du nicht auf jeder Reise.` : 'So etwas erlebst du nicht auf jeder Reise.',
+            ];
+            const i = seed % 3;
+            // passende zweite Sätze je erster Variante (keine doppelte Beschreibung)
+            const j = [[0, 1], [0, 2], [1, 2]][i][(seed >>> 4) % 2];
+            return `${first[i]} ${second[j]}`;
+          })();
           return (
             <section aria-label="ApeAround-Geheimtipp" className="ape-gem">
               <Sparkles className="ape-gem-deco" size={180} strokeWidth={0.8} aria-hidden="true" />
               <div className="ape-gem-inner">
+                <div className="ape-gem-head">
                 <div className="ape-gem-icon"><Sparkles size={26} strokeWidth={1.8} color="#78350F" /></div>
                 <div className="ape-gem-main">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
@@ -1107,16 +1129,17 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                   <p className="ape-gem-text">{tipText}</p>
                   {act?.price && <span className="ape-gem-price">{act.price}</span>}
                 </div>
-                <p className="ape-gem-story">{tipStory}</p>
-              </div>
-              {earns(earning, 'check24') && cur.check24Url && (
-                <div className="ape-gem-ctas">
-                  <a href={goUrl('check24', cur.check24Url)} target="_blank" rel="sponsored noopener noreferrer" className="ape-gem-btn">
-                    <Briefcase size={15} strokeWidth={2.2} /> Reise nach {cur.destination} finden – CHECK24 <ArrowRight size={14} strokeWidth={2.5} />
-                  </a>
-                  <span className="ape-ad-note ape-ad-note-dark">Anzeige</span>
                 </div>
-              )}
+                <p className="ape-gem-story">{tipStory}</p>
+                {earns(earning, 'check24') && cur.check24Url && (
+                  <div className="ape-gem-ctas">
+                    <a href={goUrl('check24', cur.check24Url)} target="_blank" rel="sponsored noopener noreferrer" className="ape-gem-btn">
+                      <Briefcase size={15} strokeWidth={2.2} /> Reise nach {cur.destination} finden – CHECK24 <ArrowRight size={14} strokeWidth={2.5} />
+                    </a>
+                    <span className="ape-ad-note ape-ad-note-dark">Anzeige</span>
+                  </div>
+                )}
+              </div>
               <style>{`
                 .ape-gem { position: relative; overflow: hidden; margin-bottom: 12px; border-radius: 22px; padding: clamp(20px, 4vw, 32px);
                   background: radial-gradient(circle at 12% 20%, rgba(251,191,36,0.28) 0%, rgba(251,191,36,0) 38%),
@@ -1128,10 +1151,13 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                     radial-gradient(1.5px 1.5px at 85% 55%, #FDE68A 50%, transparent 51%), radial-gradient(1px 1px at 40% 80%, #fff 50%, transparent 51%),
                     radial-gradient(1px 1px at 60% 60%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 10% 75%, #FDE68A 50%, transparent 51%); }
                 .ape-gem-deco { position: absolute; right: -30px; top: -30px; color: rgba(251,191,36,0.14); pointer-events: none; }
-                .ape-gem-inner { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 18px 24px; align-items: center; }
-                .ape-gem-main { min-width: 0; }
+                .ape-gem-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "head story" "cta story"; gap: 0 32px; align-items: center; }
+                .ape-gem-head { grid-area: head; display: flex; gap: 18px; align-items: center; align-self: end; min-width: 0; }
+                .ape-gem-story { grid-area: story; }
+                .ape-gem-inner > .ape-gem-ctas { grid-area: cta; align-self: start; }
+                .ape-gem-main { min-width: 0; flex: 1; }
                 .ape-gem-story { margin: 0; padding: 16px 18px; border-radius: 16px; background: rgba(255,255,255,0.07); border: 1px solid rgba(253,230,138,0.28); font-size: 14.5px; line-height: 1.65; color: rgba(255,255,255,0.92); backdrop-filter: blur(4px); }
-                @media (max-width: 860px) { .ape-gem-inner { grid-template-columns: auto minmax(0, 1fr); } .ape-gem-story { grid-column: 1 / -1; } }
+                @media (max-width: 860px) { .ape-gem-inner { grid-template-columns: 1fr; grid-template-areas: "head" "story" "cta"; gap: 18px; } .ape-gem-inner > .ape-gem-ctas { margin-top: 0; } }
                 .ape-gem-icon { width: 58px; height: 58px; border-radius: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
                   background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%); box-shadow: 0 0 0 6px rgba(251,191,36,0.15), 0 0 30px rgba(251,191,36,0.55); }
                 .ape-gem-label { font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: #FCD34D; }
@@ -1147,7 +1173,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                 .ape-gem-btn svg { flex-shrink: 0; }
                 .ape-ad-note-dark { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.6); padding-left: 4px; }
                 @media (max-width: 480px) { .ape-gem-btn { flex: 1 1 100%; } }
-                @media (max-width: 480px) { .ape-gem-inner { grid-template-columns: 1fr; gap: 14px; } .ape-gem-icon { width: 50px; height: 50px; } .ape-gem-ctas { align-items: stretch; } }
+                @media (max-width: 480px) { .ape-gem-head { flex-direction: column; align-items: flex-start; gap: 14px; } .ape-gem-icon { width: 50px; height: 50px; } .ape-gem-ctas { align-items: stretch; } }
               `}</style>
             </section>
           );
