@@ -1023,12 +1023,10 @@ export default function TravelResultView({ earning = [], packingListHref = null,
         {cur.itinerary?.length > 0 && (
           <section aria-label="Dein Reiseplan" style={{ ...card, marginBottom: '12px' }}>
             <SectionTitle label="Dein Reiseplan" title={`${cur.destination} – Tag für Tag`} icon={CalendarDays} />
-            <div style={{ position: 'relative', paddingLeft: '30px' }}>
-              <div style={{ position: 'absolute', left: '11px', top: '12px', bottom: '12px', width: '2px', background: 'linear-gradient(to bottom,#0EA5E9 0%,#E2E8F0 100%)', borderRadius: '1px' }} />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <div className="ape-plan">
                 {cur.itinerary.map((day, i) => (
-                  <div key={i} style={{ position: 'relative' }}>
-                    <div style={{ position: 'absolute', left: '-23px', top: '2px', width: '18px', height: '18px', borderRadius: '50%', background: i === 0 ? 'linear-gradient(135deg,#0EA5E9,#06B6D4)' : '#FFFFFF', border: `2px solid ${i === 0 ? '#0EA5E9' : '#BFDBFE'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }}>
+                  <div key={i} className="ape-plan-day">
+                    <div style={{ position: 'absolute', left: '2px', top: '2px', width: '18px', height: '18px', borderRadius: '50%', background: i === 0 ? 'linear-gradient(135deg,#0EA5E9,#06B6D4)' : '#FFFFFF', border: `2px solid ${i === 0 ? '#0EA5E9' : '#BFDBFE'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }}>
                       {i === 0 && <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#FFFFFF' }} />}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '7px', flexWrap: 'wrap' }}>
@@ -1036,7 +1034,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                       <span style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A', fontFamily: 'var(--font-heading)' }}>{day.title}</span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                      {(day.activities || []).map((act, j) => (
+                      {(day.activities || []).filter(act => String(act).trim().toLowerCase() !== String(day.title ?? '').trim().toLowerCase()).map((act, j) => (
                         <div key={j} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '12px', color: '#475569', lineHeight: 1.5 }}>
                           <div style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#CBD5E1', flexShrink: 0, marginTop: '7px' }} />
                           {act}
@@ -1045,8 +1043,15 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                     </div>
                   </div>
                 ))}
-              </div>
             </div>
+            <style>{`
+              .ape-plan { columns: 1; column-gap: 40px; }
+              .ape-plan-day { position: relative; break-inside: avoid; padding: 0 0 18px 30px; }
+              .ape-plan-day::before { content: ''; position: absolute; left: 10px; top: 14px; bottom: -2px; width: 2px; background: #DBEAFE; }
+              .ape-plan-day:first-child::before { background: linear-gradient(to bottom,#0EA5E9 0%,#DBEAFE 100%); }
+              .ape-plan-day:last-child::before { display: none; }
+              @media (min-width: 900px) { .ape-plan { columns: 2; } }
+            `}</style>
           </section>
         )}
 
@@ -1231,7 +1236,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
         <NextStepCard result={cur} onEmail={onEmail} />
 
         {/* ── BOTTOM GRID ─────────────────────────────────────────────────── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: '12px', marginBottom: '12px', alignItems: 'stretch' }}>
+        <div className="ape-bottom-grid">
 
           {/* Gut zu wissen */}
           <section aria-label="Gut zu wissen" style={{ ...card, display: 'flex', flexDirection: 'column' }}>
@@ -1241,7 +1246,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                 { Icon: Sun,      label: 'Wetter zur Reisezeit', value: cur.weather },
                 { Icon: Plane,    label: 'Anreise',              value: cur.flightTime },
                 { Icon: Wallet,   label: 'Budget pro Tag',       value: cur.budgetPerDay },
-                { Icon: Car,      label: 'Mietwagen',            value: cur.carRental ? `${cur.carRental.recommended ? 'Empfehlenswert' : 'Nicht nötig'} – ${cur.carRental.reason}` : null },
+                // Mietwagen steht in eigener Karte daneben – hier nicht doppelt
               ].filter(row => row.value).map(row => (
                 <div key={row.label} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '9px 11px', borderRadius: '10px', background: '#F8FAFF', border: '1px solid #E2E8F0' }}>
                   <row.Icon size={14} strokeWidth={2} color={ACCENT} style={{ flexShrink: 0, marginTop: '2px' }} />
@@ -1254,7 +1259,9 @@ export default function TravelResultView({ earning = [], packingListHref = null,
             </div>
           </section>
 
-          {/* Flüge */}
+          {/* Flüge + Mietwagen untereinander */}
+          {((cur.skyUrl && (earns(earning, 'skyscanner') || (earns(earning, 'check24') && cur.check24Url))) || cur.carRental) && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', minWidth: 0 }}>
           {cur.skyUrl && (earns(earning, 'skyscanner') || (earns(earning, 'check24') && cur.check24Url)) && (
           <section aria-label="Empfohlene Flüge" style={{ ...card, display: 'flex', flexDirection: 'column' }}>
             <SectionTitle label="Flüge buchen" title="Empfohlene Flüge" icon={Plane} />
@@ -1267,7 +1274,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                 {cur.flightTime && <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>{cur.flightTime}{earns(earning, 'skyscanner') ? ' · via Skyscanner' : ' · Flug + Hotel im Paket'}</div>}
               </div>
             </div>
-            <a href={earns(earning, 'skyscanner') ? goUrl('skyscanner', cur.skyUrl) : goUrl('check24', cur.check24Url)} target="_blank" rel="noopener noreferrer" style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 14px', background: 'linear-gradient(135deg,#0770e3,#00a0de)', color: '#FFFFFF', borderRadius: '12px', textDecoration: 'none', fontSize: '13px', fontWeight: 700 }}>
+            <a href={earns(earning, 'skyscanner') ? goUrl('skyscanner', cur.skyUrl) : goUrl('check24', cur.check24Url)} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 14px', background: 'linear-gradient(135deg,#0770e3,#00a0de)', color: '#FFFFFF', borderRadius: '12px', textDecoration: 'none', fontSize: '13px', fontWeight: 700 }}>
               <Plane size={13} strokeWidth={2} /> {earns(earning, 'skyscanner') ? `Flüge nach ${cur.destination} suchen` : `Flug + Hotel nach ${cur.destination} – CHECK24`}
               <ArrowRight size={13} strokeWidth={2.5} style={{ marginLeft: 'auto' }} />
             </a>
@@ -1297,8 +1304,13 @@ export default function TravelResultView({ earning = [], packingListHref = null,
             </section>
           )}
 
-          {/* CTAs */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          </div>
+          )}
+        </div>
+
+        {/* ── AKTIONSLEISTE ───────────────────────────────────────────────── */}
+        <div style={{ marginBottom: '12px' }}>
+          <div className="ape-action-row">
 {earns(earning, 'check24') && cur.check24Url && (
             <a href={goUrl('check24', cur.check24Url)} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '13px 16px', background: 'linear-gradient(135deg,#003399,#e30613)', color: '#FFFFFF', borderRadius: '14px', textDecoration: 'none', fontSize: '13px', fontWeight: 700, boxShadow: '0 4px 16px rgba(227,6,19,0.22)' }}>
               <Briefcase size={15} strokeWidth={2} />
@@ -1321,11 +1333,18 @@ export default function TravelResultView({ earning = [], packingListHref = null,
             <button type="button" onClick={() => setShowShare(true)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '11px', borderRadius: '12px', border: '1.5px solid #E2E8F0', background: '#FFFFFF', color: '#475569', fontWeight: 700, fontSize: '13px', cursor: 'pointer', fontFamily: 'inherit' }}>
               <Share2 size={13} strokeWidth={2} /> Traumreise teilen
             </button>
-            <button type="button" onClick={onReset} style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '12px', cursor: 'pointer', fontFamily: 'inherit', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
-              <RotateCcw size={11} strokeWidth={2} /> Neue Suche starten
-            </button>
           </div>
+          <button type="button" onClick={onReset} style={{ margin: '6px auto 0', minHeight: '40px', background: 'none', border: 'none', color: '#94A3B8', fontSize: '12px', cursor: 'pointer', fontFamily: 'inherit', padding: '6px 12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
+            <RotateCcw size={11} strokeWidth={2} /> Neue Suche starten
+          </button>
         </div>
+        <style>{`
+          .ape-bottom-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; align-items: start; }
+          @media (min-width: 760px) { .ape-bottom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+          .ape-action-row { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: stretch; }
+          .ape-action-row > * { margin: 0 !important; min-height: 52px; }
+          @media (min-width: 760px) { .ape-action-row { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } }
+        `}</style>
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════════
