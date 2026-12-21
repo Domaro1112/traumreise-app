@@ -103,7 +103,7 @@ export function WohnmobilCountries({ media = {}, tui }) {
         <SectionTitle label="Camper-Länder" title="Die schönsten Länder für deine" titleHighlight="Wohnmobil-Reise" align="center"
           subtitle="Unsere Favoriten von Nordamerika bis Neuseeland – mit der besten Reisezeit auf einen Blick." />
         {tui && <p style={{ textAlign: 'center', margin: '-36px 0 28px', fontSize: '12px', color: '#94A3B8' }}>Die Links „Wohnmobile ansehen“ sind Partnerlinks (Anzeige).</p>}
-        <div className="camp-grid">
+        <div className="wm-grid">
           {WOHNMOBIL_COUNTRIES.map(c => {
             const m = media[c.id];
             const img = c.image || m?.image;
@@ -135,23 +135,31 @@ export function WohnmobilCountries({ media = {}, tui }) {
               </article>
             );
           })}
+          {tui && (
+            <div className="wm-more-card">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                <Caravan size={20} strokeWidth={2} color="#0284C7" aria-hidden="true" />
+                <h3 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: '19px', fontWeight: 800, color: '#0F172A' }}>Weitere Mietländer</h3>
+                <AdTag />
+              </div>
+              <p style={{ margin: '0 0 16px', fontSize: '14px', color: '#475569', lineHeight: 1.6 }}>
+                Auch näher an zu Hause kannst du ein Wohnmobil mieten – ideal für den ersten Camper-Urlaub oder eine Tour durch Europa.
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {WOHNMOBIL_MORE.map(c => (
+                  <a key={c.name} href={tuiLink(c.path)} target="_blank" rel={REL} className="wm-pill">{c.name}</a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
-        {tui && (
-          <div style={{ marginTop: '36px', background: '#FFFFFF', border: '1.5px solid #E2E8F0', borderRadius: '18px', padding: 'clamp(18px, 3vw, 26px)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' }}>
-              <h3 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: '17px', fontWeight: 800, color: '#0F172A' }}>Weitere Mietländer</h3>
-              <AdTag />
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-              {WOHNMOBIL_MORE.map(c => (
-                <a key={c.name} href={tuiLink(c.path)} target="_blank" rel={REL} className="wm-pill">{c.name}</a>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
       <style>{`
+        .wm-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        @media (min-width: 640px) { .wm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wm-more-card { grid-column: span 2; } }
+        @media (min-width: 1000px) { .wm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .wm-more-card { background: linear-gradient(135deg, #F0F9FF 0%, #FFFFFF 70%); border: 1.5px solid #BAE6FD; border-radius: 20px; padding: clamp(20px, 3vw, 30px); display: flex; flex-direction: column; justify-content: center; min-width: 0; }
         .wm-noimg { height: 64px; background: linear-gradient(135deg, #E0F2FE 0%, #F0F9FF 100%); display: flex; align-items: center; padding: 0 22px; }
         .wm-noimg + .camp-body { margin-top: 0; padding-top: 16px; }
         .wm-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #0369A1; background: #E0F2FE; border-radius: 999px; padding: 3px 10px; }
