@@ -1,11 +1,11 @@
 import Link from 'next/link';
-import { Caravan, ArrowRight, Compass, Mountain, Users, Home, ArrowLeftRight, CalendarDays, Tent, Sparkles } from 'lucide-react';
+import { Caravan, ArrowRight, CheckCircle2, ClipboardCheck, Compass, Mountain, Users, Home, ArrowLeftRight, CalendarDays, Tent, Sparkles } from 'lucide-react';
 import LandingPageHero from '@/components/layout/LandingPageHero';
 import SectionTitle from '@/components/ui/SectionTitle';
 import { bg } from '@/lib/camping-config';
 import { focusVars } from '@/lib/image-focus';
 import {
-  WOHNMOBIL_HERO, WOHNMOBIL_TIPS_IMAGE, WOHNMOBIL_BENEFITS, WOHNMOBIL_COUNTRIES, WOHNMOBIL_MORE, WOHNMOBIL_TIPS, TUI_HOME, tuiLink,
+  WOHNMOBIL_HERO, WOHNMOBIL_TIPS_IMAGE, WOHNMOBIL_PICKUP, WOHNMOBIL_BENEFITS, WOHNMOBIL_COUNTRIES, WOHNMOBIL_MORE, WOHNMOBIL_TIPS, TUI_HOME, tuiLink,
 } from '@/lib/wohnmobil-config';
 
 const WRAP = { maxWidth: '1200px', margin: '0 auto', padding: '0 clamp(16px, 4vw, 40px)' };
@@ -170,7 +170,17 @@ export function WohnmobilTips() {
       <div style={WRAP}>
         <SectionTitle label="Vor der Buchung" title="Tipps für deine" titleHighlight="erste Camper-Reise" align="center" />
         <div className="wm-tips-layout">
-        <div className="wm-tips-img" style={{ backgroundImage: bg(WOHNMOBIL_TIPS_IMAGE) }} role="img" aria-label="Reiseplanung im Wohnmobil mit Straßenkarte" />
+        <div className="wm-tips-side">
+          <div className="wm-tips-img" style={{ backgroundImage: bg(WOHNMOBIL_TIPS_IMAGE) }} role="img" aria-label="Reiseplanung im Wohnmobil mit Straßenkarte" />
+          <div className="wm-pickup">
+            <h3><ClipboardCheck size={18} strokeWidth={2.2} color="#EA580C" aria-hidden="true" /> Checkliste für die Abholung</h3>
+            <ul>
+              {WOHNMOBIL_PICKUP.map(item => (
+                <li key={item}><CheckCircle2 size={16} strokeWidth={2.2} color="#16A34A" aria-hidden="true" /><span>{item}</span></li>
+              ))}
+            </ul>
+          </div>
+        </div>
         <div className="wm-tips">
           {WOHNMOBIL_TIPS.map((t, i) => (
             <div key={t.title} className="wm-tip">
@@ -186,9 +196,15 @@ export function WohnmobilTips() {
       </div>
       <style>{`
         .wm-tips-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: start; }
-        .wm-tips-img { aspect-ratio: 4 / 3; border-radius: 20px; background-size: cover; background-position: center; position: sticky; top: 100px; box-shadow: 0 12px 32px rgba(15,23,42,0.12); }
+        .wm-tips-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+        .wm-tips-img { aspect-ratio: 4 / 3; border-radius: 20px; background-size: cover; background-position: center; box-shadow: 0 12px 32px rgba(15,23,42,0.12); }
+        .wm-pickup { background: #FFF7ED; border: 1.5px solid #FED7AA; border-radius: 18px; padding: 18px 20px; }
+        .wm-pickup h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-family: var(--font-heading); font-size: 16px; font-weight: 800; color: #0F172A; }
+        .wm-pickup ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+        .wm-pickup li { display: flex; gap: 9px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: #475569; }
+        .wm-pickup li svg { flex-shrink: 0; margin-top: 2px; }
         .wm-tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
-        @media (max-width: 900px) { .wm-tips-layout { grid-template-columns: 1fr; } .wm-tips-img { position: static; } }
+        @media (max-width: 900px) { .wm-tips-layout { grid-template-columns: 1fr; } }
         .wm-tip { display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 16px; border: 1.5px solid #E2E8F0; background: #FFFFFF; }
         .wm-tip-num { width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; background: #FFF7ED; color: #EA580C; font-weight: 800; display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); }
       `}</style>
