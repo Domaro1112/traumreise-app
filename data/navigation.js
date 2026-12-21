@@ -16,6 +16,7 @@ export const footerNav = {
     { label: 'Reise Inspiration', href: '/inspiration' },
     { label: 'Mietwagen vergleichen', href: '/mietwagen' },
     { label: 'Campingurlaub', href: '/campingurlaub' },
+    { label: 'Wohnmobil mieten', href: '/wohnmobil-mieten' },
     { label: 'Ferienparks', href: '/ferienparks' },
     { label: 'Koffer & Gepäck', href: '/koffer-gepaeck' },
     { label: 'Urlaub für Alleinerziehende', href: '/urlaub-fuer-alleinerziehende' },
