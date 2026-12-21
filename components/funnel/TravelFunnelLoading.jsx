@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Sparkles, Check, Lightbulb } from 'lucide-react';
 
 // Schritte laufen einmal nacheinander durch und bleiben beim letzten stehen
@@ -28,15 +28,35 @@ const IMAGES = [
   '/images/funnel/funnel-06.jpg',
 ];
 
-export default function TravelFunnelLoading({ steps = STEPS, title = 'Deine Traumreise entsteht', badge = 'Wird für dich zusammengestellt' }) {
+// done: Ergebnis ist fertig → restliche Schritte werden zügig grün abgehakt, dann onFinished()
+export default function TravelFunnelLoading({ steps = STEPS, title = 'Deine Traumreise entsteht', badge = 'Wird für dich zusammengestellt', done = false, onFinished = null }) {
   const [stepIdx,   setStepIdx]   = useState(0);
   const [imgIdx,    setImgIdx]    = useState(0);
   const [tipIdx,    setTipIdx]    = useState(0);
   const [progress,  setProgress]  = useState(0);
   const [imgErrors, setImgErrors] = useState({});
 
+  const onFinishedRef = useRef(onFinished);
+  onFinishedRef.current = onFinished;
+  const allDone = stepIdx >= steps.length;
+
+  // Fertig: verbleibende Schritte nacheinander abhaken, Balken auf 100 %
   useEffect(() => {
-    const si = setInterval(() => setStepIdx(i => Math.min(i + 1, steps.length - 1)), 1800);
+    if (!done) return;
+    setProgress(100);
+    const fi = setInterval(() => setStepIdx(i => Math.min(i + 1, steps.length)), 320);
+    return () => clearInterval(fi);
+  }, [done, steps.length]);
+
+  // Alle Haken grün → kurz zeigen, dann weiter zur Auswertung
+  useEffect(() => {
+    if (!allDone) return;
+    const t = setTimeout(() => onFinishedRef.current?.(), 700);
+    return () => clearTimeout(t);
+  }, [allDone]);
+
+  useEffect(() => {
+    const si = setInterval(() => setStepIdx(i => (i >= steps.length - 1 ? i : i + 1)), 1800);
     const ii = setInterval(() => setImgIdx(i => (i + 1) % IMAGES.length), 2400);
     const ti = setInterval(() => setTipIdx(i => (i + 1) % TIPS.length), 4200);
     const pi = setInterval(() => setProgress(p => {
@@ -76,7 +96,7 @@ export default function TravelFunnelLoading({ steps = STEPS, title = 'Deine Trau
           <span className="tfl-spin" aria-hidden="true"><Sparkles size={20} strokeWidth={2} color="#fff" /></span>
           <div>
             <p className="tfl-title">{title}</p>
-            <p className="tfl-sub">Das dauert nur einen Moment.</p>
+            <p className="tfl-sub">{allDone ? 'Fertig – deine Auswertung wird geöffnet.' : 'Das dauert nur einen Moment.'}</p>
           </div>
         </div>
 

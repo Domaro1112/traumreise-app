@@ -234,6 +234,7 @@ export default function HomeTravelWizard() {
   const [personalNote,  setPersonalNote]  = useState('');
   const [selectedChips, setSelectedChips] = useState([]);
   const [submitting,    setSubmitting]    = useState(false);
+  const [resultId,      setResultId]      = useState(null);
   const [error,         setError]         = useState('');
 
   const wizardTopRef = useRef(null);
@@ -310,9 +311,9 @@ export default function HomeTravelWizard() {
         return;
       }
 
+      // Erst alle Schritte grün abhaken lassen, dann zur Auswertung (siehe TravelFunnelLoading)
       const { id } = await res.json();
-      startNavProgress();
-      router.push(`/traumreise/${id}`);
+      setResultId(id);
     } catch (err) {
       console.error('[HomeTravelWizard] fetch error:', err);
       setError('Verbindungsfehler. Bitte Internetverbindung prüfen und nochmal versuchen.');
@@ -337,7 +338,10 @@ export default function HomeTravelWizard() {
               minHeight: 'min(520px, 70vh)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-              <TravelFunnelLoading />
+              <TravelFunnelLoading
+                done={Boolean(resultId)}
+                onFinished={() => { startNavProgress(); router.push(`/traumreise/${resultId}`); }}
+              />
             </div>
           )}
 

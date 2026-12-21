@@ -4,10 +4,20 @@ import { useState } from 'react';
 import { Lock, MailCheck, BellOff, Sparkles, Compass, Sun, Check } from 'lucide-react';
 
 
-export default function EmailGate({ sessionId, onComplete, funnelType = null }) {
+// Wird auf der Ergebnisseite (eigene Anfrage an /api/funnel/email) und im Reiseplaner für
+// Alleinerziehende (onSubmitValues: Planer erstellt erst die Auswertung) verwendet.
+export default function EmailGate({
+  sessionId, onComplete, funnelType = null,
+  onSubmitValues = null, defaultEmail = '', defaultConsent = false,
+  title = 'Deine persönliche Reiseauswertung ist bereit',
+  intro = null, hint = null,
+  buttonLabel = 'Meine Reiseauswertung anzeigen',
+  onBack = null, backLabel = 'Zurück',
+  topOffset = false,
+}) {
   const isSingleParent = funnelType === 'single_parent';
-  const [email,    setEmail]    = useState('');
-  const [consent,  setConsent]  = useState(false); // newsletter opt-in, NOT pre-checked
+  const [email,    setEmail]    = useState(defaultEmail || '');
+  const [consent,  setConsent]  = useState(Boolean(defaultConsent)); // newsletter opt-in, NOT pre-checked
   const [loading,  setLoading]  = useState(false);
   const [error,    setError]    = useState('');
 
@@ -17,6 +27,7 @@ export default function EmailGate({ sessionId, onComplete, funnelType = null }) 
     e.preventDefault();
     if (!emailValid) { setError('Bitte eine gültige E-Mail-Adresse eingeben.'); return; }
     setError('');
+    if (onSubmitValues) { onSubmitValues(email.trim(), consent); return; }
     setLoading(true);
     try {
       const res = await fetch('/api/funnel/email', {
@@ -35,7 +46,7 @@ export default function EmailGate({ sessionId, onComplete, funnelType = null }) 
   };
 
   return (
-    <div className="eg">
+    <div className={`eg${topOffset ? ' eg-offset' : ''}`}>
       <style>{CSS}</style>
       <div className="eg-grid">
       <div className="eg-card">
@@ -57,13 +68,11 @@ export default function EmailGate({ sessionId, onComplete, funnelType = null }) 
           fontSize: 'clamp(20px, 4vw, 26px)', fontWeight: 900,
           color: '#0F172A', margin: '0 0 12px', lineHeight: 1.2, letterSpacing: '-0.02em',
         }}>
-          Deine persönliche Reiseauswertung ist bereit
+          {title}
         </h1>
 
         <p style={{ fontSize: '15px', color: '#475569', lineHeight: 1.7, margin: '0 0 10px' }}>
-          Wir haben deine Angaben analysiert und passende Reiseziele, Empfehlungen, Budget-Hinweise
-          und erste Ideen für deine Traumreise vorbereitet. Gib deine E-Mail-Adresse ein – wir schicken dir
-          den Link zu deiner Auswertung per Mail, damit du sie jederzeit wieder öffnen kannst.
+          {intro ?? 'Wir haben deine Angaben analysiert und passende Reiseziele, Empfehlungen, Budget-Hinweise und erste Ideen für deine Traumreise vorbereitet. Gib deine E-Mail-Adresse ein – wir schicken dir den Link zu deiner Auswertung per Mail, damit du sie jederzeit wieder öffnen kannst.'}
         </p>
 
         <div style={{
@@ -72,9 +81,7 @@ export default function EmailGate({ sessionId, onComplete, funnelType = null }) 
           fontSize: '13px', color: '#475569', lineHeight: 1.6,
         }}>
           <strong style={{ color: '#0F172A' }}>Hinweis:</strong>{' '}
-          Deine E-Mail-Adresse verwenden wir nur, um dir deine Reiseauswertung zu schicken.
-          Den ApeAround-Newsletter erhältst du nur, wenn du unten freiwillig zustimmst und
-          deine Anmeldung anschließend per E-Mail bestätigst.
+          {hint ?? 'Deine E-Mail-Adresse verwenden wir nur, um dir deine Reiseauswertung zu schicken. Den ApeAround-Newsletter erhältst du nur, wenn du unten freiwillig zustimmst und deine Anmeldung anschließend per E-Mail bestätigst.'}
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
@@ -162,7 +169,7 @@ export default function EmailGate({ sessionId, onComplete, funnelType = null }) 
               transition: 'all 0.15s',
             }}
           >
-            {loading ? 'Einen Moment …' : 'Meine Reiseauswertung anzeigen'}
+            {loading ? 'Einen Moment …' : buttonLabel}
           </button>
 
           {/* Trust signals */}
@@ -177,6 +184,9 @@ export default function EmailGate({ sessionId, onComplete, funnelType = null }) 
             <a href="/datenschutz" style={{ color: '#94A3B8', textDecoration: 'underline' }}>Datenschutzerklärung</a>
           </p>
         </form>
+        {onBack && (
+          <button type="button" onClick={onBack} className="eg-back">← {backLabel}</button>
+        )}
       </div>
 
       {/* Beispiel-Ansicht des Newsletters (nur Illustration, eigene Bilder) */}
@@ -214,6 +224,8 @@ export default function EmailGate({ sessionId, onComplete, funnelType = null }) 
 
 const CSS = `
 .eg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:clamp(20px,4vw,48px) 16px;background:radial-gradient(circle at 85% 20%,rgba(14,165,233,.28) 0%,transparent 45%),radial-gradient(circle at 10% 85%,rgba(139,92,246,.20) 0%,transparent 45%),linear-gradient(135deg,#0F172A 0%,#12324a 60%,#0c3a52 100%);overflow:hidden}
+.eg-offset{padding-top:calc(80px + clamp(20px,4vw,48px))}
+.eg-back{display:block;margin:18px auto 0;padding:8px 12px;min-height:40px;background:none;border:none;color:#64748B;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit}
 .eg-grid{width:100%;max-width:1060px;display:grid;grid-template-columns:1fr;gap:clamp(28px,5vw,56px);align-items:center}
 .eg-card{background:#fff;border-radius:24px;width:100%;max-width:520px;margin:0 auto;padding:clamp(28px,5vw,48px) clamp(22px,5vw,40px);box-shadow:0 32px 80px rgba(0,0,0,.30)}
 .eg-trust{display:flex;justify-content:center;gap:8px 18px;margin-top:16px;flex-wrap:wrap}

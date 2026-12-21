@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { startNavProgress } from '@/components/layout/NavigationProgress';
 import Container from '@/components/layout/Container';
 import TravelFunnelLoading from '@/components/funnel/TravelFunnelLoading';
+import EmailGate from '@/components/funnel/EmailGate';
 import { Baby, Car, Wallet, HeartHandshake, MapPin, Check, AlertTriangle, Sparkles, Compass, PiggyBank, BedDouble, ListChecks, Pencil, Lock } from 'lucide-react';
 
 
@@ -361,6 +362,7 @@ export default function PlanenFunnel() {
 
   const [step,      setStep]      = useState(0);
   const [answers,   setAnswers]   = useState({ priorities: [] });
+  const [resultId,  setResultId]  = useState(null);
   const [phase,     setPhase]     = useState('questions'); // 'questions' | 'preview' | 'emailgate' | 'loading' | 'error'
   const [errorMsg,  setErrorMsg]  = useState('');
   const [emailData, setEmailData] = useState({ email: '', newsletterConsent: false });
@@ -443,8 +445,8 @@ export default function PlanenFunnel() {
         // intentionally ignored — redirect still proceeds
       }
 
-      startNavProgress();
-      router.push('/traumreise/' + data.id);
+      // Erst alle Schritte grün abhaken lassen, dann zur Auswertung (siehe LoadingView)
+      setResultId(data.id);
     } catch {
       setErrorMsg('Verbindungsfehler. Bitte prüfe deine Internetverbindung und versuche es erneut.');
       setPhase('error');
@@ -453,17 +455,29 @@ export default function PlanenFunnel() {
 
   // ── Render phases ─────────────────────────────────────────────────────────
 
-  if (phase === 'loading')   return <LoadingView />;
+  if (phase === 'loading')   return (
+    <LoadingView
+      done={Boolean(resultId)}
+      onFinished={() => { startNavProgress(); router.push('/traumreise/' + resultId); }}
+    />
+  );
   if (phase === 'error')     return <ErrorView msg={errorMsg} onBack={() => setPhase('emailgate')} />;
   if (phase === 'emailgate') return (
-    <EmailGateView
+    <EmailGate
+      funnelType="single_parent"
+      topOffset
       defaultEmail={emailData.email}
       defaultConsent={emailData.newsletterConsent}
-      onSubmit={(email, consent) => {
+      title="Fast geschafft – wohin dürfen wir deine Auswertung schicken?"
+      intro="Wir erstellen deine persönliche Reiseauswertung direkt nach Eingabe deiner E-Mail-Adresse. So kannst du deinen Ergebnis-Link später jederzeit wieder öffnen."
+      hint="Deine E-Mail-Adresse verwenden wir zunächst nur für deine Reiseauswertung. Den ApeAround-Newsletter erhältst du nur, wenn du unten freiwillig zustimmst und deine Anmeldung anschließend per E-Mail bestätigst."
+      buttonLabel="Reiseideen jetzt erstellen"
+      onSubmitValues={(email, consent) => {
         setEmailData({ email, newsletterConsent: consent });
         handleCreateIdeas(email, consent);
       }}
       onBack={() => setPhase('preview')}
+      backLabel="Zurück zur Vorschau"
     />
   );
   if (phase === 'preview') return (
@@ -815,187 +829,6 @@ const PV_CSS = `
 .pv-cta-note{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:#94A3B8}
 `;
 
-// ── Email gate view (shown before matching) ──────────────────────────────────
-
-function EmailGateView({ defaultEmail, defaultConsent, onSubmit, onBack }) {
-  const [email,   setEmail]   = useState(defaultEmail || '');
-  const [consent, setConsent] = useState(defaultConsent || false);
-  const [error,   setError]   = useState('');
-
-  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-
-  function handleSubmit(e) {
-    e.preventDefault();
-    if (!emailValid) { setError('Bitte eine gültige E-Mail-Adresse eingeben.'); return; }
-    setError('');
-    onSubmit(email.trim(), consent);
-  }
-
-  return (
-    <div style={{
-      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'linear-gradient(135deg, #0F172A 0%, #12324a 60%, #0c3a52 100%)',
-      padding: '24px',
-    }}>
-      <div style={{
-        background: '#FFFFFF', borderRadius: '24px', maxWidth: '520px', width: '100%',
-        padding: 'clamp(28px, 5vw, 48px) clamp(24px, 5vw, 40px)',
-        boxShadow: '0 32px 80px rgba(0,0,0,0.30)',
-      }}>
-        {/* Icon */}
-        <div style={{
-          width: '56px', height: '56px', borderRadius: '16px', marginBottom: '24px',
-          background: 'linear-gradient(135deg, #EFF6FF, #ECFEFF)',
-          border: '1.5px solid rgba(14,165,233,0.20)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" />
-          </svg>
-        </div>
-
-        {/* Headline */}
-        <h1 style={{
-          fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-          fontSize: 'clamp(20px, 4vw, 26px)', fontWeight: 900,
-          color: '#0F172A', margin: '0 0 12px', lineHeight: 1.2, letterSpacing: '-0.02em',
-        }}>
-          Fast geschafft – wohin dürfen wir deine Auswertung schicken?
-        </h1>
-
-        <p style={{ fontSize: '15px', color: '#475569', lineHeight: 1.7, margin: '0 0 16px' }}>
-          Wir erstellen deine persönliche Reiseauswertung direkt nach Eingabe deiner E-Mail-Adresse.
-          So kannst du deinen Ergebnis-Link später jederzeit wieder öffnen.
-        </p>
-
-        <div style={{
-          padding: '12px 16px', borderRadius: '10px', marginBottom: '24px',
-          background: 'rgba(14,165,233,0.06)', border: '1px solid rgba(14,165,233,0.15)',
-          fontSize: '13px', color: '#475569', lineHeight: 1.6,
-        }}>
-          <strong style={{ color: '#0F172A' }}>Hinweis:</strong>{' '}
-          Deine E-Mail-Adresse verwenden wir zunächst nur für deine Reiseauswertung.
-          Den ApeAround-Newsletter erhältst du nur, wenn du unten freiwillig zustimmst und
-          deine Anmeldung anschließend per E-Mail bestätigst.
-        </div>
-
-        <form onSubmit={handleSubmit} noValidate>
-          {/* E-Mail */}
-          <div style={{ marginBottom: '20px' }}>
-            <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#374151', marginBottom: '6px' }}>
-              E-Mail-Adresse <span style={{ color: '#EF4444' }}>*</span>
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={e => { setEmail(e.target.value); setError(''); }}
-              placeholder="deine@email.de"
-              autoFocus
-              style={{
-                width: '100%', padding: '13px 14px', borderRadius: '12px',
-                border: `1.5px solid ${error ? '#EF4444' : emailValid && email ? '#0EA5E9' : '#E2E8F0'}`,
-                background: '#F8FAFC', fontSize: '15px', color: '#0F172A',
-                fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box',
-              }}
-            />
-            <div style={{ fontSize: '12px', color: '#94A3B8', marginTop: '4px' }}>
-              Pflichtfeld für deine persönliche Auswertung
-            </div>
-          </div>
-
-          {/* Newsletter opt-in — NOT pre-checked */}
-          <label style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: 'pointer', marginBottom: '20px' }}>
-            <div
-              onClick={() => setConsent(c => !c)}
-              role="checkbox"
-              aria-checked={consent}
-              style={{
-                width: '20px', height: '20px', minWidth: '20px', borderRadius: '6px',
-                border: `2px solid ${consent ? '#0EA5E9' : '#CBD5E1'}`,
-                background: consent ? '#EFF6FF' : '#FFFFFF',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                marginTop: '2px', cursor: 'pointer', flexShrink: 0,
-              }}
-            >
-              {consent && (
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              )}
-            </div>
-            <span style={{ fontSize: '13px', color: '#64748B', lineHeight: 1.6 }}>
-              Ich möchte den ApeAround-Newsletter erhalten und gelegentlich Reiseideen, Tipps,
-              Angebote und Neuigkeiten{' '}
-              <strong>für Alleinerziehende per E-Mail</strong>{' '}
-              bekommen. Ich kann mich jederzeit wieder abmelden. Die Anmeldung wird erst nach
-              Bestätigung per E-Mail aktiv.
-            </span>
-          </label>
-
-          {error && (
-            <div style={{
-              padding: '10px 14px', borderRadius: '10px', marginBottom: '16px',
-              background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.20)',
-              color: '#DC2626', fontSize: '13px',
-            }}>
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={!emailValid}
-            style={{
-              width: '100%', padding: '15px', borderRadius: '14px', border: 'none',
-              background: !emailValid
-                ? '#E2E8F0'
-                : 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%)',
-              color: !emailValid ? '#94A3B8' : '#FFFFFF',
-              fontSize: '16px', fontWeight: 700,
-              cursor: !emailValid ? 'not-allowed' : 'pointer',
-              fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-              boxShadow: !emailValid ? 'none' : '0 6px 24px rgba(14,165,233,0.35)',
-              transition: 'all 0.15s',
-            }}
-          >
-            Reiseideen jetzt erstellen
-          </button>
-
-          {/* Trust signals */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginTop: '16px', flexWrap: 'wrap' }}>
-            {[
-              { icon: '🔒', text: 'Kein Spam' },
-              { icon: '✉️', text: 'Newsletter nur nach Bestätigung' },
-              { icon: '🇪🇺', text: 'DSGVO-konform' },
-            ].map(({ icon, text }) => (
-              <span key={text} style={{ fontSize: '12px', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                {icon} {text}
-              </span>
-            ))}
-          </div>
-
-          <p style={{ fontSize: '12px', color: '#94A3B8', textAlign: 'center', margin: '12px 0 0', lineHeight: 1.5 }}>
-            Deine Daten werden ausschließlich zur Nutzung von ApeAround verwendet.{' '}
-            <a href="/datenschutz" style={{ color: '#94A3B8', textDecoration: 'underline' }}>Datenschutzerklärung</a>
-          </p>
-        </form>
-
-        <button
-          type="button"
-          onClick={onBack}
-          style={{
-            display: 'block', width: '100%', marginTop: '16px',
-            background: 'none', border: 'none', color: '#94A3B8',
-            fontSize: '13px', cursor: 'pointer', textAlign: 'center',
-          }}
-        >
-          ← Zurück zur Vorschau
-        </button>
-      </div>
-    </div>
-  );
-}
-
 // ── Loading view ────────────────────────────────────────────────────────────
 
 const LOADING_STEPS = [
@@ -1006,14 +839,14 @@ const LOADING_STEPS = [
   'Eure Reiseideen werden vorbereitet',
 ];
 
-function LoadingView() {
+function LoadingView({ done, onFinished }) {
   return (
     <div style={{
       minHeight: '100vh', padding: 'calc(80px + clamp(24px,5vw,56px)) 16px clamp(40px,6vw,72px)',
       background: 'radial-gradient(circle at 85% 15%,rgba(14,165,233,.14) 0%,transparent 45%),linear-gradient(90deg,#EAF3FF 0%,#F8FAFF 20%,#F8FAFF 80%,#EAF3FF 100%)',
     }}>
       <div style={{ maxWidth: '1100px', margin: '0 auto', background: '#FFFFFF', borderRadius: '28px', border: '1px solid #E2E8F0', boxShadow: '0 24px 60px rgba(15,23,42,0.10)' }}>
-        <TravelFunnelLoading steps={LOADING_STEPS} title="Eure Reiseideen entstehen" badge="Für dich und dein Kind" />
+        <TravelFunnelLoading steps={LOADING_STEPS} title="Eure Reiseideen entstehen" badge="Für dich und dein Kind" done={done} onFinished={onFinished} />
       </div>
     </div>
   );
