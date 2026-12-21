@@ -7,7 +7,7 @@ import {
   MapPin, Mail, RotateCcw, Plane, Compass, Briefcase,
   Car, CalendarDays, Backpack, Sun, ChevronDown, ChevronUp,
   Euro, Wallet, Gem, Hotel, MapPinned,
-  Info, FileText, Check, Home, Shirt, Smartphone, Heart, Package, Award, AlertTriangle, Caravan, Tent, TentTree,
+  Info, FileText, Check, Home, MessageCircleHeart, Shirt, Smartphone, Heart, Package, Award, AlertTriangle, Caravan, Tent, TentTree,
 } from 'lucide-react';
 import { moodOptions } from '@/data/finderOptions';
 import { getDestinationImage } from '@/data/destinationImages';
@@ -172,36 +172,43 @@ function CampingOffers({ offers, earning, destination, style }) {
 
 // Hinweis „Ferienhaus statt Hotel?“ (lib/traumreise/fewo-direkt.js).
 // Direkter CJ-Link (unverändert), kein Pixel, keine Preise, als Anzeige gekennzeichnet.
+// Bild: eigenes Foto (public/images/partner/ferienhaus.webp), kein Bild von FeWo-direkt.
 function FewoOffer({ url, earning, destination, style }) {
   if (!url || !earns(earning, 'fewodirekt')) return null;
+  const count = () => { try { navigator.sendBeacon?.('/api/click', JSON.stringify({ provider: 'fewodirekt', url, destination })); } catch { /* Zählung optional */ } };
   return (
     <section aria-label="Ferienhäuser" className="ape-fewo" style={style}>
       <style>{`
-        .ape-fewo { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: center; padding: clamp(16px,3vw,22px); border-radius: 20px; background: linear-gradient(135deg,#FFF7ED 0%,#FFFBEB 100%); border: 1px solid #FED7AA; }
-        .ape-fewo-main { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
-        .ape-fewo-cta { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
-        @media (min-width: 760px) { .ape-fewo { grid-template-columns: minmax(0,1fr) auto; gap: 24px; } .ape-fewo-cta { align-items: center; } }
+        .ape-fewo { display: grid; grid-template-columns: 1fr; overflow: hidden; border-radius: 20px; background: linear-gradient(135deg,#FFF7ED 0%,#FFFBEB 100%); border: 1px solid #FED7AA; box-shadow: 0 8px 24px rgba(194,65,12,0.08); }
+        .ape-fewo-img { position: relative; aspect-ratio: 16/9; background: #FED7AA; }
+        .ape-fewo-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .ape-fewo-ad { position: absolute; top: 10px; left: 10px; padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,0.94); color: #475569; font-size: 11px; font-weight: 700; }
+        .ape-fewo-body { display: flex; flex-direction: column; gap: 10px; padding: clamp(16px,3vw,24px); }
+        .ape-fewo-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #C2410C; }
+        .ape-fewo-title { margin: 0; font-size: clamp(18px,2.4vw,22px); font-weight: 800; color: #7C2D12; font-family: var(--font-heading); line-height: 1.25; }
+        .ape-fewo-text { margin: 0; font-size: 14px; color: #9A3412; line-height: 1.65; }
+        .ape-fewo-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 4px; }
+        .ape-fewo-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 11px 20px; border-radius: 12px; background: linear-gradient(135deg,#EA580C,#F97316); color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 700; box-shadow: 0 8px 20px rgba(234,88,12,0.25); }
+        .ape-fewo-tm { font-size: 10.5px; color: #A8A29E; }
+        @media (min-width: 720px) { .ape-fewo { grid-template-columns: minmax(220px, 38%) 1fr; } .ape-fewo-img { aspect-ratio: auto; min-height: 100%; } .ape-fewo-body { justify-content: center; padding: 22px 26px; } }
+        @media (max-width: 480px) { .ape-fewo-btn { width: 100%; } }
       `}</style>
-      <div className="ape-fewo-main">
-        <span style={{ width: '46px', height: '46px', borderRadius: '14px', background: '#FFEDD5', border: '1px solid #FDBA74', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <Home size={21} strokeWidth={1.9} color="#C2410C" />
-        </span>
-        <div style={{ minWidth: 0 }}>
-          <h2 style={{ margin: '0 0 4px', fontSize: 'clamp(16px,2.2vw,19px)', fontWeight: 800, color: '#7C2D12', fontFamily: 'var(--font-heading)', lineHeight: 1.3 }}>
-            Lieber Ferienhaus statt Hotel?
-          </h2>
-          <p style={{ margin: 0, fontSize: '13.5px', color: '#9A3412', lineHeight: 1.6 }}>
-            Mehr Platz, eine eigene Küche und Ruhe – gerade mit Familie oder Freunden oft die entspanntere Wahl. Ferienhäuser und -wohnungen für {destination} findest du bei FeWo-direkt.
-          </p>
-        </div>
+      <div className="ape-fewo-img">
+        <img src="/images/partner/ferienhaus.webp" alt="" loading="lazy" width={1200} height={675} />
+        <span className="ape-fewo-ad">Anzeige</span>
       </div>
-      <div className="ape-fewo-cta">
-        <a href={url} target="_blank" rel="sponsored nofollow noopener noreferrer"
-          onClick={() => { try { navigator.sendBeacon?.('/api/click', JSON.stringify({ provider: 'fewodirekt', url, destination })); } catch { /* Zählung optional */ } }}
-          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '7px', minHeight: '46px', padding: '11px 20px', borderRadius: '12px', background: 'linear-gradient(135deg,#EA580C,#F97316)', color: '#FFFFFF', textDecoration: 'none', fontSize: '13.5px', fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 8px 20px rgba(234,88,12,0.25)' }}>
-          <Home size={14} strokeWidth={2} /> Ferienhäuser ansehen – FeWo-direkt
-        </a>
-        <span style={{ fontSize: '11px', fontWeight: 600, color: '#9A3412', opacity: 0.75, textAlign: 'center' }}>Anzeige</span>
+      <div className="ape-fewo-body">
+        <span className="ape-fewo-eyebrow"><Home size={13} strokeWidth={2.4} aria-hidden="true" /> Unterkunft-Tipp</span>
+        <h2 className="ape-fewo-title">Lieber Ferienhaus statt Hotel?</h2>
+        <p className="ape-fewo-text">
+          Mehr Platz, eine eigene Küche und Ruhe – gerade mit Familie oder Freunden oft die entspanntere Wahl. Ferienhäuser und -wohnungen für {destination} findest du bei FeWo-direkt.
+        </p>
+        <div className="ape-fewo-cta">
+          <a href={url} target="_blank" rel="sponsored nofollow noopener noreferrer" onClick={count} className="ape-fewo-btn">
+            <Home size={14} strokeWidth={2} aria-hidden="true" /> Ferienhäuser ansehen – FeWo-direkt
+          </a>
+          <span className="ape-fewo-tm">FeWo-direkt ist eine Marke von Expedia, Inc.</span>
+        </div>
       </div>
     </section>
   );
@@ -929,13 +936,24 @@ export default function TravelResultView({ earning = [], packingListHref = null,
       <div key={idx} style={{ animation: 'fadeUp .3s cubic-bezier(0.16,1,0.3,1) both' }}>
 
         {kiInfo?.wishReply && (
-          <section aria-label="Zu deinem Wunsch" style={{ ...card, marginBottom: '12px', display: 'flex', gap: '12px', alignItems: 'flex-start', background: 'linear-gradient(135deg,#F0F9FF 0%,#FFFFFF 100%)', border: '1px solid #BAE6FD' }}>
-            <span style={{ width: '36px', height: '36px', borderRadius: '11px', background: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Sparkles size={16} strokeWidth={2} color="#0284C7" />
+          <section aria-label="Zu deinem Wunsch" className="ape-wish">
+            <style>{`
+              .ape-wish { position: relative; overflow: hidden; display: flex; gap: 16px; align-items: center; margin-bottom: 12px; padding: 18px 20px 18px 18px; border-radius: 18px; background: linear-gradient(135deg,#F0F9FF 0%,#FFFFFF 70%); border: 1.5px solid #7DD3FC; box-shadow: 0 10px 28px rgba(14,165,233,0.12); }
+              .ape-wish::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: linear-gradient(180deg,#0EA5E9,#8B5CF6); }
+              .ape-wish-badge { position: relative; width: 60px; height: 60px; flex-shrink: 0; border-radius: 18px; background: linear-gradient(135deg,#0EA5E9 0%,#8B5CF6 100%); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(99,102,241,0.35); }
+              .ape-wish-badge::after { content: ''; position: absolute; inset: -6px; border-radius: 22px; border: 2px solid rgba(14,165,233,0.25); animation: apeWishPulse 2.4s ease-out infinite; }
+              .ape-wish-label { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 3px 10px; border-radius: 999px; background: #E0F2FE; color: #0369A1; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+              .ape-wish-text { margin: 0; font-size: 15px; color: #0F172A; line-height: 1.6; overflow-wrap: anywhere; }
+              @keyframes apeWishPulse { 0% { opacity: .9; transform: scale(.94); } 70%,100% { opacity: 0; transform: scale(1.12); } }
+              @media (prefers-reduced-motion: reduce) { .ape-wish-badge::after { animation: none; } }
+              @media (max-width: 480px) { .ape-wish { align-items: flex-start; gap: 12px; padding: 16px 16px 16px 16px; } .ape-wish-badge { width: 46px; height: 46px; border-radius: 14px; } .ape-wish-text { font-size: 14.5px; } }
+            `}</style>
+            <span className="ape-wish-badge" aria-hidden="true">
+              <MessageCircleHeart size={26} strokeWidth={2} />
             </span>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1.2px', textTransform: 'uppercase', color: '#0284C7', marginBottom: '3px' }}>Zu deinem Wunsch</div>
-              <p style={{ margin: 0, fontSize: '14px', color: '#0F172A', lineHeight: 1.6, overflowWrap: 'anywhere' }}>{kiInfo.wishReply}</p>
+              <span className="ape-wish-label"><Sparkles size={11} strokeWidth={2.5} aria-hidden="true" /> Zu deinem Wunsch</span>
+              <p className="ape-wish-text">{kiInfo.wishReply}</p>
             </div>
           </section>
         )}
