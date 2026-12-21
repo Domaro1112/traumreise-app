@@ -7,6 +7,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import MaintenanceBanner from "@/components/layout/MaintenanceBanner";
 import RefCarry from "@/components/creator/RefCarry";
 import NavigationProgress from "@/components/layout/NavigationProgress";
+import VercelAnalytics from "@/components/analytics/VercelAnalytics";
 import { Suspense } from "react";
 import { buildOrganizationJsonLd, buildWebsiteJsonLd } from "@/lib/seo/jsonLd";
 
@@ -73,6 +74,7 @@ export default function RootLayout({
         <RefCarry />
         <Suspense fallback={null}><NavigationProgress /></Suspense>
         {children}
+        <VercelAnalytics />
       </body>
     </html>
   );
