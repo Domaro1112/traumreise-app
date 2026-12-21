@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard, MapPin, FileText, Image as ImageIcon,
   Users, TrendingUp, Search, Settings, LogOut, X, ExternalLink, Sparkles, Compass, Handshake, Mail, Bell, Star, BadgeCheck, PenLine, Zap, MousePointerClick,
-  Crop, Scale, Briefcase, TreePine, HandCoins, Lightbulb, Megaphone,
+  Crop, Scale, Briefcase, TreePine, HandCoins, Lightbulb, Megaphone, Bot,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
@@ -22,6 +22,7 @@ const NAV_ITEMS = [
   { label: 'Hero-Bilder',     href: '/admin/hero-bilder',          icon: Crop            },
   { label: 'Leads',              href: '/admin/leads',                icon: Users              },
   { label: 'Funnel-Nutzungen',  href: '/admin/funnel-nutzungen',      icon: Zap                },
+  { label: 'KI-Reisefinder',    href: '/admin/ki-reisefinder',        icon: Bot                },
   { label: 'Affiliate-Klicks',  href: '/admin/affiliate-clicks',      icon: MousePointerClick  },
   { label: 'Partner-Anfragen',  href: '/admin/partner-inquiries',     icon: Handshake          },
   { label: 'Kontakt-Anfragen', href: '/admin/contact-inquiries',      icon: Mail      },

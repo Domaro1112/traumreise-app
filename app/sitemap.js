@@ -18,6 +18,7 @@ const STATIC_ROUTES = [
   { path: '/inspiration',                                  priority: 0.8, changeFrequency: 'weekly' },
   { path: '/mietwagen',                                    priority: 0.8, changeFrequency: 'monthly' },
   { path: '/campingurlaub',                                priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/wohnmobil-mieten',                             priority: 0.8, changeFrequency: 'monthly' },
   { path: '/koffer-gepaeck',                               priority: 0.7, changeFrequency: 'monthly' },
   { path: '/ferienparks',                                  priority: 0.8, changeFrequency: 'weekly' },
   { path: '/motorradurlaub',                               priority: 0.8, changeFrequency: 'monthly' },
@@ -38,7 +39,7 @@ const CONTENT_PATH = { guide: 'reiseguides', tip: 'reisetipps', route: 'reiserou
 const date = (...values) => {
   const v = values.find(Boolean);
   const d = v ? new Date(v) : null;
-  return d && !Number.isNaN(d.getTime()) ? d : new Date();
+  return d && !Number.isNaN(d.getTime()) ? d : undefined; // unbekannt → kein Datum angeben
 };
 
 async function rows(table, columns, filter) {
@@ -54,8 +55,6 @@ async function rows(table, columns, filter) {
 }
 
 export default async function sitemap() {
-  const now = new Date();
-
   const [articles, destinations, creators, contents] = await Promise.all([
     rows('blog_articles', 'slug, updated_at, published_at'),
     rows('destinations', 'slug, updated_at, published_at'),
@@ -63,8 +62,24 @@ export default async function sitemap() {
     rows('creator_submissions', 'slug, type, updated_at'),
   ]);
 
+  // Feste Seiten: nur ein Änderungsdatum angeben, wenn wir es wirklich kennen
+  // (Übersichtsseiten = neuester Inhalt darin). Sonst weglassen, statt bei jedem
+  // Abruf „gerade geändert“ zu melden – das macht Google misstrauisch.
+  const newest = list => list.map(x => date(x.updated_at, x.published_at)).filter(Boolean)
+    .reduce((a, b) => (!a || b > a ? b : a), undefined);
+  const LIST_DATES = {
+    '':           newest([...articles, ...destinations]),
+    '/reiseblog': newest(articles),
+    '/reiseziele': newest(destinations),
+    '/creator':   newest(creators),
+  };
+
   return [
-    ...STATIC_ROUTES.map(r => ({ url: `${SITE_URL}${r.path}`, lastModified: now, changeFrequency: r.changeFrequency, priority: r.priority })),
+    ...STATIC_ROUTES.map(r => ({
+      url: `${SITE_URL}${r.path}`,
+      ...(LIST_DATES[r.path] ? { lastModified: LIST_DATES[r.path] } : {}),
+      changeFrequency: r.changeFrequency, priority: r.priority,
+    })),
 
     ...articles.filter(a => a.slug).map(a => ({
       url: `${SITE_URL}/reiseblog/${a.slug}`, lastModified: date(a.updated_at, a.published_at), changeFrequency: 'monthly', priority: 0.8,
@@ -75,7 +90,7 @@ export default async function sitemap() {
     })),
 
     ...getAllParkSlugs().map(slug => ({
-      url: `${SITE_URL}/urlaub-fuer-alleinerziehende/${slug}`, lastModified: now, changeFrequency: 'monthly', priority: 0.6,
+      url: `${SITE_URL}/urlaub-fuer-alleinerziehende/${slug}`, changeFrequency: 'monthly', priority: 0.6,
     })),
 
     ...creators.filter(c => c.slug).map(c => ({

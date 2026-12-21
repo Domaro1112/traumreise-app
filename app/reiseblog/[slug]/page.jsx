@@ -9,6 +9,8 @@ import ArticleContent from '@/components/blog/ArticleContent';
 import ArticleKeyTakeaways from '@/components/blog/ArticleKeyTakeaways';
 import ArticleFAQ from '@/components/blog/ArticleFAQ';
 import ArticleDisclaimer from '@/components/blog/ArticleDisclaimer';
+import AASafetyBox from '@/components/travel/AASafetyBox';
+import { safetyNoteForBlogPage } from '@/lib/travel/safety-pages';
 import ArticleTravelCta from '@/components/blog/ArticleTravelCta';
 import ArticleSidebar from '@/components/blog/ArticleSidebar';
 import ArticleSideOffer from '@/components/blog/ArticleSideOffer';
@@ -151,6 +153,7 @@ export default async function ArticlePage({ params }) {
             <div className="article-layout">
               {/* ── Content column ─────────────────────────────────────────────── */}
               <div>
+                <AASafetyBox note={safetyNoteForBlogPage(slug)} />
                 <ArticleKeyTakeaways takeaways={article.keyTakeaways} />
                 {/* Handy/Tablet: Angebot früh im Artikel (am Computer steht es oben rechts) */}
                 <div className="article-offer-inline">

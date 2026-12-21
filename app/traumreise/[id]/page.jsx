@@ -9,6 +9,8 @@ import { check24PackageUrl as check24PackageFromRegion, check24RegionIdsForText 
 import { getEarningProviders } from '@/repositories/affiliate-settings';
 import { CATALOG } from '@/lib/traumreise/catalog';
 import { CATALOG_CHECK24_REGION } from '@/lib/traumreise/check24-catalog';
+import { safetyNoteFor } from '@/lib/traumreise/safety-notes';
+import { wantsCamping, campingOffersFor } from '@/lib/traumreise/camping-offers';
 import CreatorStyleResult from '@/components/creator/CreatorStyleResult';
 
 const normName = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -119,6 +121,9 @@ export default async function TravelResultPage({ params }) {
     ?? CATALOG_CHECK24_REGION[String(dest.catalogId ?? '')]
     ?? null;
 
+  // Camping-Wunsch: neue Ergebnisse speichern ihn, ältere über den Freitext erkennen
+  const campingWish = analysis.campingWish ?? wantsCamping({ freeText: session.personal_note ?? '' });
+
   const results = analysis.destinations.map(dest => {
     const urls = buildAffiliateUrls(dest, {
       budget, season, duration,
@@ -133,6 +138,8 @@ export default async function TravelResultPage({ params }) {
       ownImage: ownImages.get(normName(String(dest.catalogId ?? '').replace(/-/g, ' '))) || ownImages.get(normName(dest.destination)) || null,
       ...urls,
       check24Url: regionId ? check24PackageFromRegion(regionId) : urls.check24Url,
+      safetyNote: safetyNoteFor(dest.catalogId),
+      campingOffers: campingWish ? campingOffersFor(dest) : [],
     };
   });
 
@@ -141,7 +148,7 @@ export default async function TravelResultPage({ params }) {
   const surprise = surpriseRaw ? (() => {
     const catalogId = surpriseRaw.catalogId ?? CATALOG.find(c => c.destination === surpriseRaw.destination)?.id ?? null;
     const regionId = check24RegionFor({ ...surpriseRaw, catalogId });
-    return { ...surpriseRaw, catalogId, check24Url: regionId ? check24PackageFromRegion(regionId) : null };
+    return { ...surpriseRaw, catalogId, check24Url: regionId ? check24PackageFromRegion(regionId) : null, safetyNote: safetyNoteFor(catalogId) };
   })() : null;
 
   // Map stored duration value → TravelResultView format
@@ -166,6 +173,7 @@ export default async function TravelResultPage({ params }) {
           needsEmailGate={!session.email_submitted_at}
           funnelType={session.funnel_type ?? null}
           season={season ?? null}
+          kiInfo={analysis.matching?.ki?.used ? { wishReply: analysis.wishReply ?? null } : null}
         />
         {analysis.creatorSlug && <CreatorStyleResult slug={analysis.creatorSlug} destinations={results} part="posts" />}
       </main>

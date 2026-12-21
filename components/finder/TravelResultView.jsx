@@ -7,7 +7,7 @@ import {
   MapPin, Mail, RotateCcw, Plane, Compass, Briefcase,
   Car, CalendarDays, Backpack, Sun, ChevronDown, ChevronUp,
   Euro, Wallet, Gem, Hotel, MapPinned,
-  Info, FileText, Shirt, Smartphone, Heart, Package, Award,
+  Info, FileText, Shirt, Smartphone, Heart, Package, Award, AlertTriangle, Caravan, Tent, TentTree,
 } from 'lucide-react';
 import { moodOptions } from '@/data/finderOptions';
 import { getDestinationImage } from '@/data/destinationImages';
@@ -109,6 +109,65 @@ function Overlay({ children }) {
     return () => { document.body.style.overflow = prev; };
   }, []);
   return mounted ? createPortal(children, document.body) : null;
+}
+
+// Reisehinweis des Auswärtigen Amts (lib/traumreise/safety-notes.js)
+function SafetyNote({ note, style }) {
+  if (!note?.text) return null;
+  return (
+    <div role="note" style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '12px 14px', borderRadius: '14px', background: '#FFFBEB', border: '1px solid #FCD34D', color: '#78350F', fontSize: '13px', lineHeight: 1.55, ...style }}>
+      <AlertTriangle size={16} strokeWidth={2.2} color="#D97706" style={{ flexShrink: 0, marginTop: '2px' }} />
+      <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+        <strong style={{ color: '#92400E' }}>Reisehinweis: </strong>{note.text}
+        {note.url && (
+          <> <a href={note.url} target="_blank" rel="noopener noreferrer" style={{ color: '#B45309', fontWeight: 700, textDecoration: 'underline' }}>Aktuelle Hinweise des Auswärtigen Amts</a></>
+        )}
+        {note.asOf && <span style={{ color: '#A16207' }}> (Stand: {note.asOf})</span>}
+      </div>
+    </div>
+  );
+}
+
+// Block „Lieber mit Camper oder Zelt?“ (lib/traumreise/camping-offers.js).
+// Nur aktive Partner (earns), eigene Texte, keine Preise, als Anzeige gekennzeichnet.
+const CAMPING_ICONS = { tuicamper: Caravan, eurocamp: TentTree, campinginfo: Tent };
+function CampingOffers({ offers, earning, destination, style }) {
+  const list = (offers || []).filter(o => earns(earning, o.key));
+  if (!list.length) return null;
+  return (
+    <section aria-label="Camping-Angebote" style={{ background: '#FFFFFF', borderRadius: '20px', border: '1px solid #E2E8F0', padding: 'clamp(16px,3vw,22px)', ...style }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '4px', flexWrap: 'wrap' }}>
+        <h2 style={{ margin: 0, fontSize: 'clamp(17px,2.4vw,20px)', fontWeight: 800, color: '#0F172A', fontFamily: 'var(--font-heading)', lineHeight: 1.25 }}>
+          Lieber mit Camper oder Zelt?
+        </h2>
+        <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.6px', textTransform: 'uppercase', color: '#64748B', background: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: '6px', padding: '2px 7px' }}>Anzeige</span>
+      </div>
+      <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#64748B', lineHeight: 1.55 }}>
+        Für {destination}: Camping-Angebote unserer Partner.
+      </p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: '10px' }}>
+        {list.map(o => {
+          const Icon = CAMPING_ICONS[o.key] || Tent;
+          return (
+            <a key={o.key} href={o.url} target="_blank" rel="sponsored nofollow noopener noreferrer"
+              style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', minHeight: '48px', padding: '14px', borderRadius: '14px', background: '#F0FDF4', border: '1px solid #BBF7D0', textDecoration: 'none', color: '#14532D' }}>
+              <span style={{ width: '38px', height: '38px', borderRadius: '11px', background: '#DCFCE7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <Icon size={18} strokeWidth={2} color="#15803D" />
+              </span>
+              <span style={{ minWidth: 0, flex: 1 }}>
+                <span style={{ display: 'block', fontSize: '14px', fontWeight: 800, color: '#14532D', marginBottom: '2px' }}>{o.title}</span>
+                <span style={{ display: 'block', fontSize: '12.5px', color: '#166534', lineHeight: 1.5, overflowWrap: 'anywhere' }}>{o.text}</span>
+              </span>
+              <ArrowRight size={14} strokeWidth={2.5} color="#15803D" style={{ flexShrink: 0, marginTop: '3px' }} />
+            </a>
+          );
+        })}
+      </div>
+      <p style={{ margin: '12px 0 0', fontSize: '11px', color: '#94A3B8', lineHeight: 1.5 }}>
+        Partnerlinks: Bei einer Buchung erhalten wir eine Provision. Für dich ändert sich am Preis nichts.
+      </p>
+    </section>
+  );
 }
 
 function ShareModal({ destination, country, tagline, onClose }) {
@@ -352,7 +411,7 @@ function ProfileBannerCard({ profileCards, summary }) {
   );
 }
 
-function AnalysisBannerCard({ reasons }) {
+function AnalysisBannerCard({ reasons, intro = null }) {
   const [imgError, setImgError] = useState(false);
   const bgStyle = imgError
     ? { background: 'linear-gradient(180deg,#F0FDF4 0%,#DCFCE7 55%,#BBF7D0 100%)' }
@@ -366,6 +425,9 @@ function AnalysisBannerCard({ reasons }) {
         />
       )}
       <div className="ape-analysis-content">
+        {intro && (
+          <p style={{ margin: '0 0 2px', padding: '12px 14px', borderRadius: '12px', background: 'rgba(255,255,255,0.92)', border: '1px solid rgba(34,197,94,0.22)', fontSize: '13px', color: '#14532D', lineHeight: 1.6, fontWeight: 500, overflowWrap: 'anywhere' }}>{intro}</p>
+        )}
         {reasons.map((r, i) => (
           <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '10px 13px', borderRadius: '12px', background: 'rgba(255,255,255,0.86)', backdropFilter: 'blur(8px)', border: '1px solid rgba(34,197,94,0.22)', boxShadow: '0 2px 10px rgba(15,23,42,0.07)' }}>
             <CheckCircle2 size={14} strokeWidth={2.5} color="#16A34A" style={{ flexShrink: 0, marginTop: '1px' }} />
@@ -574,7 +636,7 @@ const HOTEL_PROVIDERS = [
     getUrl: r => r.holidaycheckUrl || `https://www.holidaycheck.de/hotel-search?countryId=0&terms=${encodeURIComponent(r.destination||'')}` },
 ];
 
-export default function TravelResultView({ earning = [], packingListHref = null, results, personality, interests, packingList, surprise, duration, budget, phase2Loading, onReset, onEmail, renderAfterHero = null, showHotelSection = true, season = null }) {
+export default function TravelResultView({ earning = [], packingListHref = null, results, personality, interests, packingList, surprise, duration, budget, phase2Loading, onReset, onEmail, renderAfterHero = null, showHotelSection = true, season = null, kiInfo = null }) {
   const [idx, setIdxRaw]                        = useState(0);
   const [showShare, setShowShare]               = useState(false);
   const [openPackCategory, setOpenPackCategory] = useState(null);
@@ -682,6 +744,8 @@ export default function TravelResultView({ earning = [], packingListHref = null,
         </div>
       </section>
 
+      <SafetyNote note={cur.safetyNote} style={{ marginBottom: '14px' }} />
+
       {renderAfterHero}
 
       {/* ═══════════════════════════════════════════════════════════════════════
@@ -758,6 +822,18 @@ export default function TravelResultView({ earning = [], packingListHref = null,
       ════════════════════════════════════════════════════════════════════════ */}
       <div key={idx} style={{ animation: 'fadeUp .3s cubic-bezier(0.16,1,0.3,1) both' }}>
 
+        {kiInfo?.wishReply && (
+          <section aria-label="Zu deinem Wunsch" style={{ ...card, marginBottom: '12px', display: 'flex', gap: '12px', alignItems: 'flex-start', background: 'linear-gradient(135deg,#F0F9FF 0%,#FFFFFF 100%)', border: '1px solid #BAE6FD' }}>
+            <span style={{ width: '36px', height: '36px', borderRadius: '11px', background: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Sparkles size={16} strokeWidth={2} color="#0284C7" />
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1.2px', textTransform: 'uppercase', color: '#0284C7', marginBottom: '3px' }}>Zu deinem Wunsch</div>
+              <p style={{ margin: 0, fontSize: '14px', color: '#0F172A', lineHeight: 1.6, overflowWrap: 'anywhere' }}>{kiInfo.wishReply}</p>
+            </div>
+          </section>
+        )}
+
         {/* ── WHY PERFECT + WHY WON ──────────────────────────────────────── */}
         <VisualBannerStyles />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: '12px', marginBottom: '12px', alignItems: 'stretch' }}>
@@ -778,7 +854,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
               title={idx === 0 ? `Warum ${cur.destination} auf Platz 1 ist` : `Was ${cur.destination} überzeugt`}
               icon={Award} iconColor="#16A34A" iconBg="#F0FDF4" iconBorder="#86EFAC"
             />
-            <AnalysisBannerCard reasons={buildWhyWon(cur, personality, match.pct)} />
+            <AnalysisBannerCard intro={cur.kiWhy || null} reasons={buildWhyWon(cur, personality, match.pct).slice(0, cur.kiWhy ? 3 : 5)} />
           </section>
         </div>
 
@@ -828,6 +904,8 @@ export default function TravelResultView({ earning = [], packingListHref = null,
             )}
           </section>
         )}
+
+        <CampingOffers offers={cur.campingOffers} earning={earning} destination={cur.destination} style={{ marginBottom: '12px' }} />
 
         {/* ── HOTELS ─────────────────────────────────────────────────────── */}
         {showHotelSection && !realHotels.length && phase2Loading && (
@@ -1273,6 +1351,17 @@ export default function TravelResultView({ earning = [], packingListHref = null,
               {!surprise.fromCreator && <strong style={{ color: '#7C3AED' }}>Warum überraschend? </strong>}{surprise.whySurprising}
             </div>
           )}
+          <SafetyNote note={surprise.safetyNote} style={{ marginTop: '10px' }} />
+          {surprise.destinationSlug && (
+            <a href={`/reiseziele/${surprise.destinationSlug}`} style={{ marginTop: '10px', display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '44px', fontSize: '13px', fontWeight: 700, color: '#7C3AED', textDecoration: 'none' }}>
+              Mehr über {surprise.destination} <ArrowRight size={13} strokeWidth={2.5} />
+            </a>
+          )}
+          {surprise.fromKi && !surprise.catalogId && !surprise.destinationSlug && (
+            <p style={{ margin: '10px 0 0', fontSize: '11.5px', color: '#7E22CE', lineHeight: 1.5 }}>
+              Ein freier Tipp abseits unserer Ziel-Liste. Bitte vor der Planung die aktuellen Reisehinweise des Auswärtigen Amts prüfen.
+            </p>
+          )}
           {surprise.check24Url && earns(earning, 'check24') && (
             <a href={goUrl('check24', surprise.check24Url)} target="_blank" rel="sponsored noopener noreferrer"
               style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '10px', minHeight: '48px', padding: '12px 16px', background: 'linear-gradient(135deg,#7C3AED,#A855F7)', color: '#FFFFFF', borderRadius: '14px', textDecoration: 'none', fontSize: '13px', fontWeight: 700, boxShadow: '0 4px 16px rgba(124,58,237,0.25)' }}>
@@ -1285,6 +1374,13 @@ export default function TravelResultView({ earning = [], packingListHref = null,
             <span style={{ marginTop: '6px', fontSize: '11px', color: '#A78BFA', textAlign: 'right' }}>Anzeige</span>
           )}
         </section>
+      )}
+
+      {kiInfo && (
+        <p role="note" style={{ margin: '0 0 12px', padding: '10px 14px', borderRadius: '12px', background: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: '12px', color: '#64748B', lineHeight: 1.55, display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+          <Info size={14} strokeWidth={2} style={{ flexShrink: 0, marginTop: '2px' }} />
+          <span>Die persönlichen Texte auf dieser Seite wurden mit KI erstellt. Reiseziele, Kosten und Reisedaten stammen aus unserer geprüften Ziel-Liste. Alle Angaben ohne Gewähr.</span>
+        </p>
       )}
 
       {/* ═══════════════════════════════════════════════════════════════════════

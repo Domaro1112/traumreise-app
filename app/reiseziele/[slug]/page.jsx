@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
 import ArticleDisclaimer from '@/components/blog/ArticleDisclaimer';
+import AASafetyBox from '@/components/travel/AASafetyBox';
+import { safetyNoteForDestinationPage } from '@/lib/travel/safety-pages';
 import PartnerOfferCard from '@/components/partner/PartnerOfferCard';
 import Link from 'next/link';
 import { ChevronRight, MapPin, Clock, Calendar, Globe, Lightbulb, Star, Plane, ArrowRight, Info } from 'lucide-react';
@@ -428,6 +430,7 @@ export default async function DestinationPage({ params }) {
 
               {/* ── Main column ── */}
               <div>
+                <AASafetyBox note={safetyNoteForDestinationPage(dest.slug)} />
 
                 {/* Placeholder notice */}
                 {dest.isPlaceholder && (

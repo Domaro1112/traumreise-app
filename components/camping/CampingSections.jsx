@@ -254,7 +254,8 @@ export function CampingCamper({ earning }) {
               Camper mieten statt kaufen
             </h2>
             <p style={{ fontSize: '15px', color: '#475569', lineHeight: 1.75, margin: '0 0 20px' }}>
-              Ein gemieteter Camper ist der einfachste Einstieg: Bett, Küche und oft auch Bad sind schon an Bord. Du holst ihn ab, fährst los und entscheidest unterwegs, wo du bleibst.
+              Ein gemieteter Camper ist der einfachste Einstieg: Bett, Küche und oft auch Bad sind schon an Bord. Du holst ihn ab, fährst los und entscheidest unterwegs, wo du bleibst.{' '}
+              <Link href="/wohnmobil-mieten" style={{ color: '#0284C7', fontWeight: 700 }}>Alles zum Wohnmobil mieten</Link>
             </p>
             {campers.length > 1 ? (
               <div className="camp-camper-partners">

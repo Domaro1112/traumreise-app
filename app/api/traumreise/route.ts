@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { matchTraumreise } from '@/lib/traumreise/match';
+import { matchTraumreiseDetailed } from '@/lib/traumreise/match';
+import { kiActiveFor, refineWithKi } from '@/lib/traumreise/ki-finder';
+import { isAdminRequest } from '@/lib/admin-auth';
+import { listPublishedDestinations } from '@/repositories/destinations-cms';
 import { createSession, saveAnalysis } from '@/repositories/travel-funnel';
 import { createServerClient } from '@/lib/supabase/server';
 import { CATALOG } from '@/lib/traumreise/catalog';
@@ -83,7 +86,9 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const analysis = matchTraumreise({ moodIds, interests, freeText, budget, duration, season, singleParent });
+  const input = { moodIds, interests, freeText, budget, duration, season, singleParent };
+  const detailed = matchTraumreiseDetailed(input);
+  let analysis = detailed.analysis;
   // „Reise wie …“ aus einem Creator-Profil: Ergebnis zeigt dazu die Tipps dieses Creators
   const creatorSlug = typeof body.creator === 'string' && /^[a-z0-9-]{2,80}$/.test(body.creator) ? body.creator : null;
   if (creatorSlug) {
@@ -91,6 +96,27 @@ export async function POST(request: NextRequest) {
     a.creatorSlug = creatorSlug;
     const taken = new Set<string>(a.destinations.flatMap(d => [d.catalogId ?? '', placeKey(d.destination)]).filter(Boolean));
     a.surprise = await creatorSurprise(creatorSlug, taken);
+  }
+
+  // KI-Reisefinder (Admin-Schalter). Nicht für „Reise wie …“, dort zählt der Creator.
+  // Bei jedem Problem bleibt das regelbasierte Ergebnis stehen.
+  if (!creatorSlug && analysis.destinations.length) {
+    try {
+      const isAdmin = await isAdminRequest(request).catch(() => false);
+      const ki = await kiActiveFor({ isAdmin });
+      if (ki.active) {
+        const known = (await listPublishedDestinations({ cdn: false }).catch(() => []))
+          .map((d: { name?: string; slug?: string }) => ({ name: String(d.name ?? ''), slug: String(d.slug ?? '') }))
+          .filter((d: { name: string }) => d.name);
+        const ip = (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || request.headers.get('x-real-ip') || '';
+        analysis = await refineWithKi({
+          analysis, input: detailed.normalized, ranked: detailed.ranked, build: detailed.build, packing: detailed.packing,
+          ip, mode: ki.mode, settings: ki.settings, knownDestinations: known,
+        });
+      }
+    } catch (err) {
+      console.error('[traumreise] KI-Finder übersprungen:', err);
+    }
   }
 
   if (!analysis.destinations.length) {

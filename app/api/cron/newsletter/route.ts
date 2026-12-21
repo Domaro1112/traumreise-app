@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { processDueCampaigns, catchUpWelcomeMails } from '@/lib/newsletter/send';
+import { publishDueBlogArticles } from '@/lib/blog-schedule';
 
 // Zeitplan für den Newsletter: verschickt geplante Kampagnen, sobald ihr
 // Zeitpunkt erreicht ist, setzt angefangene Versände fort und holt
@@ -22,9 +23,11 @@ async function run(request: NextRequest) {
   if (!authorized(request)) return NextResponse.json({ error: 'Nicht autorisiert.' }, { status: 401 });
   const deadline = Date.now() + 45_000;
   try {
+    // Geplante Reiseblog-Artikel laufen im selben Zeitplan mit
+    const blog = await publishDueBlogArticles().catch(e => ({ published: 0, error: String(e) }));
     const campaigns = await processDueCampaigns(deadline);
     const welcome = await catchUpWelcomeMails(deadline);
-    return NextResponse.json({ ok: true, campaigns, welcome });
+    return NextResponse.json({ ok: true, blog, campaigns, welcome });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error('[NEWSLETTER_CRON]', msg);

@@ -101,10 +101,16 @@ export async function listBlogAdminWithStats() {
     (viewRows ?? []).map(v => [v.article_id, v])
   );
 
+  // Geplante Veröffentlichung (supabase/blog-planung.sql) – fehlt die Spalte, bleibt es leer
+  const { data: planRows, error: planErr } = await supabase
+    .from('blog_articles').select('id, scheduled_at').not('scheduled_at', 'is', null);
+  const planMap = planErr ? {} : Object.fromEntries((planRows ?? []).map(p => [p.id, p.scheduled_at]));
+
   return (articles ?? []).map(article => {
     const views = viewMap[article.id] ?? { total_views: 0, views_30d: 0 };
     return {
       ...article,
+      scheduled_at: planMap[article.id] ?? null,
       total_views: Number(views.total_views ?? 0),
       views_30d:   Number(views.views_30d   ?? 0),
       seo_score:   calculateSeoScore(article),
@@ -162,6 +168,8 @@ export async function publishBlogArticle(id) {
     .select('id, slug, status, published_at')
     .single();
   if (error) throw new Error(error.message);
+  // Eine evtl. geplante Veröffentlichung ist damit erledigt (Spalte fehlt evtl. noch)
+  await supabase.from('blog_articles').update({ scheduled_at: null }).eq('id', id).then(() => {}, () => {});
   return data;
 }
 

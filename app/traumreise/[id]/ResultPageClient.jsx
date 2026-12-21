@@ -124,7 +124,7 @@ function NewsletterBanner({ email, onClose }) {
 export default function ResultPageClient({
   sessionId, results: initialResults, personality, interests,
   packingList: initialPackingList, surprise, duration, budget,
-  needsEmailGate, funnelType = null, earning = [], season = null,
+  needsEmailGate, funnelType = null, earning = [], season = null, kiInfo = null,
 }) {
   const router = useRouter();
 
@@ -174,6 +174,7 @@ export default function ResultPageClient({
         renderAfterHero={<TravelOfferQuickLinks results={results} />}
         showHotelSection={false}
         season={season}
+        kiInfo={kiInfo}
       />
 
       {showEmail && (

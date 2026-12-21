@@ -24,8 +24,15 @@ const TOAST_MSG = {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-function StatusBadge({ status }) {
-  const cfg = STATUS_CONFIG[status] ?? STATUS_CONFIG.draft;
+// Geplante Entwürfe: „Geplant · 24.12. 08:00“
+function fmtPlanShort(iso) {
+  return new Date(iso).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', '');
+}
+
+function StatusBadge({ status, scheduledAt }) {
+  const cfg = status !== 'published' && scheduledAt
+    ? { label: `Geplant · ${fmtPlanShort(scheduledAt)}`, bg: '#FFF7ED', color: '#C2410C' }
+    : (STATUS_CONFIG[status] ?? STATUS_CONFIG.draft);
   return (
     <span style={{
       display: 'inline-block', padding: '2px 9px', borderRadius: '5px',
@@ -405,7 +412,7 @@ export default function BlogListClient({ initialArticles }) {
                   }}>
                     {article.title}
                   </span>
-                  <StatusBadge status={article.status} />
+                  <StatusBadge status={article.status} scheduledAt={article.scheduled_at} />
                   {article.category && (
                     <span style={{
                       fontSize: '11px', color: '#94A3B8', background: '#F1F5F9',

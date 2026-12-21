@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Save, ArrowLeft, CheckCircle, Archive,
-  AlertTriangle, Eye, Loader2, FileJson, Download, RefreshCw,
+  AlertTriangle, Eye, Loader2, FileJson, Download, RefreshCw, CalendarClock, X,
 } from 'lucide-react';
+import { dateToBerlinLocal } from '@/lib/berlin-time';
 import BlogImportModal  from '@/components/admin/blog/BlogImportModal';
 import BlogSeoScore     from '@/components/admin/blog/BlogSeoScore';
 import BlogExportModal  from '@/components/admin/blog/BlogExportModal';
@@ -87,6 +88,12 @@ function toSlug(str) {
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
+// „Mi., 24.12.2026, 08:00 Uhr“ in deutscher Zeit
+function fmtPlan(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+}
+
 export default function BlogEditorClient({ isNew, initialData }) {
   const router    = useRouter();
   const articleId = initialData?.id ?? null;
@@ -96,6 +103,11 @@ export default function BlogEditorClient({ isNew, initialData }) {
   const [exportOpen,  setExportOpen]  = useState(false);
   const [isSaving,    setIsSaving]    = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
+  // Geplante Veröffentlichung
+  const [scheduledAt, setScheduledAt] = useState(initialData?.scheduled_at ?? null);
+  const [planOpen, setPlanOpen]       = useState(false);
+  const [planValue, setPlanValue]     = useState('');
+  const [isPlanning, setIsPlanning]   = useState(false);
   const [isArchiving,  setIsArchiving]  = useState(false);
   const [toast,       setToast]       = useState(null);
   const [slugManual,  setSlugManual]  = useState(!isNew);
@@ -296,10 +308,10 @@ export default function BlogEditorClient({ isNew, initialData }) {
   }
 
   // ── Save / Create ──────────────────────────────────────────────────────────
-  async function handleSave() {
+  async function handleSave({ quiet = false } = {}) {
     if (!f.title.trim() || !f.slug.trim()) {
       showToast('Titel und Slug sind Pflichtfelder.', 'error');
-      return;
+      return false;
     }
     const problem = jsonProblem(f.content_sections, 'Inhaltsbereiche')
       || jsonProblem(f.faq, 'FAQ')
@@ -307,7 +319,7 @@ export default function BlogEditorClient({ isNew, initialData }) {
       || jsonProblem(f.key_takeaways, 'Kernaussagen');
     if (problem) {
       showToast(`Nicht gespeichert – ${problem}`, 'error');
-      return;
+      return false;
     }
     setIsSaving(true);
     try {
@@ -324,13 +336,65 @@ export default function BlogEditorClient({ isNew, initialData }) {
       if (isNew) {
         showToast('Artikel erstellt.');
         router.push(`/admin/blog/${json.article.id}`);
-      } else {
+      } else if (!quiet) {
         showToast('Gespeichert.');
       }
+      return true;
+    } catch (err) {
+      showToast(err.message, 'error');
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  // ── Geplant veröffentlichen ──────────────────────────────────────────────────
+  function openPlan() {
+    // Vorschlag: morgen 08:00 Uhr bzw. der bereits geplante Zeitpunkt
+    const t = new Date(Date.now() + 86_400_000);
+    const base = scheduledAt ? dateToBerlinLocal(scheduledAt) : `${dateToBerlinLocal(t).slice(0, 10)}T08:00`;
+    setPlanValue(base);
+    setPlanOpen(true);
+  }
+
+  async function handlePlan() {
+    if (!articleId) { showToast('Bitte zuerst speichern.', 'error'); return; }
+    if (!planValue) { showToast('Bitte Datum und Uhrzeit wählen.', 'error'); return; }
+    setIsPlanning(true);
+    try {
+      // Erst den aktuellen Stand speichern, damit genau dieser veröffentlicht wird
+      if (!await handleSave({ quiet: true })) return;
+      const res  = await fetch(`/api/admin/blog/${articleId}/schedule`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ at: planValue }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error ?? res.statusText);
+      setScheduledAt(json.article.scheduled_at);
+      if (json.article.date) set('date', json.article.date);
+      setPlanOpen(false);
+      showToast(`Geplant für ${fmtPlan(json.article.scheduled_at)}.`);
+      router.refresh();
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
-      setIsSaving(false);
+      setIsPlanning(false);
+    }
+  }
+
+  async function handleUnplan() {
+    if (!articleId) return;
+    setIsPlanning(true);
+    try {
+      const res  = await fetch(`/api/admin/blog/${articleId}/schedule`, { method: 'DELETE' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error ?? res.statusText);
+      setScheduledAt(null);
+      showToast('Planung aufgehoben. Der Artikel bleibt ein Entwurf.');
+      router.refresh();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      setIsPlanning(false);
     }
   }
 
@@ -342,6 +406,7 @@ export default function BlogEditorClient({ isNew, initialData }) {
       const res  = await fetch(`/api/admin/blog/${articleId}/publish`, { method: 'POST' });
       const json = JSON.parse(await res.text());
       if (!res.ok) throw new Error(json.error ?? res.statusText);
+      setScheduledAt(null);
       showToast('Artikel veröffentlicht.');
       router.refresh();
     } catch (err) {
@@ -368,8 +433,9 @@ export default function BlogEditorClient({ isNew, initialData }) {
     }
   }
 
-  const busy   = isSaving || isPublishing || isArchiving;
+  const busy   = isSaving || isPublishing || isArchiving || isPlanning;
   const status = initialData?.status ?? 'draft';
+  const planned = status !== 'published' && !!scheduledAt;
 
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
@@ -415,10 +481,10 @@ export default function BlogEditorClient({ isNew, initialData }) {
                 <span style={{
                   display: 'inline-block', padding: '2px 8px', borderRadius: '5px',
                   fontSize: '11px', fontWeight: 700,
-                  background: status === 'published' ? '#ECFDF5' : status === 'archived' ? '#F1F5F9' : '#FEF2F2',
-                  color:      status === 'published' ? '#059669' : status === 'archived' ? '#64748B' : '#DC2626',
+                  background: status === 'published' ? '#ECFDF5' : planned ? '#FFF7ED' : status === 'archived' ? '#F1F5F9' : '#FEF2F2',
+                  color:      status === 'published' ? '#059669' : planned ? '#C2410C' : status === 'archived' ? '#64748B' : '#DC2626',
                 }}>
-                  {status === 'published' ? 'Veröffentlicht' : status === 'archived' ? 'Archiviert' : 'Entwurf'}
+                  {status === 'published' ? 'Veröffentlicht' : planned ? `Geplant: ${fmtPlan(scheduledAt)}` : status === 'archived' ? 'Archiviert' : 'Entwurf'}
                 </span>
                 <span style={{ fontSize: '12px', color: '#94A3B8' }}>{initialData?.slug}</span>
               </div>
@@ -493,6 +559,24 @@ export default function BlogEditorClient({ isNew, initialData }) {
             </button>
           )}
 
+          {/* Planen */}
+          {!isNew && status !== 'published' && (
+            <button
+              onClick={planned ? handleUnplan : openPlan}
+              disabled={busy}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: '6px',
+                padding: '9px 14px', borderRadius: '10px',
+                border: '1.5px solid #FED7AA', background: '#FFF7ED',
+                fontSize: '13px', fontWeight: 700, color: '#C2410C',
+                cursor: busy ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {isPlanning ? <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} /> : planned ? <X size={14} /> : <CalendarClock size={14} />}
+              {planned ? 'Planung aufheben' : 'Planen'}
+            </button>
+          )}
+
           {/* Publish */}
           {!isNew && status !== 'published' && (
             <button
@@ -529,6 +613,43 @@ export default function BlogEditorClient({ isNew, initialData }) {
           </button>
         </div>
       </div>
+
+      {/* ── Planen ──────────────────────────────────────────────────────────── */}
+      {planOpen && !isNew && status !== 'published' && (
+        <div style={{
+          display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '12px',
+          padding: '16px 18px', marginBottom: '24px', borderRadius: '14px',
+          border: '1.5px solid #FED7AA', background: '#FFF7ED',
+        }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 220px', minWidth: 0 }}>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: '#9A3412' }}>Veröffentlichen am (deutsche Zeit)</span>
+            <input
+              type="datetime-local"
+              value={planValue}
+              min={dateToBerlinLocal(new Date(Date.now() + 5 * 60_000))}
+              onChange={e => setPlanValue(e.target.value)}
+              style={{ ...inputStyle, minHeight: '46px', fontSize: '16px', background: '#FFFFFF' }}
+            />
+          </label>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <button onClick={() => setPlanOpen(false)} disabled={busy} style={{
+              minHeight: '46px', padding: '0 16px', borderRadius: '10px', border: '1.5px solid #E2E8F0',
+              background: '#FFFFFF', fontSize: '14px', fontWeight: 600, color: '#475569', cursor: 'pointer',
+            }}>Abbrechen</button>
+            <button onClick={handlePlan} disabled={busy} style={{
+              display: 'inline-flex', alignItems: 'center', gap: '6px',
+              minHeight: '46px', padding: '0 18px', borderRadius: '10px', border: 'none',
+              background: '#EA580C', fontSize: '14px', fontWeight: 700, color: '#FFFFFF', cursor: busy ? 'not-allowed' : 'pointer',
+            }}>
+              {isPlanning ? <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} /> : <CalendarClock size={14} />}
+              Speichern & planen
+            </button>
+          </div>
+          <p style={{ flexBasis: '100%', margin: 0, fontSize: '12.5px', color: '#9A3412', lineHeight: 1.5 }}>
+            Bis dahin ist der Artikel nicht sichtbar. Er erscheint automatisch, spätestens 5 Minuten nach dem gewählten Zeitpunkt. Das Veröffentlichungsdatum im Blog wird automatisch auf diesen Tag gesetzt.
+          </p>
+        </div>
+      )}
 
       {/* ── Tabs ────────────────────────────────────────────────────────────── */}
       <div style={{ display: 'flex', gap: '4px', borderBottom: '2px solid #E2E8F0', marginBottom: '32px' }}>

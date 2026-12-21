@@ -9,6 +9,7 @@ import {
 import Container from '@/components/layout/Container';
 import TravelFunnelLoading from '@/components/funnel/TravelFunnelLoading';
 import { BUDGET_MAP, DURATION_MAP } from '@/lib/travel/affiliateUrls';
+import KiPrivacyHint from '@/components/finder/KiPrivacyHint';
 
 // ── Image library ─────────────────────────────────────────────────────────────
 const IMG = {
@@ -475,6 +476,7 @@ export default function HomeTravelWizard() {
                         {personalNote.length}/500
                       </span>
                     </div>
+                    <KiPrivacyHint />
 
                     {/* ── Schnellauswahl Chips ───────────────────────────── */}
                     <div style={{ marginTop: '16px' }}>

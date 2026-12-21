@@ -41,7 +41,16 @@ export async function GET(request: NextRequest) {
     funnel: since('funnel'),
   };
 
-  const [contact, partner, application, profile, submission, newsletter, leads, funnel, feedback, awin, items] = await Promise.all([
+  // KI-Reisefinder: Ideen, die oft genug vorgeschlagen wurden (Schwelle im Admin)
+  let ideaThreshold = 5;
+  try {
+    const { data } = await supabase.from('site_settings').select('ki_idea_threshold').eq('id', 'default').maybeSingle();
+    if (data?.ki_idea_threshold) ideaThreshold = Number(data.ki_idea_threshold) || 5;
+  } catch { /* Spalte fehlt noch */ }
+  const nowIso = new Date().toISOString();
+  const openIdeas = (q: any) => q.gte('times', ideaThreshold).or(`status.eq.new,and(status.eq.later,snooze_until.lt.${nowIso})`);
+
+  const [contact, partner, application, profile, submission, newsletter, leads, funnel, feedback, awin, ideas, items] = await Promise.all([
     count('contact_inquiries',    q => q.eq('status', 'new')),
     count('partner_inquiries',    q => q.eq('status', 'new')),
     count('creator_applications', q => q.eq('status', 'new')),
@@ -64,6 +73,7 @@ export async function GET(request: NextRequest) {
     count('creator_feedback',     q => q.eq('status', 'new')),
     // Eigene Awin-ID eines Creators, die noch bestätigt werden muss
     count('creator_profiles',     q => q.not('awin_check_requested_at', 'is', null)),
+    count('ki_destination_ideas', openIdeas),
     Promise.all([
       latest('contact_inquiries', 'name, subject, created_at', q => q.eq('status', 'new').order('created_at', { ascending: false }),
         r => ({ source: 'contact', title: `${r.name}: ${r.subject}`, at: r.created_at, href: '/admin/contact-inquiries' })),
@@ -91,10 +101,12 @@ export async function GET(request: NextRequest) {
         r => ({ source: 'feedback', title: String(r.message).slice(0, 70), at: r.created_at, href: '/admin/creator-feedback' })),
       latest('creator_profiles', 'display_name, awin_check_requested_at', q => q.not('awin_check_requested_at', 'is', null).order('awin_check_requested_at', { ascending: false }),
         r => ({ source: 'awin', title: `${r.display_name}: eigene Awin-ID prüfen`, at: r.awin_check_requested_at, href: '/admin/creator-programm' })),
+      latest('ki_destination_ideas', 'destination, country, times, last_seen', q => openIdeas(q).order('last_seen', { ascending: false }),
+        r => ({ source: 'ideas', title: `Reiseziel-Idee: ${r.destination} (${r.country}), ${r.times}× vorgeschlagen`, at: r.last_seen, href: '/admin/ki-reisefinder' })),
     ]).then(groups => groups.flat().filter(i => i.at).sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 12)),
   ]);
 
-  const counts: Record<string, number> = { contact, partner, application, profile, submission, newsletter, leads, funnel, feedback, awin };
+  const counts: Record<string, number> = { contact, partner, application, profile, submission, newsletter, leads, funnel, feedback, awin, ideas };
   const sources = NOTIFY_SOURCES.map(src => ({ ...src, count: counts[src.key] ?? 0 }));
   const total = sources.reduce((n, src) => n + src.count, 0);
 
