@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 
 // Nur diese Anbieter und nur ihre eigenen Tracking-Domains werden angenommen
 const ALLOWED: Record<string, RegExp> = {
-  fewodirekt: /^https:\/\/www\.(anrdoezrs\.net|jdoqocy\.com|kqzyfj\.com|tkqlhce\.com|dpbolvw\.net)\/click-\d+-\d+$/,
+  fewodirekt: /^https:\/\/www\.(anrdoezrs\.net|jdoqocy\.com|kqzyfj\.com|tkqlhce\.com|dpbolvw\.net)\/click-\d+-\d+(\?url=https%3A%2F%2Fwww\.fewo-direkt\.de%2F[A-Za-z0-9%._~'()!*-]*)?$/,
 };
 
 export async function POST(request: NextRequest) {

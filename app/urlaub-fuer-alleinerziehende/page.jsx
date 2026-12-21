@@ -8,7 +8,7 @@ import Container from '@/components/layout/Container';
 import { withOg } from '@/lib/seo/og';
 import FewoDirektCard from '@/components/partner/FewoDirektCard';
 import { getActiveProviderId } from '@/repositories/affiliate-settings';
-import { fewoDirektUrl, FEWO_THEME_LINKS } from '@/lib/traumreise/fewo-direkt';
+import { fewoDirektUrl } from '@/lib/traumreise/fewo-direkt';
 
 export const revalidate = 60;
 
@@ -243,7 +243,7 @@ export default async function AlleinerziehendePage() {
   const heroFocus = await getHeroFocus('alleinerziehende');
   // FeWo-direkt (CJ): nur mit aktiver PID im Admin
   const fewoPid = await getActiveProviderId('fewodirekt');
-  const fewoUrl = fewoPid ? fewoDirektUrl(fewoPid, FEWO_THEME_LINKS.familie) : null;
+  const fewoUrl = fewoPid ? fewoDirektUrl(fewoPid) : null;
   return (
     <>
       <script
