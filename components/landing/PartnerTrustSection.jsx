@@ -3,7 +3,12 @@
 import Container from '@/components/layout/Container';
 import { partners } from '@/data/features';
 
-export default function PartnerTrustSection() {
+// active: Liste der im Admin aktiven Partner (getEarningProviders), z. B. ['check24','eurocamp']
+export default function PartnerTrustSection({ active = null }) {
+  const list = Array.isArray(active)
+    ? partners.filter(p => active.some(a => a === p.id || (p.id === 'check24' && String(a).startsWith('check24'))))
+    : partners.slice(0, 3);
+  if (!list.length) return null;
   return (
     <section
       style={{
@@ -35,10 +40,10 @@ export default function PartnerTrustSection() {
               flexWrap: 'wrap',
               justifyContent: 'center',
               alignItems: 'center',
-              gap: '28px',
+              gap: '12px 28px',
             }}
           >
-            {partners.map((p) => (
+            {list.map((p) => (
               <span
                 key={p.id}
                 style={{

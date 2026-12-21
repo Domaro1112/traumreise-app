@@ -5,6 +5,7 @@ import HomeTravelWizard from '@/components/landing/HomeTravelWizard';
 import FeatureStrip from '@/components/landing/FeatureStrip';
 import DestinationCards from '@/components/landing/DestinationCards';
 import PartnerTrustSection from '@/components/landing/PartnerTrustSection';
+import { getEarningProviders } from '@/repositories/affiliate-settings';
 import HowItWorksSection from '@/components/landing/HowItWorksSection';
 import NewsletterSection from '@/components/landing/NewsletterSection';
 import LatestBlogArticles from '@/components/landing/LatestBlogArticles';
@@ -43,7 +44,7 @@ export default async function LandingPage() {
         <FeatureStrip />
         <DestinationCards suggestions={suggestions} />
         <CampingTeaser />
-        <PartnerTrustSection />
+        <PartnerTrustSection active={await getEarningProviders()} />
         <LatestBlogArticles />
         <LatestCreatorContent />
         <SpecialTeaserGrid />

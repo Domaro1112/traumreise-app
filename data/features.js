@@ -49,10 +49,24 @@ export const howItWorksSteps = [
   },
 ];
 
+// Anzeigenamen der Partner (nur Text, keine Logos). Angezeigt werden auf der Startseite
+// nur die Partner, die im Admin unter „Affiliate & Anbieter“ aktiv sind und eine ID haben.
+// Reihenfolge = Reihenfolge der Anzeige.
 export const partners = [
   { id: 'check24', label: 'CHECK24' },
+  { id: 'fewodirekt', label: 'FeWo-direkt' },
+  { id: 'tuicamper', label: 'TUI CAMPER' },
   { id: 'eurocamp', label: 'Eurocamp' },
   { id: 'campinginfo', label: 'camping.info' },
+  { id: 'roadsurfer', label: 'roadsurfer' },
+  { id: 'getyourguide', label: 'GetYourGuide' },
+  { id: 'booking', label: 'Booking.com' },
+  { id: 'holidaycheck', label: 'HolidayCheck' },
+  { id: 'centerparcs', label: 'Center Parcs' },
+  { id: 'landal', label: 'Landal GreenParks' },
+  { id: 'roompot', label: 'Roompot' },
+  { id: 'novasol', label: 'NOVASOL' },
+  { id: 'amazon', label: 'Amazon' },
 ];
 
 export const trustBadges = [
