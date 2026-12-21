@@ -300,6 +300,7 @@ export default async function AlleinerziehendePage() {
         <section className="hero-full hero-fade" style={{
           ...focusStyle(heroFocus),
           '--hero-fade-rgb': '248 250 255',
+          '--hero-fade-h': 'clamp(140px, 16vw, 240px)',
           position: 'relative',
           paddingTop: 'clamp(100px, 12vw, 160px)',
           paddingBottom: 'clamp(70px, 9vw, 110px)',
@@ -572,7 +573,7 @@ export default async function AlleinerziehendePage() {
 
 const HEAD = 'var(--font-heading, "Poppins", system-ui, sans-serif)';
 const CSS = `
-.ae{background:#fff}
+.ae{background:#F8FAFF}
 .ae-eyebrow{margin:0 0 10px;font-family:${HEAD};font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0EA5E9}
 .ae-eyebrow-light{color:#7DD3FC}
 .ae-h2{margin:0 0 14px;font-family:${HEAD};font-size:clamp(24px,3.4vw,38px);font-weight:800;line-height:1.18;letter-spacing:-.02em;color:#0F172A}
@@ -583,7 +584,7 @@ const CSS = `
 .ae-center{text-align:center}
 .ae-center .ae-lead{max-width:720px;margin:0 auto}
 .ae-narrow{max-width:920px;margin:0 auto}
-.ae-sec{padding:clamp(56px,8vw,96px) 0}
+.ae-sec{padding:clamp(56px,8vw,96px) 0;background:#fff}
 .ae-bg-soft{background:#F8FAFF}
 .ae-link{display:inline-flex;align-items:center;gap:6px;font-family:${HEAD};font-size:13.5px;font-weight:700;color:#0284C7;text-decoration:none}
 
@@ -602,11 +603,11 @@ const CSS = `
 .ae-hero-text{margin:0 0 30px;max-width:520px;font-size:clamp(15px,1.8vw,18px);line-height:1.7;color:#E2E8F0;text-shadow:0 1px 12px rgba(0,0,0,.35)}
 .ae-hero-actions{display:flex;flex-wrap:wrap;gap:12px}
 .ae-hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
-.ae-hero-chips li{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:600}
+.ae-hero-chips li{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:600}
 .ae-hero-chips svg{color:#4ADE80}
 @media (max-width:700px){.ae-hero-shade{background:linear-gradient(180deg,rgba(8,25,45,.45) 0%,rgba(8,25,45,.62) 55%,rgba(8,25,45,.70) 100%)!important}}
 
-.ae-steps-wrap{background:#F8FAFF;padding:0 0 clamp(8px,2vw,16px);position:relative;z-index:3}
+.ae-steps-wrap{background:transparent;padding:1px 0 clamp(8px,2vw,16px);position:relative;z-index:3}
 .ae-steps{margin-top:-56px;display:grid;grid-template-columns:1fr;gap:18px;padding:clamp(20px,3vw,28px);border-radius:24px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 18px 50px rgba(15,23,42,.10)}
 .ae-steps-list{display:grid;grid-template-columns:1fr;gap:14px;margin:0;padding:0;list-style:none}
 .ae-step{display:flex;gap:12px;align-items:flex-start}
