@@ -1419,7 +1419,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
             <a href={goUrl('check24', surprise.check24Url)} target="_blank" rel="sponsored noopener noreferrer"
               style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '10px', minHeight: '48px', padding: '12px 16px', background: 'linear-gradient(135deg,#7C3AED,#A855F7)', color: '#FFFFFF', borderRadius: '14px', textDecoration: 'none', fontSize: '13px', fontWeight: 700, boxShadow: '0 4px 16px rgba(124,58,237,0.25)' }}>
               <Briefcase size={15} strokeWidth={2} style={{ flexShrink: 0 }} />
-              <span style={{ minWidth: 0 }}>Flug + Hotel für {surprise.destination} – CHECK24</span>
+              <span style={{ minWidth: 0 }}>{surprise.check24Scope === 'country' ? `Reisen nach ${surprise.country} – CHECK24` : `Flug + Hotel für ${surprise.destination} – CHECK24`}</span>
               <ArrowRight size={13} strokeWidth={2.5} style={{ marginLeft: 'auto', flexShrink: 0 }} />
             </a>
           )}

@@ -148,7 +148,19 @@ export default async function TravelResultPage({ params }) {
   const surprise = surpriseRaw ? (() => {
     const catalogId = surpriseRaw.catalogId ?? CATALOG.find(c => c.destination === surpriseRaw.destination)?.id ?? null;
     const regionId = check24RegionFor({ ...surpriseRaw, catalogId });
-    return { ...surpriseRaw, catalogId, check24Url: regionId ? check24PackageFromRegion(regionId) : null, safetyNote: safetyNoteFor(catalogId) };
+    // Ohne eigene CHECK24-Regionsnummer (z. B. freier KI-Tipp wie „Insel Krk“): Suche über alle
+    // geprüften CHECK24-Regionen unserer Katalog-Ziele im selben Land (Awin leitet nur
+    // Regionsnummern sauber weiter, keine Länderseiten von urlaub.check24.de).
+    const countryIds = !regionId ? [...new Set(CATALOG
+      .filter(c => c.country === surpriseRaw.country)
+      .flatMap(c => String(check24RegionFor({ catalogId: c.id, destination: c.destination }) ?? '').split('@')[0].split(','))
+      .filter(Boolean))].slice(0, 8).join(',') : '';
+    return {
+      ...surpriseRaw, catalogId,
+      check24Url: regionId ? check24PackageFromRegion(regionId) : (countryIds ? check24PackageFromRegion(countryIds) : null),
+      check24Scope: regionId ? 'region' : (countryIds ? 'country' : null),
+      safetyNote: safetyNoteFor(catalogId),
+    };
   })() : null;
 
   // Map stored duration value → TravelResultView format
