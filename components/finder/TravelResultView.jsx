@@ -1090,12 +1090,14 @@ export default function TravelResultView({ earning = [], packingListHref = null,
           const act = !phase2Loading ? cur.activities?.[1] : null;
           const tipTitle = act?.name || cur.highlights?.[1] || cur.highlights?.[0] || cur.destination;
           const tipText = act?.why || cur.highlights?.[2] || `${cur.destination} hat weit mehr zu bieten als die typischen Touristenpfade.`;
+          // Zwei Sätze zum Geheimtipp: von der KI, sonst ein freundlicher Standardtext
+          const tipStory = cur.kiTip || `Viele hetzen bei ihrer Reise nach ${cur.destination} von Sehenswürdigkeit zu Sehenswürdigkeit – und verpassen genau diesen Moment. Plane ihn fest mit ein, er wird dir oft länger in Erinnerung bleiben als jedes bekannte Fotomotiv.`;
           return (
             <section aria-label="ApeAround-Geheimtipp" className="ape-gem">
               <Sparkles className="ape-gem-deco" size={180} strokeWidth={0.8} aria-hidden="true" />
               <div className="ape-gem-inner">
                 <div className="ape-gem-icon"><Sparkles size={26} strokeWidth={1.8} color="#78350F" /></div>
-                <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="ape-gem-main">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
                     <span className="ape-gem-label">ApeAround-Geheimtipp</span>
                     <span className="ape-gem-badge">★ Nur bei uns</span>
@@ -1104,16 +1106,17 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                   <h3 className="ape-gem-title">{tipTitle}</h3>
                   <p className="ape-gem-text">{tipText}</p>
                   {act?.price && <span className="ape-gem-price">{act.price}</span>}
-                  {earns(earning, 'check24') && cur.check24Url && (
-                    <div className="ape-gem-ctas">
-                      <a href={goUrl('check24', cur.check24Url)} target="_blank" rel="sponsored noopener noreferrer" className="ape-gem-btn">
-                        <Briefcase size={15} strokeWidth={2.2} /> Reise nach {cur.destination} finden – CHECK24 <ArrowRight size={14} strokeWidth={2.5} />
-                      </a>
-                      <span className="ape-gem-ad">Anzeige</span>
-                    </div>
-                  )}
                 </div>
+                <p className="ape-gem-story">{tipStory}</p>
               </div>
+              {earns(earning, 'check24') && cur.check24Url && (
+                <div className="ape-gem-ctas">
+                  <a href={goUrl('check24', cur.check24Url)} target="_blank" rel="sponsored noopener noreferrer" className="ape-gem-btn">
+                    <Briefcase size={15} strokeWidth={2.2} /> Reise nach {cur.destination} finden – CHECK24 <ArrowRight size={14} strokeWidth={2.5} />
+                  </a>
+                  <span className="ape-ad-note ape-ad-note-dark">Anzeige</span>
+                </div>
+              )}
               <style>{`
                 .ape-gem { position: relative; overflow: hidden; margin-bottom: 12px; border-radius: 22px; padding: clamp(20px, 4vw, 32px);
                   background: radial-gradient(circle at 12% 20%, rgba(251,191,36,0.28) 0%, rgba(251,191,36,0) 38%),
@@ -1125,7 +1128,10 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                     radial-gradient(1.5px 1.5px at 85% 55%, #FDE68A 50%, transparent 51%), radial-gradient(1px 1px at 40% 80%, #fff 50%, transparent 51%),
                     radial-gradient(1px 1px at 60% 60%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 10% 75%, #FDE68A 50%, transparent 51%); }
                 .ape-gem-deco { position: absolute; right: -30px; top: -30px; color: rgba(251,191,36,0.14); pointer-events: none; }
-                .ape-gem-inner { position: relative; display: flex; gap: 18px; align-items: flex-start; }
+                .ape-gem-inner { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 18px 24px; align-items: center; }
+                .ape-gem-main { min-width: 0; }
+                .ape-gem-story { margin: 0; padding: 16px 18px; border-radius: 16px; background: rgba(255,255,255,0.07); border: 1px solid rgba(253,230,138,0.28); font-size: 14.5px; line-height: 1.65; color: rgba(255,255,255,0.92); backdrop-filter: blur(4px); }
+                @media (max-width: 860px) { .ape-gem-inner { grid-template-columns: auto minmax(0, 1fr); } .ape-gem-story { grid-column: 1 / -1; } }
                 .ape-gem-icon { width: 58px; height: 58px; border-radius: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
                   background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%); box-shadow: 0 0 0 6px rgba(251,191,36,0.15), 0 0 30px rgba(251,191,36,0.55); }
                 .ape-gem-label { font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: #FCD34D; }
@@ -1135,13 +1141,13 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                   background: linear-gradient(90deg, #FFFFFF 0%, #FDE68A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; overflow-wrap: anywhere; }
                 .ape-gem-text { margin: 0; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.88); max-width: 640px; }
                 .ape-gem-price { display: inline-flex; margin-top: 12px; padding: 4px 12px; border-radius: 999px; background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.5); font-size: 12px; font-weight: 700; color: #FDE68A; }
-                .ape-gem-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+                .ape-gem-ctas { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 20px; }
                 .ape-gem-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 20px; border-radius: 14px; text-decoration: none; font-size: 14px; font-weight: 800; color: #1E1B4B; background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%); box-shadow: 0 8px 24px rgba(245,158,11,0.35); transition: transform .15s ease; text-align: center; }
                 .ape-gem-btn:hover { transform: translateY(-2px); }
                 .ape-gem-btn svg { flex-shrink: 0; }
-                .ape-gem-ad { font-size: 10px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 2px 7px; }
+                .ape-ad-note-dark { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.6); padding-left: 4px; }
                 @media (max-width: 480px) { .ape-gem-btn { flex: 1 1 100%; } }
-                @media (max-width: 480px) { .ape-gem-inner { flex-direction: column; gap: 14px; } .ape-gem-icon { width: 50px; height: 50px; } }
+                @media (max-width: 480px) { .ape-gem-inner { grid-template-columns: 1fr; gap: 14px; } .ape-gem-icon { width: 50px; height: 50px; } .ape-gem-ctas { align-items: stretch; } }
               `}</style>
             </section>
           );
@@ -1387,23 +1393,32 @@ export default function TravelResultView({ earning = [], packingListHref = null,
       {surprise && (
         <section aria-label="Überraschungsziel" style={{ ...card, marginBottom: '12px', background: 'linear-gradient(135deg,#FDF4FF 0%,#F0F9FF 100%)', border: '1.5px solid #E9D5FF', display: 'flex', flexDirection: 'column' }}>
           <SectionTitle label={surprise.fromCreator ? 'Aus dem Creator-Profil' : 'ApeAround-Überraschung'} title={surprise.fromCreator ? 'Noch ein Lieblingsziel für dich' : 'Dein geheimes Traumziel'} icon={Sparkles} iconColor="#A855F7" iconBg="#F3E8FF" iconBorder="#E9D5FF" />
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
-            <div style={{ width: '42px', height: '42px', borderRadius: '13px', background: 'linear-gradient(135deg,#A855F7,#7C3AED)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Sparkles size={18} strokeWidth={1.5} color="#FFFFFF" />
-            </div>
-            <div>
-              <div style={{ fontSize: '20px', fontWeight: 800, color: '#7C3AED', fontFamily: 'var(--font-heading)', lineHeight: 1.1 }}>{surprise.destination}</div>
-              <div style={{ fontSize: '11px', color: '#A78BFA', display: 'flex', alignItems: 'center', gap: '3px', marginTop: '3px' }}>
-                <MapPin size={9} strokeWidth={2.5} />{surprise.country}
+          <div className="ape-surprise-grid">
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '12px' }}>
+                <div style={{ width: '52px', height: '52px', borderRadius: '16px', background: 'linear-gradient(135deg,#A855F7,#7C3AED)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 8px 20px rgba(124,58,237,0.3)' }}>
+                  <Sparkles size={22} strokeWidth={1.6} color="#FFFFFF" />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 'clamp(22px, 2.6vw, 28px)', fontWeight: 900, color: '#6D28D9', fontFamily: 'var(--font-heading)', lineHeight: 1.1, letterSpacing: '-0.02em', overflowWrap: 'anywhere' }}>{surprise.destination}</div>
+                  <div style={{ fontSize: '12.5px', color: '#8B5CF6', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px', fontWeight: 600 }}>
+                    <MapPin size={12} strokeWidth={2.5} />{surprise.country}
+                  </div>
+                </div>
               </div>
+              <p style={{ margin: 0, fontSize: '15px', fontStyle: 'italic', color: '#581C87', lineHeight: 1.6, fontWeight: 500, borderLeft: '3px solid #C4B5FD', paddingLeft: '12px' }}>„{surprise.tagline}"</p>
             </div>
+            {surprise.whySurprising && (
+              <div style={{ padding: '16px 18px', borderRadius: '14px', background: 'rgba(255,255,255,0.8)', border: '1px solid #DDD6FE', fontSize: '14px', color: '#4C1D95', lineHeight: 1.65, boxShadow: '0 4px 14px rgba(124,58,237,0.06)' }}>
+                {!surprise.fromCreator && <div style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '1.2px', textTransform: 'uppercase', color: '#7C3AED', marginBottom: '6px' }}>Warum überraschend?</div>}
+                {surprise.whySurprising}
+              </div>
+            )}
           </div>
-          <p style={{ margin: '0 0 10px', fontSize: '13px', fontStyle: 'italic', color: '#6B21A8', lineHeight: 1.6, fontWeight: 500 }}>„{surprise.tagline}"</p>
-          {surprise.whySurprising && (
-            <div style={{ padding: '10px 12px', borderRadius: '10px', background: 'rgba(255,255,255,0.7)', border: '1px solid #DDD6FE', fontSize: '12px', color: '#4C1D95', lineHeight: 1.55 }}>
-              {!surprise.fromCreator && <strong style={{ color: '#7C3AED' }}>Warum überraschend? </strong>}{surprise.whySurprising}
-            </div>
-          )}
+          <style>{`
+            .ape-surprise-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: center; }
+            @media (min-width: 760px) { .ape-surprise-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; } }
+          `}</style>
           <SafetyNote note={surprise.safetyNote} style={{ marginTop: '10px' }} />
           {surprise.destinationSlug && (
             <a href={`/reiseziele/${surprise.destinationSlug}`} style={{ marginTop: '10px', display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '44px', fontSize: '13px', fontWeight: 700, color: '#7C3AED', textDecoration: 'none' }}>
@@ -1424,7 +1439,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
             </a>
           )}
           {surprise.check24Url && earns(earning, 'check24') && (
-            <span style={{ marginTop: '6px', fontSize: '11px', color: '#A78BFA', textAlign: 'right' }}>Anzeige</span>
+            <span style={{ marginTop: '6px', paddingLeft: '4px', fontSize: '11px', fontWeight: 600, color: '#A78BFA' }}>Anzeige</span>
           )}
         </section>
       )}
