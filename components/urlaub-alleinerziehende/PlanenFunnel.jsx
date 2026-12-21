@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { startNavProgress } from '@/components/layout/NavigationProgress';
 import Container from '@/components/layout/Container';
+import TravelFunnelLoading from '@/components/funnel/TravelFunnelLoading';
+import { Baby, Car, Wallet, HeartHandshake, MapPin, Check, AlertTriangle, Sparkles, Compass, PiggyBank, BedDouble, ListChecks, Pencil, Lock } from 'lucide-react';
 
 
 // ── Step definitions ────────────────────────────────────────────────────────
@@ -631,149 +633,187 @@ export default function PlanenFunnel() {
 
 // ── Preview view ────────────────────────────────────────────────────────────
 
+// Bilder und Kurz-Begründungen für die Reisearten (eigene Bilder)
+const TYPE_INFO = {
+  'Strandurlaub':    { img: '/images/alleinerziehende/nordsee.jpg',       text: 'Stundenlange Beschäftigung am Wasser und kurze Wege zum Strand.' },
+  'Ferienpark':      { img: '/images/alleinerziehende/ferienpark.jpg',    text: 'Pool, Animation und Restaurant auf einem Gelände.' },
+  'Bauernhofurlaub': { img: '/images/alleinerziehende/bauernhof.jpg',     text: 'Tiere, Natur und viel Platz zum Spielen.' },
+  'Camping':         { img: '/images/alleinerziehende/camping.jpg',       text: 'Günstig und frei – mit festem Stellplatz ganz entspannt.' },
+  'All-Inclusive':   { img: '/images/alleinerziehende/all-inclusive.jpg', text: 'Verpflegung und Kinderclub inklusive, das Budget bleibt planbar.' },
+  'Natururlaub':     { img: '/images/reisearten/natur.jpg',                text: 'Ruhe, frische Luft und kleine Abenteuer vor der Tür.' },
+  'Städtetrip':      { img: '/images/alleinerziehende/staedtetrip.jpg',   text: 'Kurze Anreise, Parks und kinderfreundliche Museen.' },
+  'Ferienwohnung':   { img: '/images/partner/ferienhaus.webp',             text: 'Eigene Küche und ein eigener Schlafbereich für dein Kind.' },
+};
+
+const optionLabel = (id, value) => STEPS.find(s => s.id === id)?.options.find(o => o.value === value)?.label ?? null;
+
 function PreviewView({ answers, preview, onGoToEmailGate, onBack }) {
   const { reisearten, ziele, achten, hinweise } = preview;
+  const profile = [
+    { Icon: Baby, label: 'Kind', value: optionLabel('childAge', answers.childAge) },
+    { Icon: Car, label: 'Anreise', value: optionLabel('travelMode', answers.travelMode) },
+    { Icon: Wallet, label: 'Budget', value: optionLabel('budgetLevel', answers.budgetLevel) },
+    { Icon: HeartHandshake, label: 'Betreuung', value: optionLabel('childcareNeed', answers.childcareNeed) },
+  ].filter(p => p.value);
 
   return (
-    <div style={{ minHeight: '100vh', background: '#F8FAFF', paddingTop: 'calc(80px + 48px)', paddingBottom: '80px' }}>
-      <Container>
-        <div style={{ maxWidth: '760px', margin: '0 auto' }}>
+    <div className="pv">
+      <style>{PV_CSS}</style>
 
-          {/* Header */}
-          <div style={{ marginBottom: '40px' }}>
-            <span style={S.label}>Unsere erste Einschätzung</span>
-            <h2 style={{ ...S.heading, fontSize: 'clamp(22px,4vw,34px)', marginBottom: '12px' }}>
-              Unsere erste Einschätzung für euch
-            </h2>
-            <p style={{ fontSize: '15px', color: '#64748B', lineHeight: 1.7 }}>
-              Basierend auf deinen Angaben haben wir erste Reiseideen für dich und dein Kind zusammengestellt.
-            </p>
+      {/* Kopf */}
+      <section className="pv-hero">
+        <Container>
+          <div className="pv-hero-in">
+            <span className="pv-kicker"><Sparkles size={13} strokeWidth={2.4} aria-hidden="true" /> Eure erste Einschätzung</span>
+            <h2 className="pv-title">Das passt zu <span>euch beiden</span></h2>
+            <p className="pv-sub">Basierend auf deinen Angaben haben wir erste Reiseideen für dich und dein Kind zusammengestellt.</p>
+            {profile.length > 0 && (
+              <ul className="pv-profile">
+                {profile.map(({ Icon, label, value }) => (
+                  <li key={label}>
+                    <span className="pv-profile-icon"><Icon size={16} strokeWidth={2.2} aria-hidden="true" /></span>
+                    <span><small>{label}</small>{value}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
+        </Container>
+      </section>
 
-          {/* Result cards */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '40px' }}>
+      <Container>
+        <div className="pv-grid">
+          <div className="pv-main">
 
             {reisearten.length > 0 && (
-              <PreviewCard
-                icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>}
-                title="Passende Reisearten für euch"
-                items={reisearten}
-                color="#0EA5E9"
-              />
+              <section className="pv-card">
+                <h3 className="pv-h3"><span className="pv-ico pv-ico-sky"><Compass size={18} strokeWidth={2.2} aria-hidden="true" /></span>Passende Reisearten für euch</h3>
+                <div className="pv-types">
+                  {reisearten.map(t => {
+                    const info = TYPE_INFO[t] ?? { img: '/images/reisearten/familie.jpg', text: '' };
+                    return (
+                      <div key={t} className="pv-type">
+                        <span className="pv-type-img"><img src={info.img} alt="" loading="lazy" /></span>
+                        <span className="pv-type-body">
+                          <strong>{t}</strong>
+                          {info.text && <span>{info.text}</span>}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
             )}
 
             {ziele.length > 0 && (
-              <PreviewCard
-                icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>}
-                title="Passende Zielrichtungen"
-                items={ziele}
-                color="#06B6D4"
-              />
+              <section className="pv-card">
+                <h3 className="pv-h3"><span className="pv-ico pv-ico-cyan"><MapPin size={18} strokeWidth={2.2} aria-hidden="true" /></span>Passende Zielrichtungen</h3>
+                <ol className="pv-dests">
+                  {ziele.map((z, i) => (
+                    <li key={z}><b>{i + 1}</b><span>{z}</span></li>
+                  ))}
+                </ol>
+                <p className="pv-note">Im nächsten Schritt bekommst du daraus konkrete Reiseziele mit Reisezeit und Kosten.</p>
+              </section>
             )}
 
             {achten.length > 0 && (
-              <PreviewCard
-                icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>}
-                title="Worauf ihr besonders achten solltet"
-                items={achten}
-                color="#8B5CF6"
-              />
+              <section className="pv-card">
+                <h3 className="pv-h3"><span className="pv-ico pv-ico-violet"><ListChecks size={18} strokeWidth={2.2} aria-hidden="true" /></span>Worauf ihr besonders achten solltet</h3>
+                <ul className="pv-checks">
+                  {achten.map(a => (
+                    <li key={a}><span><Check size={13} strokeWidth={3.2} aria-hidden="true" /></span>{a}</li>
+                  ))}
+                </ul>
+              </section>
             )}
 
             {hinweise.length > 0 && (
-              <div style={{
-                background: '#FFFBEB', border: '1px solid #FDE68A',
-                borderRadius: '20px', padding: '28px 32px',
-              }}>
-                <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', marginBottom: '16px' }}>
-                  <div style={{
-                    flexShrink: 0, width: '36px', height: '36px', borderRadius: '10px',
-                    background: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-                    </svg>
-                  </div>
-                  <h3 style={{ ...S.heading, fontSize: '16px', color: '#92400E', margin: 0, alignSelf: 'center' }}>
-                    Ehrlicher Hinweis
-                  </h3>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {hinweise.map((h, i) => (
-                    <p key={i} style={{ fontSize: '14px', color: '#78350F', lineHeight: 1.7, margin: 0 }}>{h}</p>
-                  ))}
-                </div>
-              </div>
+              <section className="pv-card pv-warn">
+                <h3 className="pv-h3"><span className="pv-ico pv-ico-amber"><AlertTriangle size={18} strokeWidth={2.2} aria-hidden="true" /></span>Ehrlicher Hinweis</h3>
+                {hinweise.map((h, i) => <p key={i}>{h}</p>)}
+              </section>
             )}
-
           </div>
 
-          {/* CTA */}
-          <div style={{
-            background: 'linear-gradient(135deg,#0F172A 0%,#12324a 60%,#0EA5E9 160%)',
-            borderRadius: '24px', padding: 'clamp(32px,5vw,48px)',
-            position: 'relative', overflow: 'hidden',
-          }}>
-            <div aria-hidden="true" style={{ position: 'absolute', top: '-20%', right: '-5%', width: '300px', height: '300px', borderRadius: '50%', background: 'radial-gradient(circle,rgba(14,165,233,0.18) 0%,transparent 70%)', pointerEvents: 'none' }} />
-            <div style={{ position: 'relative', zIndex: 1 }}>
-              <h3 style={{ ...S.heading, fontSize: 'clamp(18px,3vw,26px)', color: '#FFFFFF', marginBottom: '12px' }}>
-                Möchtest du daraus konkrete Reiseideen machen?
-              </h3>
-              <p style={{ fontSize: '15px', color: '#94A3B8', lineHeight: 1.7, marginBottom: '28px' }}>
-                ApeAround kann deine Angaben nutzen, um daraus passende Reisevorschläge mit Zielideen, Budgeteinschätzung und Unterkunfts-Tipps zu erstellen.
-              </p>
-              <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-                <button onClick={onGoToEmailGate} style={S.btnPrimary}>
-                  Konkrete Reiseideen erstellen
-                  <ArrowRight />
-                </button>
-                <button onClick={onBack} style={{
-                  ...S.btnGhost,
-                  background: 'rgba(255,255,255,0.08)',
-                  border: '1.5px solid rgba(255,255,255,0.18)',
-                  color: '#CBD5E1',
-                }}>
-                  Antworten bearbeiten
-                </button>
-              </div>
+          {/* Nächster Schritt (am Rechner rechts mitlaufend) */}
+          <aside className="pv-side">
+            <div className="pv-cta">
+              <span className="pv-cta-kicker">Nächster Schritt</span>
+              <h3>Möchtest du daraus konkrete Reiseideen machen?</h3>
+              <p>ApeAround kann deine Angaben nutzen, um daraus passende Reisevorschläge mit Zielideen, Budgeteinschätzung und Unterkunfts-Tipps zu erstellen.</p>
+              <ul>
+                <li><MapPin size={15} strokeWidth={2.2} aria-hidden="true" /> Konkrete Reiseziele für euch</li>
+                <li><PiggyBank size={15} strokeWidth={2.2} aria-hidden="true" /> Ehrliche Budgeteinschätzung</li>
+                <li><BedDouble size={15} strokeWidth={2.2} aria-hidden="true" /> Tipps zur passenden Unterkunft</li>
+              </ul>
+              <button onClick={onGoToEmailGate} className="pv-btn">
+                Konkrete Reiseideen erstellen <ArrowRight />
+              </button>
+              <button onClick={onBack} className="pv-btn-ghost">
+                <Pencil size={14} strokeWidth={2.2} aria-hidden="true" /> Antworten bearbeiten
+              </button>
+              <span className="pv-cta-note"><Lock size={12} strokeWidth={2.2} aria-hidden="true" /> Kostenlos und unverbindlich</span>
             </div>
-          </div>
-
+          </aside>
         </div>
       </Container>
     </div>
   );
 }
 
-function PreviewCard({ icon, title, items, color }) {
-  return (
-    <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '20px', padding: '28px 32px' }}>
-      <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '20px' }}>
-        <div style={{
-          flexShrink: 0, width: '36px', height: '36px', borderRadius: '10px',
-          background: `${color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color,
-        }}>
-          {icon}
-        </div>
-        <h3 style={{ ...S.heading, fontSize: '16px', margin: 0 }}>{title}</h3>
-      </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-        {items.map(item => (
-          <span key={item} style={{
-            display: 'inline-block',
-            padding: '6px 14px', borderRadius: '40px',
-            background: `${color}12`, border: `1px solid ${color}30`,
-            color, fontSize: '13px', fontWeight: 600,
-            fontFamily: 'var(--font-heading,"Poppins",system-ui,sans-serif)',
-          }}>
-            {item}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
+const PV_CSS = `
+.pv{min-height:100vh;padding-bottom:80px;background:linear-gradient(90deg,#EAF3FF 0%,#F8FAFF 18%,#F8FAFF 82%,#EAF3FF 100%)}
+.pv-hero{position:relative;overflow:hidden;padding:calc(80px + clamp(36px,6vw,64px)) 0 clamp(70px,9vw,96px);background:radial-gradient(circle at 85% 10%,rgba(14,165,233,.35) 0%,transparent 45%),radial-gradient(circle at 5% 95%,rgba(139,92,246,.25) 0%,transparent 45%),linear-gradient(135deg,#0F172A 0%,#12324A 100%)}
+.pv-hero-in{max-width:760px}
+.pv-kicker{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;background:rgba(14,165,233,.18);border:1px solid rgba(56,189,248,.45);color:#7DD3FC;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
+.pv-title{margin:0 0 12px;font-family:var(--font-heading,"Poppins",system-ui,sans-serif);font-size:clamp(30px,5vw,50px);font-weight:900;line-height:1.08;letter-spacing:-.03em;color:#fff}
+.pv-title span{background:linear-gradient(90deg,#38BDF8 0%,#A78BFA 60%,#FBBF24 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pv-sub{margin:0;max-width:580px;font-size:clamp(15px,1.8vw,17px);line-height:1.7;color:#CBD5E1}
+.pv-profile{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0;padding:0;list-style:none}
+.pv-profile li{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px);color:#fff;font-size:13.5px;font-weight:700}
+.pv-profile li small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94A3B8}
+.pv-profile-icon{width:32px;height:32px;border-radius:10px;background:rgba(56,189,248,.2);color:#7DD3FC;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pv-grid{display:grid;grid-template-columns:1fr;gap:20px;margin-top:-44px;position:relative;z-index:2}
+@media (min-width:1000px){.pv-grid{grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}}
+.pv-main{display:flex;flex-direction:column;gap:18px;min-width:0}
+.pv-card{background:#fff;border:1px solid #E2E8F0;border-radius:22px;padding:clamp(20px,3vw,28px);box-shadow:0 10px 30px rgba(15,23,42,.06)}
+.pv-h3{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-family:var(--font-heading,"Poppins",system-ui,sans-serif);font-size:clamp(17px,2vw,19px);font-weight:800;color:#0F172A}
+.pv-ico{width:40px;height:40px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.pv-ico-sky{background:#E0F2FE;color:#0284C7}.pv-ico-cyan{background:#CFFAFE;color:#0E7490}.pv-ico-violet{background:#EDE9FE;color:#7C3AED}.pv-ico-amber{background:#FEF3C7;color:#D97706}
+.pv-types{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:600px){.pv-types{grid-template-columns:1fr 1fr}}
+.pv-type{display:flex;align-items:stretch;border-radius:16px;overflow:hidden;border:1px solid #E2E8F0;background:#F8FAFF}
+.pv-type-img{position:relative;width:104px;flex-shrink:0;background:#E2E8F0}
+.pv-type-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pv-type-body{display:flex;flex-direction:column;gap:3px;padding:12px 14px;font-size:13px;line-height:1.5;color:#64748B}
+.pv-type-body strong{font-family:var(--font-heading,"Poppins",system-ui,sans-serif);font-size:15px;color:#0F172A}
+.pv-dests{display:grid;grid-template-columns:1fr;gap:8px;margin:0;padding:0;list-style:none}
+@media (min-width:600px){.pv-dests{grid-template-columns:1fr 1fr;gap:10px}}
+@media (min-width:1200px){.pv-dests{grid-template-columns:repeat(3,1fr)}}
+.pv-dests li{display:flex;align-items:center;gap:10px;padding:10px 14px;min-width:0;hyphens:auto;border-radius:14px;background:linear-gradient(135deg,#ECFEFF 0%,#F0F9FF 100%);border:1px solid #A5F3FC;font-family:var(--font-heading,"Poppins",system-ui,sans-serif);font-size:14.5px;font-weight:700;color:#0F172A}
+.pv-dests b{width:26px;height:26px;flex-shrink:0;border-radius:50%;background:#06B6D4;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.pv-note{margin:14px 0 0;font-size:13px;color:#64748B}
+.pv-checks{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.pv-checks li{display:flex;align-items:flex-start;gap:12px;font-size:14.5px;line-height:1.6;color:#334155}
+.pv-checks li>span{width:24px;height:24px;flex-shrink:0;border-radius:50%;background:#8B5CF6;color:#fff;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.pv-warn{background:#FFFBEB;border-color:#FDE68A}
+.pv-warn .pv-h3{color:#92400E}
+.pv-warn p{margin:0 0 10px;font-size:14.5px;line-height:1.7;color:#78350F}
+.pv-warn p:last-child{margin:0}
+.pv-side{min-width:0}
+@media (min-width:1000px){.pv-side{position:sticky;top:104px}}
+.pv-cta{display:flex;flex-direction:column;gap:12px;padding:clamp(22px,3vw,28px);border-radius:24px;color:#fff;background:radial-gradient(circle at 90% 0%,rgba(14,165,233,.4) 0%,transparent 55%),linear-gradient(160deg,#0F172A 0%,#12324A 100%);box-shadow:0 20px 50px rgba(15,23,42,.25)}
+.pv-cta-kicker{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7DD3FC}
+.pv-cta h3{margin:0;color:#fff;font-family:var(--font-heading,"Poppins",system-ui,sans-serif);font-size:clamp(19px,2.2vw,22px);font-weight:800;line-height:1.3}
+.pv-cta p{margin:0;font-size:14px;line-height:1.65;color:#CBD5E1}
+.pv-cta ul{display:flex;flex-direction:column;gap:8px;margin:2px 0 6px;padding:0;list-style:none}
+.pv-cta li{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:#E2E8F0}
+.pv-cta li svg{color:#4ADE80}
+.pv-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:13px 22px;border:none;border-radius:14px;background:linear-gradient(135deg,#0EA5E9,#06B6D4);color:#fff;font-family:var(--font-heading,"Poppins",system-ui,sans-serif);font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 26px rgba(14,165,233,.4)}
+.pv-btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 18px;border-radius:12px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.18);color:#CBD5E1;font-family:var(--font-heading,"Poppins",system-ui,sans-serif);font-size:14px;font-weight:600;cursor:pointer}
+.pv-cta-note{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:#94A3B8}
+`;
 
 // ── Email gate view (shown before matching) ──────────────────────────────────
 
@@ -958,31 +998,24 @@ function EmailGateView({ defaultEmail, defaultConsent, onSubmit, onBack }) {
 
 // ── Loading view ────────────────────────────────────────────────────────────
 
+const LOADING_STEPS = [
+  'Eure Angaben werden ausgewertet',
+  'Kinderfreundliche Ziele werden gesucht',
+  'Anreise und Budget werden geprüft',
+  'Unterkünfte mit kurzen Wegen werden verglichen',
+  'Eure Reiseideen werden vorbereitet',
+];
+
 function LoadingView() {
   return (
-    <>
-      <style>{`@keyframes ape-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
-      <div style={{
-        minHeight: '100vh', background: '#F8FAFF',
-        display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-        paddingTop: '80px', padding: '80px 24px',
-        textAlign: 'center',
-      }}>
-        <div style={{
-          width: '56px', height: '56px', borderRadius: '50%',
-          border: '4px solid #E2E8F0', borderTopColor: '#0EA5E9',
-          animation: 'ape-spin 0.9s linear infinite',
-          marginBottom: '28px',
-        }} />
-        <h2 style={{ ...S.heading, fontSize: '22px', marginBottom: '12px' }}>
-          Reiseideen werden erstellt
-        </h2>
-        <p style={{ fontSize: '15px', color: '#64748B', maxWidth: '380px', lineHeight: 1.7 }}>
-          Wir suchen passende Reiseziele, die zu dir, deinem Kind und eurem Budget passen. Das dauert einen Moment.
-        </p>
+    <div style={{
+      minHeight: '100vh', padding: 'calc(80px + clamp(24px,5vw,56px)) 16px clamp(40px,6vw,72px)',
+      background: 'radial-gradient(circle at 85% 15%,rgba(14,165,233,.14) 0%,transparent 45%),linear-gradient(90deg,#EAF3FF 0%,#F8FAFF 20%,#F8FAFF 80%,#EAF3FF 100%)',
+    }}>
+      <div style={{ maxWidth: '1100px', margin: '0 auto', background: '#FFFFFF', borderRadius: '28px', border: '1px solid #E2E8F0', boxShadow: '0 24px 60px rgba(15,23,42,0.10)' }}>
+        <TravelFunnelLoading steps={LOADING_STEPS} title="Eure Reiseideen entstehen" badge="Für dich und dein Kind" />
       </div>
-    </>
+    </div>
   );
 }
 

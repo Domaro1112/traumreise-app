@@ -28,7 +28,7 @@ const IMAGES = [
   '/images/funnel/funnel-06.jpg',
 ];
 
-export default function TravelFunnelLoading() {
+export default function TravelFunnelLoading({ steps = STEPS, title = 'Deine Traumreise entsteht', badge = 'Wird für dich zusammengestellt' }) {
   const [stepIdx,   setStepIdx]   = useState(0);
   const [imgIdx,    setImgIdx]    = useState(0);
   const [tipIdx,    setTipIdx]    = useState(0);
@@ -36,7 +36,7 @@ export default function TravelFunnelLoading() {
   const [imgErrors, setImgErrors] = useState({});
 
   useEffect(() => {
-    const si = setInterval(() => setStepIdx(i => Math.min(i + 1, STEPS.length - 1)), 1800);
+    const si = setInterval(() => setStepIdx(i => Math.min(i + 1, steps.length - 1)), 1800);
     const ii = setInterval(() => setImgIdx(i => (i + 1) % IMAGES.length), 2400);
     const ti = setInterval(() => setTipIdx(i => (i + 1) % TIPS.length), 4200);
     const pi = setInterval(() => setProgress(p => {
@@ -45,7 +45,7 @@ export default function TravelFunnelLoading() {
       return p + Math.max(0.12, remaining * 0.042);
     }), 250);
     return () => { clearInterval(si); clearInterval(ii); clearInterval(ti); clearInterval(pi); };
-  }, []);
+  }, [steps.length]);
 
   return (
     <div className="tfl" role="status" aria-live="polite">
@@ -67,7 +67,7 @@ export default function TravelFunnelLoading() {
               }}
             />
           ))}
-          <span className="tfl-badge"><Sparkles size={13} strokeWidth={2.4} aria-hidden="true" /> Wird für dich zusammengestellt</span>
+          <span className="tfl-badge"><Sparkles size={13} strokeWidth={2.4} aria-hidden="true" /> {badge}</span>
         </div>
       </div>
 
@@ -75,13 +75,13 @@ export default function TravelFunnelLoading() {
         <div className="tfl-head">
           <span className="tfl-spin" aria-hidden="true"><Sparkles size={20} strokeWidth={2} color="#fff" /></span>
           <div>
-            <p className="tfl-title">Deine Traumreise entsteht</p>
+            <p className="tfl-title">{title}</p>
             <p className="tfl-sub">Das dauert nur einen Moment.</p>
           </div>
         </div>
 
         <ol className="tfl-steps">
-          {STEPS.map((s, i) => {
+          {steps.map((s, i) => {
             const state = i < stepIdx ? 'done' : i === stepIdx ? 'now' : 'next';
             return (
               <li key={s} data-s={state}>
