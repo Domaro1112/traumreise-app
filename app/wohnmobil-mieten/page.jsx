@@ -36,7 +36,9 @@ async function countryMedia() {
 async function camperArticles() {
   try {
     const all = await listPublishedBlogArticles();
-    const hit = a => /wohnmobil|camper|roadtrip|road trip|stellplatz|vanlife/i.test([a.title, a.category, ...(a.tags ?? [])].join(' '));
+    // Nur Artikel, die wirklich ums Wohnmobil gehen (Titel oder Schlagwort) –
+    // nicht die ganze Kategorie „Roadtrips“, sonst landen z. B. Inselhopping oder Weintouren hier.
+    const hit = a => /wohnmobil|camper|stellplatz|vanlife|van life|campingbus|wohnwagen/i.test([a.title, ...(a.tags ?? [])].join(' '));
     return all.filter(hit).slice(0, 3);
   } catch {
     return [];
