@@ -1104,6 +1104,14 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                   <h3 className="ape-gem-title">{tipTitle}</h3>
                   <p className="ape-gem-text">{tipText}</p>
                   {act?.price && <span className="ape-gem-price">{act.price}</span>}
+                  {earns(earning, 'check24') && cur.check24Url && (
+                    <div className="ape-gem-ctas">
+                      <a href={goUrl('check24', cur.check24Url)} target="_blank" rel="sponsored noopener noreferrer" className="ape-gem-btn">
+                        <Briefcase size={15} strokeWidth={2.2} /> Reise nach {cur.destination} finden – CHECK24 <ArrowRight size={14} strokeWidth={2.5} />
+                      </a>
+                      <span className="ape-gem-ad">Anzeige</span>
+                    </div>
+                  )}
                 </div>
               </div>
               <style>{`
@@ -1127,6 +1135,12 @@ export default function TravelResultView({ earning = [], packingListHref = null,
                   background: linear-gradient(90deg, #FFFFFF 0%, #FDE68A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; overflow-wrap: anywhere; }
                 .ape-gem-text { margin: 0; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.88); max-width: 640px; }
                 .ape-gem-price { display: inline-flex; margin-top: 12px; padding: 4px 12px; border-radius: 999px; background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.5); font-size: 12px; font-weight: 700; color: #FDE68A; }
+                .ape-gem-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+                .ape-gem-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 20px; border-radius: 14px; text-decoration: none; font-size: 14px; font-weight: 800; color: #1E1B4B; background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%); box-shadow: 0 8px 24px rgba(245,158,11,0.35); transition: transform .15s ease; text-align: center; }
+                .ape-gem-btn:hover { transform: translateY(-2px); }
+                .ape-gem-btn svg { flex-shrink: 0; }
+                .ape-gem-ad { font-size: 10px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 2px 7px; }
+                @media (max-width: 480px) { .ape-gem-btn { flex: 1 1 100%; } }
                 @media (max-width: 480px) { .ape-gem-inner { flex-direction: column; gap: 14px; } .ape-gem-icon { width: 50px; height: 50px; } }
               `}</style>
             </section>
