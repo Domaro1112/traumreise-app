@@ -196,7 +196,7 @@ export default async function FerienparksPage() {
 
         {/* ── FeWo-direkt (CJ): nur mit aktiver PID im Admin ─────── */}
         {fewoUrl && (
-          <section className="fp-wrap" style={{ marginTop: '-8px' }}>
+          <section className="fp-wrap" style={{ marginTop: 'clamp(28px, 4vw, 44px)', marginBottom: 'clamp(12px, 2vw, 20px)' }}>
             <FewoDirektCard
               variant="banner"
               url={fewoUrl}
