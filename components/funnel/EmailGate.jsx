@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Lock, MailCheck, BellOff, Sparkles, Compass, Sun, Check } from 'lucide-react';
 
 
 export default function EmailGate({ sessionId, onComplete, funnelType = null }) {
@@ -34,16 +35,10 @@ export default function EmailGate({ sessionId, onComplete, funnelType = null }) 
   };
 
   return (
-    <div style={{
-      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'linear-gradient(135deg, #0F172A 0%, #12324a 60%, #0c3a52 100%)',
-      padding: '24px',
-    }}>
-      <div style={{
-        background: '#FFFFFF', borderRadius: '24px', maxWidth: '520px', width: '100%',
-        padding: 'clamp(28px, 5vw, 48px) clamp(24px, 5vw, 40px)',
-        boxShadow: '0 32px 80px rgba(0,0,0,0.30)',
-      }}>
+    <div className="eg">
+      <style>{CSS}</style>
+      <div className="eg-grid">
+      <div className="eg-card">
         {/* Icon */}
         <div style={{
           width: '56px', height: '56px', borderRadius: '16px', marginBottom: '24px',
@@ -171,16 +166,10 @@ export default function EmailGate({ sessionId, onComplete, funnelType = null }) 
           </button>
 
           {/* Trust signals */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginTop: '16px', flexWrap: 'wrap' }}>
-            {[
-              { icon: '🔒', text: 'Kein Spam' },
-              { icon: '✉️', text: 'Newsletter nur nach Bestätigung' },
-              { icon: '🇪🇺', text: 'DSGVO-konform' },
-            ].map(({ icon, text }) => (
-              <span key={text} style={{ fontSize: '12px', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                {icon} {text}
-              </span>
-            ))}
+          <div className="eg-trust">
+            <span><Lock size={13} strokeWidth={2.2} aria-hidden="true" /> Kein Spam</span>
+            <span><MailCheck size={13} strokeWidth={2.2} aria-hidden="true" /> Newsletter nur nach Bestätigung</span>
+            <span><BellOff size={13} strokeWidth={2.2} aria-hidden="true" /> Jederzeit abbestellbar</span>
           </div>
 
           <p style={{ fontSize: '12px', color: '#94A3B8', textAlign: 'center', margin: '12px 0 0', lineHeight: 1.5 }}>
@@ -189,6 +178,80 @@ export default function EmailGate({ sessionId, onComplete, funnelType = null }) 
           </p>
         </form>
       </div>
+
+      {/* Beispiel-Ansicht des Newsletters (nur Illustration, eigene Bilder) */}
+      <aside className="eg-news" aria-label="So sieht der ApeAround-Newsletter aus">
+        <p className="eg-news-kicker"><Sparkles size={14} strokeWidth={2.4} aria-hidden="true" /> Optional: unser Newsletter</p>
+        <h2 className="eg-news-title">Reiseideen, die zu dir passen – direkt ins Postfach</h2>
+        <div className="eg-mail" aria-hidden="true">
+          <div className="eg-mail-bar"><i /><i /><i /><span>Posteingang</span></div>
+          <div className="eg-mail-meta">
+            <b>ApeAround</b>
+            <span>Neue Reiseideen für deinen nächsten Urlaub</span>
+          </div>
+          <div className="eg-mail-hero">
+            <img src="/images/reisearten/strand.jpg" alt="" loading="lazy" />
+            <span>Geheimtipps der Saison</span>
+          </div>
+          <div className="eg-mail-tiles">
+            <div><img src="/images/reisearten/natur.jpg" alt="" loading="lazy" /><span>Ruhige Ziele für Naturfans</span></div>
+            <div><img src="/images/reisearten/staedte.jpg" alt="" loading="lazy" /><span>Städtetrips mit kurzer Anreise</span></div>
+          </div>
+          <div className="eg-mail-btn">Reiseidee ansehen</div>
+          <span className="eg-mail-tag">Beispiel</span>
+        </div>
+        <ul className="eg-news-list">
+          <li><Check size={14} strokeWidth={3} aria-hidden="true" /><span><Compass size={14} strokeWidth={2.2} aria-hidden="true" /> Neue Reiseziele und Geheimtipps</span></li>
+          <li><Check size={14} strokeWidth={3} aria-hidden="true" /><span><Sun size={14} strokeWidth={2.2} aria-hidden="true" /> Tipps passend zur Reisezeit</span></li>
+          <li><Check size={14} strokeWidth={3} aria-hidden="true" /><span><BellOff size={14} strokeWidth={2.2} aria-hidden="true" /> Kostenlos und jederzeit abbestellbar</span></li>
+        </ul>
+        <p className="eg-news-note">Freiwillig: Einfach im Formular das Häkchen setzen. Deine Reiseauswertung bekommst du auch ohne Newsletter.</p>
+      </aside>
+      </div>
     </div>
   );
 }
+
+const CSS = `
+.eg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:clamp(20px,4vw,48px) 16px;background:radial-gradient(circle at 85% 20%,rgba(14,165,233,.28) 0%,transparent 45%),radial-gradient(circle at 10% 85%,rgba(139,92,246,.20) 0%,transparent 45%),linear-gradient(135deg,#0F172A 0%,#12324a 60%,#0c3a52 100%);overflow:hidden}
+.eg-grid{width:100%;max-width:1060px;display:grid;grid-template-columns:1fr;gap:clamp(28px,5vw,56px);align-items:center}
+.eg-card{background:#fff;border-radius:24px;width:100%;max-width:520px;margin:0 auto;padding:clamp(28px,5vw,48px) clamp(22px,5vw,40px);box-shadow:0 32px 80px rgba(0,0,0,.30)}
+.eg-trust{display:flex;justify-content:center;gap:8px 18px;margin-top:16px;flex-wrap:wrap}
+.eg-trust span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#94A3B8}
+.eg-news{width:100%;max-width:440px;margin:0 auto;color:#E2E8F0}
+.eg-news-kicker{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:5px 12px;border-radius:999px;background:rgba(14,165,233,.18);border:1px solid rgba(56,189,248,.45);color:#7DD3FC;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.eg-news-title{margin:0 0 26px;font-family:var(--font-heading);font-size:clamp(20px,2.6vw,26px);font-weight:800;line-height:1.25;color:#fff}
+.eg-mail{position:relative;margin:0 auto 26px;max-width:360px;border-radius:18px;background:#fff;color:#0F172A;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.40);transform:rotate(-4deg);transition:transform .3s}
+.eg-news:hover .eg-mail{transform:rotate(-2deg) translateY(-3px)}
+.eg-mail-bar{display:flex;align-items:center;gap:5px;padding:9px 12px;background:#F1F5F9;border-bottom:1px solid #E2E8F0}
+.eg-mail-bar i{width:8px;height:8px;border-radius:50%;background:#CBD5E1}
+.eg-mail-bar i:first-child{background:#F87171}.eg-mail-bar i:nth-child(2){background:#FBBF24}.eg-mail-bar i:nth-child(3){background:#34D399}
+.eg-mail-bar span{margin-left:8px;font-size:10.5px;font-weight:700;color:#64748B}
+.eg-mail-meta{display:flex;flex-direction:column;gap:1px;padding:10px 14px;border-bottom:1px solid #F1F5F9}
+.eg-mail-meta b{font-size:12px;color:#0284C7}
+.eg-mail-meta span{font-size:12.5px;font-weight:700}
+.eg-mail-hero{position:relative;aspect-ratio:16/8;margin:12px 14px 0;border-radius:12px;overflow:hidden;background:#BAE6FD}
+.eg-mail-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.eg-mail-hero span{position:absolute;left:10px;bottom:10px;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,.65);color:#fff;font-size:11px;font-weight:800}
+.eg-mail-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 0}
+.eg-mail-tiles div{display:flex;flex-direction:column;gap:5px}
+.eg-mail-tiles img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#E2E8F0}
+.eg-mail-tiles span{font-size:10.5px;font-weight:700;line-height:1.3;color:#334155}
+.eg-mail-btn{margin:12px 14px 16px;padding:9px;border-radius:10px;background:linear-gradient(135deg,#0EA5E9,#06B6D4);color:#fff;font-size:12px;font-weight:800;text-align:center}
+.eg-mail-tag{position:absolute;top:44px;right:12px;padding:2px 8px;border-radius:6px;background:#FEF3C7;color:#92400E;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.eg-news-list{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;padding:0;list-style:none}
+.eg-news-list li{display:flex;align-items:center;gap:10px;font-size:14px;color:#E2E8F0}
+.eg-news-list li>svg{flex-shrink:0;width:22px;height:22px;padding:4px;border-radius:50%;background:#22C55E;color:#fff}
+.eg-news-list li span{display:inline-flex;align-items:center;gap:6px}
+.eg-news-list li span svg{color:#7DD3FC}
+.eg-news-note{margin:0;font-size:12.5px;line-height:1.55;color:#94A3B8}
+@media (min-width:920px){
+  .eg-grid{grid-template-columns:minmax(0,520px) minmax(0,1fr)}
+  .eg-card{margin:0}
+  .eg-news{margin:0 0 0 auto}
+}
+@media (max-width:919px){
+  .eg-mail{max-width:300px;transform:rotate(-3deg)}
+  .eg-news{text-align:left}
+}
+`;

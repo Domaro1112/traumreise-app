@@ -179,7 +179,7 @@ export default async function TravelResultPage({ params }) {
   return (
     <>
       <Header />
-      <main style={{ paddingTop: '88px', minHeight: '100vh' }}>
+      <main style={{ paddingTop: '88px', minHeight: '100vh', background: 'linear-gradient(90deg, #EAF3FF 0%, #FFFFFF 16%, #FFFFFF 84%, #EAF3FF 100%)' }}>
         {analysis.creatorSlug && <CreatorStyleResult slug={analysis.creatorSlug} destinations={results} />}
         <ResultPageClient
           earning={await getEarningProviders()}
