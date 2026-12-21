@@ -698,6 +698,30 @@ export default function TravelResultView({ earning = [], packingListHref = null,
       />
 
       {/* ═══════════════════════════════════════════════════════════════════════
+          KOPF DER ERGEBNISSEITE
+      ════════════════════════════════════════════════════════════════════════ */}
+      <header className="ape-result-head">
+        <div className="ape-result-eyebrow"><Sparkles size={14} strokeWidth={2} /> Dein persönliches Ergebnis</div>
+        <h1 className="ape-result-title">Deine Traumreise <span>wartet schon auf dich</span></h1>
+        <p className="ape-result-sub">
+          {results.length > 1 ? `${results.length} Reiseziele` : 'Dein Reiseziel'}{surprise ? ', ein geheimes Traumziel' : ''} und dein Reiseplan – ganz auf deine Wünsche abgestimmt.
+        </p>
+        <p className="ape-result-ad">
+          <Info size={12} strokeWidth={2.2} aria-hidden="true" />
+          <span>Diese Seite enthält Partnerlinks zu Buchungsportalen (Anzeige). Bei einer Buchung erhalten wir eine Provision – für dich ändert sich am Preis nichts.</span>
+        </p>
+        <style>{`
+          .ape-result-head { text-align: center; padding: clamp(8px, 2vw, 20px) 8px clamp(18px, 3vw, 28px); }
+          .ape-result-eyebrow { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 999px; background: linear-gradient(135deg, #E0F2FE, #F3E8FF); border: 1px solid #DDD6FE; color: #6D28D9; font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 14px; }
+          .ape-result-title { margin: 0 0 10px; font-family: var(--font-heading); font-size: clamp(30px, 5.4vw, 52px); font-weight: 900; line-height: 1.08; letter-spacing: -0.03em; color: #0F172A; }
+          .ape-result-title span { display: block; background: linear-gradient(90deg, #0EA5E9 0%, #8B5CF6 55%, #F59E0B 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+          .ape-result-sub { margin: 0 auto 12px; max-width: 620px; font-size: clamp(15px, 1.8vw, 18px); color: #475569; line-height: 1.55; }
+          .ape-result-ad { display: inline-flex; align-items: flex-start; gap: 6px; margin: 0; max-width: 640px; font-size: 11.5px; color: #94A3B8; line-height: 1.5; text-align: left; }
+          .ape-result-ad svg { flex-shrink: 0; margin-top: 2px; }
+        `}</style>
+      </header>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
           HERO
       ════════════════════════════════════════════════════════════════════════ */}
       <section
@@ -1003,7 +1027,7 @@ export default function TravelResultView({ earning = [], packingListHref = null,
               })}
             </div>
             <div style={{ fontSize: '10px', color: '#CBD5E1', textAlign: 'center', lineHeight: 1.5 }}>
-              Einige Links können Affiliate-Links sein — für dich bleibt der Preis gleich.
+              Partnerlinks (Anzeige) – bei einer Buchung erhalten wir eine Provision, für dich bleibt der Preis gleich.
             </div>
 
             {/* Hotel provider modal */}

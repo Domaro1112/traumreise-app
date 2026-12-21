@@ -186,7 +186,7 @@ export default function TravelOfferQuickLinks({ results }) {
         margin:     '12px 0 0',
         textAlign:  'right',
       }}>
-        Einige Links können Affiliate-Links sein – für dich bleibt der Preis gleich.
+        Partnerlinks (Anzeige) – bei einer Buchung erhalten wir eine Provision, für dich bleibt der Preis gleich.
       </p>
     </section>
   );
