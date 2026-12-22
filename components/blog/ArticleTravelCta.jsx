@@ -47,6 +47,15 @@ const TOPICS = [
     partner: () => ({ href: partnerHref('package'), label: 'Pauschalreisen vergleichen', ad: 'Anzeige: Der Vergleich öffnet CHECK24. Reiseziel dort eingeben.' }),
   },
   {
+    // Ferienhaus-Angebot (FeWo-direkt) steht bereits oben im Artikel bzw. in der Seitenleiste
+    id: 'ferienhaus',
+    icon: Compass,
+    title: () => 'Noch kein Reiseziel für deine Ferienwohnung?',
+    text: () => 'Unser Reisefinder schlägt dir in wenigen Schritten Ziele vor, die zu dir passen – mit Reisezeit, Kostenüberblick und Tipps zur Unterkunft.',
+    primary: { href: '/#reiseplaner', label: 'Reisefinder starten' },
+    partner: () => null,
+  },
+  {
     id: 'mietwagen',
     icon: Car,
     title: place => (place ? `Roadtrip durch ${place} planen?` : 'Roadtrip planen?'),

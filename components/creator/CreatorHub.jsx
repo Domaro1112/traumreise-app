@@ -14,6 +14,13 @@ const TYPE_META = {
   route: { label: 'Reiseroute', color: '#059669', bg: 'rgba(5,150,105,0.10)',  emoji: '🗺️' },
 };
 
+// Kurze Erklärung der drei Beitragsarten (Auswahl und Formular im Creator-Hub)
+const TYPE_HINT = {
+  guide: 'Ausführlicher Bericht über eine ganze Region, Stadt oder Reise – mit Zwischenüberschriften wie Anreise, Highlights und Geheimtipp.',
+  tip:   'Ein einzelner, kurzer Tipp zu genau einer Sache – z. B. ein Strand, ein Restaurant, ein Aussichtspunkt oder ein praktischer Hinweis.',
+  route: 'Eine Strecke mit Start, Ziel und Etappen – z. B. ein Roadtrip, eine Radtour oder eine Wanderung.',
+};
+
 const STATUS_META = {
   draft:     { label: 'Entwurf',        color: '#D97706', bg: 'rgba(245,158,11,0.12)'  },
   submitted: { label: 'Zur Prüfung',    color: '#0EA5E9', bg: 'rgba(14,165,233,0.12)'  },
@@ -444,6 +451,15 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
               </button>
             ))}
           </div>
+          <style>{`.chub-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:-6px 0 22px}.chub-type{background:#FFFFFF;border:1.5px solid #E2E8F0;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;color:#475569}.chub-type b{display:block;font-size:13.5px;margin-bottom:3px}@media (max-width:720px){.chub-types{grid-template-columns:1fr}}`}</style>
+          <div className="chub-types">
+            {['guide', 'tip', 'route'].map(t => (
+              <div key={t} className="chub-type">
+                <b style={{ color: TYPE_META[t].color }}>{TYPE_META[t].emoji} {TYPE_META[t].label}</b>
+                {TYPE_HINT[t]}
+              </div>
+            ))}
+          </div>
 
           {submissions.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '60px 24px', background: '#FFFFFF', borderRadius: '16px', border: '1.5px solid #E2E8F0', color: '#94A3B8', fontSize: '14px' }}>
@@ -522,6 +538,9 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
                   : '🗺️ Neue Reiseroute planen'}
               </h2>
           }
+          <p style={{ margin: '-14px 0 24px', padding: '10px 14px', borderRadius: '10px', background: TYPE_META[editingId ? editingType : activeTab]?.bg, color: '#334155', fontSize: '13.5px', lineHeight: 1.55 }}>
+            {TYPE_HINT[editingId ? editingType : activeTab]}
+          </p>
 
           {/* Basis */}
           <SectionTitle>Grundinformationen</SectionTitle>

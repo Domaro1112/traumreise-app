@@ -208,8 +208,8 @@ export default function BlogPageClient({ articles: ownArticles, heroFocus, creat
         <Container>
           <div className="bp-hero-in">
             <span className="bp-eyebrow"><BookOpen size={13} strokeWidth={2.2} aria-hidden="true" />Reiseblog</span>
-            <h1 className="bp-h1">Reise-Guides & <span>Insider-Tipps</span></h1>
-            <p className="bp-lede">Ehrliche Guides, Spartipps und Inspiration für deinen nächsten Urlaub – recherchiert und kostenlos.</p>
+            <h1 className="bp-h1">Reise-Ratgeber & <span>Insider-Tipps</span></h1>
+            <p className="bp-lede">Ehrliche Ratgeber, Spartipps und Inspiration für deinen nächsten Urlaub – plus echte Erfahrungen unserer Creator. Kostenlos.</p>
             <div className="bp-stats">
               <span><b>{articles.length}</b> Artikel</span>
               <span><b>{categories.filter(([c]) => c !== 'Creator').length}</b> Themen</span>

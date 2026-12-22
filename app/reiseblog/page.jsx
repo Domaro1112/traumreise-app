@@ -23,12 +23,12 @@ import { contentHref, contentLabel, coverOf } from '@/lib/creator-content';
 export const dynamic = 'force-dynamic';
 
 export const metadata = withOg({
-  title: 'Reiseblog – Guides, Geheimtipps & Inspiration | ApeAround',
+  title: 'Reiseblog – Ratgeber, Geheimtipps & Inspiration | ApeAround',
   description:
-    'Entdecke handverlesene Reise-Guides, Budget-Tipps und Insider-Wissen für deine nächste Traumreise. Kostenlose Reiseführer für Bali, Santorini, Tokio und mehr.',
+    'Ehrliche Reise-Ratgeber, Budget-Tipps und Insider-Wissen für deine nächste Traumreise – plus echte Erfahrungen unserer Creator. Kostenlos und immer aktuell.',
   keywords: [
     'Reiseblog',
-    'Reise-Guides',
+    'Reise-Ratgeber',
     'Reisetipps',
     'Reiseinspiration',
     'Geheimtipps',
@@ -36,9 +36,9 @@ export const metadata = withOg({
     'Urlaubsplanung',
   ],
   openGraph: {
-    title: 'Reiseblog – Guides, Geheimtipps & Inspiration | ApeAround',
+    title: 'Reiseblog – Ratgeber, Geheimtipps & Inspiration | ApeAround',
     description:
-      'Handverlesene Reise-Guides, Budget-Hacks und Geheimtipps – kostenlos und immer aktuell.',
+      'Ehrliche Reise-Ratgeber, Budget-Tipps und Geheimtipps – kostenlos und immer aktuell.',
     type: 'website',
     url: `${SITE_URL}/reiseblog`,
     images: [

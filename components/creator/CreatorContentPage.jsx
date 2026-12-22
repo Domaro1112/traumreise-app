@@ -77,7 +77,7 @@ export default function CreatorContentPage({ item, jsonLd, offers, destHref, mor
               <nav className="ccx-crumb" aria-label="Brotkrümelnavigation">
                 <Link href="/">ApeAround</Link><span aria-hidden="true">/</span>
                 {creator.slug ? <Link href={`/creator/${creator.slug}`}>{creator.name}</Link> : <span>Creator</span>}
-                <span aria-hidden="true">/</span><span>{meta.label}</span>
+                <span aria-hidden="true">/</span><Link href={`/${{ guide: 'reiseguides', tip: 'reisetipps', route: 'reiserouten' }[item.type] ?? 'reiseguides'}`}>{meta.label}</Link>
               </nav>
               <div className="ccx-chips">
                 <span className="ccx-chip is-type"><TypeIcon size={13} strokeWidth={2.4} aria-hidden="true" />{meta.label}</span>
