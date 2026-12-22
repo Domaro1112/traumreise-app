@@ -10,20 +10,19 @@ const TRUST_ICON_MAP = { Gift, Compass, ShieldCheck };
 export default function HeroSection({ focus }) {
   return (
     <section className="hero-fullwidth hero-full hero-home" style={{ ...focusStyle(focus), '--hero-min': '560px', '--hero-pref': '43vw', '--hero-max': '820px' }}>
-      {/* ── Background image – full browser width, no container.
-             Am Handy: eigenes Bild oben (Affe sichtbar), Text darunter ── */}
-      <div className="hero-home-media" style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
-        <Image
-          src="/images/hero/apearound-hero-strand.webp"
-          alt=""
-          fill
-          loading="eager"
-          fetchPriority="high"
-          sizes="100vw"
-          className="hero-focus-img"
-          style={{ objectFit: 'cover' }}
-        />
-      </div>
+      {/* ── Background image – full browser width, no container ── */}
+      <Image
+        src="/images/hero/apearound-hero-strand.webp"
+        alt=""
+        fill
+        loading="eager"
+        fetchPriority="high"
+        className="hero-focus-img"
+        style={{
+          objectFit: 'cover',
+          zIndex: 0,
+        }}
+      />
 
       {/* ── Gradient overlay (text readable left, monkey emerges right) ── */}
       <div
@@ -200,13 +199,9 @@ export default function HeroSection({ focus }) {
         @media (min-width: 769px) {
           .hero-full.hero-home { min-height: clamp(var(--hero-min, 560px), var(--hero-pref, 43vw), var(--hero-max, 820px)) !important; }
         }
-        /* Handy: Bild als eigener Bereich oben, darunter der Text auf dunklem Grund */
         @media (max-width: 768px) {
-          .hero-full.hero-home { display: block !important; min-height: 0 !important; background: #0B1E3A; padding-top: var(--header-h, 80px); }
-          .hero-home-media { position: relative !important; inset: auto !important; width: 100%; aspect-ratio: 4 / 3; }
-          .hero-home-media::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 45%; background: linear-gradient(180deg, rgba(11,30,58,0) 0%, #0B1E3A 100%); z-index: 1; pointer-events: none; }
-          .hero-readable { display: none !important; }
-          .hero-home-inner { padding-top: 0 !important; margin-top: -36px; padding-bottom: 84px !important; }
+          .hero-home-inner { padding-top: 100px !important; padding-bottom: 84px !important; }
+          .hero-readable { background: linear-gradient(180deg, rgba(4,16,40,0.66) 0%, rgba(4,16,40,0.48) 55%, rgba(4,16,40,0.30) 100%) !important; }
         }
       `}</style>
     </section>
