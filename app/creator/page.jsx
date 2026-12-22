@@ -5,7 +5,7 @@ import Container from '@/components/layout/Container';
 import { listPublishedCreators, loadCreatorContent } from '@/lib/creator-content-server';
 import CreatorContentPreview from '@/components/creator/CreatorContentPreview';
 import CreatorDirectoryGrid from '@/components/creator/CreatorDirectoryGrid';
-import { BadgeCheck, ArrowRight, Sparkles } from 'lucide-react';
+import { BadgeCheck, ArrowRight, Sparkles, BookOpen, Lightbulb, Route } from 'lucide-react';
 import { withOg } from '@/lib/seo/og';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -62,6 +62,11 @@ export default async function CreatorDirectoryPage() {
                 <span><b>{totalPosts}</b> {totalPosts === 1 ? 'Beitrag' : 'Beiträge'}</span>
               </div>
             )}
+            <nav className="cd-types" aria-label="Beiträge nach Art">
+              <Link href="/reiseguides"><BookOpen size={15} strokeWidth={2.3} aria-hidden="true" />Reiseguides</Link>
+              <Link href="/reisetipps"><Lightbulb size={15} strokeWidth={2.3} aria-hidden="true" />Reisetipps</Link>
+              <Link href="/reiserouten"><Route size={15} strokeWidth={2.3} aria-hidden="true" />Reiserouten</Link>
+            </nav>
           </Container>
         </section>
 
@@ -116,6 +121,11 @@ const CSS = `
 .cd-hero > *:not(.cd-hero-media):not(.cd-hero-shade){position:relative;z-index:1}
 .cd-hero > .cd-hero-media,.cd-hero > .cd-hero-shade{position:absolute}
 .cd-hero::after{z-index:1}
+.cd-types{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.cd-types a{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 16px;border-radius:999px;background:rgba(12,20,40,.55);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);color:#fff;font:700 14px/1 var(--font-heading,Poppins),sans-serif;text-decoration:none;transition:background .2s}
+.cd-types a:hover{background:rgba(255,255,255,.18)}
+@media (max-width:600px){.cd-types{flex-wrap:nowrap;gap:6px}.cd-types a{flex:1 1 0;min-width:0;justify-content:center;padding:0 8px;font-size:13px;gap:5px;white-space:nowrap}}
+@media (max-width:400px){.cd-types a svg{display:none}}
 .cd-kicker{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(167,139,250,.16);border:1px solid rgba(167,139,250,.35);color:#DDD6FE;font:800 11px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.12em;text-transform:uppercase}
 .cd-h1{margin:18px 0 12px;font:800 clamp(30px,5vw,52px)/1.1 var(--font-heading,Poppins),sans-serif;color:#fff;letter-spacing:-.02em}
 .cd-h1 span{background:linear-gradient(90deg,#A78BFA,#38BDF8);-webkit-background-clip:text;background-clip:text;color:transparent}

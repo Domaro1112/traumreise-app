@@ -60,6 +60,12 @@ export default async function LatestCreatorContent() {
           <Link href="/creator" className="lc-all"><Users size={16} strokeWidth={2.4} aria-hidden="true" />Alle Creator entdecken</Link>
           <Link href="/creator-werden" className="lc-join">Selbst Creator werden<ArrowRight size={15} strokeWidth={2.5} aria-hidden="true" /></Link>
         </div>
+        <nav className="lc-types" aria-label="Alle Beiträge nach Art">
+          <span>Alle ansehen:</span>
+          <Link href="/reiseguides"><BookOpen size={14} strokeWidth={2.4} aria-hidden="true" />Reiseguides</Link>
+          <Link href="/reisetipps"><Lightbulb size={14} strokeWidth={2.4} aria-hidden="true" />Reisetipps</Link>
+          <Link href="/reiserouten"><Route size={14} strokeWidth={2.4} aria-hidden="true" />Reiserouten</Link>
+        </nav>
       </Container>
     </section>
   );
@@ -89,6 +95,9 @@ const CSS = `
 .lc-by b{color:#0F172A;font-weight:700}
 .lc-ava{display:inline-block;flex-shrink:0;width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff}
 .lc-ava-txt{display:inline-grid;place-items:center;background:linear-gradient(135deg,#7C3AED,#0EA5E9);color:#fff;font:800 11px/1 var(--font-heading,Poppins),sans-serif}
+.lc-types{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;margin-top:16px;color:#64748B;font-size:13.5px}
+.lc-types a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:#F5F3FF;border:1px solid #DDD6FE;color:#5B21B6;font:700 13.5px/1 var(--font-heading,Poppins),sans-serif;text-decoration:none}
+.lc-types a:hover{background:#EDE9FE}
 .lc-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 22px;margin-top:clamp(24px,3.5vw,36px)}
 .lc-bottom .lc-all{display:none}
 .lc-join{display:inline-flex;align-items:center;gap:6px;color:#6D28D9;font:700 14.5px/1.2 var(--font-heading,Poppins),sans-serif;text-decoration:none}

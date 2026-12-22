@@ -48,6 +48,14 @@ export default async function ReisezielePage() {
     destinations = withIdealSeasons(await listPublishedDestinations());
   } catch { /* Supabase not available — show empty state */ }
   const heroFocus = await getHeroFocus('reiseziele');
+  // „Neu dabei“: in den letzten 90 Tagen veröffentlichte Reiseziele, die neuesten zuerst (max. 6)
+  const NEW_DAYS = 90;
+  const since = Date.now() - NEW_DAYS * 24 * 60 * 60 * 1000;
+  const newDestinations = destinations
+    .filter(d => d.publishedAt && new Date(d.publishedAt).getTime() >= since)
+    .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt))
+    .slice(0, 6)
+    .map(d => ({ slug: d.slug, name: d.name, country: d.country, heroImage: d.heroImage, publishedAt: d.publishedAt }));
   // Neueste Blogartikel für den Teaser (aus dem Admin, mit eigenen Bildern)
   const blogPicks = (await listPublishedBlogArticles({ limit: 3 })).map(a => ({
     slug: a.slug, title: a.title, excerpt: a.excerpt ?? '', category: a.category ?? '',
@@ -62,7 +70,7 @@ export default async function ReisezielePage() {
       />
       <Header />
       <main style={{ paddingTop: '80px', background: '#FFFFFF', minHeight: '100vh' }}>
-        <ReisezielePageClient destinations={destinations} heroFocus={heroFocus} blogPicks={blogPicks} />
+        <ReisezielePageClient destinations={destinations} heroFocus={heroFocus} blogPicks={blogPicks} newDestinations={newDestinations} />
       </main>
       <Footer />
     </>

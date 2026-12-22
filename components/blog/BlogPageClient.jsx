@@ -252,6 +252,17 @@ export default function BlogPageClient({ articles: ownArticles, heroFocus, creat
                 </p>
               </div>
 
+              {category === 'Creator' && (
+                <nav aria-label="Creator-Beiträge nach Art" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 10px', margin: '0 0 18px', padding: '12px 14px', borderRadius: '14px', background: '#F5F3FF', border: '1px solid #DDD6FE', fontSize: '13.5px', color: '#475569' }}>
+                  <span>Alle Creator-Beiträge nach Art:</span>
+                  {[['/reiseguides', 'Reiseguides'], ['/reisetipps', 'Reisetipps'], ['/reiserouten', 'Reiserouten']].map(([href, label]) => (
+                    <Link key={href} href={href} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', minHeight: '34px', padding: '0 13px', borderRadius: '999px', background: '#fff', border: '1px solid #DDD6FE', color: '#5B21B6', fontWeight: 700, textDecoration: 'none' }}>
+                      {label}<ArrowRight size={13} strokeWidth={2.5} aria-hidden="true" />
+                    </Link>
+                  ))}
+                </nav>
+              )}
+
               {shown.length === 0 ? (
                 <div className="bp-empty">
                   <Compass size={34} strokeWidth={1.4} aria-hidden="true" />

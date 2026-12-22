@@ -44,8 +44,8 @@ export default function Footer() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: '48px',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+            gap: '40px',
             marginBottom: '48px',
           }}
         >
@@ -110,6 +110,7 @@ export default function Footer() {
           {[
             { title: 'Entdecken', items: footerNav.entdecken },
             { title: 'Rechtliches', items: footerNav.rechtliches },
+            { title: 'Creator', items: footerNav.creator },
             { title: 'Unternehmen', items: footerNav.unternehmen },
           ].map((col) => (
             <div key={col.title}>

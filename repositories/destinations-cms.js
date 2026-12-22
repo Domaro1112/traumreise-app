@@ -47,6 +47,7 @@ function dbToPublic(row) {
     isPlaceholder:  false,
     status:         row.status,
     updatedAt:      row.updated_at ?? null,
+    publishedAt:    row.published_at ?? row.created_at ?? null,
     // SEO extras (used by metadata generator)
     seoTitle:             row.seo_title              ?? null,
     seoDescription:       row.seo_description        ?? null,

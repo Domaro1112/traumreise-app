@@ -7,7 +7,7 @@ import Image from 'next/image';
 import Container from '@/components/layout/Container';
 import {
   Search, X, MapPin, ArrowRight, Globe, ChevronDown, ChevronUp,
-  Zap, Star, Building2, Mountain, Compass, Users, Sun,
+  Zap, Star, Building2, Mountain, Compass, Users, Sun, Sparkles,
 } from 'lucide-react';
 import { focusVars } from '@/lib/image-focus';
 import { stripInlineLinks } from '@/lib/inline-links';
@@ -154,7 +154,65 @@ function DestCard({ dest }) {
 
 // ── Main export ────────────────────────────────────────────────────────────────
 
-export default function ReisezielePageClient({ destinations = [], heroFocus, blogPicks = [] }) {
+// „Neu dabei“: kleine Leiste mit frisch veröffentlichten Reisezielen (unter dem Hero)
+function NewDestinations({ items }) {
+  if (!items?.length) return null;
+  const fmt = iso => { try { return new Date(iso).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }); } catch { return ''; } };
+  return (
+    <section className="rzn" aria-labelledby="rzn-title">
+      <style>{`
+.rzn{background:#F8FAFF;padding:clamp(8px,2vw,16px) 0 0}
+.rzn-box{background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:clamp(16px,2.4vw,22px);box-shadow:0 10px 30px rgba(15,23,42,.05)}
+.rzn-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:14px}
+.rzn-kicker{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:linear-gradient(135deg,#E0F2FE,#EDE9FE);color:#0369A1;font:800 11px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.rzn-h{margin:0;font:800 clamp(17px,2vw,20px)/1.25 var(--font-heading,Poppins),sans-serif;color:#0F172A}
+.rzn-sub{margin:0;color:#64748B;font-size:13.5px}
+.rzn-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rzn-item{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;border:1px solid #EEF2F7;background:#FAFCFF;text-decoration:none;color:inherit;transition:border-color .2s,background .2s,transform .2s}
+.rzn-item:hover{border-color:#BAE6FD;background:#F0F9FF;transform:translateY(-1px)}
+.rzn-img{position:relative;flex-shrink:0;width:64px;height:64px;border-radius:11px;overflow:hidden;background:#E2E8F0}
+.rzn-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.rzn-name{font:700 15px/1.25 var(--font-heading,Poppins),sans-serif;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rzn-country{font-size:13px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rzn-date{font-size:12px;font-weight:600;color:#0EA5E9}
+.rzn-arrow{margin-left:auto;flex-shrink:0;color:#94A3B8}
+@media (max-width:900px){.rzn-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){
+  .rzn-list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}
+  .rzn-list::-webkit-scrollbar{display:none}
+  .rzn-list li{flex:0 0 78%;scroll-snap-align:start}
+}
+      `}</style>
+      <Container>
+        <div className="rzn-box">
+          <div className="rzn-head">
+            <span className="rzn-kicker"><Sparkles size={12} strokeWidth={2.4} aria-hidden="true" />Neu dabei</span>
+            <h2 id="rzn-title" className="rzn-h">Frisch hinzugekommene Reiseziele</h2>
+          </div>
+          <ul className="rzn-list">
+            {items.map(d => (
+              <li key={d.slug}>
+                <Link href={`/reiseziele/${d.slug}`} className="rzn-item">
+                  <span className="rzn-img">
+                    {d.heroImage && <Image src={d.heroImage} alt="" fill sizes="64px" style={{ objectFit: 'cover' }} />}
+                  </span>
+                  <span className="rzn-txt">
+                    <span className="rzn-name">{d.name}</span>
+                    {d.country && <span className="rzn-country">{d.country}</span>}
+                    {d.publishedAt && <span className="rzn-date">Neu seit {fmt(d.publishedAt)}</span>}
+                  </span>
+                  <ArrowRight className="rzn-arrow" size={16} strokeWidth={2.2} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+export default function ReisezielePageClient({ destinations = [], heroFocus, blogPicks = [], newDestinations = [] }) {
   const [searchQuery,   setSearchQuery]   = useState('');
   const [activeFilter,  setActiveFilter]  = useState('');
   const [activeSeason,  setActiveSeason]  = useState('');
@@ -342,6 +400,8 @@ export default function ReisezielePageClient({ destinations = [], heroFocus, blo
           </div>
         </Container>
       </section>
+
+      <NewDestinations items={newDestinations} />
 
       {/* ══ REISEARTEN ════════════════════════════════════════════════════════ */}
       <section style={{ padding: 'clamp(44px, 6vw, 68px) 0', background: '#F8FAFF' }}>

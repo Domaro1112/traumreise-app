@@ -33,7 +33,12 @@ export const footerNav = {
     { label: 'Über uns', href: '/ueber-uns' },
     { label: 'Kontakt', href: '/kontakt' },
     { label: 'Partner werden', href: '/partner-werden' },
+  ],
+  creator: [
     { label: 'Unsere Creator', href: '/creator' },
+    { label: 'Reiseguides', href: '/reiseguides' },
+    { label: 'Reisetipps', href: '/reisetipps' },
+    { label: 'Reiserouten', href: '/reiserouten' },
     { label: 'Creator werden', href: '/creator-werden' },
     { label: 'Creator-Login', href: '/creator-login' },
   ],
