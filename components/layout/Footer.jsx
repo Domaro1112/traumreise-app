@@ -109,8 +109,8 @@ export default function Footer() {
           {/* Nav columns */}
           {[
             { title: 'Entdecken', items: footerNav.entdecken },
-            { title: 'Rechtliches', items: footerNav.rechtliches },
             { title: 'Creator', items: footerNav.creator },
+            { title: 'Rechtliches', items: footerNav.rechtliches },
             { title: 'Unternehmen', items: footerNav.unternehmen },
           ].map((col) => (
             <div key={col.title}>
