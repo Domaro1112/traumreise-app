@@ -7,6 +7,7 @@ import CarRentalTips from '@/components/mietwagen/CarRentalTips';
 import CarRentalBookingHints from '@/components/mietwagen/CarRentalBookingHints';
 import CarRentalFAQ from '@/components/mietwagen/CarRentalFAQ';
 import CarRentalDisclaimer from '@/components/mietwagen/CarRentalDisclaimer';
+import CarRentalJumpNav from '@/components/mietwagen/CarRentalJumpNav';
 import { CAR_RENTAL_FAQ } from '@/lib/car-rental-config';
 import { getHeroFocus } from '@/repositories/hero-images';
 import { listPublishedDestinations } from '@/repositories/destinations-cms';
@@ -75,11 +76,12 @@ export default async function MietwagenPage() {
       <Header />
       <main style={{ minHeight: '100vh', paddingTop: '80px', background: '#FFFFFF' }}>
         <CarRentalHero focus={await getHeroFocus('mietwagen')} />
-        <CarRentalDestinations media={await carDestinationMedia()} />
-        <CarRentalProsCons />
-        <CarRentalTips />
-        <CarRentalBookingHints />
-        <CarRentalFAQ />
+        <CarRentalJumpNav />
+        <div id="reiseziele" className="cr-anchor"><CarRentalDestinations media={await carDestinationMedia()} /></div>
+        <div id="vor-nachteile" className="cr-anchor"><CarRentalProsCons /></div>
+        <div id="spartipps" className="cr-anchor"><CarRentalTips /></div>
+        <div id="vor-der-buchung" className="cr-anchor"><CarRentalBookingHints /></div>
+        <div id="faq" className="cr-anchor"><CarRentalFAQ /></div>
         <CarRentalDisclaimer />
       </main>
       <Footer />
