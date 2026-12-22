@@ -19,21 +19,22 @@ import CreatorContentPreview from '@/components/creator/CreatorContentPreview';
 
 const PAGE_SIZE = 12;
 
-// Bilder unter public/images/tipps/. Klick → passender Artikel, sonst Suche nach dem Stichwort.
+// Bilder unter public/images/tipps/. Jede Kachel hat ein festes Ziel:
+// href = eigene Seite, slug = Blogartikel. Fehlt der Artikel (gelöscht/unveröffentlicht),
+// sucht die Kachel stattdessen nach dem Stichwort.
 const CHECKLISTEN = [
-  { title: 'Packliste Strand',   desc: 'Was du für den perfekten Strandurlaub wirklich brauchst.',   image: '/images/tipps/packliste.jpg',    keywords: ['packliste', 'koffer packen', 'packen'], search: 'Packliste' },
-  { title: 'Unterkunft wählen',  desc: 'Hotel, Hostel oder Ferienwohnung? So findest du die beste Option.', image: '/images/tipps/unterkunft.jpg', keywords: ['unterkunft', 'hotel', 'hostel', 'ferienwohnung'], search: 'Unterkunft' },
-  { title: 'Reisebudget planen', desc: 'Tagesbudgets nach Reiseziel – realistisch und praktisch.',   image: '/images/tipps/budget.jpg',       keywords: ['reisebudget', 'budget', 'sparen', 'kosten'], search: 'Budget' },
-  { title: 'Reiseversicherung',  desc: 'Was du brauchst und was überflüssig ist – ehrlich erklärt.', image: '/images/tipps/versicherung.jpg', keywords: ['reiseversicherung', 'versicherung', 'krankenversicherung'], search: 'Versicherung' },
+  { title: 'Packliste Strand',   desc: 'Was du für den perfekten Strandurlaub wirklich brauchst.',      image: '/images/tipps/packliste.jpg',    href: '/koffer-gepaeck', cta: 'Zur Packliste', search: 'Packliste' },
+  { title: 'Unterkunft wählen',  desc: 'Ferienhaus oder Hotel? So findest du die passende Unterkunft.',  image: '/images/tipps/unterkunft.jpg',   slug: 'ferienhaus-oder-hotel-familien-vergleich', search: 'Unterkunft' },
+  { title: 'Günstig reisen',     desc: 'Die besten Strategien für günstige Flüge und Sparpreise.',      image: '/images/tipps/budget.jpg',       slug: 'guenstige-fluege-finden', search: 'Günstig' },
+  { title: 'Krank im Urlaub',    desc: 'Was du im Notfall tun solltest – Schritt für Schritt erklärt.', image: '/images/tipps/versicherung.jpg', slug: 'im-urlaub-krank-werden-ratgeber', search: 'krank' },
 ];
 
 const lower = v => String(v ?? '').toLowerCase();
-function findTipArticle(articles, keywords) {
-  for (const k of keywords) {
-    const hit = articles.find(a => lower(a.title).includes(k)) || articles.find(a => (a.tags ?? []).some(t => lower(t).includes(k)));
-    if (hit) return hit;
-  }
-  return null;
+
+// Ziel einer Checklisten-Kachel: eigene Seite oder fest zugeordneter Blogartikel
+function tipTarget(articles, c) {
+  if (c.href) return c.href;
+  return c.slug && articles.some(a => a.slug === c.slug && !a.isCreator) ? `/reiseblog/${c.slug}` : null;
 }
 const byDate = (a, b) => String(b.date ?? '').localeCompare(String(a.date ?? ''));
 
@@ -335,19 +336,19 @@ export default function BlogPageClient({ articles: ownArticles, heroFocus, creat
             <h2 className="bp-h2">Checklisten & Tipps</h2>
             <div className="bp-tip-grid">
               {CHECKLISTEN.map(c => {
-                const art = findTipArticle(articles, c.keywords);
+                const href = tipTarget(articles, c);
                 const inner = (
                   <>
                     <span className="bp-tip-img"><img src={c.image} alt="" loading="lazy" /></span>
                     <span className="bp-tip-body">
                       <span className="bp-tip-title">{c.title}</span>
                       <span className="bp-tip-desc">{c.desc}</span>
-                      <span className="bp-more">{art ? 'Zum Artikel' : 'Artikel suchen'}<ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" /></span>
+                      <span className="bp-more">{href ? (c.cta ?? 'Zum Artikel') : 'Artikel suchen'}<ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" /></span>
                     </span>
                   </>
                 );
-                return art
-                  ? <Link key={c.title} href={`/reiseblog/${art.slug}`} className="bp-tip">{inner}</Link>
+                return href
+                  ? <Link key={c.title} href={href} className="bp-tip">{inner}</Link>
                   : <button key={c.title} type="button" className="bp-tip" onClick={() => pickTopic(c.search)}>{inner}</button>;
               })}
             </div>
