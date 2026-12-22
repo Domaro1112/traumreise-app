@@ -10,14 +10,20 @@ import {
 
 const PROVIDERS = [
   {
+    // CJ (nicht Awin): als ID die CJ-Website-ID (PID) eintragen. Links werden als
+    // CJ-Deeplink (Evergreen-Link 15734849) gebaut – siehe lib/partner/booking.js.
+    // Creator nicht beteiligen (keine Sub-Affiliates laut Programmbedingungen).
     id:          'booking',
     name:        'Booking.com',
     icon:        Hotel,
-    param:       'aid',
-    placeholder: 'z.B. 1234567',
+    param:       'PID',
+    placeholder: 'CJ-Website-ID (PID)',
     color:       '#003580',
     bg:          '#EEF3FB',
-    href:        'https://partner.booking.com',
+    href:        'https://members.cj.com/',
+    category:    'Hotels',
+    network:     'cj',
+    merchantId:  '4297289',
   },
   {
     id:          'getyourguide',
@@ -603,7 +609,7 @@ export default function AffiliateAdminClient() {
               /go/booking?url=https://www.booking.com/hotel/de/...
             </p>
             <p style={{ fontSize: '13px', color: '#0F172A', margin: 0, fontFamily: 'monospace' }}>
-              → https://www.booking.com/hotel/de/...?aid=<em style={{ color: '#0284C7' }}>IHRE_ID</em>
+              → https://www.anrdoezrs.net/click-<em style={{ color: '#0284C7' }}>IHRE_PID</em>-15734849?url=https://www.booking.com/hotel/de/... (CJ)
             </p>
           </div>
         </div>

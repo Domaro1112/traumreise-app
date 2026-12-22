@@ -713,7 +713,7 @@ function ProviderLogo({ logo, name, FallbackIcon, accent }) {
 
 // All providers are in ALLOWED_BASE_DOMAINS — routed through /go/[provider] for affiliate tracking
 const HOTEL_PROVIDERS = [
-  { key: 'booking',      name: 'Booking.com',  sub: 'Hotels ansehen',       logo: '/images/providers/booking.png',      Icon: Hotel,     accent: '#003580', bg: '#EFF6FF', border: '#BFDBFE',
+  { key: 'booking',      name: 'Booking.com',  sub: 'Hotels ansehen',       logo: null,      Icon: Hotel,     accent: '#003580', bg: '#EFF6FF', border: '#BFDBFE',
     getUrl: r => r.bookingUrl      || `https://www.booking.com/searchresults.de.html?ss=${encodeURIComponent((r.destination||'')+', '+(r.country||''))}&lang=de&selected_currency=EUR` },
   { key: 'trivago',      name: 'Trivago',       sub: 'Preise vergleichen',   logo: '/images/providers/trivago.png',      Icon: Gem,       accent: '#c0100f', bg: '#FFF1F2', border: '#FECDD3',
     getUrl: r => r.trivagoUrl      || `https://www.trivago.de/` },

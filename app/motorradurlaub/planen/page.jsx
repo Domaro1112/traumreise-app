@@ -3,6 +3,10 @@ import Footer from '@/components/layout/Footer';
 import Container from '@/components/layout/Container';
 import MotorcycleFunnel from '@/components/motorradurlaub/funnel/MotorcycleFunnel';
 import { withOg } from '@/lib/seo/og';
+import { getEarningProviders } from '@/repositories/affiliate-settings';
+
+// Partnerkarten folgen den Admin-Einstellungen
+export const revalidate = 300;
 
 export const metadata = withOg({
   title: 'Motorradurlaub planen | Finde passende Routen & Regionen',
@@ -41,7 +45,8 @@ const FAQ_ITEMS = [
   },
 ];
 
-export default function MotorcyclePlanenPage() {
+export default async function MotorcyclePlanenPage() {
+  const earning = await getEarningProviders();
   const webPageJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -108,7 +113,7 @@ export default function MotorcyclePlanenPage() {
         </div>
 
         {/* Funnel */}
-        <MotorcycleFunnel />
+        <MotorcycleFunnel earning={earning} />
 
         {/* FAQ (hidden, for SEO) */}
         <section style={{ background: '#F1F5F9', paddingTop: 'clamp(48px, 6vw, 64px)', paddingBottom: 'clamp(48px, 6vw, 72px)' }}>

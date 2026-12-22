@@ -33,7 +33,7 @@ const CHECK24_HOTEL = {
   key: 'check24',
   name: 'CHECK24 Hotel',
   tagline: 'Hotelvergleich',
-  description: 'Vergleicht die Angebote vieler Hotelportale wie Booking.com oder Expedia auf einen Blick. Gib deine Region ein und filtere nach Parkplatz, Frühstück und Bewertung.',
+  description: 'Vergleicht die Angebote vieler Hotelportale auf einen Blick. Gib deine Region ein und filtere nach Parkplatz, Frühstück und Bewertung.',
   trust: 'Kostenloser Vergleich vieler Hotelportale',
   cta: 'Hotels bei CHECK24 vergleichen',
   buildUrl: () => `/go/check24?url=${encodeURIComponent('https://hotel.check24.de/')}`,
@@ -48,11 +48,12 @@ const AFFILIATE_PROVIDERS = [
   {
     key: 'booking',
     name: 'Booking.com',
-    tagline: 'Motorradhotels mit sicherem Stellplatz',
-    description: 'Größte Auswahl an Motorradhotels und Pensionen – filterbar nach Parkplatz, Trockenraum und Biker-Services.',
-    trust: 'Kostenlose Stornierung bei vielen Angeboten',
-    cta: 'Motorradhotel bei Booking suchen',
-    buildUrl: (s) => `/go/booking?url=${encodeURIComponent(`https://www.booking.com/searchresults.de.html?ss=${encodeURIComponent(s)}&lang=de&selected_currency=EUR`)}`,
+    tagline: 'Hotels und Pensionen',
+    description: 'Hotels, Pensionen und Gasthöfe in deiner Region – zum Beispiel nach Parkplatz und Frühstück filterbar.',
+    trust: 'Mit Bewertungen anderer Gäste',
+    cta: 'Hotels bei Booking.com ansehen',
+    // Nur den Regionsnamen übergeben, damit Booking.com das Ziel sicher erkennt
+    buildUrl: (_searchTerm, region) => `/go/booking?url=${encodeURIComponent(`https://www.booking.com/searchresults.de.html?ss=${encodeURIComponent(region)}&lang=de&selected_currency=EUR`)}`,
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
@@ -62,9 +63,9 @@ const AFFILIATE_PROVIDERS = [
   {
     key: 'trivago',
     name: 'Trivago',
-    tagline: 'Preise vergleichen & sparen',
-    description: 'Über 5 Millionen Unterkünfte weltweit auf einen Blick – finde das beste Preis-Leistungs-Verhältnis für deine Tour.',
-    trust: 'Über 5 Mio. Unterkünfte im Vergleich',
+    tagline: 'Preise vergleichen',
+    description: 'Vergleicht Unterkunftspreise verschiedener Portale – so findest du ein passendes Angebot für deine Tour.',
+    trust: 'Preise mehrerer Portale im Vergleich',
     cta: 'Unterkünfte vergleichen',
     // Trivago macht einen Destinations-Lookup auf ?query= – der lange Suchterm
     // trifft kein bekanntes Ziel und Trivago fällt auf sein eigenes Default zurück.
@@ -79,9 +80,9 @@ const AFFILIATE_PROVIDERS = [
   {
     key: 'holidaycheck',
     name: 'HolidayCheck',
-    tagline: 'Echte Bewertungen von Bikern',
-    description: 'Echte Bewertungen von Motorradreisenden helfen dir, die wirklich bikertaugliche Unterkunft an deiner Route zu finden.',
-    trust: 'Authentische Bewertungen von echten Urlaubern',
+    tagline: 'Bewertungen lesen',
+    description: 'Bewertungen anderer Reisender helfen dir, eine passende Unterkunft an deiner Route zu finden.',
+    trust: 'Erfahrungen anderer Urlauber',
     cta: 'Bewertungen ansehen',
     buildUrl: (s) => `/go/holidaycheck?url=${encodeURIComponent(`https://www.holidaycheck.de/hotel-search?terms=${encodeURIComponent(s)}`)}`,
     icon: (
@@ -99,7 +100,11 @@ const ARROW_RIGHT = (
 );
 
 // ── Hotel / Affiliate Section ─────────────────────────────────────────────────
-function HotelSection({ searchTerm, primaryRegion }) {
+function HotelSection({ searchTerm, primaryRegion, earning = [] }) {
+  // Nur Partner zeigen, die im Admin aktiv sind und eine ID haben
+  const showCheck24 = earning.includes('check24');
+  const providers = AFFILIATE_PROVIDERS.filter(p => earning.includes(p.key));
+  if (!showCheck24 && !providers.length) return null;
   return (
     <section style={{ background: '#F0F9FF', borderTop: '1px solid #BAE6FD', borderBottom: '1px solid #BAE6FD', paddingTop: 'clamp(44px, 6vw, 72px)', paddingBottom: 'clamp(44px, 6vw, 72px)' }}>
       <Container>
@@ -107,7 +112,7 @@ function HotelSection({ searchTerm, primaryRegion }) {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '36px' }}>
           <div>
             <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#0EA5E9', margin: '0 0 8px', fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)' }}>
-              Unterkunft buchen
+              Unterkunft buchen · Anzeige
             </p>
             <h2 style={{ fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', fontSize: 'clamp(22px, 3.5vw, 34px)', fontWeight: 900, color: '#0F172A', margin: '0 0 12px', letterSpacing: '-0.025em', lineHeight: 1.15 }}>
               Passende Motorrad-Unterkünfte finden
@@ -125,12 +130,13 @@ function HotelSection({ searchTerm, primaryRegion }) {
         </div>
 
         {/* Affiliate cards */}
-        <div className="mrv-hotel-grid">
+        <div className={`mrv-hotel-grid mrv-hotel-grid-n${Math.min(providers.length, 3)}`}>
           {/* CHECK24: breite Karte über den anderen */}
+          {showCheck24 && (
           <a
             href={CHECK24_HOTEL.buildUrl(searchTerm, primaryRegion)}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="sponsored nofollow noopener"
             className="mrv-hotel-card mrv-hotel-card-featured"
             style={{ textDecoration: 'none', color: 'inherit' }}
           >
@@ -155,13 +161,14 @@ function HotelSection({ searchTerm, primaryRegion }) {
               {ARROW_RIGHT}
             </div>
           </a>
+          )}
 
-          {AFFILIATE_PROVIDERS.map(p => (
+          {providers.map(p => (
             <a
               key={p.key}
               href={p.buildUrl(searchTerm, primaryRegion)}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="sponsored nofollow noopener"
               className="mrv-hotel-card"
               style={{ textDecoration: 'none', color: 'inherit' }}
             >
@@ -186,7 +193,7 @@ function HotelSection({ searchTerm, primaryRegion }) {
               </div>
 
               {/* CTA */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '14px 20px', borderRadius: '14px', background: 'linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%)', color: '#FFFFFF', fontSize: '14px', fontWeight: 700, boxShadow: '0 6px 20px rgba(14,165,233,0.30), 0 2px 8px rgba(14,165,233,0.18)', fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', letterSpacing: '0.01em' }}>
+              <div className="mrv-card-cta" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '14px 20px', borderRadius: '14px', background: 'linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%)', color: '#FFFFFF', fontSize: '14px', fontWeight: 700, boxShadow: '0 6px 20px rgba(14,165,233,0.30), 0 2px 8px rgba(14,165,233,0.18)', fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)', letterSpacing: '0.01em' }}>
                 {p.cta}
                 {ARROW_RIGHT}
               </div>
@@ -204,7 +211,7 @@ function HotelSection({ searchTerm, primaryRegion }) {
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function MotorcycleResultView({ answers, onReset }) {
+export default function MotorcycleResultView({ answers, onReset, earning = [] }) {
   const result = computeResult(answers);
   const { profile, regions, bestTime, accommodation, etappen, kmPerDay, duration } = result;
 
@@ -258,6 +265,11 @@ export default function MotorcycleResultView({ answers, onReset }) {
           align-items: center;
           border: 2px solid rgba(14,165,233,0.35) !important;
           background: linear-gradient(135deg, #FFFFFF 0%, #F0F9FF 100%) !important;
+        }
+        .mrv-hotel-grid-n1, .mrv-hotel-grid-n0 { grid-template-columns: 1fr; }
+        .mrv-hotel-grid-n2 { grid-template-columns: repeat(2, 1fr); }
+        @media (min-width: 761px) {
+          .mrv-hotel-grid-n1 .mrv-card-cta { align-self: flex-start; }
         }
         @media (max-width: 760px) {
           .mrv-hotel-card-featured { grid-template-columns: 1fr; gap: 18px; }
@@ -395,7 +407,7 @@ export default function MotorcycleResultView({ answers, onReset }) {
       </section>
 
       {/* ── 2. HOTEL SECTION ────────────────────────────────────────────── */}
-      <HotelSection searchTerm={searchTerm} primaryRegion={primaryRegion} />
+      <HotelSection searchTerm={searchTerm} primaryRegion={primaryRegion} earning={earning} />
 
       {/* ══ Regelbasiertes Ergebnis ═══════════════════════════════════ */}
       <>

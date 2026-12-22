@@ -64,7 +64,7 @@ function LoadingScreen() {
   );
 }
 
-export default function MotorcycleFunnel() {
+export default function MotorcycleFunnel({ earning = [] }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({});
   const [loading, setLoading] = useState(false);
@@ -98,7 +98,7 @@ export default function MotorcycleFunnel() {
 
   if (isDone) {
     if (loading) return <LoadingScreen />;
-    return <MotorcycleResultView answers={answers} onReset={handleReset} />;
+    return <MotorcycleResultView answers={answers} onReset={handleReset} earning={earning} />;
   }
 
   return (

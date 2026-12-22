@@ -4,6 +4,9 @@ import { campingInfoFor } from '@/lib/camping-config';
 import FewoDirektCard from '@/components/partner/FewoDirektCard';
 import { getActiveProviderId } from '@/repositories/affiliate-settings';
 import { fewoDirektSearchUrl } from '@/lib/traumreise/fewo-direkt';
+import BookingCard from '@/components/partner/BookingCard';
+import { getEarningProviders } from '@/repositories/affiliate-settings';
+import { bookingGoUrl, bookingSearchUrl } from '@/lib/partner/booking';
 
 // Angebot oben in der Seitenleiste eines Blogartikels (am Handy direkt unter den
 // wichtigsten Punkten) – gleiche Logik wie die Abschluss-Box: Camping → camping.info,
@@ -20,6 +23,11 @@ export default async function ArticleSideOffer({ destinationName, check24RegionI
     const pid = await getActiveProviderId('fewodirekt');
     const url = pid ? fewoDirektSearchUrl(pid, place ?? '') : null;
     if (url) return <FewoDirektCard url={url} place={place ?? undefined} compact={compact} />;
+  }
+
+  // Hotel-Artikel → Booking.com (CJ), nur wenn im Admin aktiv.
+  if (topic === 'hotel' && (await getEarningProviders()).includes('booking')) {
+    return <BookingCard href={bookingGoUrl(bookingSearchUrl(place ?? ''))} place={place ?? undefined} compact={compact} />;
   }
 
   if (topic === 'camping') {

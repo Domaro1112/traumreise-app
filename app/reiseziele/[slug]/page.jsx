@@ -23,6 +23,8 @@ import { loadCreatorContent } from '@/lib/creator-content-server';
 import { getEarningProviders, getActiveProviderId } from '@/repositories/affiliate-settings';
 import FewoDirektCard from '@/components/partner/FewoDirektCard';
 import { fewoDirektUrlForPage } from '@/lib/traumreise/fewo-direkt';
+import BookingCard from '@/components/partner/BookingCard';
+import { bookingGoUrl, bookingSearchUrl, bookingTermFor } from '@/lib/partner/booking';
 
 const BASE_URL = 'https://apearound.de';
 
@@ -249,6 +251,8 @@ export default async function DestinationPage({ params }) {
   // FeWo-direkt (CJ): nur mit aktiver PID im Admin; direkter, unveränderter CJ-Link
   const fewoPid = await getActiveProviderId('fewodirekt');
   const fewoUrl = fewoPid ? fewoDirektUrlForPage(dest, fewoPid) : null;
+  // Booking.com (CJ): Hotelsuche für das Reiseziel, nur wenn im Admin aktiv
+  const bookingHref = earningProviders.includes('booking') ? bookingGoUrl(bookingSearchUrl(bookingTermFor(dest))) : null;
   const videos = await loadPublishedVideos({ destinationSlug: dest.slug || slug, limit: 12 });
   // Creator-Beiträge: passende als eigene Rubrik, die übrigen rechts als Vorschau
   // Sind es mehr als 3 passende, führt ein Link zu allen im Reiseblog (nichts verschwindet).
@@ -584,6 +588,7 @@ export default async function DestinationPage({ params }) {
                   {dest.carRentalRecommended && <PartnerOfferCard kind="car" destinationName={dest.name} compact />}
                   {camping && <PartnerOfferCard kind="camping" destinationName={dest.name} targetUrl={camping.url} placeLabel={camping.label} compact />}
                   {camper && <PartnerOfferCard kind="camper" destinationName={dest.name} compact />}
+                  <BookingCard href={bookingHref} place={dest.name} compact />
                   <FewoDirektCard url={fewoUrl} place={dest.name} compact />
                   {camperGuide && (
                     <Link href="/wohnmobil-mieten" style={{ display: 'flex', alignItems: 'center', gap: '6px', minHeight: '44px', margin: '-8px 0 12px', padding: '0 4px', fontSize: '13.5px', fontWeight: 700, color: '#0284C7', textDecoration: 'none' }}>
@@ -727,6 +732,7 @@ export default async function DestinationPage({ params }) {
                 {dest.carRentalRecommended && <PartnerOfferCard kind="car" destinationName={dest.name} />}
                 {camping && <PartnerOfferCard kind="camping" destinationName={dest.name} targetUrl={camping.url} placeLabel={camping.label} />}
                 {camper && <PartnerOfferCard kind="camper" destinationName={dest.name} />}
+                <BookingCard href={bookingHref} place={dest.name} />
                 <FewoDirektCard url={fewoUrl} place={dest.name} />
                 {camperGuide && (
                   <Link href="/wohnmobil-mieten" style={{ display: 'flex', alignItems: 'center', gap: '6px', minHeight: '44px', margin: '-8px 0 12px', padding: '0 4px', fontSize: '13.5px', fontWeight: 700, color: '#0284C7', textDecoration: 'none' }}>
