@@ -14,7 +14,7 @@ function ago(iso) {
   return d === 1 ? 'gestern' : `vor ${d} Tagen`;
 }
 
-export default function AdminNotificationBell({ notifications }) {
+export default function AdminNotificationBell({ notifications, align = 'right' }) {
   const { total = 0, sources = [], items = [], markAllSeen } = notifications ?? {};
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -59,8 +59,8 @@ export default function AdminNotificationBell({ notifications }) {
       </button>
 
       {open && (
-        <div role="dialog" aria-label="Benachrichtigungen" style={{
-          position: 'absolute', right: 0, top: 'calc(100% + 8px)', width: 'min(360px, calc(100vw - 24px))',
+        <div role="dialog" aria-label="Benachrichtigungen" className="admin-bell-pop" style={{
+          position: 'absolute', ...(align === 'left' ? { left: 0 } : { right: 0 }), top: 'calc(100% + 8px)', width: 'min(360px, calc(100vw - 24px))',
           background: '#FFFFFF', border: '1.5px solid #E2E8F0', borderRadius: '14px',
           boxShadow: '0 16px 40px rgba(15,23,42,0.16)', zIndex: 60, overflow: 'hidden',
         }}>

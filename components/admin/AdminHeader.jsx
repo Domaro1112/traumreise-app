@@ -37,6 +37,8 @@ export default function AdminHeader({ onMenuToggle, userEmail, notifications }) 
   }
 
   return (
+    <>
+    <style>{`.admin-bell-right{display:none}@media (max-width:768px){.admin-bell-left{display:none}.admin-bell-right{display:block}.admin-bell-pop{position:fixed !important;left:12px !important;right:12px !important;top:68px !important;width:auto !important;max-height:calc(100vh - 84px);overflow-y:auto !important}}`}</style>
     <header style={{
       position: 'sticky',
       top: 0,
@@ -86,11 +88,18 @@ export default function AdminHeader({ onMenuToggle, userEmail, notifications }) 
         }}>
           {title}
         </h1>
+
+        {/* Glocke am Rechner links neben dem Seitentitel */}
+        <div className="admin-bell-left">
+          <AdminNotificationBell notifications={notifications} align="left" />
+        </div>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        {/* Benachrichtigungen: neue Anfragen, Bewerbungen, Abonnenten … */}
-        <AdminNotificationBell notifications={notifications} />
+        {/* Benachrichtigungen am Handy rechts (am Rechner links neben dem Titel) */}
+        <div className="admin-bell-right">
+          <AdminNotificationBell notifications={notifications} />
+        </div>
 
         {/* User badge with email + logout */}
         <div style={{
@@ -141,5 +150,6 @@ export default function AdminHeader({ onMenuToggle, userEmail, notifications }) 
         </div>
       </div>
     </header>
+    </>
   );
 }
