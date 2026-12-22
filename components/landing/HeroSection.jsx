@@ -210,11 +210,11 @@ export default function HeroSection({ focus }) {
         /* Handy: Hochformat-Bild unten in voller Breite, darüber der Himmel als Fläche.
            Der Text steht im Himmel, der Affe sitzt darunter und zeigt nach oben zum Text. */
         @media (max-width: 600px) {
-          .hero-full.hero-home { background: #4D97E2; }
+          .hero-full.hero-home { background: linear-gradient(90deg, #499BEC 0%, #3193E6 50%, #1C87DF 100%); }
           .hero-home-pic img.hero-focus-img { top: auto !important; bottom: 0 !important; height: auto !important; object-fit: contain !important; object-position: 50% 100% !important; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%); mask-image: linear-gradient(180deg, transparent 0%, #000 14%); }
           .hero-readable { background: linear-gradient(180deg, rgba(4,16,40,0.55) 0%, rgba(4,16,40,0.38) 40%, rgba(4,16,40,0.08) 62%, rgba(4,16,40,0) 75%) !important; }
           .hero-badges { display: none !important; }
-          .hero-home-inner { padding-bottom: 110vw !important; }
+          .hero-home-inner { padding-bottom: 104vw !important; }
         }
       `}</style>
     </section>
