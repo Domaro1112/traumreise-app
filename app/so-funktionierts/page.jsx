@@ -1,818 +1,442 @@
+import Link from 'next/link';
 import {
-  Plane, PenLine, ListChecks, MapPin, Hotel,
-  ExternalLink, Info, CheckCircle, Brain,
-  Sparkles, ArrowRight, HelpCircle, Shield,
-  X, Check, Users, Search,
+  Plane, ArrowRight, Check, X, Sparkles, MessageCircleHeart, SlidersHorizontal,
+  MapPin, Wallet, CalendarDays, Backpack, Hotel, Info, BadgeCheck, Compass,
+  BookOpen, Trees, Tent, Users, HeartHandshake, ShieldCheck, Clock, Gift,
+  Sun, Lightbulb, ChevronDown,
 } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Container from '@/components/layout/Container';
-import Button from '@/components/ui/Button';
-import FaqAccordion from './FaqAccordion';
-import HowItWorksImage from './HowItWorksImage';
 import { withOg } from '@/lib/seo/og';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// So funktioniert ApeAround – Ablauf des Reisefinders, Inhalt der Auswertung,
+// Transparenz (Partnerlinks) und FAQ.
+// ─────────────────────────────────────────────────────────────────────────────
 
 export const metadata = withOg({
   title: 'So funktioniert ApeAround | Reiseplanung einfach erklärt',
   description:
-    'Erfahre, wie ApeAround aus deinen Wünschen ein persönliches Reiseprofil erstellt und passende Reiseideen, Hotels und Anbieter vorschlägt.',
+    'So funktioniert der kostenlose Reisefinder von ApeAround: vier Fragen beantworten, passende Reiseziele mit Kostenüberblick, Reiseplan und Packliste bekommen – ohne Anmeldung.',
+  alternates: { canonical: '/so-funktionierts' },
 }, 'so-funktionierts');
 
-const faqJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: 'Bucht ApeAround die Reise direkt?',
-      acceptedAnswer: { '@type': 'Answer', text: 'Nein. ApeAround hilft dir bei der Inspiration und Vorauswahl. Die Buchung erfolgt direkt beim jeweiligen Anbieter.' },
-    },
-    {
-      '@type': 'Question',
-      name: 'Sind die Hotelpreise live?',
-      acceptedAnswer: { '@type': 'Answer', text: 'Preise und Verfügbarkeiten werden beim Anbieter geprüft. ApeAround leitet dich zur passenden Suche weiter.' },
-    },
-    {
-      '@type': 'Question',
-      name: 'Kostet ApeAround etwas?',
-      acceptedAnswer: { '@type': 'Answer', text: 'Die Nutzung der Reiseplanung ist kostenlos. Einige ausgehende Links können Affiliate-Links sein. Für dich entstehen keine Mehrkosten.' },
-    },
-    {
-      '@type': 'Question',
-      name: 'Warum bekomme ich mehrere Reisevorschläge?',
-      acceptedAnswer: { '@type': 'Answer', text: 'Weil Urlaub selten nur eine richtige Antwort hat. ApeAround zeigt dir mehrere passende Richtungen, damit du vergleichen kannst.' },
-    },
-    {
-      '@type': 'Question',
-      name: 'Kann ich die Vorschläge direkt buchen?',
-      acceptedAnswer: { '@type': 'Answer', text: 'Du kannst passende Angebote bei externen Partnern vergleichen und dort buchen.' },
-    },
-  ],
-};
+const QUESTIONS = [
+  { icon: Sun,          label: 'Stimmung',  text: 'Strand, Stadt, Natur, Abenteuer – wonach soll sich dein Urlaub anfühlen?' },
+  { icon: CalendarDays, label: 'Reisezeit', text: 'Wann möchtest du los? Davon hängt ab, welche Ziele gerade Saison haben.' },
+  { icon: Wallet,       label: 'Budget',    text: 'Wie viel möchtest du ungefähr ausgeben?' },
+  { icon: Clock,        label: 'Dauer',     text: 'Kurztrip, eine Woche oder länger unterwegs?' },
+];
 
-const howToJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'HowTo',
-  name: 'So findet ApeAround deine Traumreise',
-  description:
-    'ApeAround erstellt aus deinen Angaben ein persönliches Reiseprofil und schlägt passende Reiseziele mit Hotels und Anbietern vor.',
-  step: [
-    {
-      '@type': 'HowToStep',
-      position: 1,
-      name: 'Fragen beantworten',
-      text: 'Beantworte wenige einfache Fragen zu Stimmung, Reisedauer, Budget und Interessen.',
-    },
-    {
-      '@type': 'HowToStep',
-      position: 2,
-      name: 'Reiseprofil entsteht',
-      text: 'Aus deinen Antworten entsteht ein persönliches Reiseprofil.',
-    },
-    {
-      '@type': 'HowToStep',
-      position: 3,
-      name: 'Vorschläge erhalten',
-      text: 'Du erhältst mehrere passende Reisevorschläge mit Gründen, Highlights, Hotels und Anbietermöglichkeiten.',
-    },
-  ],
-};
+const WISHES = ['Kurze Flugzeit', 'Wenig Touristen', 'Gutes Essen', 'Familienfreundlich', 'Viel Natur', 'Direkt am Strand'];
 
-// ── Shared styles ─────────────────────────────────────────────────────────────
-const EYEBROW_STYLE = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '6px',
-  padding: '6px 16px',
-  borderRadius: '20px',
-  background: '#EFF6FF',
-  border: '1px solid #BFDBFE',
-  fontSize: '12px',
-  fontWeight: 700,
-  letterSpacing: '2px',
-  textTransform: 'uppercase',
-  color: '#0284C7',
-  fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-  marginBottom: '16px',
-};
+const RESULT = [
+  { icon: MapPin,             title: 'Passende Reiseziele',  text: 'Mehrere Vorschläge zum Vergleichen statt einer einzigen Pauschalantwort.' },
+  { icon: MessageCircleHeart, title: 'Warum es passt',       text: 'Zu jedem Ziel erfährst du, warum es zu deinen Antworten passt.' },
+  { icon: Wallet,             title: 'Kostenüberblick',      text: 'Eine grobe Einschätzung, womit du rechnen kannst – als unverbindlicher Richtwert.' },
+  { icon: CalendarDays,       title: 'Reiseplan',            text: 'Ideen, wie deine Tage vor Ort aussehen könnten.' },
+  { icon: Backpack,           title: 'Packliste',            text: 'Eine Packliste passend zu Reiseziel und Reiseart.' },
+  { icon: Hotel,              title: 'Unterkunft & Angebote', text: 'Wenn du magst, vergleichst du passende Angebote direkt bei Reiseanbietern.' },
+];
 
-const SECTION_H2 = {
-  fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-  fontSize: 'clamp(26px, 3.5vw, 40px)',
-  fontWeight: 700,
-  color: '#0F172A',
-  margin: 0,
-  lineHeight: 1.2,
-};
+const CLASSIC = [
+  'Du musst Ziel, Hotel und Zeitraum schon kennen',
+  'Viele Filter, viele Tabs, viele Angebote',
+  'Keine Einordnung, was zu dir passt',
+  'Am Ende entscheidest du ohne Orientierung',
+];
+const APE = [
+  'Startet bei deinem Reisewunsch, nicht bei Suchfeldern',
+  'Wenige Fragen statt endloser Filter',
+  'Vorschläge mit Begründung, die du vergleichen kannst',
+  'Danach geht es zu passenden Anbietern – wenn du willst',
+];
+
+const MORE = [
+  { href: '/reiseziele',                   icon: Compass,        title: 'Reiseziele',                 text: 'Reiseführer mit Highlights, Reisezeit und Tipps.' },
+  { href: '/reiseblog',                    icon: BookOpen,       title: 'Reiseblog',                  text: 'Ratgeber und Reiseberichte für deine Planung.' },
+  { href: '/ferienparks',                  icon: Trees,          title: 'Ferienparks',                text: 'Park-Finder mit Karte, Vergleich und Fahrzeiten.' },
+  { href: '/campingurlaub',                icon: Tent,           title: 'Campingurlaub',              text: 'Camping-Arten, Packliste und Tipps.' },
+  { href: '/urlaub-fuer-alleinerziehende', icon: HeartHandshake, title: 'Urlaub für Alleinerziehende', text: 'Reiseideen und eigener Planer für dich und dein Kind.' },
+  { href: '/creator',                      icon: Users,          title: 'Unsere Creator',             text: 'Reiseguides, Tipps und Routen von echten Reisenden.' },
+];
+
+const FAQS = [
+  { q: 'Kostet der Reisefinder etwas?', a: 'Nein. Der Reisefinder und alle Inhalte auf ApeAround sind kostenlos und ohne Anmeldung nutzbar.' },
+  { q: 'Bucht ApeAround die Reise für mich?', a: 'Nein. ApeAround ist kein Reisebüro und verkauft keine Reisen. Wenn dir ein Vorschlag gefällt, vergleichst und buchst du direkt bei einem Reiseanbieter oder Buchungsportal.' },
+  { q: 'Woher kommen die Reisevorschläge?', a: 'Aus unserer redaktionell gepflegten Auswahl an Reisezielen. Jedes Ziel wird mit deinen Angaben zu Stimmung, Reisezeit, Budget und Dauer abgeglichen. Die passendsten zeigen wir dir zuerst.' },
+  { q: 'Verdient ApeAround an meiner Buchung?', a: 'Manche Links führen zu Partnern und sind als „Anzeige“ gekennzeichnet. Buchst du über einen solchen Link, kann ApeAround eine Provision erhalten. Für dich ändert sich am Preis nichts. Welche Reiseziele du vorgeschlagen bekommst, hängt von deinen Angaben ab, nicht von Provisionen.' },
+  { q: 'Sind die Preise und Kosten verbindlich?', a: 'Nein. Kostenangaben im Ergebnis sind grobe Richtwerte zur Orientierung. Aktuelle Preise und Verfügbarkeiten siehst du beim jeweiligen Anbieter.' },
+  { q: 'Warum bekomme ich mehrere Vorschläge?', a: 'Weil Urlaub selten nur eine richtige Antwort hat. Mit mehreren passenden Richtungen kannst du vergleichen und die Reiseidee wählen, die sich für dich am besten anfühlt.' },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQS.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: 'So findest du mit ApeAround dein passendes Reiseziel',
+    description: 'Mit dem kostenlosen Reisefinder von ApeAround in drei Schritten zu passenden Reisezielen.',
+    step: [
+      { '@type': 'HowToStep', position: 1, name: 'Vier Fragen beantworten', text: 'Beantworte Fragen zu Stimmung, Reisezeit, Budget und Dauer und ergänze auf Wunsch weitere Wünsche.' },
+      { '@type': 'HowToStep', position: 2, name: 'Abgleich mit Reisezielen', text: 'ApeAround gleicht deine Angaben mit einer redaktionell gepflegten Auswahl an Reisezielen ab.' },
+      { '@type': 'HowToStep', position: 3, name: 'Vorschläge erhalten', text: 'Du bekommst passende Reiseziele mit Begründung, Kostenüberblick, Reiseplan und Packliste.' },
+    ],
+  },
+];
 
 export default function SoFunktionierts() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([faqJsonLd, howToJsonLd]) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Header />
-      <main style={{ background: '#FFFFFF', minHeight: '100vh' }}>
+      <main className="sf">
+        <style>{CSS}</style>
 
-        {/* ────────────────────────────────────────────────────────────────
-            A. HERO
-        ──────────────────────────────────────────────────────────────── */}
-        <section style={{
-          paddingTop: 'clamp(110px, 14vw, 150px)',
-          paddingBottom: 'clamp(64px, 8vw, 96px)',
-          background: 'linear-gradient(160deg, #F0F9FF 0%, #ECFEFF 40%, #F8FAFF 100%)',
-          overflow: 'hidden',
-        }}>
+        {/* ── Hero ─────────────────────────────────────────────────────── */}
+        <section className="sf-hero">
           <Container>
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))',
-              gap: 'clamp(40px, 6vw, 80px)',
-              alignItems: 'center',
-            }}>
-              {/* Text */}
+            <div className="sf-hero-grid">
               <div>
-                <div style={{
-                  ...EYEBROW_STYLE,
-                  background: 'rgba(14,165,233,0.10)',
-                  border: '1px solid rgba(14,165,233,0.22)',
-                }}>
-                  <Sparkles size={12} strokeWidth={2} />
-                  Reisefinder
+                <span className="sf-kicker"><Sparkles size={13} strokeWidth={2.4} aria-hidden="true" />Reisefinder</span>
+                <h1 className="sf-h1">So funktioniert <span>ApeAround</span></h1>
+                <p className="sf-lede">Du sagst uns, wonach sich dein Urlaub anfühlen soll – wir zeigen dir, wohin es passen könnte. Mit Begründung, Kostenüberblick, Reiseplan und Packliste.</p>
+                <div className="sf-actions">
+                  <Link href="/#reiseplaner" className="sf-btn sf-btn-primary"><Plane size={17} strokeWidth={2.3} aria-hidden="true" />Reisefinder starten</Link>
+                  <a href="#ablauf" className="sf-btn sf-btn-ghost">Ablauf ansehen<ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" /></a>
                 </div>
+                <ul className="sf-trust">
+                  <li><Check size={15} strokeWidth={2.8} aria-hidden="true" />Kostenlos</li>
+                  <li><Check size={15} strokeWidth={2.8} aria-hidden="true" />Ohne Anmeldung</li>
+                  <li><Check size={15} strokeWidth={2.8} aria-hidden="true" />Nur 4 Fragen</li>
+                </ul>
+              </div>
+              <div className="sf-hero-media">
+                <img src="/images/how-it-works/reisemonkey-ki-reiseplanung.webp" alt="Zwei ApeAround-Affen planen gemeinsam eine Reise mit Karten und Reisezielen" width={1400} height={788} fetchPriority="high" />
+                <div className="sf-float sf-float-a"><MapPin size={15} strokeWidth={2.4} aria-hidden="true" /><span><b>Passende Ziele</b>zum Vergleichen</span></div>
+                <div className="sf-float sf-float-b"><Backpack size={15} strokeWidth={2.4} aria-hidden="true" /><span><b>Inkl. Packliste</b>und Reiseplan</span></div>
+              </div>
+            </div>
+          </Container>
+        </section>
 
-                <h1 style={{
-                  fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                  fontSize: 'clamp(28px, 4.5vw, 52px)',
-                  fontWeight: 800,
-                  color: '#0F172A',
-                  lineHeight: 1.15,
-                  letterSpacing: '-0.02em',
-                  marginBottom: '20px',
-                }}>
-                  So findet ApeAround{' '}
-                  <span style={{
-                    background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text',
-                  }}>
-                    deine passende Traumreise
-                  </span>
-                </h1>
+        {/* ── Ablauf ───────────────────────────────────────────────────── */}
+        <section id="ablauf" className="sf-sec">
+          <Container>
+            <div className="sf-head">
+              <span className="sf-eyebrow">Der Ablauf</span>
+              <h2 className="sf-h2">In 3 Schritten zu deiner Reiseidee</h2>
+              <p className="sf-sub">Kein stundenlanges Suchen, kein Filter-Chaos. Ein paar Klicks – und du weißt, wohin es gehen könnte.</p>
+            </div>
 
-                <p style={{
-                  fontSize: 'clamp(15px, 1.9vw, 18px)',
-                  color: '#475569',
-                  lineHeight: 1.75,
-                  marginBottom: '36px',
-                  maxWidth: '520px',
-                }}>
-                  Unser Reisefinder verbindet deine Wünsche, dein Reisegefühl und passende Reiseideen zu einem persönlichen Vorschlag — schnell, einfach und inspirierend.
-                </p>
+            <ol className="sf-steps">
+              {/* Schritt 1 */}
+              <li className="sf-step">
+                <div className="sf-step-media"><img src="/images/how-it-works/step-1-fragen.webp" alt="ApeAround-Affe beantwortet die Fragen des Reisefinders" width={1400} height={1120} loading="lazy" /></div>
+                <div className="sf-step-body">
+                  <span className="sf-step-num">Schritt 1</span>
+                  <h3 className="sf-h3">Du beantwortest vier kurze Fragen</h3>
+                  <p className="sf-p">Statt dich durch hunderte Angebote zu klicken, wählst du einfach aus, was dir wichtig ist:</p>
+                  <ul className="sf-q">
+                    {QUESTIONS.map(({ icon: Icon, label, text }) => (
+                      <li key={label}><span className="sf-q-ico"><Icon size={17} strokeWidth={2.2} aria-hidden="true" /></span><span><b>{label}</b>{text}</span></li>
+                    ))}
+                  </ul>
+                  <p className="sf-note"><SlidersHorizontal size={14} strokeWidth={2.4} aria-hidden="true" />Optional: Wünsche wie</p>
+                  <div className="sf-chips">{WISHES.map(w => <span key={w}>{w}</span>)}</div>
+                </div>
+              </li>
 
-                <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-                  <Button href="/#reiseplaner" size="lg">
-                    <Plane size={17} strokeWidth={2} />
-                    Traumreise starten
-                  </Button>
-                  <Button href="#auswertung" variant="ghost" size="lg">
-                    Wie die Auswertung funktioniert
-                    <ArrowRight size={15} strokeWidth={2} />
-                  </Button>
+              {/* Schritt 2 */}
+              <li className="sf-step sf-step-rev">
+                <div className="sf-step-media"><img src="/images/how-it-works/step-2-analyse.webp" alt="ApeAround-Affe gleicht Reisewünsche mit Reisezielen ab" width={1400} height={1120} loading="lazy" /></div>
+                <div className="sf-step-body">
+                  <span className="sf-step-num">Schritt 2</span>
+                  <h3 className="sf-h3">Wir gleichen deine Angaben mit unseren Reisezielen ab</h3>
+                  <p className="sf-p">Jedes Reiseziel aus unserer redaktionell gepflegten Auswahl wird mit deinen Antworten verglichen: Passt die Stimmung? Ist zu deiner Reisezeit Saison? Passen Budget und Dauer?</p>
+                  <ul className="sf-checks">
+                    <li><Check size={16} strokeWidth={2.8} aria-hidden="true" />Über 130 Reiseziele in Europa und weltweit</li>
+                    <li><Check size={16} strokeWidth={2.8} aria-hidden="true" />Reisezeit und Saison werden berücksichtigt</li>
+                    <li><Check size={16} strokeWidth={2.8} aria-hidden="true" />Die passendsten Ziele landen ganz oben</li>
+                  </ul>
+                </div>
+              </li>
+
+              {/* Schritt 3 */}
+              <li className="sf-step">
+                <div className="sf-step-media"><img src="/images/how-it-works/step-3-ergebnis.webp" alt="ApeAround-Affe freut sich über seine Reisevorschläge" width={1400} height={1120} loading="lazy" /></div>
+                <div className="sf-step-body">
+                  <span className="sf-step-num">Schritt 3</span>
+                  <h3 className="sf-h3">Du bekommst deine persönlichen Vorschläge</h3>
+                  <p className="sf-p">Dein Ergebnis zeigt dir passende Reiseziele – jeweils mit Begründung, warum sie zu dir passen. Dazu Kostenüberblick, Reiseplan und Packliste.</p>
+                  <p className="sf-p">Gefällt dir ein Ziel, kannst du direkt passende Unterkünfte und Angebote vergleichen. Musst du aber nicht.</p>
+                  <Link href="/#reiseplaner" className="sf-link">Jetzt ausprobieren<ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" /></Link>
+                </div>
+              </li>
+            </ol>
+          </Container>
+        </section>
+
+        {/* ── Auswertung ───────────────────────────────────────────────── */}
+        <section className="sf-sec sf-sec-tint">
+          <Container>
+            <div className="sf-head">
+              <span className="sf-eyebrow">Dein Ergebnis</span>
+              <h2 className="sf-h2">Das steckt in deiner Auswertung</h2>
+              <p className="sf-sub">Kein Werbeprospekt, sondern ein Überblick, mit dem du wirklich entscheiden kannst.</p>
+            </div>
+            <ul className="sf-grid">
+              {RESULT.map(({ icon: Icon, title, text }) => (
+                <li key={title} className="sf-card">
+                  <span className="sf-card-ico"><Icon size={20} strokeWidth={2.1} aria-hidden="true" /></span>
+                  <h3 className="sf-card-title">{title}</h3>
+                  <p className="sf-card-text">{text}</p>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+
+        {/* ── Vergleich ────────────────────────────────────────────────── */}
+        <section className="sf-sec">
+          <Container>
+            <div className="sf-head">
+              <span className="sf-eyebrow">Der Unterschied</span>
+              <h2 className="sf-h2">Warum ApeAround anders ist</h2>
+            </div>
+            <div className="sf-vs">
+              <div className="sf-vs-col sf-vs-old">
+                <div className="sf-vs-img"><img src="/images/so-funktionierts/unterschied-klassisch.jpg" alt="Gestresster Affe vor Laptop, Prospekten und Notizzetteln" width={1000} height={563} loading="lazy" /></div>
+                <div className="sf-vs-body">
+                  <h3 className="sf-vs-title">Klassische Reisesuche</h3>
+                  <ul>{CLASSIC.map(t => <li key={t}><X size={16} strokeWidth={2.8} aria-hidden="true" />{t}</li>)}</ul>
                 </div>
               </div>
-
-              {/* Hero Image */}
-              <HowItWorksImage
-                src="/images/how-it-works/reisemonkey-ki-reiseplanung.png"
-                alt="ApeAround Reisefinder – Dein persönliches Reiseprofil entsteht"
-                loading="eager"
-                style={{ maxWidth: '500px', width: '100%', margin: '0 auto', aspectRatio: '4/3' }}
-              />
-            </div>
-          </Container>
-        </section>
-
-        {/* ────────────────────────────────────────────────────────────────
-            B. 3-SCHRITTE
-        ──────────────────────────────────────────────────────────────── */}
-        <section style={{
-          background: '#FFFFFF',
-          paddingTop: 'clamp(64px, 8vw, 96px)',
-          paddingBottom: 'clamp(64px, 8vw, 96px)',
-        }}>
-          <Container>
-            <div style={{ textAlign: 'center', marginBottom: '64px' }}>
-              <div style={EYEBROW_STYLE}>Wie es funktioniert</div>
-              <h2 style={{ ...SECTION_H2, marginBottom: '16px' }}>
-                In 3 Schritten zu deiner Reiseidee
-              </h2>
-              <p style={{
-                fontSize: 'clamp(15px, 1.8vw, 17px)',
-                color: '#64748B',
-                lineHeight: 1.75,
-                maxWidth: '560px',
-                margin: '0 auto',
-              }}>
-                Kein stundenlanges Suchen, kein Formular-Chaos. Du erzählst uns, was du dir wünschst — wir zeigen dir, wohin es gehen könnte.
-              </p>
-            </div>
-
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              gap: '28px',
-            }}>
-              {[
-                {
-                  n: '1',
-                  img: '/images/how-it-works/step-1-fragen.png',
-                  imgAlt: 'Schritt 1: Reisewünsche eingeben',
-                  title: 'Du erzählst uns, wonach sich dein Urlaub anfühlen soll',
-                  text: 'Statt dich durch hunderte Angebote zu klicken, beantwortest du wenige einfache Fragen zu Stimmung, Reisedauer, Budget und Interessen.',
-                },
-                {
-                  n: '2',
-                  img: '/images/how-it-works/step-2-analyse.png',
-                  imgAlt: 'Schritt 2: Dein Reiseprofil entsteht',
-                  title: 'ApeAround erstellt daraus dein persönliches Reiseprofil',
-                  text: 'Deine Antworten werden einem persönlichen Reisetyp zugeordnet — zum Beispiel Erholung, Abenteuer, Kultur, Familie, Romantik oder Natur.',
-                },
-                {
-                  n: '3',
-                  img: '/images/how-it-works/step-3-ergebnis.png',
-                  imgAlt: 'Schritt 3: Persönliche Reisevorschläge erhalten',
-                  title: 'Du bekommst deine passenden Reisevorschläge',
-                  text: 'Du erhältst mehrere Vorschläge mit Gründen, Highlights, passenden Unterkunftsideen und direkten Vergleichsmöglichkeiten bei Reiseanbietern.',
-                },
-              ].map(({ n, img, imgAlt, title, text }) => (
-                <div key={n} style={{
-                  background: '#FFFFFF',
-                  border: '1.5px solid #E2E8F0',
-                  borderRadius: '24px',
-                  padding: '32px 28px',
-                  boxShadow: '0 4px 24px rgba(15,23,42,0.06)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '24px',
-                  transition: 'box-shadow 0.3s, border-color 0.3s, transform 0.3s',
-                }}>
-                  {/* Step number */}
-                  <div style={{
-                    width: '48px',
-                    height: '48px',
-                    borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #0EA5E9, #06B6D4)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '18px',
-                    fontWeight: 800,
-                    color: '#fff',
-                    fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                    boxShadow: '0 4px 16px rgba(14,165,233,0.35)',
-                    flexShrink: 0,
-                  }}>{n}</div>
-
-                  {/* Step image */}
-                  <HowItWorksImage
-                    src={img}
-                    alt={imgAlt}
-                    variant="step"
-                  />
-
-                  {/* Text */}
-                  <div>
-                    <h3 style={{
-                      fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                      fontSize: 'clamp(16px, 2vw, 19px)',
-                      fontWeight: 700,
-                      color: '#0F172A',
-                      marginBottom: '10px',
-                      lineHeight: 1.3,
-                    }}>{title}</h3>
-                    <p style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.75, margin: 0 }}>
-                      {text}
-                    </p>
-                  </div>
+              <div className="sf-vs-col sf-vs-new">
+                <div className="sf-vs-img"><img src="/images/so-funktionierts/unterschied-apearound.jpg" alt="Entspannter Affe in der Hängematte mit Blick aufs Meer" width={1000} height={563} loading="lazy" /></div>
+                <div className="sf-vs-body">
+                  <h3 className="sf-vs-title">Mit ApeAround</h3>
+                  <ul>{APE.map(t => <li key={t}><Check size={16} strokeWidth={2.8} aria-hidden="true" />{t}</li>)}</ul>
                 </div>
-              ))}
-            </div>
-          </Container>
-        </section>
-
-        {/* ────────────────────────────────────────────────────────────────
-            C. SYSTEM-ERKLÄRUNG
-        ──────────────────────────────────────────────────────────────── */}
-        <section
-          id="system"
-          style={{
-            background: 'linear-gradient(160deg, #F0F9FF 0%, #F8FAFF 100%)',
-            paddingTop: 'clamp(64px, 8vw, 96px)',
-            paddingBottom: 'clamp(64px, 8vw, 96px)',
-            scrollMarginTop: '100px',
-          }}
-        >
-          <Container>
-            <div style={{ textAlign: 'center', marginBottom: '64px' }}>
-              <div style={EYEBROW_STYLE}>Hinter den Kulissen</div>
-              <h2 style={{ ...SECTION_H2, marginBottom: '16px' }}>
-                Das System hinter ApeAround
-              </h2>
-              <p style={{
-                fontSize: 'clamp(15px, 1.8vw, 17px)',
-                color: '#64748B',
-                lineHeight: 1.75,
-                maxWidth: '600px',
-                margin: '0 auto',
-              }}>
-                ApeAround kombiniert deine Angaben nicht zu einer starren Pauschalreise, sondern zu einer persönlichen Orientierung. Jedes Reiseziel aus unserer Auswahl wird nach Stimmung, Reisezeit, Dauer und Budget bewertet – die passendsten zeigen wir dir zuerst.
-              </p>
-            </div>
-
-            {/* Flow steps */}
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-              gap: '12px',
-              marginBottom: '48px',
-              alignItems: 'stretch',
-            }}>
-              {[
-                { n: '1', Icon: PenLine,     label: 'Deine Antworten',        color: '#0EA5E9', bg: '#EFF6FF',  border: '#BFDBFE' },
-                { n: '2', Icon: Users,        label: 'Persönliches Reiseprofil', color: '#0284C7', bg: '#F0F9FF',  border: '#BAE6FD' },
-                { n: '3', Icon: ListChecks,   label: 'Abgleich mit Reisezielen', color: '#06B6D4', bg: '#ECFEFF',  border: '#A5F3FC' },
-                { n: '4', Icon: MapPin,       label: 'Top-Reisevorschläge',    color: '#0EA5E9', bg: '#EFF6FF',  border: '#BFDBFE' },
-                { n: '5', Icon: Hotel,        label: 'Hotels & Anbieter',      color: '#0369A1', bg: '#F0F9FF',  border: '#BAE6FD' },
-                { n: '6', Icon: CheckCircle,  label: 'Entscheidung treffen',   color: '#059669', bg: '#F0FDF4',  border: '#BBF7D0' },
-              ].map(({ n, Icon, label, color, bg, border }) => (
-                <div key={n} style={{
-                  background: '#FFFFFF',
-                  border: `1.5px solid ${border}`,
-                  borderRadius: '20px',
-                  padding: '24px 16px',
-                  textAlign: 'center',
-                  boxShadow: '0 4px 16px rgba(15,23,42,0.05)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '12px',
-                }}>
-                  <div style={{
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '50%',
-                    background: `${color}18`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '12px',
-                    fontWeight: 800,
-                    color,
-                    fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                  }}>{n}</div>
-                  <div style={{
-                    width: '48px',
-                    height: '48px',
-                    borderRadius: '14px',
-                    background: bg,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                    <Icon size={22} strokeWidth={1.5} color={color} />
-                  </div>
-                  <p style={{
-                    fontSize: '13px',
-                    fontWeight: 600,
-                    color: '#0F172A',
-                    fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                    lineHeight: 1.4,
-                    margin: 0,
-                  }}>{label}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* Transparency note */}
-            <div style={{
-              background: '#FFFFFF',
-              border: '1.5px solid #BFDBFE',
-              borderRadius: '16px',
-              padding: '20px 24px',
-              maxWidth: '740px',
-              margin: '0 auto',
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: '16px',
-            }}>
-              <div style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '10px',
-                background: '#EFF6FF',
-                border: '1px solid #BFDBFE',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}>
-                <Info size={18} strokeWidth={1.5} color="#0284C7" />
               </div>
-              <p style={{ fontSize: '14px', color: '#334155', lineHeight: 1.75, margin: 0 }}>
-                <strong style={{ color: '#0F172A' }}>Wichtig:</strong>{' '}
-                ApeAround hilft dir bei der Orientierung. Die konkrete Buchung erfolgt beim jeweiligen Anbieter. Verfügbarkeiten und Preise werden dort geprüft.
-              </p>
             </div>
           </Container>
         </section>
 
-        {/* ────────────────────────────────────────────────────────────────
-            D. AUSWERTUNGSBEREICH
-        ──────────────────────────────────────────────────────────────── */}
-        <section
-          id="auswertung"
-          style={{
-            background: '#FFFFFF',
-            paddingTop: 'clamp(64px, 8vw, 96px)',
-            paddingBottom: 'clamp(64px, 8vw, 96px)',
-            scrollMarginTop: '100px',
-          }}
-        >
+        {/* ── Transparenz ──────────────────────────────────────────────── */}
+        <section className="sf-sec sf-sec-tint">
           <Container>
-            <div style={{ textAlign: 'center', marginBottom: '64px' }}>
-              <div style={EYEBROW_STYLE}>Dein Ergebnis</div>
-              <h2 style={{ ...SECTION_H2, marginBottom: '16px' }}>
-                Was du in deiner Auswertung bekommst
-              </h2>
-              <p style={{
-                fontSize: 'clamp(15px, 1.8vw, 17px)',
-                color: '#64748B',
-                lineHeight: 1.75,
-                maxWidth: '520px',
-                margin: '0 auto',
-              }}>
-                Deine Auswertung ist keine Pauschalantwort, sondern ein persönlicher Überblick — mit mehreren Optionen zum Vergleichen.
-              </p>
-            </div>
-
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-              gap: '24px',
-            }}>
-              {[
-                {
-                  Icon: MapPin,
-                  title: 'Top-Reiseziele',
-                  text: 'Du bekommst mehrere passende Vorschläge statt nur einer pauschalen Antwort.',
-                  color: '#0EA5E9',
-                  bg: '#EFF6FF',
-                  border: '#BFDBFE',
-                },
-                {
-                  Icon: HelpCircle,
-                  title: 'Warum diese Reise passt',
-                  text: 'ApeAround erklärt, warum ein Ziel zu deinen Antworten passt.',
-                  color: '#0284C7',
-                  bg: '#F0F9FF',
-                  border: '#BAE6FD',
-                },
-                {
-                  Icon: Sparkles,
-                  title: 'Highlights & Reisegefühl',
-                  text: 'Du erkennst sofort, ob die Reise eher nach Erholung, Abenteuer, Kultur, Natur oder Familie klingt.',
-                  color: '#06B6D4',
-                  bg: '#ECFEFF',
-                  border: '#A5F3FC',
-                },
-                {
-                  Icon: Hotel,
-                  title: 'Hotels & Anbieter',
-                  text: 'Du kannst passende Hotels oder Angebote bei verschiedenen Partnern vergleichen.',
-                  color: '#0369A1',
-                  bg: '#F0F9FF',
-                  border: '#BAE6FD',
-                },
-                {
-                  Icon: ExternalLink,
-                  title: 'Direkte Weiterleitung',
-                  text: 'Wenn du dich für einen Anbieter entscheidest, wirst du zur passenden Suche weitergeleitet.',
-                  color: '#059669',
-                  bg: '#F0FDF4',
-                  border: '#BBF7D0',
-                },
-              ].map(({ Icon, title, text, color, bg, border }) => (
-                <div key={title} style={{
-                  background: '#FFFFFF',
-                  border: `1.5px solid ${border}`,
-                  borderRadius: '20px',
-                  padding: '28px 24px',
-                  boxShadow: '0 4px 20px rgba(15,23,42,0.05)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '16px',
-                }}>
-                  <div style={{
-                    width: '52px',
-                    height: '52px',
-                    borderRadius: '14px',
-                    background: bg,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                    <Icon size={22} strokeWidth={1.5} color={color} />
-                  </div>
-                  <h3 style={{
-                    fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                    fontSize: 'clamp(15px, 1.8vw, 17px)',
-                    fontWeight: 700,
-                    color: '#0F172A',
-                    margin: 0,
-                  }}>{title}</h3>
-                  <p style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.75, margin: 0 }}>
-                    {text}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </Container>
-        </section>
-
-        {/* ────────────────────────────────────────────────────────────────
-            E. AFFILIATE-TRANSPARENZ
-        ──────────────────────────────────────────────────────────────── */}
-        <section style={{
-          background: 'linear-gradient(135deg, #FFFBEB 0%, #FFF7ED 100%)',
-          paddingTop: 'clamp(48px, 6vw, 72px)',
-          paddingBottom: 'clamp(48px, 6vw, 72px)',
-          borderTop: '1px solid #FED7AA',
-          borderBottom: '1px solid #FED7AA',
-        }}>
-          <Container>
-            <div style={{
-              maxWidth: '760px',
-              margin: '0 auto',
-              display: 'flex',
-              gap: '28px',
-              alignItems: 'flex-start',
-            }}>
-              <div style={{
-                width: '56px',
-                height: '56px',
-                borderRadius: '16px',
-                background: '#FFFFFF',
-                border: '1.5px solid #FED7AA',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                boxShadow: '0 4px 16px rgba(249,115,22,0.12)',
-              }}>
-                <Shield size={24} strokeWidth={1.5} color="#F97316" />
-              </div>
+            <div className="sf-trans">
+              <span className="sf-trans-ico"><ShieldCheck size={26} strokeWidth={2} aria-hidden="true" /></span>
               <div>
-                <h2 style={{
-                  fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                  fontSize: 'clamp(18px, 2.5vw, 24px)',
-                  fontWeight: 700,
-                  color: '#0F172A',
-                  marginBottom: '12px',
-                  marginTop: 0,
-                }}>
-                  Wie ApeAround kostenlos bleiben kann
-                </h2>
-                <p style={{ fontSize: '15px', color: '#475569', lineHeight: 1.8, margin: 0 }}>
-                  Einige Links auf ApeAround können sogenannte Affiliate-Links sein. Wenn du über einen solchen Link zu einem Anbieter wechselst und dort buchst, kann ApeAround eine Provision erhalten.{' '}
-                  <strong style={{ color: '#0F172A' }}>Für dich bleibt der Preis gleich</strong>{' '}
-                  — du zahlst beim Anbieter genauso viel wie ohne diesen Link.
-                </p>
+                <span className="sf-eyebrow">Transparenz</span>
+                <h2 className="sf-h2 sf-h2-left">So bleibt ApeAround kostenlos</h2>
+                <div className="sf-trans-grid">
+                  <div><Gift size={18} strokeWidth={2.2} aria-hidden="true" /><p><b>Für dich kostenlos.</b> Reisefinder, Reiseziele und Ratgeber kannst du ohne Anmeldung und ohne Kosten nutzen.</p></div>
+                  <div><Info size={18} strokeWidth={2.2} aria-hidden="true" /><p><b>Partnerlinks sind gekennzeichnet.</b> Buchst du über einen als „Anzeige“ markierten Link, kann ApeAround eine Provision erhalten. Am Preis ändert sich für dich nichts.</p></div>
+                  <div><BadgeCheck size={18} strokeWidth={2.2} aria-hidden="true" /><p><b>Deine Angaben entscheiden.</b> Welche Reiseziele du vorgeschlagen bekommst, richtet sich nach deinen Antworten, nicht nach Provisionen.</p></div>
+                  <div><Lightbulb size={18} strokeWidth={2.2} aria-hidden="true" /><p><b>Gebucht wird beim Anbieter.</b> ApeAround ist kein Reisebüro. Kosten im Ergebnis sind unverbindliche Richtwerte.</p></div>
+                </div>
+                <Link href="/affiliate-hinweis" className="sf-link">Mehr zum Affiliate-Hinweis<ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" /></Link>
               </div>
             </div>
           </Container>
         </section>
 
-        {/* ────────────────────────────────────────────────────────────────
-            F. WARUM APEAROUND ANDERS IST
-        ──────────────────────────────────────────────────────────────── */}
-        <section style={{
-          background: '#FFFFFF',
-          paddingTop: 'clamp(64px, 8vw, 96px)',
-          paddingBottom: 'clamp(64px, 8vw, 96px)',
-        }}>
+        {/* ── Mehr entdecken ───────────────────────────────────────────── */}
+        <section className="sf-sec">
           <Container>
-            <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-              <div style={EYEBROW_STYLE}>Der Unterschied</div>
-              <h2 style={SECTION_H2}>Warum ApeAround anders ist</h2>
+            <div className="sf-head">
+              <span className="sf-eyebrow">Mehr als ein Reisefinder</span>
+              <h2 className="sf-h2">Alles für deine Reiseplanung</h2>
             </div>
+            <ul className="sf-more">
+              {MORE.map(({ href, icon: Icon, title, text }) => (
+                <li key={href}>
+                  <Link href={href} className="sf-more-item">
+                    <span className="sf-more-ico"><Icon size={20} strokeWidth={2.1} aria-hidden="true" /></span>
+                    <span className="sf-more-txt"><b>{title}</b>{text}</span>
+                    <ArrowRight className="sf-more-arrow" size={17} strokeWidth={2.4} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
 
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
-              gap: '24px',
-              maxWidth: '840px',
-              margin: '0 auto',
-            }}>
-              {/* Klassische Suche */}
-              <div style={{
-                background: '#F8FAFF',
-                border: '1.5px solid #E2E8F0',
-                borderRadius: '24px',
-                padding: '32px 28px',
-                overflow: 'hidden',
-              }}>
-                <div style={{ margin: '-32px -28px 24px', overflow: 'hidden' }}>
-                  <img src="/images/so-funktionierts/unterschied-klassisch.jpg" alt="Gestresster Affe vor Laptop, Prospekten und Notizzetteln" loading="lazy" width={1000} height={563}
-                    style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '16 / 9', objectFit: 'cover' }} />
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
-                  <div style={{
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '10px',
-                    background: '#F1F5F9',
-                    border: '1px solid #E2E8F0',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                    <Search size={18} strokeWidth={1.5} color="#64748B" />
-                  </div>
-                  <h3 style={{
-                    fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                    fontSize: '16px',
-                    fontWeight: 700,
-                    color: '#475569',
-                    margin: 0,
-                  }}>Klassische Reisesuche</h3>
-                </div>
-                {[
-                  'Du musst Ziel, Hotel und Zeitraum oft schon kennen',
-                  'Viele Filter, viele Tabs',
-                  'Hunderte Angebote ohne persönliche Einordnung',
-                  'Du entscheidest ohne Orientierung',
-                  'Keine Empfehlung zu deinem Reisestil',
-                ].map(item => (
-                  <div key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '12px' }}>
-                    <div style={{
-                      width: '20px',
-                      height: '20px',
-                      borderRadius: '50%',
-                      background: '#F1F5F9',
-                      border: '1px solid #E2E8F0',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                      marginTop: '2px',
-                    }}>
-                      <X size={10} strokeWidth={2.5} color="#94A3B8" />
-                    </div>
-                    <span style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.65 }}>{item}</span>
-                  </div>
-                ))}
+        {/* ── FAQ ──────────────────────────────────────────────────────── */}
+        <section className="sf-sec sf-sec-tint">
+          <Container>
+            <div className="sf-head">
+              <span className="sf-eyebrow">Häufige Fragen</span>
+              <h2 className="sf-h2">Deine Fragen – unsere Antworten</h2>
+            </div>
+            <div className="sf-faq">
+              {FAQS.map(f => (
+                <details key={f.q}>
+                  <summary>{f.q}<ChevronDown size={18} strokeWidth={2.4} aria-hidden="true" /></summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </Container>
+        </section>
+
+        {/* ── Abschluss ────────────────────────────────────────────────── */}
+        <section className="sf-sec sf-end-wrap">
+          <Container>
+            <div className="sf-end">
+              <div className="sf-end-txt">
+                <span className="sf-end-kicker"><Plane size={13} strokeWidth={2.4} aria-hidden="true" />Bereit?</span>
+                <h2 className="sf-end-title">Finde jetzt deine passende Reiseidee</h2>
+                <p className="sf-end-text">Vier Fragen, ein paar Klicks – und du hast passende Reiseziele zum Vergleichen.</p>
+                <Link href="/#reiseplaner" className="sf-btn sf-btn-primary">Reisefinder starten<ArrowRight size={17} strokeWidth={2.5} aria-hidden="true" /></Link>
+                <p className="sf-end-small">Kostenlos · Ohne Anmeldung</p>
               </div>
-
-              {/* ApeAround */}
-              <div style={{
-                background: 'linear-gradient(160deg, #EFF6FF 0%, #ECFEFF 100%)',
-                border: '2px solid #BFDBFE',
-                borderRadius: '24px',
-                padding: '32px 28px',
-                boxShadow: '0 8px 40px rgba(14,165,233,0.10)',
-                overflow: 'hidden',
-              }}>
-                <div style={{ margin: '-32px -28px 24px', overflow: 'hidden' }}>
-                  <img src="/images/so-funktionierts/unterschied-apearound.jpg" alt="Entspannter Affe in der Hängematte mit Blick aufs Meer" loading="lazy" width={1000} height={563}
-                    style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '16 / 9', objectFit: 'cover' }} />
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
-                  <div style={{
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '10px',
-                    background: 'linear-gradient(135deg, #0EA5E9, #06B6D4)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: '0 4px 12px rgba(14,165,233,0.30)',
-                  }}>
-                    <Sparkles size={18} strokeWidth={1.5} color="#FFFFFF" />
-                  </div>
-                  <h3 style={{
-                    fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                    fontSize: '16px',
-                    fontWeight: 700,
-                    color: '#0F172A',
-                    margin: 0,
-                  }}>ApeAround</h3>
-                </div>
-                {[
-                  'Startet bei deinem Reisewunsch, nicht bei Suchfeldern',
-                  'Erkennt dein Reisegefühl und deinen Reisetyp',
-                  'Macht persönliche Vorschläge mit Begründung',
-                  'Erklärt, warum ein Ziel zu dir passt',
-                  'Führt dich danach zu passenden Anbietern',
-                ].map(item => (
-                  <div key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '12px' }}>
-                    <div style={{
-                      width: '20px',
-                      height: '20px',
-                      borderRadius: '50%',
-                      background: 'rgba(14,165,233,0.15)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                      marginTop: '2px',
-                    }}>
-                      <Check size={10} strokeWidth={2.5} color="#0EA5E9" />
-                    </div>
-                    <span style={{ fontSize: '14px', color: '#0F172A', lineHeight: 1.65 }}>{item}</span>
-                  </div>
-                ))}
+              <div className="sf-end-media" aria-hidden="true">
+                <img src="/images/reisefinder.jpg" alt="" width={1000} height={625} loading="lazy" />
               </div>
             </div>
           </Container>
         </section>
-
-        {/* ────────────────────────────────────────────────────────────────
-            G. FAQ
-        ──────────────────────────────────────────────────────────────── */}
-        <section style={{
-          background: 'linear-gradient(160deg, #F0F9FF 0%, #F8FAFF 100%)',
-          paddingTop: 'clamp(64px, 8vw, 96px)',
-          paddingBottom: 'clamp(64px, 8vw, 96px)',
-        }}>
-          <Container>
-            <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-              <div style={EYEBROW_STYLE}>Häufige Fragen</div>
-              <h2 style={SECTION_H2}>Deine Fragen — unsere Antworten</h2>
-            </div>
-            <div style={{ maxWidth: '720px', margin: '0 auto' }}>
-              <FaqAccordion />
-            </div>
-          </Container>
-        </section>
-
-        {/* ────────────────────────────────────────────────────────────────
-            H. ABSCHLUSS-CTA
-        ──────────────────────────────────────────────────────────────── */}
-        <section style={{
-          background: 'linear-gradient(135deg, #0369A1 0%, #0EA5E9 50%, #06B6D4 100%)',
-          paddingTop: 'clamp(64px, 8vw, 96px)',
-          paddingBottom: 'clamp(64px, 8vw, 96px)',
-          textAlign: 'center',
-        }}>
-          <Container>
-            <div style={{ maxWidth: '600px', margin: '0 auto' }}>
-              <h2 style={{
-                fontFamily: 'var(--font-heading, "Poppins", system-ui, sans-serif)',
-                fontSize: 'clamp(24px, 3.5vw, 38px)',
-                fontWeight: 800,
-                color: '#FFFFFF',
-                marginBottom: '16px',
-                lineHeight: 1.2,
-              }}>
-                Bereit für deine persönliche Reiseidee?
-              </h2>
-              <p style={{
-                fontSize: 'clamp(15px, 1.8vw, 18px)',
-                color: 'rgba(255,255,255,0.85)',
-                lineHeight: 1.75,
-                marginBottom: '36px',
-              }}>
-                Beantworte ein paar Fragen und lass ApeAround passende Reiseideen für dich finden. Je aussagekräftiger, desto besser deine Vorschläge.
-              </p>
-              <Button
-                href="/#reiseplaner"
-                size="lg"
-                style={{
-                  background: '#FFFFFF',
-                  color: '#0284C7',
-                  boxShadow: '0 8px 32px rgba(0,0,0,0.20)',
-                  fontWeight: 700,
-                }}
-              >
-                <Plane size={17} strokeWidth={2} />
-                Jetzt Traumurlaub finden
-              </Button>
-              <p style={{
-                marginTop: '18px',
-                fontSize: '13px',
-                color: 'rgba(255,255,255,0.50)',
-              }}>
-                Kostenlos · Keine Anmeldung · Sofortige Ergebnisse
-              </p>
-            </div>
-          </Container>
-        </section>
-
       </main>
       <Footer />
     </>
   );
 }
+
+const CSS = `
+.sf{background:#fff;padding-top:72px}
+.sf-kicker{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(14,165,233,.1);border:1px solid rgba(14,165,233,.25);color:#0369A1;font:800 11px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.sf-eyebrow{display:inline-block;margin-bottom:10px;color:#0284C7;font:800 12px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.sf-h1{margin:16px 0 16px;font:800 clamp(32px,5vw,56px)/1.08 var(--font-heading,Poppins),sans-serif;color:#0F172A;letter-spacing:-.025em}
+.sf-h1 span{background:linear-gradient(135deg,#0EA5E9,#06B6D4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sf-lede{margin:0;max-width:520px;color:#475569;font-size:clamp(16px,1.8vw,18.5px);line-height:1.7}
+.sf-h2{margin:0;font:800 clamp(26px,3.4vw,40px)/1.18 var(--font-heading,Poppins),sans-serif;color:#0F172A;letter-spacing:-.02em}
+.sf-h3{margin:8px 0 10px;font:800 clamp(20px,2.3vw,26px)/1.25 var(--font-heading,Poppins),sans-serif;color:#0F172A}
+.sf-p{margin:0 0 12px;color:#475569;font-size:16px;line-height:1.7}
+.sf-sub{margin:12px auto 0;max-width:620px;color:#64748B;font-size:16.5px;line-height:1.65}
+.sf-head{text-align:center;margin-bottom:clamp(32px,4.5vw,52px)}
+.sf-sec{padding:clamp(56px,8vw,100px) 0}
+.sf-sec-tint{background:#F8FAFF}
+/* Knöpfe: am Rechner so breit wie der Text */
+.sf-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.sf-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:14px;font:700 15.5px/1 var(--font-heading,Poppins),sans-serif;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s}
+.sf-btn:hover{transform:translateY(-1px)}
+.sf-btn-primary{background:linear-gradient(135deg,#0EA5E9,#06B6D4);color:#fff;box-shadow:0 10px 26px rgba(14,165,233,.32)}
+.sf-btn-ghost{background:#fff;color:#0F172A;border:1.5px solid #E2E8F0}
+.sf-btn-ghost:hover{border-color:#BAE6FD}
+.sf-link{display:inline-flex;align-items:center;gap:6px;margin-top:6px;color:#0284C7;font:700 15px/1.3 var(--font-heading,Poppins),sans-serif;text-decoration:none}
+.sf-link:hover{text-decoration:underline}
+/* Hero */
+.sf-hero{position:relative;overflow:hidden;padding:clamp(40px,6vw,80px) 0 clamp(24px,3vw,40px);background:radial-gradient(90% 120% at 100% 0%,#E0F2FE 0%,rgba(224,242,254,0) 60%),linear-gradient(180deg,#F0F9FF 0%,#FFFFFF 100%)}
+.sf-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,5vw,72px);align-items:center}
+.sf-trust{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;color:#334155;font-size:14.5px;font-weight:600}
+.sf-trust li{display:inline-flex;align-items:center;gap:6px}
+.sf-trust svg{color:#10B981}
+.sf-hero-media{position:relative}
+.sf-hero-media img{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 28px 60px rgba(15,23,42,.18)}
+.sf-float{position:absolute;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.96);box-shadow:0 14px 34px rgba(15,23,42,.16);font-size:12.5px;color:#64748B;line-height:1.3}
+.sf-float svg{flex-shrink:0;color:#0EA5E9}
+.sf-float b{display:block;color:#0F172A;font-size:13.5px}
+.sf-float-a{left:-18px;bottom:22%}
+.sf-float-b{right:-14px;top:12%}
+/* Schritte */
+.sf-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(36px,6vw,72px)}
+.sf-step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.sf-step-rev .sf-step-media{order:2}
+.sf-step-media img{display:block;width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;border-radius:22px;box-shadow:0 20px 44px rgba(15,23,42,.12)}
+.sf-step-num{display:inline-block;padding:6px 12px;border-radius:999px;background:#E0F2FE;color:#0369A1;font:800 12px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.sf-q{list-style:none;margin:4px 0 18px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sf-q li{display:flex;gap:10px;padding:12px;border-radius:14px;background:#F8FAFF;border:1px solid #E2E8F0;font-size:13.5px;line-height:1.45;color:#64748B}
+.sf-q b{display:block;color:#0F172A;font-size:14.5px;margin-bottom:2px}
+.sf-q-ico{flex-shrink:0;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#fff;border:1px solid #E2E8F0;color:#0EA5E9}
+.sf-note{display:flex;align-items:center;gap:6px;margin:0 0 8px;color:#64748B;font-size:14px;font-weight:600}
+.sf-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sf-chips span{padding:6px 11px;border-radius:999px;background:#F1F5F9;color:#334155;font-size:13px;font-weight:600}
+.sf-checks{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.sf-checks li{display:flex;align-items:flex-start;gap:10px;color:#334155;font-size:15.5px;line-height:1.5;font-weight:600}
+.sf-checks svg{flex-shrink:0;margin-top:2px;color:#10B981}
+/* Auswertung */
+.sf-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,22px)}
+.sf-card{padding:24px;border-radius:20px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 8px 24px rgba(15,23,42,.04);transition:transform .2s,box-shadow .2s}
+.sf-card:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(15,23,42,.08)}
+.sf-card-ico{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#E0F2FE,#CFFAFE);color:#0369A1}
+.sf-card-title{margin:16px 0 6px;font:800 17.5px/1.3 var(--font-heading,Poppins),sans-serif;color:#0F172A}
+.sf-card-text{margin:0;color:#64748B;font-size:14.5px;line-height:1.6}
+/* Vergleich */
+.sf-vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,28px)}
+.sf-vs-col{border-radius:22px;overflow:hidden;background:#fff;border:1px solid #E2E8F0}
+.sf-vs-new{border:2px solid #7DD3FC;box-shadow:0 20px 44px rgba(14,165,233,.14)}
+.sf-vs-img img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.sf-vs-old .sf-vs-img img{filter:saturate(.75)}
+.sf-vs-body{padding:22px 24px 26px}
+.sf-vs-title{margin:0 0 14px;font:800 20px/1.3 var(--font-heading,Poppins),sans-serif;color:#0F172A}
+.sf-vs-body ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.sf-vs-body li{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.5;color:#475569}
+.sf-vs-body svg{flex-shrink:0;margin-top:2px}
+.sf-vs-old svg{color:#F87171}
+.sf-vs-new svg{color:#10B981}
+.sf-vs-new li{color:#0F172A;font-weight:600}
+/* Transparenz */
+.sf-trans{display:flex;gap:clamp(18px,3vw,32px);padding:clamp(24px,4vw,44px);border-radius:24px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 14px 40px rgba(15,23,42,.06)}
+.sf-trans-ico{flex-shrink:0;display:grid;place-items:center;width:60px;height:60px;border-radius:18px;background:linear-gradient(135deg,#10B981,#0EA5E9);color:#fff}
+.sf-h2-left{font-size:clamp(22px,2.8vw,32px);margin-bottom:20px}
+.sf-trans-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin-bottom:18px}
+.sf-trans-grid>div{display:flex;gap:10px;align-items:flex-start}
+.sf-trans-grid svg{flex-shrink:0;margin-top:3px;color:#0EA5E9}
+.sf-trans-grid p{margin:0;color:#475569;font-size:15px;line-height:1.6}
+.sf-trans-grid b{color:#0F172A}
+/* Mehr entdecken */
+.sf-more{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sf-more-item{display:flex;align-items:center;gap:14px;height:100%;padding:16px 18px;border-radius:16px;border:1px solid #E2E8F0;background:#fff;text-decoration:none;color:inherit;transition:border-color .2s,background .2s,transform .2s}
+.sf-more-item:hover{border-color:#BAE6FD;background:#F0F9FF;transform:translateY(-1px)}
+.sf-more-ico{flex-shrink:0;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#F0F9FF;color:#0284C7}
+.sf-more-txt{min-width:0;font-size:13.5px;line-height:1.45;color:#64748B}
+.sf-more-txt b{display:block;color:#0F172A;font:700 15.5px/1.3 var(--font-heading,Poppins),sans-serif;margin-bottom:2px}
+.sf-more-arrow{margin-left:auto;flex-shrink:0;color:#94A3B8}
+/* FAQ */
+.sf-faq{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.sf-faq details{border-radius:16px;background:#fff;border:1px solid #E2E8F0;transition:border-color .2s}
+.sf-faq details[open]{border-color:#BAE6FD;box-shadow:0 10px 26px rgba(15,23,42,.05)}
+.sf-faq summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;cursor:pointer;list-style:none;font:700 16px/1.4 var(--font-heading,Poppins),sans-serif;color:#0F172A}
+.sf-faq summary::-webkit-details-marker{display:none}
+.sf-faq summary svg{flex-shrink:0;color:#94A3B8;transition:transform .2s}
+.sf-faq details[open] summary svg{transform:rotate(180deg);color:#0EA5E9}
+.sf-faq details p{margin:0;padding:0 20px 20px;color:#475569;font-size:15.5px;line-height:1.7}
+/* Abschluss */
+.sf-end-wrap{background:#F8FAFF;padding-top:0}
+.sf-end{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch;border-radius:28px;background:linear-gradient(135deg,#0C1A3A 0%,#0B3D6B 55%,#0369A1 100%);color:#fff}
+.sf-end-txt{padding:clamp(28px,5vw,56px)}
+.sf-end-kicker{display:inline-flex;align-items:center;gap:6px;color:#7DD3FC;font:800 12px/1 var(--font-heading,Poppins),sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.sf-end-title{margin:12px 0 10px;font:800 clamp(24px,3.2vw,36px)/1.18 var(--font-heading,Poppins),sans-serif;color:#fff}
+.sf-end-text{margin:0 0 24px;max-width:440px;color:#CBD5E1;font-size:16px;line-height:1.65}
+.sf-end-small{margin:12px 0 0;color:#94A3B8;font-size:13px}
+.sf-end-media{position:relative;min-height:260px}
+.sf-end-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 40%;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 35%);mask-image:linear-gradient(90deg,transparent 0%,#000 35%)}
+/* Tablet */
+@media (max-width:980px){
+  .sf-grid,.sf-more{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Handy */
+@media (max-width:760px){
+  .sf-hero-grid,.sf-step,.sf-vs,.sf-trans-grid,.sf-end{grid-template-columns:1fr}
+  .sf-hero-media{order:-1}
+  .sf-float-a{left:10px;bottom:-14px}
+  .sf-float-b{right:10px;top:-14px}
+  .sf-step-rev .sf-step-media{order:0}
+  .sf-q{grid-template-columns:1fr}
+  .sf-grid,.sf-more{grid-template-columns:1fr}
+  .sf-trans{flex-direction:column}
+  .sf-actions .sf-btn,.sf-end .sf-btn{width:100%}
+  .sf-end-media{order:-1;min-height:0;aspect-ratio:16/9}
+  .sf-end-media img{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,#000 55%,transparent 100%)}
+  .sf-end-txt{padding-top:0}
+}
+@media (hover:none){.sf-btn:hover,.sf-card:hover,.sf-more-item:hover{transform:none}}
+`;
