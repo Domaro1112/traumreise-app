@@ -12,7 +12,7 @@ export default function HeroSection({ focus }) {
     <section className="hero-fullwidth hero-full hero-home" style={{ ...focusStyle(focus), '--hero-min': '560px', '--hero-pref': '43vw', '--hero-max': '820px' }}>
       {/* ── Background image – full browser width, no container ── */}
       <Image
-        src="/images/hero/reisemonkey-hero.png"
+        src="/images/hero/apearound-hero-strand.webp"
         alt=""
         fill
         loading="eager"
