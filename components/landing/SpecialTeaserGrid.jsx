@@ -26,7 +26,7 @@ const CARDS = [
     heading: 'Motorradurlaub\ngeplant?',
     description: 'Entdecke passende Routen, Reiseziele und praktische Tipps für deinen Urlaub auf zwei Rädern.',
     cta: 'Jetzt entdecken',
-    backgroundImage: '/images/motorradurlaub/motorradurlaub-hero.png',
+    backgroundImage: '/images/motorradurlaub/motorradurlaub-hero.webp',
     backgroundPosition: '68% center',
     fallbackGradient: 'linear-gradient(145deg, #0F172A 0%, #0c2840 55%, #0a3352 100%)',
     overlay: 'linear-gradient(to right, rgba(10,20,38,0.72) 0%, rgba(10,20,38,0.45) 32%, rgba(10,20,38,0) 62%)',

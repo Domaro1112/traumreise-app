@@ -21,10 +21,10 @@ function ResultImg({ sources = [], alt = '', style = {} }) {
 
 // ── Image source lists ────────────────────────────────────────────────────────
 const IMGS = {
-  region:  ['/images/motorradurlaub/results/result-region.png',  '/images/motorradurlaub/motorradurlaub-hero.png'],
-  hotel:   ['/images/motorradurlaub/results/result-hotel.png',   '/images/motorradurlaub/motorradurlaub-hero.png'],
-  route:   ['/images/motorradurlaub/results/result-route.png',   '/images/motorradurlaub/funnel/style-curves.png',    '/images/funnel/cards/mountain.jpg'],
-  packing: ['/images/motorradurlaub/results/result-packing.png', '/images/motorradurlaub/funnel/duration-longer.png', '/images/funnel/cards/backpack.jpg'],
+  region:  ['/images/motorradurlaub/results/result-region.png',  '/images/motorradurlaub/motorradurlaub-hero.webp'],
+  hotel:   ['/images/motorradurlaub/results/result-hotel.png',   '/images/motorradurlaub/motorradurlaub-hero.webp'],
+  route:   ['/images/motorradurlaub/results/result-route.png',   '/images/motorradurlaub/funnel/style-curves.webp',    '/images/funnel/cards/mountain.jpg'],
+  packing: ['/images/motorradurlaub/results/result-packing.png', '/images/motorradurlaub/funnel/duration-longer.webp', '/images/funnel/cards/backpack.jpg'],
 };
 
 // ── Affiliate providers ───────────────────────────────────────────────────────

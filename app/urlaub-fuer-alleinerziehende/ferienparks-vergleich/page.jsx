@@ -139,7 +139,7 @@ export default function FerienparkVergleichPage() {
 
         {/* ── HERO ─────────────────────────────────────────────────────── */}
         <section style={{
-          background: "linear-gradient(90deg, rgba(5,20,45,0.72) 0%, rgba(5,20,45,0.52) 42%, rgba(5,20,45,0.12) 100%), url('/images/urlaub-alleinerziehende/ferienparks-vergleich-hero.png') center 32% / cover no-repeat",
+          background: "linear-gradient(90deg, rgba(5,20,45,0.72) 0%, rgba(5,20,45,0.52) 42%, rgba(5,20,45,0.12) 100%), url('/images/urlaub-alleinerziehende/ferienparks-vergleich-hero.webp') center 32% / cover no-repeat",
           paddingTop: 'calc(80px + 60px)',
           paddingBottom: '60px',
           minHeight: 'clamp(560px, 72vh, 800px)',
