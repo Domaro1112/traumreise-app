@@ -1,4 +1,4 @@
-﻿import Image from 'next/image';
+﻿// Titelbild über <picture>: Querformat am Rechner, Hochformat am Handy
 import { Gift, Compass, ShieldCheck, Plane, Sparkles } from 'lucide-react';
 import Container from '@/components/layout/Container';
 import { focusStyle } from '@/lib/hero-config';
@@ -11,18 +11,21 @@ export default function HeroSection({ focus }) {
   return (
     <section className="hero-fullwidth hero-full hero-home" style={{ ...focusStyle(focus), '--hero-min': '560px', '--hero-pref': '43vw', '--hero-max': '820px' }}>
       {/* ── Background image – full browser width, no container ── */}
-      <Image
-        src="/images/hero/apearound-hero-strand.webp"
-        alt=""
-        fill
-        loading="eager"
-        fetchPriority="high"
-        className="hero-focus-img"
-        style={{
-          objectFit: 'cover',
-          zIndex: 0,
-        }}
-      />
+      {/* Rechner: Querformat, Ausschnitt über Admin → Hero-Bilder.
+          Handy: eigenes Hochformat-Bild – der Affe sitzt unten und zeigt nach oben zum Text. */}
+      <picture className="hero-home-pic">
+        <source media="(max-width: 600px)" srcSet="/images/hero/apearound-hero-strand-mobil.webp" />
+        <img
+          src="/images/hero/apearound-hero-strand.webp"
+          alt=""
+          width={1913}
+          height={822}
+          fetchPriority="high"
+          decoding="async"
+          className="hero-focus-img"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0 }}
+        />
+      </picture>
 
       {/* ── Gradient overlay (text readable left, monkey emerges right) ── */}
       <div
@@ -161,6 +164,7 @@ export default function HeroSection({ focus }) {
 
           {/* Trust badges */}
           <div
+            className="hero-badges"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -202,6 +206,15 @@ export default function HeroSection({ focus }) {
         @media (max-width: 768px) {
           .hero-home-inner { padding-top: 100px !important; padding-bottom: 84px !important; }
           .hero-readable { background: linear-gradient(180deg, rgba(4,16,40,0.66) 0%, rgba(4,16,40,0.48) 55%, rgba(4,16,40,0.30) 100%) !important; }
+        }
+        /* Handy: Hochformat-Bild unten in voller Breite, darüber der Himmel als Fläche.
+           Der Text steht im Himmel, der Affe sitzt darunter und zeigt nach oben zum Text. */
+        @media (max-width: 600px) {
+          .hero-full.hero-home { background: #4D97E2; }
+          .hero-home-pic img.hero-focus-img { top: auto !important; bottom: 0 !important; height: auto !important; object-fit: contain !important; object-position: 50% 100% !important; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%); mask-image: linear-gradient(180deg, transparent 0%, #000 14%); }
+          .hero-readable { background: linear-gradient(180deg, rgba(4,16,40,0.55) 0%, rgba(4,16,40,0.38) 40%, rgba(4,16,40,0.08) 62%, rgba(4,16,40,0) 75%) !important; }
+          .hero-badges { display: none !important; }
+          .hero-home-inner { padding-bottom: 110vw !important; }
         }
       `}</style>
     </section>
