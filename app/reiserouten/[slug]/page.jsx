@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import CreatorContentPage from '@/components/creator/CreatorContentPage';
 import { buildArticleJsonLd, buildBreadcrumbJsonLd } from '@/lib/seo/jsonLd';
 import { SITE_URL } from '@/lib/site-config';
-import { ogImagesFrom } from '@/lib/seo/og';
+import { ogImagesFrom, metaDescription } from '@/lib/seo/og';
 import { getPublishedContent, buildContentPageExtras } from '@/lib/creator-content-server';
 
 // Reiseroute eines Creators – Darstellung in components/creator/CreatorContentPage.jsx
@@ -13,7 +13,7 @@ export async function generateMetadata({ params }) {
   const data = await getPublishedContent('route', slug);
   if (!data) return { title: 'Reiseroute | ApeAround' };
   const creator = data.creator_profiles?.display_name ?? 'ApeAround';
-  const description = data.excerpt || `Reiseroute von ${creator} auf ApeAround.`;
+  const description = metaDescription(data.excerpt || `Reiseroute von ${creator} auf ApeAround.`);
   const images = ogImagesFrom(Array.isArray(data.images) ? data.images[0] : null, data.title, 'reiseguide');
   return {
     title: `${data.title} – Reiseroute von ${creator} | ApeAround`,

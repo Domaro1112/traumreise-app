@@ -18,7 +18,7 @@ import { withOg } from '@/lib/seo/og';
 export const metadata = withOg({
   title: 'So funktioniert ApeAround | Reiseplanung einfach erklärt',
   description:
-    'So funktioniert der kostenlose Reisefinder von ApeAround: vier Fragen beantworten, passende Reiseziele mit Kostenüberblick, Reiseplan und Packliste bekommen – ohne Anmeldung.',
+    'So funktioniert der kostenlose Reisefinder: vier Fragen beantworten und passende Reiseziele mit Kostenüberblick, Reiseplan und Packliste bekommen.',
   alternates: { canonical: '/so-funktionierts' },
 }, 'so-funktionierts');
 
@@ -299,7 +299,7 @@ export default function SoFunktionierts() {
                 <p className="sf-end-small">Kostenlos · Ohne Anmeldung</p>
               </div>
               <div className="sf-end-media" aria-hidden="true">
-                <img src="/images/reisefinder.jpg" alt="" width={1000} height={625} loading="lazy" />
+                <img src="/images/reisefinder.jpg" alt="Der Reisefinder von ApeAround" width={1000} height={625} loading="lazy" />
               </div>
             </div>
           </Container>

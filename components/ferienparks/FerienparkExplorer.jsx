@@ -215,7 +215,7 @@ function CompareModal({ parks, from, onClose, onRemove }) {
                 <tr><th scope="col"><span className="fp-sr">Merkmal</span></th>
                   {parks.map(p => (
                     <th key={p.slug} scope="col">
-                      <div className="fp-cmp-img">{p.image_url ? <img src={p.image_url} alt="" /> : <ParkScene features={p.features} seed={p.slug} className="fp-scene" />}</div>
+                      <div className="fp-cmp-img">{p.image_url ? <img src={p.image_url} alt={p.name || ''} /> : <ParkScene features={p.features} seed={p.slug} className="fp-scene" />}</div>
                       <strong>{p.name}</strong>
                       <button type="button" className="fp-cmp-remove" onClick={() => onRemove(p.slug)}>Entfernen</button>
                     </th>

@@ -16,7 +16,7 @@ import { withOg } from '@/lib/seo/og';
 export const revalidate = 60;
 
 const TITLE = 'Wohnmobil mieten – die schönsten Länder & Tipps | ApeAround';
-const DESCRIPTION = 'Wohnmobil mieten für Kanada, USA, Neuseeland, Island oder Norwegen: die schönsten Camper-Länder mit Reisezeit, Tipps für die erste Wohnmobil-Reise und häufige Fragen.';
+const DESCRIPTION = 'Wohnmobil mieten in Kanada, USA, Neuseeland, Island oder Norwegen: die schönsten Camper-Länder, beste Reisezeit und Tipps für die erste Tour.';
 
 const norm = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
 

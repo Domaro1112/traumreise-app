@@ -97,7 +97,7 @@ export default function ArticleTravelCta({ destinationName, destinationHref, ima
   return (
     <section className="atc" aria-label={title}>
       <style>{CSS}</style>
-      {image && <div className="atc-img"><img src={image} alt="" loading="lazy" /></div>}
+      {image && <div className="atc-img"><img src={image} alt={title || ''} loading="lazy" /></div>}
       <div className="atc-body">
         <h2 className="atc-title">{title}</h2>
         <p className="atc-text">{text}</p>

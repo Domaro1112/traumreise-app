@@ -31,7 +31,7 @@ export default function PartnerHeroImage() {
       {!imgError && (
         <img
           src="/images/partner/partner-hero.jpg"
-          alt=""
+          alt="Partner von ApeAround"
           aria-hidden="true"
           width={800}
           height={800}

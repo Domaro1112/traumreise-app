@@ -54,7 +54,7 @@ function Card({ a }) {
     <Link href={a.href ?? `/reiseblog/${a.slug}`} className={`bp-card${a.isCreator ? ' is-creator' : ''}`}>
       <span className="bp-card-img">
         {a.imageUrl
-          ? <img src={a.imageUrl} className="hero-focus-img" alt="" loading="lazy" decoding="async" style={focusVars(a.imageUrl)} />
+          ? <img src={a.imageUrl} className="hero-focus-img" alt={a.title || ''} loading="lazy" decoding="async" style={focusVars(a.imageUrl)} />
           : <span className="bp-card-noimg" aria-hidden="true" />}
         {a.isCreator
           ? <span className="bp-cat is-creator"><BadgeCheck size={12} strokeWidth={2.6} aria-hidden="true" />Creator · {a.typeLabel}</span>
@@ -67,7 +67,7 @@ function Card({ a }) {
         {a.isCreator && (
           <span className="bp-by">
             {a.creatorImage
-              ? <img src={a.creatorImage} alt="" width={22} height={22} loading="lazy" className="bp-by-ava" />
+              ? <img src={a.creatorImage} alt={a.creatorName ? `Profilbild von ${a.creatorName}` : 'Profilbild'} width={22} height={22} loading="lazy" className="bp-by-ava" />
               : <span className="bp-by-ava bp-by-txt" aria-hidden="true">{String(a.creatorName || '?').slice(0, 1).toUpperCase()}</span>}
             <span>von <b>{a.creatorName}</b></span>
           </span>
@@ -85,7 +85,7 @@ function Highlight({ lead, side }) {
         <div className="bp-hl-grid">
           <Link href={lead.href ?? `/reiseblog/${lead.slug}`} className="bp-lead">
             {lead.imageUrl
-              ? <img src={lead.imageUrl} className="hero-focus-img" alt="" decoding="async" style={focusVars(lead.imageUrl)} />
+              ? <img src={lead.imageUrl} className="hero-focus-img" alt={lead.title || ''} decoding="async" style={focusVars(lead.imageUrl)} />
               : <span className="bp-card-noimg" aria-hidden="true" style={{ position: 'absolute', inset: 0 }} />}
             <span className="bp-lead-shade" aria-hidden="true" />
             <span className="bp-lead-body">
@@ -112,7 +112,7 @@ function Highlight({ lead, side }) {
                 <Link key={a.slug} href={a.href ?? `/reiseblog/${a.slug}`} className="bp-mini">
                   <span className="bp-mini-img">
                     {a.imageUrl
-                      ? <img src={a.imageUrl} className="hero-focus-img" alt="" loading="lazy" style={focusVars(a.imageUrl)} />
+                      ? <img src={a.imageUrl} className="hero-focus-img" alt={a.title || ''} loading="lazy" style={focusVars(a.imageUrl)} />
                       : <span className="bp-card-noimg" aria-hidden="true" style={{ position: 'absolute', inset: 0 }} />}
                   </span>
                   <span className="bp-mini-body">
@@ -339,7 +339,7 @@ export default function BlogPageClient({ articles: ownArticles, heroFocus, creat
                 const href = tipTarget(articles, c);
                 const inner = (
                   <>
-                    <span className="bp-tip-img"><img src={c.image} alt="" loading="lazy" /></span>
+                    <span className="bp-tip-img"><img src={c.image} alt={c.title || ''} loading="lazy" /></span>
                     <span className="bp-tip-body">
                       <span className="bp-tip-title">{c.title}</span>
                       <span className="bp-tip-desc">{c.desc}</span>

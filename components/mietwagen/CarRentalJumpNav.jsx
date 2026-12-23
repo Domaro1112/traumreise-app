@@ -24,7 +24,7 @@ export default function CarRentalJumpNav() {
             <li key={id}>
               <a href={`#${id}`} className="crj-card">
                 <span className="crj-img">
-                  <img src={image} alt="" loading="lazy" decoding="async" />
+                  <img src={image} alt={label || ''} loading="lazy" decoding="async" />
                   <span className="crj-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                   <span className="crj-tag">{tag}</span>
                 </span>

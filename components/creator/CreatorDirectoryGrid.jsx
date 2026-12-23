@@ -71,7 +71,7 @@ export default function CreatorDirectoryGrid({ creators = [] }) {
             <Link href={`/creator/${c.slug}`} className="cd-card">
               <span className="cd-cover">
                 {c.cover
-                  ? <img src={c.cover} alt="" loading="lazy" decoding="async" />
+                  ? <img src={c.cover} alt={c.name ? `Titelbild von ${c.name}` : ''} loading="lazy" decoding="async" />
                   : <span className="cd-cover-fallback" aria-hidden="true" />}
                 {c.pct !== null && c.pct !== undefined && (
                   <span className={`cdm-badge${c.pct >= 75 ? ' is-high' : ''}`}>{c.pct} % passt zu dir</span>
@@ -79,7 +79,7 @@ export default function CreatorDirectoryGrid({ creators = [] }) {
               </span>
               <span className="cd-ava-wrap">
                 {c.image
-                  ? <img src={c.image} alt="" className="cd-ava" loading="lazy" decoding="async" width={76} height={76} />
+                  ? <img src={c.image} alt={c.name ? `Profilbild von ${c.name}` : 'Profilbild'} className="cd-ava" loading="lazy" decoding="async" width={76} height={76} />
                   : <span className="cd-ava cd-ava-txt" aria-hidden="true">{initials(c.name)}</span>}
               </span>
               <span className="cd-body">

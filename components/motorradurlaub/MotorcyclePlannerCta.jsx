@@ -16,7 +16,7 @@ export default function MotorcyclePlannerCta() {
       <style>{CSS}</style>
       <Container>
         <div className="mpc">
-          <div className="mpc-img"><img src="/images/motorradurlaub/seite/planer.jpg" alt="" loading="lazy" /></div>
+          <div className="mpc-img"><img src="/images/motorradurlaub/seite/planer.jpg" alt="Motorrad-Planer von ApeAround" loading="lazy" /></div>
           <div className="mpc-body">
             <p className="mpc-eyebrow">Motorrad-Planer</p>
             <h2 className="mpc-h2">In 2 Minuten zu deiner Tour</h2>

@@ -13,7 +13,7 @@ import DestinationFAQ from '@/components/destinations/DestinationFAQ';
 import DestinationGallery from '@/components/destinations/DestinationGallery';
 import { getDestinationBySlugPublic, listPublishedSlugs, listPublishedDestinations } from '@/repositories/destinations-cms';
 import { getBlogArticleBySlugPublic } from '@/repositories/blog-cms';
-import { ogImagesFrom } from '@/lib/seo/og';
+import { ogImagesFrom, metaDescription } from '@/lib/seo/og';
 import { parseInlineLinks, stripInlineLinks } from '@/lib/inline-links';
 import CreatorVideos from '@/components/creator/CreatorVideos';
 import ShareButton from '@/components/share/ShareButton';
@@ -88,7 +88,7 @@ export async function generateMetadata({ params }) {
   if (!dest) return {};
 
   const title = dest.seoTitle ?? `${dest.name} Urlaub – Tipps, beste Reisezeit & Angebote | ApeAround`;
-  const description = dest.seoDescription ?? `Entdecke ${dest.name}: beste Reisezeit, Highlights, Hotels, Flüge, Mietwagen und Aktivitäten für deinen Urlaub in ${dest.country}.`;
+  const description = metaDescription(dest.seoDescription ?? `Entdecke ${dest.name}: beste Reisezeit, Highlights, Hotels, Flüge, Mietwagen und Aktivitäten für deinen Urlaub in ${dest.country}.`);
   const canonical = dest.canonicalUrl ?? `${BASE_URL}/reiseziele/${dest.slug}`;
   const ogImage   = dest.openGraphImage ?? dest.heroImage;
   const ogTitle   = dest.openGraphTitle ?? title;

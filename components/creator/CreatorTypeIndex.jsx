@@ -119,7 +119,7 @@ export default async function CreatorTypeIndex({ type }) {
                       <li key={it.id}>
                         <Link href={contentHref(it.type, it.slug)} className="cti-card">
                           <span className="cti-card-img">
-                            {cover ? <img src={cover} alt="" loading="lazy" decoding="async" /> : <span className="cti-card-noimg" aria-hidden="true"><TypeIcon size={30} strokeWidth={1.8} /></span>}
+                            {cover ? <img src={cover} alt={it.title || ''} loading="lazy" decoding="async" /> : <span className="cti-card-noimg" aria-hidden="true"><TypeIcon size={30} strokeWidth={1.8} /></span>}
                             <span className="cti-card-type"><TypeIcon size={12} strokeWidth={2.4} aria-hidden="true" />{t.one}</span>
                           </span>
                           <span className="cti-card-body">
@@ -131,7 +131,7 @@ export default async function CreatorTypeIndex({ type }) {
                             <span className="cti-card-foot">
                               <span className="cti-card-by">
                                 {it.creator?.image
-                                  ? <img src={it.creator.image} alt="" width={28} height={28} loading="lazy" className="cti-ava" />
+                                  ? <img src={it.creator.image} alt={it.creator?.name ? `Profilbild von ${it.creator.name}` : 'Profilbild'} width={28} height={28} loading="lazy" className="cti-ava" />
                                   : <span className="cti-ava cti-ava-txt" aria-hidden="true">{initials(it.creator?.name)}</span>}
                                 <span>von <b>{it.creator?.name}</b></span>
                               </span>

@@ -407,7 +407,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
         {/* ── Hero ───────────────────────────────────────────────────── */}
         <section className="cp-hero" aria-label={`Profil von ${profile.display_name}`}>
           <div className="cp-hero-media">
-            <img src={heroImage} alt="" className="cp-hero-img" fetchPriority="high" />
+            <img src={heroImage} alt={`Titelbild von ${profile.display_name}`} className="cp-hero-img" fetchPriority="high" />
             <div className="cp-hero-shade" />
           </div>
           <div className="cp-wrap cp-hero-inner">
@@ -534,7 +534,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
             <div className={`cp-bento n${Math.min(favourites.length, 5)}`}>
               {favourites.slice(0, 5).map((f, i) => (
                 <Link key={f.name} href={f.href} className={`cp-bento-tile${i === 0 ? ' is-big' : ''}`}>
-                  <img src={f.image} alt="" loading="lazy" />
+                  <img src={f.image} alt={f.name || ''} loading="lazy" />
                   <span className="cp-bento-shade" />
                   <span className="cp-bento-heart"><Heart size={15} aria-hidden="true" /></span>
                   <span className="cp-bento-body">
@@ -572,7 +572,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
               const img = Array.isArray(featuredPost.images) ? featuredPost.images[0] : null;
               return (
                 <Link href={postHref(featuredPost)} className={`cp-feature${img ? '' : ' no-img'}`}>
-                  {img && <div className="cp-feature-img"><img src={img} alt="" loading="lazy" /></div>}
+                  {img && <div className="cp-feature-img"><img src={img} alt={featuredPost.title || ''} loading="lazy" /></div>}
                   <div className="cp-feature-body">
                     <span className="cpf-chips">
                       <span className="cp-type" style={{ background: m.bg, color: m.fg }}><Icon size={15} aria-hidden="true" />{m.label}</span>
@@ -705,7 +705,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
             <div className="cp-outro-main">
               <div className="cp-outro-id">
                 {profile.profile_image_url
-                  ? <img src={profile.profile_image_url} alt="" className="cp-outro-avatar" />
+                  ? <img src={profile.profile_image_url} alt={`Profilbild von ${profile.display_name}`} className="cp-outro-avatar" />
                   : <span className="cp-outro-avatar cp-avatar-empty" aria-hidden="true">{first.slice(0, 1).toUpperCase()}</span>}
                 <div>
                   <span className="cp-outro-kicker">Dein persönlicher Reiseplaner</span>
@@ -724,7 +724,7 @@ export default async function CreatorProfileScreen({ slug = null, previewId = nu
               <div className={`cp-outro-pics n${outroPics.length}`} aria-hidden="true">
                 {outroPics.map((f, i) => (
                   <figure key={f.name} className={`cp-pol p${i}`}>
-                    <img src={f.image} alt="" loading="lazy" />
+                    <img src={f.image} alt={f.name || ''} loading="lazy" />
                     <figcaption>{f.name}</figcaption>
                   </figure>
                 ))}

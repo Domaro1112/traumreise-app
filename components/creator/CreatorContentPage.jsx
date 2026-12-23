@@ -70,7 +70,7 @@ export default function CreatorContentPage({ item, jsonLd, offers, destHref, mor
 
         {/* ── Kopfbereich ─────────────────────────────────────────────── */}
         <section className="ccx-hero">
-          {images[0] && <img src={images[0]} alt="" className="ccx-hero-img" decoding="async" fetchPriority="high" />}
+          {images[0] && <img src={images[0]} alt={item.title || ''} className="ccx-hero-img" decoding="async" fetchPriority="high" />}
           <span className="ccx-hero-shade" aria-hidden="true" />
           <Container>
             <div className="ccx-hero-in">
@@ -165,7 +165,7 @@ export default function CreatorContentPage({ item, jsonLd, offers, destHref, mor
                         <li key={i} className="ccx-stop">
                           <span className="ccx-stop-n" aria-hidden="true">{i + 1}</span>
                           <div className="ccx-stop-card">
-                            {s.image && <img src={s.image} alt="" loading="lazy" className="ccx-stop-img" />}
+                            {s.image && <img src={s.image} alt={s.title || s.place || `Station ${i + 1}`} loading="lazy" className="ccx-stop-img" />}
                             <div className="ccx-stop-body">
                               {s.title && <h3>{s.title}</h3>}
                               {s.place && <p className="ccx-stop-place"><MapPin size={13} strokeWidth={2.4} aria-hidden="true" />{s.place}</p>}

@@ -32,7 +32,7 @@ export default function MotorcycleStays() {
         <div className="mst-grid">
           {STAYS.map(s => (
             <article key={s.title} className="mst-card">
-              <div className="mst-img"><img src={s.image} alt="" loading="lazy" /></div>
+              <div className="mst-img"><img src={s.image} alt={s.title || ''} loading="lazy" /></div>
               <div className="mst-body">
                 <h3 className="mst-title">{s.title}</h3>
                 <ul>

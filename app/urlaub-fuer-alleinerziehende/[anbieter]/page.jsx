@@ -4,7 +4,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Container from '@/components/layout/Container';
 import { PARK_PAGES, getParkPageBySlug, getAllParkSlugs } from '@/lib/single-parent-park-pages';
-import { ogImages } from '@/lib/seo/og';
+import { ogImages, metaDescription } from '@/lib/seo/og';
 
 export function generateStaticParams() {
   return getAllParkSlugs().map(slug => ({ anbieter: slug }));
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }) {
   if (!p) return {};
   return {
     title:       p.seoTitle,
-    description: p.seoDescription,
+    description: metaDescription(p.seoDescription),
     alternates:  { canonical: `https://apearound.de/urlaub-fuer-alleinerziehende/${p.slug}` },
     openGraph: {
       title:       p.seoTitle,

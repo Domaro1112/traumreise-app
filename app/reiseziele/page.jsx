@@ -13,7 +13,7 @@ export const revalidate = 60;
 export const metadata = withOg({
   title: 'Reiseziele entdecken – Urlaubsideen & Inspirationen | ApeAround',
   description:
-    'Entdecke traumhafte Reiseziele weltweit – von Mallorca bis Bali. Mit Highlights, bester Reisezeit, Insider-Tipps und direkten Buchungslinks. Kostenlos & unverbindlich.',
+    'Entdecke Reiseziele weltweit – von Mallorca bis Bali. Mit Highlights, bester Reisezeit und Insider-Tipps. Kostenlos und unverbindlich.',
   robots: { index: true, follow: true },
   openGraph: {
     title: 'Reiseziele entdecken | ApeAround',

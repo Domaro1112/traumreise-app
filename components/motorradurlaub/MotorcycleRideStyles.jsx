@@ -21,7 +21,7 @@ export default function MotorcycleRideStyles() {
         <div className="mrs-grid">
           {STYLES.map(s => (
             <a key={s.title} href="/motorradurlaub/planen" className="mrs-card">
-              <img src={s.image} alt="" loading="lazy" />
+              <img src={s.image} alt={s.title || ''} loading="lazy" />
               <span className="mrs-shade" aria-hidden="true" />
               <span className="mrs-body">
                 <span className="mrs-where">{s.where}</span>

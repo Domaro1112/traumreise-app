@@ -110,7 +110,7 @@ export default function CreatorGallery({ items = [], name = '' }) {
               <div className="cg-thumbs" ref={thumbs}>
                 {items.map((it, i) => (
                   <button key={it.src} type="button" data-i={i} className={`cg-thumb${i === open ? ' is-on' : ''}`} onClick={() => setOpen(i)} aria-label={`Bild ${i + 1}`} aria-current={i === open ? 'true' : undefined}>
-                    <img src={it.src} alt="" loading="lazy" />
+                    <img src={it.src} alt={`Bild ${i + 1}`} loading="lazy" />
                   </button>
                 ))}
               </div>

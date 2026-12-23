@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 export const metadata = withOg({
   title: 'Koffer & Gepäck: Handgepäck-Maße, Familien- und Kinderkoffer | ApeAround',
-  description: 'Welcher Koffer passt zu deiner Reise? Handgepäck-Maße von Ryanair, Eurowings, Lufthansa, Condor und easyJet, Koffer für Familien und Kinder und praktisches Zubehör.',
+  description: 'Welcher Koffer passt zu deiner Reise? Handgepäck-Maße von Ryanair, Eurowings, Lufthansa, Condor und easyJet, dazu Koffer für Familien und Kinder.',
   alternates: { canonical: '/koffer-gepaeck' },
 }, 'koffer-gepaeck');
 

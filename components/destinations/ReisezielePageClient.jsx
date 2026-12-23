@@ -194,7 +194,7 @@ function NewDestinations({ items }) {
               <li key={d.slug}>
                 <Link href={`/reiseziele/${d.slug}`} className="rzn-item">
                   <span className="rzn-img">
-                    {d.heroImage && <img src={d.heroImage} alt="" loading="lazy" decoding="async" width={64} height={64} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
+                    {d.heroImage && <img src={d.heroImage} alt={`${d.name}${d.country ? `, ${d.country}` : ''}`} loading="lazy" decoding="async" width={64} height={64} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
                   </span>
                   <span className="rzn-txt">
                     <span className="rzn-name">{d.name}</span>

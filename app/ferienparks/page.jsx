@@ -18,7 +18,7 @@ export const revalidate = 60;
 
 export const metadata = withOg({
   title: 'Ferienparks in Deutschland, Holland & Belgien: Park-Finder mit Karte | ApeAround',
-  description: 'Finde den Ferienpark, der zu euch passt: Center Parcs, Landal, Roompot und Sunparks auf einer Karte, mit Fahrzeit ab deiner Stadt, Filtern nach Badeparadies, Meer, See oder Hund und Vergleich bis zu drei Parks.',
+  description: 'Finde den passenden Ferienpark: Center Parcs, Landal, Roompot und Sunparks auf einer Karte – mit Fahrzeit, Filtern und Vergleich von bis zu drei Parks.',
   alternates: { canonical: '/ferienparks' },
 }, 'ferienpark-finder');
 
@@ -133,7 +133,7 @@ export default async function FerienparksPage() {
                 </svg>
               </div>
               <div className="fp-hero-circle">
-                <img src="/images/ferienparks/ferienparks-hero.jpg" alt="" width={720} height={720} fetchPriority="high" />
+                <img src="/images/ferienparks/ferienparks-hero.jpg" alt="Ferienpark-Finder von ApeAround" width={720} height={720} fetchPriority="high" />
               </div>
               <div className="hero-badges">
                 <HeroBadge icon="star" title="Fahrzeit ab deiner Stadt" text="Grobe Schätzung, sofort" className="fp-badge-1" />

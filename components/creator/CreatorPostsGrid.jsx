@@ -64,7 +64,7 @@ export default function CreatorPostsGrid({ posts = [], featuredId = null }) {
               <Link key={item.id} href={item.href} className="cp-post">
                 {item.img && (
                   <div className="cp-post-img">
-                    <img src={item.img} alt="" loading="lazy" />
+                    <img src={item.img} alt={item.title || ''} loading="lazy" />
                     {item.isNew && <span className="cpg-new">Neu</span>}
                   </div>
                 )}

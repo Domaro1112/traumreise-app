@@ -17,7 +17,7 @@ export default function BookingCard({ href, place, title, text, compact = false 
       aria-label={`${heading} – bei Booking.com ansehen (Anzeige, öffnet in neuem Tab)`}>
       <style>{CSS}</style>
       <span className="bk-card-top">
-        <img src="/images/partner/hotel.webp" alt="" loading="lazy" width={1200} height={675} />
+        <img src="/images/partner/hotel.webp" alt="Beispielbild Hotelzimmer" loading="lazy" width={1200} height={675} />
         <span className="bk-card-ad">Anzeige</span>
       </span>
       <span className="bk-card-body">

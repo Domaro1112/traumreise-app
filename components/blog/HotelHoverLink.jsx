@@ -15,7 +15,7 @@ function HotelCard({ name, place, image, isExample, href, cta, titleId, onClose,
     <span className={sheet ? 'hh-card hh-card-sheet' : 'hh-card'}>
       <span className="hh-img">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image} alt="" loading="lazy" decoding="async" />
+        <img src={image} alt={isExample ? 'Beispielbild Hotel' : (place ? `Hotel in ${place}` : 'Hotel')} loading="lazy" decoding="async" />
         {isExample && <span className="hh-example">Beispielbild</span>}
         {sheet && (
           <button type="button" className="hh-close" onClick={onClose} aria-label="Schließen">

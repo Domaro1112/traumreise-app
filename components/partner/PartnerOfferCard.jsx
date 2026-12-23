@@ -85,7 +85,7 @@ export default function PartnerOfferCard({ kind = 'package', destinationName, ta
     >
       <style>{CSS}</style>
       <span className="partner-card-img">
-        <img src={pickImage(o.images, destinationName)} alt="" loading="lazy" />
+        <img src={pickImage(o.images, destinationName)} alt={o.title || ''} loading="lazy" />
         <span className="partner-card-ad">Anzeige</span>
       </span>
       <span className="partner-card-body">

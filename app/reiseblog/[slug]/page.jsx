@@ -28,7 +28,7 @@ import { SITE_URL } from '@/lib/site-config';
 import { listPublishedDestinations } from '@/repositories/destinations-cms';
 import { check24RegionIdsForText } from '@/lib/check24-region';
 import BlogArticleViewTracker from '@/components/blog/BlogArticleViewTracker';
-import { ogImagesFrom } from '@/lib/seo/og';
+import { ogImagesFrom, metaDescription } from '@/lib/seo/og';
 import CreatorContentPreview from '@/components/creator/CreatorContentPreview';
 import { loadCreatorContent } from '@/lib/creator-content-server';
 import { getEarningProviders } from '@/repositories/affiliate-settings';
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }) {
 
   return {
     title: article.seoTitle,
-    description: article.seoDescription,
+    description: metaDescription(article.seoDescription),
     keywords: [...article.tags, article.destination, article.country, 'Reiseguide', 'ApeAround'],
     authors: [{ name: article.author }],
     openGraph: {

@@ -80,7 +80,7 @@ export default function FewoDirektCard({ url, place, variant = 'card', title, te
     <a {...common} className={`fewo-card${compact ? ' fewo-card-compact' : ''}`} aria-label={`${heading} – bei FeWo-direkt ansehen (Anzeige, öffnet in neuem Tab)`}>
       <style>{CSS}</style>
       <span className="fewo-card-top">
-        <img src="/images/partner/ferienhaus.webp" alt="" loading="lazy" width={1200} height={675} />
+        <img src="/images/partner/ferienhaus.webp" alt="Beispielbild Ferienhaus" loading="lazy" width={1200} height={675} />
         <span className="fewo-card-ad">Anzeige</span>
       </span>
       <span className="fewo-card-body">
