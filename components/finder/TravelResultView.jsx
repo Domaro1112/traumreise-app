@@ -781,6 +781,17 @@ export default function TravelResultView({ earning = [], packingListHref = null,
   const [selectedHotel, setSelectedHotel]       = useState(null);
 
   const setIdx = (i) => { setIdxRaw(i); setSelectedHotel(null); };
+
+  // In der Live-Vorschau angetipptes Ziel zuerst zeigen (/traumreise/…?ziel=Mallorca)
+  useEffect(() => {
+    try {
+      const ziel = new URLSearchParams(window.location.search).get('ziel');
+      if (!ziel) return;
+      const i = results.findIndex(r => String(r.destination).toLowerCase() === ziel.toLowerCase());
+      if (i > 0) setIdxRaw(i);
+    } catch { /* ohne Auswahl bleibt Platz 1 */ }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const cur        = results[idx];
   const baseMatch  = MATCHES[Math.min(idx, MATCHES.length - 1)];
   const match      = { ...baseMatch, pct: cur?.matchScore ?? baseMatch.pct };

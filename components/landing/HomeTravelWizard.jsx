@@ -231,19 +231,35 @@ function usePreview(moods, season, budget, duration) {
   return { items: moods.length ? items : [], loading };
 }
 
-function LivePreview({ items, loading }) {
+function LivePreview({ items, loading, remaining, onPick }) {
+  const [hint, setHint] = useState('');
   if (!items.length && !loading) return null;
+  const ready = remaining === 0;
+  const questions = remaining === 1 ? 'noch 1 Frage' : `noch ${remaining} Fragen`;
+
+  const pick = it => {
+    if (!it.destination) return;
+    if (ready) { onPick(it.destination); return; }
+    setHint(`Beantworte ${questions}, dann zeigen wir dir passende Angebote für ${it.destination}.`);
+  };
 
   return (
-    <div className="wiz-preview" aria-live="polite">
+    <div className="wiz-preview">
       <div className="wiz-preview-head">
         <Sparkles size={13} strokeWidth={2.4} aria-hidden="true" />
         <span>Erste Ideen für dich</span>
-        <span className="wiz-preview-sub">werden mit jeder Antwort genauer</span>
+        <span className="wiz-preview-sub">{ready ? 'tippe ein Ziel an, um deine Auswertung zu öffnen' : 'werden mit jeder Antwort genauer'}</span>
       </div>
       <div className="wiz-preview-row" style={{ opacity: loading ? 0.55 : 1 }}>
         {(items.length ? items : [{}, {}, {}]).map((it, i) => (
-          <div key={it.destination ?? i} className="wiz-preview-item">
+          <button
+            key={it.destination ?? i}
+            type="button"
+            className={`wiz-preview-item${ready ? ' is-ready' : ''}`}
+            onClick={() => pick(it)}
+            disabled={!it.destination}
+            aria-label={it.destination ? (ready ? `Auswertung mit ${it.destination} öffnen` : `${it.destination} – ${questions} bis zu den Angeboten`) : 'Wird geladen'}
+          >
             {it.image
               // eslint-disable-next-line @next/next/no-img-element
               ? <img src={it.image} alt="" loading="lazy" decoding="async" />
@@ -251,9 +267,15 @@ function LivePreview({ items, loading }) {
             {it.destination && (
               <span className="wiz-preview-name">{it.destination}</span>
             )}
-          </div>
+            {it.destination && (
+              <span className="wiz-preview-hover" aria-hidden="true">
+                {ready ? <>Angebote ansehen <ChevronRight size={14} strokeWidth={2.6} /></> : `${questions.charAt(0).toUpperCase()}${questions.slice(1)}`}
+              </span>
+            )}
+          </button>
         ))}
       </div>
+      <p className="wiz-preview-hint" aria-live="polite">{!ready ? hint : ''}</p>
     </div>
   );
 }
@@ -317,6 +339,7 @@ export default function HomeTravelWizard() {
   const [resultId,      setResultId]      = useState(null);
   const [error,         setError]         = useState('');
   const preview = usePreview(moods, season, budget, duration);
+  const focusRef = useRef(null);   // in der Vorschau angetipptes Ziel → wird im Ergebnis zuerst gezeigt
 
   const wizardTopRef = useRef(null);
   const didMountRef  = useRef(false);
@@ -422,7 +445,11 @@ export default function HomeTravelWizard() {
             }}>
               <TravelFunnelLoading
                 done={Boolean(resultId)}
-                onFinished={() => { startNavProgress(); router.push(`/traumreise/${resultId}`); }}
+                onFinished={() => {
+                  startNavProgress();
+                  const ziel = focusRef.current ? `?ziel=${encodeURIComponent(focusRef.current)}` : '';
+                  router.push(`/traumreise/${resultId}${ziel}`);
+                }}
               />
             </div>
           )}
@@ -619,7 +646,12 @@ export default function HomeTravelWizard() {
                 </div>
               )}
 
-              <LivePreview items={preview.items} loading={preview.loading} />
+              <LivePreview
+                items={preview.items}
+                loading={preview.loading}
+                remaining={[moods.length > 0, season, budget, duration].filter(x => !x).length}
+                onPick={dest => { focusRef.current = dest; handleSubmit(); }}
+              />
 
               {/* Error */}
               {error && (
@@ -717,7 +749,15 @@ const WIZ_CSS = `
 .wiz-preview-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;font-weight:700;color:#0369A1;font-family:var(--font-heading)}
 .wiz-preview-sub{font-weight:500;color:#64748B;font-family:inherit}
 .wiz-preview-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;transition:opacity .2s}
-.wiz-preview-item{position:relative;display:block;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#E0F2FE}
+.wiz-preview-item{position:relative;display:block;width:100%;padding:0;border:0;font:inherit;cursor:pointer;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#E0F2FE;text-align:left}
+.wiz-preview-item:disabled{cursor:default}
+.wiz-preview-item:focus-visible{outline:3px solid #0EA5E9;outline-offset:2px}
+.wiz-preview-hover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center;font-size:13px;font-weight:700;color:#fff;background:rgba(15,23,42,.55);opacity:0;transition:opacity .18s}
+.wiz-preview-item.is-ready .wiz-preview-hover{background:rgba(2,132,199,.72)}
+.wiz-preview-hint{margin:8px 2px 0;min-height:0;font-size:12.5px;color:#0369A1;line-height:1.45}
+.wiz-preview-hint:empty{display:none}
+@media (hover:hover){.wiz-preview-item:hover .wiz-preview-hover,.wiz-preview-item:focus-visible .wiz-preview-hover{opacity:1}}
+@media (hover:none){.wiz-preview-item.is-ready .wiz-preview-hover{opacity:1;inset:6px 6px auto auto;width:26px;height:26px;padding:0;border-radius:50%;font-size:0;box-shadow:0 2px 8px rgba(2,132,199,.5)}}
 .wiz-preview-item img{width:100%;height:100%;object-fit:cover;display:block;animation:wizFade .35s ease both}
 .wiz-preview-ph{position:absolute;inset:0;background:linear-gradient(90deg,#E0F2FE 0%,#F0F9FF 50%,#E0F2FE 100%);background-size:200% 100%;animation:wizShimmer 1.2s linear infinite}
 .wiz-preview-name{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-size:12px;font-weight:700;color:#fff;line-height:1.2;background:linear-gradient(180deg,rgba(15,23,42,0) 0%,rgba(15,23,42,.75) 100%);text-shadow:0 1px 4px rgba(0,0,0,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
