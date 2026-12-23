@@ -713,7 +713,7 @@ const WIZ_CSS = `
 .wiz-mini{display:none}
 .wiz-nav-left{display:flex;align-items:center;gap:10px}
 .wiz-count{font-size:13px;font-weight:600;color:#64748B}
-.wiz-preview{margin:-8px 0 22px;padding:12px;border-radius:16px;background:#F0F9FF;border:1px solid #E0F2FE}
+.wiz-preview{margin:20px 0 24px;padding:14px;border-radius:16px;background:#F0F9FF;border:1px solid #E0F2FE}
 .wiz-preview-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;font-weight:700;color:#0369A1;font-family:var(--font-heading)}
 .wiz-preview-sub{font-weight:500;color:#64748B;font-family:inherit}
 .wiz-preview-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;transition:opacity .2s}
