@@ -24,7 +24,7 @@ import {
   listPublishedBlogArticles,
 } from '@/repositories/blog-cms';
 import { SITE_URL } from '@/lib/site-config';
-import { getDestinationsBySlugsBatch, listPublishedDestinations } from '@/repositories/destinations-cms';
+import { listPublishedDestinations } from '@/repositories/destinations-cms';
 import { check24RegionIdsForText } from '@/lib/check24-region';
 import BlogArticleViewTracker from '@/components/blog/BlogArticleViewTracker';
 import { ogImagesFrom } from '@/lib/seo/og';
@@ -33,9 +33,6 @@ import { loadCreatorContent } from '@/lib/creator-content-server';
 import { getEarningProviders } from '@/repositories/affiliate-settings';
 import { activeHotelProviders } from '@/lib/hotel-links';
 
-function slugToName(slug) {
-  return slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-}
 import Link from 'next/link';
 import { ArrowLeft, Plane, ArrowRight } from 'lucide-react';
 
@@ -106,10 +103,11 @@ export default async function ArticlePage({ params }) {
   // Abschluss-Box: passende Reiseziel-Seite zum Ziel des Artikels (per Name oder Slug)
   let destinationHref = null;
   let check24RegionId = null;
+  const allDestinations = await listPublishedDestinations().catch(() => []);
+  let match = null;
   if (article.destination) {
     const wanted = article.destination.trim().toLowerCase();
-    const allDestinations = await listPublishedDestinations().catch(() => []);
-    const match = allDestinations.find(d => d.name?.trim().toLowerCase() === wanted || d.slug === wanted);
+    match = allDestinations.find(d => d.name?.trim().toLowerCase() === wanted || d.slug === wanted) ?? null;
     if (match) {
       destinationHref = `/reiseziele/${match.slug}`;
       check24RegionId = match.check24RegionId ?? null;
@@ -125,15 +123,23 @@ export default async function ArticlePage({ params }) {
     articleImage: article.heroImageUrl || article.coverImageUrl || null,
   };
 
-  // Enrich related destination slugs with DB names (published only).
-  // Falls back to slug-derived name for slugs not found in DB.
-  const rawSlugs = (article.relatedArticles ?? []).slice(0, 3);
-  let relatedDestinations = [];
-  if (rawSlugs.length) {
-    const found = await getDestinationsBySlugsBatch(rawSlugs);
-    const nameMap = Object.fromEntries(found.map(d => [d.slug, d.name]));
-    relatedDestinations = rawSlugs.map(s => ({ slug: s, name: nameMap[s] ?? slugToName(s) }));
-  }
+  // „Passende Reiseziele“ in der Seitenleiste: nur echte, veröffentlichte Reiseziel-Seiten.
+  // (Früher wurden hier die Slugs verwandter Blogartikel als Reiseziele verlinkt → 404.)
+  // Reihenfolge: Ziel des Artikels, im Titel/Ziel genannte Reiseziele, Ziele im selben Land.
+  const relatedDestinations = (() => {
+    const text = `${article.destination ?? ''} ${article.title ?? ''} ${article.country ?? ''}`.toLowerCase();
+    const named = allDestinations.filter(d => {
+      const n = d.name?.trim().toLowerCase();
+      return n && n.length > 2 && new RegExp(`(^|[^a-zäöüß])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-zäöüß]|$)`).test(text);
+    });
+    const country = (match ?? named[0])?.country || article.country || '';
+    const sameCountry = country ? allDestinations.filter(d => d.country === country) : [];
+    const seen = new Set();
+    return [match, ...named, ...sameCountry]
+      .filter(d => d?.slug && !seen.has(d.slug) && seen.add(d.slug))
+      .slice(0, 3)
+      .map(d => ({ slug: d.slug, name: d.name }));
+  })();
 
   const topicText = [article.title, article.category, ...(article.tags ?? [])].join(' ');
 
