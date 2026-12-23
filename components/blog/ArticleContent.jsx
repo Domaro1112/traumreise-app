@@ -1,6 +1,7 @@
 import { Lightbulb } from 'lucide-react';
 import Link from 'next/link';
 import { parseInlineLinks } from '@/lib/inline-links';
+import { renderWithHotels } from '@/components/blog/HotelText';
 
 // Must match the toId() in blog-content-utils.js so TOC anchors align
 function toId(str) {
@@ -37,8 +38,10 @@ function computeSectionIds(sections) {
   });
 }
 
-export default function ArticleContent({ sections, internalLinks }) {
+export default function ArticleContent({ sections, internalLinks, hotelContext }) {
   if (!sections?.length) return null;
+  // Text inkl. Hotel-Links (Kachel beim Darüberfahren/Antippen), Rest wie bisher
+  const rich = t => renderWithHotels(t, hotelContext, parseInlineLinks);
 
   const sectionIds = computeSectionIds(sections);
 
@@ -85,7 +88,7 @@ export default function ArticleContent({ sections, internalLinks }) {
                     marginBottom: '16px',
                   }}
                 >
-                  {parseInlineLinks(para)}
+                  {rich(para)}
                 </p>
               ))}
 
@@ -105,7 +108,7 @@ export default function ArticleContent({ sections, internalLinks }) {
                     key={i}
                     style={{ fontSize: '15px', color: '#334155', lineHeight: 1.7 }}
                   >
-                    {parseInlineLinks(typeof h === 'string' ? h : (h?.text ?? ''))}
+                    {rich(typeof h === 'string' ? h : (h?.text ?? ''))}
                   </li>
                 ))}
               </ul>
@@ -136,7 +139,7 @@ export default function ArticleContent({ sections, internalLinks }) {
                     fontWeight: 500,
                   }}
                 >
-                  {parseInlineLinks(section.tip)}
+                  {rich(section.tip)}
                 </p>
               </div>
             )}

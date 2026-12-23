@@ -15,6 +15,7 @@ import KiPrivacyHint from '@/components/finder/KiPrivacyHint';
 const IMG = {
   beach:    '/images/funnel/cards/beach.jpg',
   mountain: '/images/funnel/cards/mountain.jpg',
+  nature:   '/images/funnel/cards/nature.jpg',
   luxury:   '/images/funnel/cards/luxury.jpg',
   city:     '/images/funnel/cards/city.jpg',
   culture:  '/images/funnel/cards/culture.jpg',
@@ -43,7 +44,7 @@ const MOODS = [
   { id: 'family',    label: 'Familie',     bg: '#9A3412', img: IMG.family },
   { id: 'romance',   label: 'Romantik',    bg: '#9D174D', img: IMG.romance },
   { id: 'culture',   label: 'Kultur',      bg: '#7C2D12', img: IMG.culture },
-  { id: 'nature',    label: 'Natur',       bg: '#064E3B', img: IMG.mountain },
+  { id: 'nature',    label: 'Natur',       bg: '#064E3B', img: IMG.nature },
   { id: 'party',     label: 'Party',       bg: '#4C1D95', img: IMG.party },
   { id: 'beach',     label: 'Strand',      bg: '#0C4A6E', img: IMG.beach },
   { id: 'wellness',  label: 'Wellness',    bg: '#1E3A5F', img: IMG.wellness },

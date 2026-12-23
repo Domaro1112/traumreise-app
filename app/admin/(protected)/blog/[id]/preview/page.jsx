@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getBlogAdmin } from '@/repositories/blog-cms';
+import { stripHotelLinks } from '@/lib/hotel-links';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }) {
@@ -175,7 +176,7 @@ export default async function BlogPreviewPage({ params }) {
                   <div style={{ color: '#334155', lineHeight: 1.8, fontSize: '16px' }}>
                     {String(section.body).split('\n').map((para, j) =>
                       para.trim()
-                        ? <p key={j} style={{ marginBottom: '16px', marginTop: 0 }}>{para}</p>
+                        ? <p key={j} style={{ marginBottom: '16px', marginTop: 0 }}>{stripHotelLinks(para)}</p>
                         : null
                     )}
                   </div>

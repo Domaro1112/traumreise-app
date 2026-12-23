@@ -89,7 +89,7 @@ function move(list, i, d) {
 }
 
 // ── Inhaltsbereiche ─────────────────────────────────────────────────────────
-export function SectionsEditor({ value, onChange, currentPath, placeholder }) {
+export function SectionsEditor({ value, onChange, currentPath, placeholder, hotelLinks = false, articleImage = '' }) {
   const { list, ok } = useParsed(value);
   const [mode, setMode] = useState(ok ? 'fields' : 'json');
   const problem = jsonProblem(value, 'Inhaltsbereiche');
@@ -130,8 +130,8 @@ export function SectionsEditor({ value, onChange, currentPath, placeholder }) {
                 <label style={S.label}>Überschrift</label>
                 <input type="text" value={s[hk] ?? ''} onChange={e => setHeading(i, e.target.value)} style={S.input} placeholder="z. B. Die schönsten Strände" />
 
-                <label style={S.label}>Text <span style={{ fontWeight: 400, color: '#94A3B8' }}>– Text markieren, um intern zu verlinken</span></label>
-                <LinkableField currentPath={currentPath} value={s[bk] ?? ''} onChange={v => update(i, { [bk]: v })} style={S.textarea} placeholder="Absätze mit einer Leerzeile trennen." />
+                <label style={S.label}>Text <span style={{ fontWeight: 400, color: '#94A3B8' }}>– Text markieren, um intern {hotelLinks ? 'oder ein Hotel ' : ''}zu verlinken</span></label>
+                <LinkableField hotelLinks={hotelLinks} articleImage={articleImage} currentPath={currentPath} value={s[bk] ?? ''} onChange={v => update(i, { [bk]: v })} style={S.textarea} placeholder="Absätze mit einer Leerzeile trennen." />
 
                 <label style={S.label}>Highlights <span style={{ fontWeight: 400, color: '#94A3B8' }}>– optional, ein Punkt pro Zeile</span></label>
                 <textarea
@@ -142,7 +142,7 @@ export function SectionsEditor({ value, onChange, currentPath, placeholder }) {
                 />
 
                 <label style={S.label}>Tipp-Box <span style={{ fontWeight: 400, color: '#94A3B8' }}>– optional</span></label>
-                <LinkableField currentPath={currentPath} value={s.tip ?? ''} onChange={v => update(i, { tip: v || undefined })} style={{ ...S.textarea, minHeight: '70px' }} />
+                <LinkableField hotelLinks={hotelLinks} articleImage={articleImage} currentPath={currentPath} value={s.tip ?? ''} onChange={v => update(i, { tip: v || undefined })} style={{ ...S.textarea, minHeight: '70px' }} />
               </div>
             );
           })}

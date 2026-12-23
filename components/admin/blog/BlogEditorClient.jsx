@@ -842,8 +842,10 @@ export default function BlogEditorClient({ isNew, initialData }) {
             />
           </Field>
 
-          <Field label="Inhaltsbereiche" hint="Text direkt in den Feldern ändern. Text markieren → interne Verlinkung erscheint darunter.">
+          <Field label="Inhaltsbereiche" hint="Text direkt in den Feldern ändern. Text markieren → darunter interne Seite oder Hotel verlinken.">
             <SectionsEditor
+              hotelLinks
+              articleImage={f.hero_image_url || f.cover_image_url || ''}
               currentPath={f.slug ? `/reiseblog/${f.slug}` : undefined}
               value={f.content_sections}
               onChange={v => set('content_sections', v)}

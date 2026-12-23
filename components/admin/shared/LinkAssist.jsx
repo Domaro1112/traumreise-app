@@ -4,9 +4,13 @@
 // Text markieren → darunter erscheint eine Auswahl passender Reiseziele, Blogartikel
 // und Seiten → antippen → der markierte Text wird zu [Text](/pfad).
 // Funktioniert in normalen Textfeldern und in den JSON-Feldern des Blog-Editors.
+// Mit hotelLinks: zweiter Reiter „Hotel verlinken“ → [Text](hotel:anbieter|ort|bild|adresse).
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link2, Link2Off, Search, X, MapPin, BookOpen, FileText } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Link2, Link2Off, Search, X, MapPin, BookOpen, FileText, Building2 } from 'lucide-react';
+import {
+  HOTEL_LINK_PROVIDERS, APEAROUND_HOTEL_IMAGES, DEFAULT_HOTEL_IMAGE, ARTICLE_IMAGE, HOTEL_TOKEN_RE, buildHotelToken, parseHotelMatch, hotelUrlProblem, cleanHotelUrl,
+} from '@/lib/hotel-links';
 
 let cache = null;
 let pending = null;
@@ -61,17 +65,31 @@ function findLinkAround(value, start, end) {
     const a = m.index, b = re.lastIndex;
     if (start >= a && end <= b) return { a, b, text: m[1], path: m[2] };
   }
+  // Hotel-Links
+  const hr = new RegExp(HOTEL_TOKEN_RE.source, 'g');
+  while ((m = hr.exec(value)) !== null) {
+    const a = m.index, b = hr.lastIndex;
+    if (start >= a && end <= b) {
+      const hotel = parseHotelMatch(m);
+      return { a, b, text: hotel.text, path: `Hotel bei ${HOTEL_LINK_PROVIDERS[hotel.provider]?.label ?? hotel.provider}`, hotel };
+    }
+  }
   return null;
 }
 
+const EMPTY_HOTEL = { provider: 'booking', url: '', place: '', image: DEFAULT_HOTEL_IMAGE };
+
 export function LinkableField({
-  as = 'textarea', value, onChange, currentPath, style, rows, placeholder, jsonMode = false, ...rest
+  as = 'textarea', value, onChange, currentPath, style, rows, placeholder, jsonMode = false, hotelLinks = false, articleImage = '', ...rest
 }) {
   const ref = useRef(null);
   const [sel, setSel] = useState(null);       // { start, end, text, link }
   const [query, setQuery] = useState('');
   const [targets, setTargets] = useState(cache || []);
   const [warn, setWarn] = useState('');
+  const fid = useId();
+  const [tab, setTab] = useState('page');      // 'page' | 'hotel'
+  const [hotel, setHotel] = useState(EMPTY_HOTEL);
 
   useEffect(() => { loadTargets().then(setTargets); }, []);
 
@@ -90,6 +108,13 @@ export function LinkableField({
       setSel({ start: start + lead, end: end - trail, text, link });
       setQuery(link && !text ? link.text : text);
       setWarn('');
+      if (hotelLinks && link?.hotel) {
+        const { provider, url, place, image } = link.hotel;
+        setTab('hotel');
+        setHotel({ provider, url, place, image });
+      } else if (link) {
+        setTab('page');
+      }
     } else if (sel) {
       setSel(null);
     }
@@ -107,7 +132,7 @@ export function LinkableField({
       .map(x => x.t);
   }, [targets, words, query, currentPath]);
 
-  const close = () => { setSel(null); setQuery(''); setWarn(''); };
+  const close = () => { setSel(null); setQuery(''); setWarn(''); setHotel(EMPTY_HOTEL); };
 
   const apply = (path) => {
     if (!sel) return;
@@ -122,7 +147,7 @@ export function LinkableField({
     }
     const from = sel.link ? sel.link.a : sel.start;
     const to = sel.link ? sel.link.b : sel.end;
-    const insert = `[${text}](${path})`;
+    const insert = typeof path === 'string' ? `[${text}](${path})` : buildHotelToken({ ...path, text });
     onChange(v.slice(0, from) + insert + v.slice(to));
     close();
     requestAnimationFrame(() => {
@@ -130,6 +155,13 @@ export function LinkableField({
       if (el) { el.focus(); el.setSelectionRange(from + insert.length, from + insert.length); }
     });
   };
+
+  const applyHotel = () => {
+    const problem = hotelUrlProblem(hotel.provider, hotel.url);
+    if (problem) { setWarn(problem); return; }
+    apply({ provider: hotel.provider, url: cleanHotelUrl(hotel.provider, hotel.url), place: hotel.place, image: hotel.image });
+  };
+  const setH = patch => { setHotel(h => ({ ...h, ...patch })); setWarn(''); };
 
   const unlink = () => {
     if (!sel?.link) return;
@@ -173,6 +205,63 @@ export function LinkableField({
               </button>
             </div>
           )}
+          {hotelLinks && (
+            <div className="la-tabs" role="tablist" aria-label="Art des Links">
+              <button type="button" role="tab" aria-selected={tab === 'page'} onClick={() => { setTab('page'); setWarn(''); }}>
+                <Link2 size={13} strokeWidth={2.4} aria-hidden="true" /> Seite verlinken
+              </button>
+              <button type="button" role="tab" aria-selected={tab === 'hotel'} onClick={() => { setTab('hotel'); setWarn(''); }}>
+                <Building2 size={13} strokeWidth={2.4} aria-hidden="true" /> Hotel verlinken
+              </button>
+            </div>
+          )}
+
+          {hotelLinks && tab === 'hotel' ? (
+            <div className="la-hotel">
+              <label className="la-l" htmlFor={`${fid}-hp`}>Anbieter</label>
+              <select id={`${fid}-hp`} value={hotel.provider} onChange={e => setH({ provider: e.target.value })}>
+                {Object.entries(HOTEL_LINK_PROVIDERS).map(([k, p]) => (
+                  <option key={k} value={k}>{p.label}{p.inlineEnabled ? '' : ' (erst nach Freigabe sichtbar)'}</option>
+                ))}
+              </select>
+              {!HOTEL_LINK_PROVIDERS[hotel.provider]?.inlineEnabled && (
+                <p className="la-info">Auf der Website erscheint vorerst nur der Hotelname als normaler Text. Die Kachel wird sichtbar, sobald dieser Anbieter freigeschaltet ist.</p>
+              )}
+
+              <label className="la-l" htmlFor={`${fid}-hu`}>Hotel-Adresse beim Anbieter</label>
+              <input id={`${fid}-hu`} type="url" inputMode="url" value={hotel.url} onChange={e => setH({ url: e.target.value })}
+                placeholder={hotel.provider === 'check24' ? 'https://hotel.check24.de/…' : 'https://www.booking.com/hotel/…'} />
+
+              <label className="la-l" htmlFor={`${fid}-ho`}>Ort <span>– optional, z. B. Cala Ratjada, Mallorca</span></label>
+              <input id={`${fid}-ho`} type="text" value={hotel.place} onChange={e => setH({ place: e.target.value })} />
+
+              <span className="la-l" id={`${fid}-hil`}>Bild in der Kachel <span>– passend zum Hotel wählen</span></span>
+              <div className="la-imgs" role="radiogroup" aria-labelledby={`${fid}-hil`}>
+                <button type="button" role="radio" aria-checked={hotel.image === ARTICLE_IMAGE}
+                  className={hotel.image === ARTICLE_IMAGE ? 'on' : ''} onClick={() => setH({ image: ARTICLE_IMAGE })}>
+                  {articleImage
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={articleImage} alt="" />
+                    : <span className="la-noimg">Noch kein Titelbild</span>}
+                  <span className="la-cap">Titelbild des Artikels</span>
+                </button>
+                {Object.entries(APEAROUND_HOTEL_IMAGES).map(([k, im]) => (
+                  <button key={k} type="button" role="radio" aria-checked={hotel.image === k}
+                    className={hotel.image === k ? 'on' : ''} onClick={() => setH({ image: k })}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={im.src} alt="" loading="lazy" />
+                    <span className="la-cap">{im.label}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="la-info">Keine Hotelfotos von Booking.com oder CHECK24 verwenden. ApeAround-Bilder werden in der Kachel als „Beispielbild“ gekennzeichnet. Ohne Titelbild wird das Boutique-Hotel-Bild gezeigt.</p>
+
+              {warn && <p className="la-warn">{warn}</p>}
+              <button type="button" className="la-apply" onClick={applyHotel}>
+                <Building2 size={14} strokeWidth={2.4} aria-hidden="true" /> Hotel übernehmen
+              </button>
+            </div>
+          ) : (<>
           <div className="la-search">
             <Search size={14} strokeWidth={2.2} aria-hidden="true" />
             <input
@@ -205,6 +294,7 @@ export function LinkableField({
               </li>
             )}
           </ul>
+          </>)}
         </div>
       )}
     </div>
@@ -231,4 +321,23 @@ const CSS = `
 .la-name small{font-weight:500;color:#64748B}
 .la-path{grid-area:path;font-size:12px;color:#64748B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .la-empty{font-size:13px;color:#64748B;padding:10px 8px}
+.la-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.la-tabs button{display:inline-flex;align-items:center;gap:6px;border:1px solid #E2E8F0;background:#fff;color:#475569;border-radius:9px;padding:7px 11px;font-size:12.5px;font-weight:600;cursor:pointer;min-height:36px}
+.la-tabs button[aria-selected="true"]{background:#0F172A;border-color:#0F172A;color:#fff}
+.la-hotel{display:flex;flex-direction:column;align-items:stretch}
+.la-l{display:block;font-size:12px;font-weight:600;color:#475569;margin:8px 0 4px}
+.la-l span{font-weight:400;color:#94A3B8}
+.la-hotel select,.la-hotel input[type=url],.la-hotel input[type=text]{width:100%;box-sizing:border-box;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff}
+.la-imgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.la-imgs button{position:relative;display:flex;flex-direction:column;border:2px solid #E2E8F0;border-radius:12px;padding:0;overflow:hidden;background:#F8FAFC;cursor:pointer;text-align:left;font:inherit}
+.la-imgs button.on{border-color:#0EA5E9;box-shadow:0 0 0 3px rgba(14,165,233,.18)}
+.la-imgs button:focus-visible{outline:2px solid #0369A1;outline-offset:2px}
+.la-imgs img,.la-noimg{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#E2E8F0}
+.la-noimg{display:grid;place-items:center;font-size:11px;color:#64748B;text-align:center;padding:4px;box-sizing:border-box}
+.la-cap{font-size:11.5px;font-weight:600;color:#334155;padding:5px 7px;line-height:1.25}
+.la-imgs button.on .la-cap{color:#0369A1}
+@media (min-width:700px){.la-imgs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.la-info{margin:6px 2px 0;font-size:12px;line-height:1.5;color:#64748B}
+.la-apply{align-self:flex-start;margin-top:12px;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;background:#0EA5E9;color:#fff;font-size:13.5px;font-weight:700;padding:10px 14px;cursor:pointer;min-height:42px}
+@media (max-width:600px){.la-apply{align-self:stretch;justify-content:center}}
 `;

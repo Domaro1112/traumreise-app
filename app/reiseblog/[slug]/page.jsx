@@ -30,6 +30,8 @@ import BlogArticleViewTracker from '@/components/blog/BlogArticleViewTracker';
 import { ogImagesFrom } from '@/lib/seo/og';
 import CreatorContentPreview from '@/components/creator/CreatorContentPreview';
 import { loadCreatorContent } from '@/lib/creator-content-server';
+import { getEarningProviders } from '@/repositories/affiliate-settings';
+import { activeHotelProviders } from '@/lib/hotel-links';
 
 function slugToName(slug) {
   return slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
@@ -117,6 +119,12 @@ export default async function ArticlePage({ params }) {
     }
   }
 
+  // Hotel-Links im Text: nur Anbieter, die im Admin aktiv und freigegeben sind
+  const hotelContext = {
+    providers: activeHotelProviders(await getEarningProviders().catch(() => [])),
+    articleImage: article.heroImageUrl || article.coverImageUrl || null,
+  };
+
   // Enrich related destination slugs with DB names (published only).
   // Falls back to slug-derived name for slugs not found in DB.
   const rawSlugs = (article.relatedArticles ?? []).slice(0, 3);
@@ -162,6 +170,7 @@ export default async function ArticlePage({ params }) {
                 <ArticleContent
                   sections={article.contentSections}
                   internalLinks={article.internalLinks}
+                  hotelContext={hotelContext}
                 />
                 {galleryImages.length > 0 && (
                   <section aria-label="Bildergalerie" className="article-gallery-inline" style={{ margin: '8px 0 40px' }}>
