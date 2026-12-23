@@ -390,7 +390,7 @@ export default function CreatorWerdenPage() {
                   <li>Reiseguides</li><li>Reisetipps</li><li>Reiserouten</li><li>Fotos & Videos</li>
                 </ul>
                 <div className="cw-card-visual" aria-hidden="true">
-                  <img src="/images/creator/creator-hero.jpg" alt="" loading="lazy" decoding="async" />
+                  <img src="/images/creator/creator-hero.jpg" alt="Creator Club von ApeAround" loading="lazy" decoding="async" />
                   <span className="cw-visual-badge"><Icon d={ICONS.check} size={12} /> Creator</span>
                 </div>
               </article>
@@ -409,7 +409,7 @@ export default function CreatorWerdenPage() {
                     { img: '/images/regionen/mittelmeer-6.jpg', type: 'Reiseguide', title: 'Kreta mit Kind: 10 Tage im Süden' },
                   ].map(p => (
                     <span key={p.title} className="cw-peek-row">
-                      <img src={p.img} alt="" loading="lazy" decoding="async" />
+                      <img src={p.img} alt={p.title} loading="lazy" decoding="async" />
                       <span><span className="cw-peek-type">{p.type}</span><span className="cw-peek-title">{p.title}</span></span>
                     </span>
                   ))}
@@ -463,7 +463,7 @@ export default function CreatorWerdenPage() {
                 <div className="cw-mock">
                   <span className="cw-mock-ribbon">Beispiel</span>
                   <div className="cw-mock-hero">
-                    <img src="/images/regionen/mittelmeer-3.jpg" alt="" loading="lazy" decoding="async" />
+                    <img src="/images/regionen/mittelmeer-3.jpg" alt="Beispiel für ein Creator-Profil" loading="lazy" decoding="async" />
                     <div className="cw-mock-shade" />
                     <div className="cw-mock-id">
                       <span className="cw-mock-avatar" aria-hidden="true">LW</span>
@@ -487,7 +487,7 @@ export default function CreatorWerdenPage() {
                         { img: '/images/regionen/inseln-2.jpg', type: 'Reiseroute', title: 'Roadtrip Westkreta in 5 Tagen' },
                       ].map(p => (
                         <div key={p.title} className="cw-mock-post">
-                          <span className="cw-mock-post-img"><img src={p.img} alt="" loading="lazy" decoding="async" /></span>
+                          <span className="cw-mock-post-img"><img src={p.img} alt={p.title} loading="lazy" decoding="async" /></span>
                           <span className="cw-mock-type">{p.type}</span>
                           <span className="cw-mock-title">{p.title}</span>
                         </div>

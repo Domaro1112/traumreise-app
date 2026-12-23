@@ -424,8 +424,8 @@ export default async function AlleinerziehendePage() {
                   <Link key={a.slug} href={`/reiseblog/${a.slug}`} className="ae-post">
                     <span className="ae-post-img">
                       {a.image
-                        ? <img src={a.image} alt="" loading="lazy" />
-                        : <img src={TRAVEL_TYPES[i % TRAVEL_TYPES.length].image} alt="" loading="lazy" />}
+                        ? <img src={a.image} alt={a.title || ''} loading="lazy" />
+                        : <img src={TRAVEL_TYPES[i % TRAVEL_TYPES.length].image} alt={a.title || ''} loading="lazy" />}
                     </span>
                     <span className="ae-post-body">
                       <span className="ae-post-meta">

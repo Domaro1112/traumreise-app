@@ -254,7 +254,7 @@ export default function UeberUns() {
             </div>
             <div className="ab-bento">
               <Link href="/#reiseplaner" className="ab-tile ab-tile-main">
-                <Image src="/images/reisefinder.jpg" alt="" fill sizes="(max-width: 640px) 100vw, 66vw" className="ab-tile-img" />
+                <Image src="/images/reisefinder.jpg" alt="Der Reisefinder von ApeAround" fill sizes="(max-width: 640px) 100vw, 66vw" className="ab-tile-img" />
                 <span className="ab-tile-shade" aria-hidden="true" />
                 <span className="ab-tile-body">
                   <span className="ab-tile-badge"><Compass size={14} strokeWidth={2.4} aria-hidden="true" />Reisefinder</span>
@@ -265,7 +265,7 @@ export default function UeberUns() {
               </Link>
               {LINKS.map(({ Icon, title, text, href, img, pos }) => (
                 <Link key={title} href={href} className="ab-tile">
-                  <Image src={img} alt="" fill sizes="(max-width: 640px) 50vw, 33vw" className="ab-tile-img" style={pos ? { objectPosition: pos } : undefined} />
+                  <Image src={img} alt={title} fill sizes="(max-width: 640px) 50vw, 33vw" className="ab-tile-img" style={pos ? { objectPosition: pos } : undefined} />
                   <span className="ab-tile-shade" aria-hidden="true" />
                   <span className="ab-tile-body">
                     <span className="ab-tile-ic"><Icon size={18} strokeWidth={2.2} aria-hidden="true" /></span>
