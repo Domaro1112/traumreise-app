@@ -846,6 +846,7 @@ export default function BlogEditorClient({ isNew, initialData }) {
             <SectionsEditor
               hotelLinks
               articleImage={f.hero_image_url || f.cover_image_url || ''}
+              articlePlace={[f.destination, f.country].map(x => String(x ?? '').trim()).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', ')}
               currentPath={f.slug ? `/reiseblog/${f.slug}` : undefined}
               value={f.content_sections}
               onChange={v => set('content_sections', v)}

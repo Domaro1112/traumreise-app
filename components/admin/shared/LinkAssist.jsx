@@ -87,7 +87,7 @@ function providerSearchUrl(provider, name, place) {
 const EMPTY_HOTEL = { provider: 'booking', url: '', place: '', image: DEFAULT_HOTEL_IMAGE };
 
 export function LinkableField({
-  as = 'textarea', value, onChange, currentPath, style, rows, placeholder, jsonMode = false, hotelLinks = false, articleImage = '', ...rest
+  as = 'textarea', value, onChange, currentPath, style, rows, placeholder, jsonMode = false, hotelLinks = false, articleImage = '', articlePlace = '', ...rest
 }) {
   const ref = useRef(null);
   const [sel, setSel] = useState(null);       // { start, end, text, link }
@@ -96,7 +96,9 @@ export function LinkableField({
   const [warn, setWarn] = useState('');
   const fid = useId();
   const [tab, setTab] = useState('page');      // 'page' | 'hotel'
-  const [hotel, setHotel] = useState(EMPTY_HOTEL);
+  // Ort aus dem Artikel (Reiseziel, Land) schon eintragen – kann geändert werden
+  const emptyHotel = { ...EMPTY_HOTEL, place: articlePlace };
+  const [hotel, setHotel] = useState(emptyHotel);
 
   useEffect(() => { loadTargets().then(setTargets); }, []);
 
@@ -119,8 +121,10 @@ export function LinkableField({
         const { provider, url, place, image } = link.hotel;
         setTab('hotel');
         setHotel({ provider, url, place, image });
-      } else if (link) {
-        setTab('page');
+      } else {
+        if (link) setTab('page');
+        // Neuer Hotel-Link: Ort aus dem Artikel vorbelegen, solange noch nichts eingetragen ist
+        setHotel(h => (h.url || h.place ? h : { ...h, place: articlePlace }));
       }
     } else if (sel) {
       setSel(null);
@@ -139,7 +143,7 @@ export function LinkableField({
       .map(x => x.t);
   }, [targets, words, query, currentPath]);
 
-  const close = () => { setSel(null); setQuery(''); setWarn(''); setHotel(EMPTY_HOTEL); };
+  const close = () => { setSel(null); setQuery(''); setWarn(''); setHotel(emptyHotel); };
 
   const apply = (path) => {
     if (!sel) return;
