@@ -119,7 +119,7 @@ export function WohnmobilCountries({ media = {}, tui }) {
                     {c.left && <span className="wm-chip"><ArrowLeftRight size={12} /> Linksverkehr</span>}
                   </div>
                   <p className="camp-text">{c.text}</p>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px', marginTop: '14px' }}>
+                  <div className="wm-links">
                     {tui && (
                       <a href={tuiLink(c.path)} target="_blank" rel={REL} className="wm-link">
                         Wohnmobile ansehen <ArrowRight size={13} strokeWidth={2.5} />
@@ -163,6 +163,9 @@ export function WohnmobilCountries({ media = {}, tui }) {
         .wm-noimg { height: 64px; background: linear-gradient(135deg, #E0F2FE 0%, #F0F9FF 100%); display: flex; align-items: center; padding: 0 22px; }
         .wm-noimg + .camp-body { margin-top: 0; padding-top: 16px; }
         .wm-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #0369A1; background: #E0F2FE; border-radius: 999px; padding: 3px 10px; }
+        .wm-grid .camp-body { flex: 1; display: flex; flex-direction: column; }
+        .wm-links { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: auto; padding-top: 12px; }
+        @media (min-width: 640px) { .wm-links { min-height: 94px; box-sizing: border-box; } }
         .wm-link { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; font-size: 13.5px; font-weight: 700; color: #0284C7; text-decoration: none; }
         .wm-pill { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid #BAE6FD; background: #F0F9FF; color: #0369A1; font-size: 14px; font-weight: 600; text-decoration: none; }
         .wm-pill:hover { border-color: #38BDF8; }
