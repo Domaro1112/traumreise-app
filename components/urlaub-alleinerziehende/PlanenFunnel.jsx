@@ -252,7 +252,7 @@ const ArrowLeft = () => (
 
 // ── VisualCard (matches HomeTravelWizard card style) ────────────────────────
 
-function VisualCard({ selected, onClick, img, fallbackImg, bg, label, height }) {
+function VisualCard({ selected, onClick, img, fallbackImg, bg, label, height, order }) {
   const [imgSrc, setImgSrc] = useState(img || fallbackImg || null);
 
   function handleImgError() {
@@ -265,6 +265,8 @@ function VisualCard({ selected, onClick, img, fallbackImg, bg, label, height }) 
 
   return (
     <button
+      type="button"
+      aria-pressed={selected}
       onClick={onClick}
       className="funnel-visual-card"
       style={{
@@ -347,8 +349,9 @@ function VisualCard({ selected, onClick, img, fallbackImg, bg, label, height }) 
           color: '#fff',
           fontWeight: 800,
           lineHeight: 1,
-        }}>
-          ✓
+          border: order ? '2px solid #fff' : 'none',
+        }} aria-hidden="true">
+          {order ?? '✓'}
         </div>
       )}
     </button>
@@ -607,14 +610,16 @@ export default function PlanenFunnel() {
                     bg={opt.bg}
                     label={opt.label}
                     height={cardHeight}
+                    order={isMultiStep && selected ? (answers.priorities || []).indexOf(opt.value) + 1 : undefined}
                   />
                 );
               })}
             </div>
           </div>
 
-          {/* Navigation */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          {/* Navigation – am Handy als feste Leiste unten */}
+          <style>{PF_NAV_CSS}</style>
+          <div className="pf-nav" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
             {step > 0 ? (
               <button onClick={handleBack} style={S.btnGhost}>
                 <ArrowLeft /> Zurück
@@ -889,3 +894,10 @@ function ErrorView({ msg, onBack }) {
     </div>
   );
 }
+
+// Am Handy bleibt die Weiter-Leiste unten sichtbar (auch bei langen Kartenlisten)
+const PF_NAV_CSS = `
+@media (max-width:640px){
+  .pf-nav{position:sticky;bottom:0;z-index:30;margin:0 calc(50% - 50vw);padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid #E2E8F0;box-shadow:0 -6px 18px rgba(15,23,42,.06)}
+}
+`;

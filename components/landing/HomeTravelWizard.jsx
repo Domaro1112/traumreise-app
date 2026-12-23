@@ -99,7 +99,7 @@ const QUICK_CHIPS = [
 ];
 
 // ── Visual card ───────────────────────────────────────────────────────────────
-function VisualCard({ selected, disabled, onClick, img, bg, label, sublabel }) {
+function VisualCard({ selected, disabled, onClick, img, bg, label, sublabel, order }) {
   useEffect(() => {
     if (process.env.NODE_ENV !== 'development' || !img) return;
     const probe = new window.Image();
@@ -109,6 +109,8 @@ function VisualCard({ selected, disabled, onClick, img, bg, label, sublabel }) {
 
   return (
     <button
+      type="button"
+      aria-pressed={selected}
       onClick={disabled ? undefined : onClick}
       className="funnel-visual-card"
       style={{
@@ -150,8 +152,8 @@ function VisualCard({ selected, disabled, onClick, img, bg, label, sublabel }) {
         )}
       </div>
       {selected && (
-        <div style={{ position: 'absolute', top: '8px', right: '8px', width: '22px', height: '22px', borderRadius: '50%', background: '#0EA5E9', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 10px rgba(14,165,233,0.65)', fontSize: '12px', color: '#fff', fontWeight: 800, zIndex: 3 }}>
-          ✓
+        <div aria-hidden="true" style={{ position: 'absolute', top: '8px', right: '8px', width: '24px', height: '24px', borderRadius: '50%', background: '#0EA5E9', border: '2px solid #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 10px rgba(14,165,233,0.65)', fontSize: '12px', color: '#fff', fontWeight: 800, zIndex: 3 }}>
+          {order ?? '✓'}
         </div>
       )}
       {disabled && (
@@ -162,34 +164,38 @@ function VisualCard({ selected, disabled, onClick, img, bg, label, sublabel }) {
 }
 
 // ── Step progress ─────────────────────────────────────────────────────────────
+// Schlanker Balken statt Schritt-Pillen: braucht am Handy nur eine Zeile
 function StepProgress({ current }) {
+  const total = STEPS.length;
+  const label = STEPS.find(s => s.num === current)?.label ?? '';
   return (
-    <div className="wizard-progress-scroll" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '28px', flexWrap: 'wrap' }}>
-      {STEPS.map((s, i) => {
-        const done   = current > s.num;
-        const active = current === s.num;
-        return (
-          <div key={s.num} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <div style={{
-              display: 'flex', alignItems: 'center', gap: '6px',
-              padding: '5px 12px', borderRadius: '20px',
-              background: active ? 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%)' : done ? '#EFF6FF' : '#F8FAFF',
-              border: active ? 'none' : done ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
-              transition: 'all 0.3s ease', flexShrink: 0,
-            }}>
-              <span style={{ width: '16px', height: '16px', borderRadius: '50%', background: active ? 'rgba(255,255,255,0.28)' : done ? '#0EA5E9' : '#E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '9px', fontWeight: 700, color: active ? '#fff' : done ? '#fff' : '#94A3B8', flexShrink: 0 }}>
-                {done ? '✓' : s.num}
-              </span>
-              <span style={{ fontSize: '11px', fontWeight: 600, whiteSpace: 'nowrap', color: active ? '#fff' : done ? '#0284C7' : '#94A3B8' }}>
-                {s.label}
-              </span>
-            </div>
-            {i < STEPS.length - 1 && (
-              <div style={{ width: '14px', height: '2px', borderRadius: '1px', flexShrink: 0, background: done ? '#BFDBFE' : '#E2E8F0' }} />
-            )}
-          </div>
-        );
-      })}
+    <div style={{ marginBottom: '26px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', marginBottom: '8px' }}>
+        <span style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A', fontFamily: 'var(--font-heading)' }}>
+          Schritt {current} von {total} <span style={{ color: '#94A3B8', fontWeight: 600 }}>· {label}</span>
+        </span>
+        <span style={{ fontSize: '12px', color: '#94A3B8', whiteSpace: 'nowrap' }}>ca. 2 Min.</span>
+      </div>
+      <div
+        role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={current}
+        aria-label={`Schritt ${current} von ${total}: ${label}`}
+        style={{ display: 'grid', gridTemplateColumns: `repeat(${total}, 1fr)`, gap: '5px' }}
+      >
+        {STEPS.map(s => (
+          <span key={s.num} style={{
+            height: '6px', borderRadius: '99px',
+            background: s.num <= current ? 'linear-gradient(90deg, #0EA5E9 0%, #06B6D4 100%)' : '#E2E8F0',
+            transition: 'background 0.3s ease',
+          }} />
+        ))}
+      </div>
+      <div className="wiz-step-labels" aria-hidden="true">
+        {STEPS.map(s => (
+          <span key={s.num} style={{ color: s.num === current ? '#0284C7' : s.num < current ? '#64748B' : '#94A3B8', fontWeight: s.num === current ? 700 : 500 }}>
+            {s.num < current ? '✓ ' : ''}{s.label}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -332,6 +338,7 @@ export default function HomeTravelWizard() {
           padding: 'clamp(24px, 5vw, 44px)',
           marginTop: '-40px', position: 'relative', zIndex: 10,
         }}>
+          <style>{WIZ_CSS}</style>
 
           {/* ── Loading ────────────────────────────────────────────────────── */}
           {submitting && (
@@ -394,6 +401,7 @@ export default function HomeTravelWizard() {
                       const maxed = !sel && moods.length >= 3;
                       return (
                         <VisualCard key={m.id} selected={sel} disabled={maxed}
+                          order={sel ? moods.indexOf(m.id) + 1 : undefined}
                           onClick={() => toggleMood(m.id)}
                           img={m.img} bg={m.bg} label={m.label} />
                       );
@@ -544,15 +552,21 @@ export default function HomeTravelWizard() {
                 </div>
               )}
 
-              {/* Navigation */}
-              <div style={{
+              {/* Navigation – am Handy als feste Leiste unten */}
+              <div className="wiz-nav" style={{
                 paddingTop: '22px', borderTop: '1px solid #F1F5F9',
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px',
               }}>
                 <div>
+                  {step === 1 && (
+                    <span className="wiz-count" aria-live="polite">
+                      {moods.length === 0 ? 'Bis zu 3 wählen' : `${moods.length} von 3 gewählt`}
+                    </span>
+                  )}
                   {step > 1 && (
                     <button
                       onClick={() => setStep(s => s - 1)}
+                      aria-label="Zurück"
                       style={{
                         display: 'inline-flex', alignItems: 'center', gap: '6px',
                         padding: '11px 18px', borderRadius: '12px',
@@ -562,7 +576,7 @@ export default function HomeTravelWizard() {
                       }}
                     >
                       <ChevronLeft size={16} strokeWidth={2.5} />
-                      Zurück
+                      <span className="wiz-back-txt">Zurück</span>
                     </button>
                   )}
                 </div>
@@ -591,12 +605,12 @@ export default function HomeTravelWizard() {
                       }}
                     >
                       <Plane size={18} strokeWidth={2.5} />
-                      Meinen Traumurlaub finden
-                      <Sparkles size={16} strokeWidth={2} />
+                      <span><span className="wiz-long">Meinen </span>Traumurlaub finden</span>
+                      <span className="wiz-long" style={{ display: 'inline-flex' }}><Sparkles size={16} strokeWidth={2} /></span>
                     </button>
                   )}
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <div className="wiz-free" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                     <ShieldCheck size={11} strokeWidth={2} color="#94A3B8" />
                     <span style={{ fontSize: '11px', color: '#94A3B8' }}>
                       100% kostenlos &amp; unverbindlich
@@ -612,3 +626,20 @@ export default function HomeTravelWizard() {
     </section>
   );
 }
+
+// Am Handy: Weiter-Leiste bleibt unten sichtbar, Schritt-Namen nur ab Tablet
+const WIZ_CSS = `
+.wiz-step-labels{display:none}
+.wiz-count{font-size:13px;font-weight:600;color:#64748B}
+@media (min-width:641px){
+  .wiz-step-labels{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px;font-size:11.5px}
+}
+@media (max-width:640px){
+  .wiz-nav{position:sticky;bottom:0;z-index:30;margin:0 -24px -24px;padding:12px 16px calc(12px + env(safe-area-inset-bottom)) !important;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid #E2E8F0 !important;border-radius:0 0 28px 28px;box-shadow:0 -6px 18px rgba(15,23,42,.06)}
+  .wiz-free{display:none !important}
+}
+@media (max-width:400px){
+  .wiz-back-txt,.wiz-long{display:none !important}
+  .wiz-nav button{padding-left:14px !important;padding-right:14px !important}
+}
+`;
