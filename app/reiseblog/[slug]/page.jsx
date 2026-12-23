@@ -13,7 +13,7 @@ import AASafetyBox from '@/components/travel/AASafetyBox';
 import { safetyNoteForBlogPage } from '@/lib/travel/safety-pages';
 import ArticleTravelCta from '@/components/blog/ArticleTravelCta';
 import ArticleSidebar from '@/components/blog/ArticleSidebar';
-import ArticleSideOffer from '@/components/blog/ArticleSideOffer';
+import ArticleSideOffer, { ArticleSecondOffer } from '@/components/blog/ArticleSideOffer';
 import DestinationGallery from '@/components/destinations/DestinationGallery';
 import RelatedArticles from '@/components/blog/RelatedArticles';
 import ArticleFeedback from '@/components/blog/ArticleFeedback';
@@ -234,6 +234,7 @@ export default async function ArticlePage({ params }) {
                   />
                 }
                 offerBox={<ArticleSideOffer destinationName={article.destination} check24RegionId={check24RegionId} topicText={topicText} />}
+                secondOfferBox={<ArticleSecondOffer destinationName={article.destination} check24RegionId={check24RegionId} topicText={topicText} />}
               />
             </div>
 

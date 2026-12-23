@@ -39,3 +39,16 @@ export default async function ArticleSideOffer({ destinationName, check24RegionI
   }
   return <PartnerOfferCard kind="package" destinationName={place ?? undefined} check24RegionId={place ? check24RegionId : null} compact={compact} />;
 }
+
+// Zweites Angebot für die Seitenleiste: Bei Hotel- und Ferienhaus-Artikeln steht oben
+// Booking.com bzw. FeWo-direkt – darunter zusätzlich die CHECK24-Pauschalreise
+// (Flug + Hotel). Nur wenn oben wirklich ein anderer Partner steht, sonst doppelt.
+export async function ArticleSecondOffer({ destinationName, check24RegionId = null, topicText = '' }) {
+  const place = specificPlace(destinationName);
+  const topic = blogTopic(topicText);
+  let firstIsOther = false;
+  if (topic === 'hotel') firstIsOther = (await getEarningProviders()).includes('booking');
+  else if (topic === 'ferienhaus') firstIsOther = Boolean(await getActiveProviderId('fewodirekt'));
+  if (!firstIsOther) return null;
+  return <PartnerOfferCard kind="package" destinationName={place ?? undefined} check24RegionId={place ? check24RegionId : null} />;
+}

@@ -12,7 +12,7 @@ const isSpecificDestination = d => typeof d === 'string' && d.trim().length > 1 
 
 // Bildergalerie: auf dem Computer hier in der Seitenleiste unter „Passende Reiseziele“,
 // auf Handy/Tablet im Artikel selbst (die Seitenleiste erscheint erst ab 1024 px).
-export default function ArticleSidebar({ tableOfContents, destination, relatedDestinations = [], galleryImages = [], creatorBox = null, offerBox = null, shareBox = null }) {
+export default function ArticleSidebar({ tableOfContents, destination, relatedDestinations = [], galleryImages = [], creatorBox = null, offerBox = null, secondOfferBox = null, shareBox = null }) {
   const specific = isSpecificDestination(destination);
 
   return (
@@ -121,6 +121,9 @@ export default function ArticleSidebar({ tableOfContents, destination, relatedDe
 
       {/* Normal-Flow: CTA und Share scrollen mit der Seite */}
       <div className="article-sidebar-normal">
+
+        {/* Zweites Angebot (z. B. CHECK24-Pauschalreise unter Booking.com) */}
+        {secondOfferBox}
 
         <div
           style={{
