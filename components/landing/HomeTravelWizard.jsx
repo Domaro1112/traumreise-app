@@ -200,6 +200,79 @@ function StepProgress({ current }) {
   );
 }
 
+// ── Live-Vorschau ─────────────────────────────────────────────────────────────
+// Zeigt schon während der Auswahl drei passende Ziele – aus derselben Regel-Logik
+// wie das Ergebnis (/api/traumreise/preview). Wird mit jeder Antwort genauer.
+function usePreview(moods, season, budget, duration) {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!moods.length) { setItems([]); return undefined; }
+    const params = new URLSearchParams();
+    params.set('m', moods.join(','));
+    params.set('l', moods.map(id => MOODS.find(m => m.id === id)?.label || id).join(','));
+    if (season) params.set('s', season);
+    if (budget) params.set('b', BUDGET_MAP[budget] || 'mid');
+    if (duration) params.set('d', DURATION_MAP[duration] || 'week');
+    const ctrl = new AbortController();
+    const t = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`/api/traumreise/preview?${params}`, { signal: ctrl.signal });
+        const data = await res.json();
+        if (Array.isArray(data?.items)) setItems(data.items);
+      } catch { /* Vorschau ist nur ein Extra – Fehler still ignorieren */ }
+      finally { if (!ctrl.signal.aborted) setLoading(false); }
+    }, 250);
+    return () => { clearTimeout(t); ctrl.abort(); };
+  }, [moods, season, budget, duration]);
+
+  return { items: moods.length ? items : [], loading };
+}
+
+function LivePreview({ items, loading }) {
+  if (!items.length && !loading) return null;
+
+  return (
+    <div className="wiz-preview" aria-live="polite">
+      <div className="wiz-preview-head">
+        <Sparkles size={13} strokeWidth={2.4} aria-hidden="true" />
+        <span>Erste Ideen für dich</span>
+        <span className="wiz-preview-sub">werden mit jeder Antwort genauer</span>
+      </div>
+      <div className="wiz-preview-row" style={{ opacity: loading ? 0.55 : 1 }}>
+        {(items.length ? items : [{}, {}, {}]).map((it, i) => (
+          <div key={it.destination ?? i} className="wiz-preview-item">
+            {it.image
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={it.image} alt="" loading="lazy" decoding="async" />
+              : <span className="wiz-preview-ph" />}
+            {it.destination && (
+              <span className="wiz-preview-name">{it.destination}</span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Kleine Vorschau-Bilder in der festen Leiste am Handy
+function MiniPreview({ items }) {
+  if (!items.length) return null;
+  return (
+    <span className="wiz-mini" aria-hidden="true">
+      {items.slice(0, 3).map((it, i) => (
+        it.image
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img key={it.destination ?? i} src={it.image} alt="" style={{ zIndex: 3 - i }} />
+          : null
+      ))}
+    </span>
+  );
+}
+
 function StepHeading({ title, hint }) {
   return (
     <div style={{ marginBottom: '16px' }}>
@@ -243,6 +316,7 @@ export default function HomeTravelWizard() {
   const [submitting,    setSubmitting]    = useState(false);
   const [resultId,      setResultId]      = useState(null);
   const [error,         setError]         = useState('');
+  const preview = usePreview(moods, season, budget, duration);
 
   const wizardTopRef = useRef(null);
   const didMountRef  = useRef(false);
@@ -545,6 +619,8 @@ export default function HomeTravelWizard() {
                 </div>
               )}
 
+              <LivePreview items={preview.items} loading={preview.loading} />
+
               {/* Error */}
               {error && (
                 <div style={{ padding: '12px 16px', borderRadius: '12px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#DC2626', fontSize: '14px', marginBottom: '16px' }}>
@@ -557,10 +633,13 @@ export default function HomeTravelWizard() {
                 paddingTop: '22px', borderTop: '1px solid #F1F5F9',
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px',
               }}>
-                <div>
+                <div className="wiz-nav-left">
                   {step === 1 && (
-                    <span className="wiz-count" aria-live="polite">
-                      {moods.length === 0 ? 'Bis zu 3 wählen' : `${moods.length} von 3 gewählt`}
+                    <span className="wiz-count-wrap">
+                      <MiniPreview items={preview.items} />
+                      <span className="wiz-count" aria-live="polite">
+                        {moods.length === 0 ? 'Bis zu 3 wählen' : `${moods.length} von 3 gewählt`}
+                      </span>
                     </span>
                   )}
                   {step > 1 && (
@@ -579,6 +658,7 @@ export default function HomeTravelWizard() {
                       <span className="wiz-back-txt">Zurück</span>
                     </button>
                   )}
+                  {step > 1 && <span className="wiz-mini-only"><MiniPreview items={preview.items} /></span>}
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
@@ -630,11 +710,30 @@ export default function HomeTravelWizard() {
 // Am Handy: Weiter-Leiste bleibt unten sichtbar, Schritt-Namen nur ab Tablet
 const WIZ_CSS = `
 .wiz-step-labels{display:none}
+.wiz-mini{display:none}
+.wiz-nav-left{display:flex;align-items:center;gap:10px}
 .wiz-count{font-size:13px;font-weight:600;color:#64748B}
+.wiz-preview{margin:-8px 0 22px;padding:12px;border-radius:16px;background:#F0F9FF;border:1px solid #E0F2FE}
+.wiz-preview-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;font-weight:700;color:#0369A1;font-family:var(--font-heading)}
+.wiz-preview-sub{font-weight:500;color:#64748B;font-family:inherit}
+.wiz-preview-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;transition:opacity .2s}
+.wiz-preview-item{position:relative;display:block;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#E0F2FE}
+.wiz-preview-item img{width:100%;height:100%;object-fit:cover;display:block;animation:wizFade .35s ease both}
+.wiz-preview-ph{position:absolute;inset:0;background:linear-gradient(90deg,#E0F2FE 0%,#F0F9FF 50%,#E0F2FE 100%);background-size:200% 100%;animation:wizShimmer 1.2s linear infinite}
+.wiz-preview-name{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-size:12px;font-weight:700;color:#fff;line-height:1.2;background:linear-gradient(180deg,rgba(15,23,42,0) 0%,rgba(15,23,42,.75) 100%);text-shadow:0 1px 4px rgba(0,0,0,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes wizFade{from{opacity:0}to{opacity:1}}
+@keyframes wizShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (min-width:641px){.wiz-preview-item{aspect-ratio:16/9}.wiz-preview-name{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.wiz-preview-item img,.wiz-preview-ph{animation:none}}
 @media (min-width:641px){
   .wiz-step-labels{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px;font-size:11.5px}
 }
 @media (max-width:640px){
+  .wiz-nav-left{display:flex;align-items:center;gap:10px}
+  .wiz-count-wrap{display:inline-flex;align-items:center;gap:8px}
+  .wiz-mini{display:inline-flex;align-items:center}
+  .wiz-mini img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 4px rgba(15,23,42,.18);margin-left:-9px;position:relative}
+  .wiz-mini img:first-child{margin-left:0}
   .wiz-nav{position:sticky;bottom:0;z-index:30;margin:0 -24px -24px;padding:12px 16px calc(12px + env(safe-area-inset-bottom)) !important;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid #E2E8F0 !important;border-radius:0 0 28px 28px;box-shadow:0 -6px 18px rgba(15,23,42,.06)}
   .wiz-free{display:none !important}
 }
