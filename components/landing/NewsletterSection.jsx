@@ -75,7 +75,7 @@ export default function NewsletterSection() {
                 marginBottom: '12px',
               }}
             >
-              Reise-Inspirationen &amp; exklusive Deals{' '}
+              Reise-Inspirationen &amp; Spartipps{' '}
               <span
                 style={{
                   background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%)',
@@ -98,8 +98,8 @@ export default function NewsletterSection() {
                 fontWeight: 500,
               }}
             >
-              Erhalte regelmäßig handverlesene Reiseideen, Tipps &amp; exklusive Angebote
-              die dich sprachlos machen.
+              Erhalte regelmäßig handverlesene Reiseideen und Spartipps,
+              die Lust aufs Reisen machen.
             </p>
 
             {/* Form */}
