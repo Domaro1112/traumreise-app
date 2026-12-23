@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import CreatorGalleryUploader from '@/components/creator/CreatorGalleryUploader';
 import CreatorImageUploader   from '@/components/creator/CreatorImageUploader';
@@ -249,6 +249,33 @@ function buildPayload(form, type) {
   return base;
 }
 
+// Automatisches Zwischenspeichern: so lange nach der letzten Änderung warten
+const AUTOSAVE_DELAY_MS = 12000;
+// Nur Entwürfe und abgelehnte Beiträge werden automatisch gespeichert (Status bleibt unverändert)
+const AUTOSAVE_STATUSES = ['draft', 'rejected'];
+
+const timeLabel = d => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+
+// Hinweis unter den Buttons: Stand des automatischen Speicherns
+function AutoSaveNote({ auto, isNew }) {
+  const { state, at } = auto;
+  let text, color = '#64748B', icon = null;
+  if (state === 'saving') { text = 'Wird gespeichert …'; }
+  else if (state === 'saved' && at) { text = `Automatisch gespeichert um ${timeLabel(at)} Uhr`; color = '#059669'; icon = '✓ '; }
+  else if (state === 'pending') { text = at ? `Zuletzt gespeichert um ${timeLabel(at)} Uhr · neue Änderungen werden gleich gespeichert` : 'Deine Änderungen werden gleich automatisch gespeichert.'; }
+  else if (state === 'error') { text = 'Automatisches Speichern hat gerade nicht geklappt. Bitte tippe auf „Als Entwurf speichern“.'; color = '#DC2626'; }
+  else if (state === 'needs-title') { text = 'Gib einen Titel ein – danach wird dein Beitrag automatisch als Entwurf gespeichert.'; color = '#D97706'; }
+  else { text = isNew ? 'Sobald du einen Titel eingibst, wird dein Beitrag automatisch als Entwurf gespeichert.' : 'Deine Änderungen werden automatisch gespeichert.'; }
+  return (
+    <div aria-live="polite" style={{ margin: '10px 0 0', fontSize: '12.5px', lineHeight: 1.5 }}>
+      <p style={{ margin: 0, color }}>{icon}{text}</p>
+      {isNew && (
+        <p style={{ margin: '2px 0 0', color: '#94A3B8' }}>Nach dem ersten Speichern kannst du Bilder hinzufügen.</p>
+      )}
+    </div>
+  );
+}
+
 export default function CreatorHub({ profile, initialSubmissions, token, embedded = false, imageRightsAcceptedAt = null }) {
   const [submissions, setSubmissions] = useState(initialSubmissions);
   const [activeTab, setActiveTab]     = useState('content');
@@ -261,6 +288,21 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
   const [expMissing, setExpMissing]   = useState(false);
   const [rightsAt, setRightsAt]       = useState(imageRightsAcceptedAt);
 
+  // ── Automatisches Zwischenspeichern ──────────────────────────────────────
+  // auto: { state: 'idle' | 'pending' | 'saving' | 'saved' | 'error' | 'needs-title', at?: Date }
+  const [auto, setAuto]   = useState({ state: 'idle' });
+  const lastSavedRef      = useRef('');     // zuletzt gespeicherter Stand (JSON)
+  const editingIdRef      = useRef(null);   // aktuelle ID auch für Timer/Events
+  const pendingRef        = useRef(null);   // laufende automatische Speicherung
+  const timerRef          = useRef(null);
+  const savingRef         = useRef(false);
+  const formRef           = useRef(form);
+  const typeRef           = useRef(null);
+  formRef.current = form;
+  savingRef.current = saving;
+  editingIdRef.current = editingId;
+  typeRef.current = editingType ?? activeTab;
+
   const TABS = [
     { id: 'content', label: 'Meine Inhalte' },
     { id: 'guide',   label: '📖 Guide' },
@@ -271,24 +313,33 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
   const isFormTab = ['guide', 'tip', 'route'].includes(activeTab);
 
   function openNewForm(type) {
+    clearTimeout(timerRef.current);
     setEditingId(null);
     setEditingType(type);
     setForm(EMPTY_FORM);
+    lastSavedRef.current = JSON.stringify(buildPayload(EMPTY_FORM, type));
+    setAuto({ state: 'idle' });
     setError('');
     setSuccessMsg('');
     setActiveTab(type);
   }
 
   function openEditForm(submission) {
+    clearTimeout(timerRef.current);
+    const f = formFromSubmission(submission);
     setEditingId(submission.id);
     setEditingType(submission.type);
-    setForm(formFromSubmission(submission));
+    setForm(f);
+    lastSavedRef.current = JSON.stringify(buildPayload(f, submission.type));
+    setAuto({ state: 'idle' });
     setError('');
     setSuccessMsg('');
     setActiveTab(submission.type);
   }
 
   function cancelForm() {
+    clearTimeout(timerRef.current);
+    setAuto({ state: 'idle' });
     setEditingId(null);
     setEditingType(null);
     setForm(EMPTY_FORM);
@@ -296,7 +347,106 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
     setActiveTab('content');
   }
 
+  // Darf gerade automatisch gespeichert werden?
+  const currentStatus = () => {
+    const id = editingIdRef.current;
+    if (!id) return 'new';
+    return submissions.find(x => x.id === id)?.status ?? 'draft';
+  };
+
+  const autoSave = useCallback(async ({ keepalive = false } = {}) => {
+    if (savingRef.current || pendingRef.current) return;
+    const type = typeRef.current;
+    if (!['guide', 'tip', 'route'].includes(type)) return;
+    const payload = buildPayload(formRef.current, type);
+    const json = JSON.stringify(payload);
+    if (json === lastSavedRef.current) return;
+    const status = currentStatus();
+    if (status !== 'new' && !AUTOSAVE_STATUSES.includes(status)) return;
+    // Ohne Titel kann der Server nichts anlegen → Hinweis statt Fehler
+    if (!String(payload.title ?? '').trim()) { setAuto({ state: 'needs-title' }); return; }
+    // Beim Verlassen der Seite nur bestehende Entwürfe sichern (keine doppelten Neuanlagen)
+    const id = editingIdRef.current;
+    if (keepalive && !id) return;
+
+    setAuto({ state: 'saving' });
+    const run = (async () => {
+      const res = id
+        ? await fetch(`/api/creator-onboarding/${token}/submissions/${id}`, {
+            method: 'PATCH', keepalive,
+            headers: { 'Content-Type': 'application/json' },
+            // ohne status → der Status bleibt, wie er ist
+            body: JSON.stringify({ ...payload, type }),
+          })
+        : await fetch(`/api/creator-onboarding/${token}/submissions`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...payload, type, status: 'draft' }),
+          });
+      if (keepalive) return;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.submission) throw new Error(data.error ?? 'save');
+      const saved = data.submission;
+      lastSavedRef.current = json;
+      if (id) {
+        setSubmissions(prev => prev.map(x => x.id === id ? saved : x));
+      } else {
+        setSubmissions(prev => [saved, ...prev]);
+        editingIdRef.current = saved.id;
+        setEditingId(saved.id);   // schaltet auch den Bild-Upload frei
+      }
+      setAuto({ state: 'saved', at: new Date() });
+    })();
+    pendingRef.current = run;
+    try { await run; } catch { setAuto({ state: 'error' }); } finally { pendingRef.current = null; }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, submissions]);
+
+  // Nach jeder Änderung: kurz warten, dann still speichern
+  useEffect(() => {
+    if (!isFormTab) return undefined;
+    const type = editingType ?? activeTab;
+    const json = JSON.stringify(buildPayload(form, type));
+    if (json === lastSavedRef.current) return undefined;
+    // Neues, noch leeres Formular: nichts zu speichern
+    if (!editingIdRef.current && json === JSON.stringify(buildPayload(EMPTY_FORM, type))) return undefined;
+    setAuto(a => (a.state === 'saving' ? a : { state: 'pending', at: a.at }));
+    clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => { autoSave(); }, AUTOSAVE_DELAY_MS);
+    return () => clearTimeout(timerRef.current);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form]);
+
+  // Tab wechseln, App schließen, Handy sperren: sofort sichern
+  useEffect(() => {
+    if (!isFormTab) return undefined;
+    const flush = () => { if (document.visibilityState === 'hidden') autoSave({ keepalive: true }); };
+    const onHide = () => autoSave({ keepalive: true });
+    const onBeforeUnload = e => {
+      const dirty = JSON.stringify(buildPayload(formRef.current, typeRef.current)) !== lastSavedRef.current;
+      if (dirty && !editingIdRef.current) { e.preventDefault(); e.returnValue = ''; }
+    };
+    document.addEventListener('visibilitychange', flush);
+    window.addEventListener('pagehide', onHide);
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => {
+      document.removeEventListener('visibilitychange', flush);
+      window.removeEventListener('pagehide', onHide);
+      window.removeEventListener('beforeunload', onBeforeUnload);
+    };
+  }, [isFormTab, autoSave]);
+
+  // Schließen: offene Änderungen vorher noch sichern
+  async function closeForm() {
+    clearTimeout(timerRef.current);
+    if (pendingRef.current) await pendingRef.current.catch(() => {});
+    await autoSave();
+    cancelForm();
+  }
+
   async function handleSave(status) {
+    clearTimeout(timerRef.current);
+    if (pendingRef.current) await pendingRef.current.catch(() => {});
     setError('');
     setSuccessMsg('');
     if (status === 'submitted' && !experienceComplete(normalizeExperience(form.experience))) {
@@ -309,7 +459,9 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
     setSaving(true);
     try {
       const type = editingType ?? activeTab;
-      const payload = { ...buildPayload(form, type), type, status };
+      const editingId = editingIdRef.current;   // kann gerade automatisch angelegt worden sein
+      const base = buildPayload(form, type);
+      const payload = { ...base, type, status };
       let res;
       if (editingId) {
         res = await fetch(`/api/creator-onboarding/${token}/submissions/${editingId}`, {
@@ -327,6 +479,8 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? 'Fehler beim Speichern.');
       const saved = data.submission;
+      lastSavedRef.current = JSON.stringify(base);
+      setAuto({ state: 'saved', at: new Date() });
       if (editingId) {
         setSubmissions(prev => prev.map(s => s.id === editingId ? saved : s));
       } else {
@@ -757,18 +911,14 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
               {saving ? '…' : 'Zur Prüfung einreichen'}
             </button>
             <button
-              onClick={cancelForm}
+              onClick={closeForm}
               disabled={saving}
               style={{ padding: '11px 16px', borderRadius: '10px', border: 'none', background: 'transparent', color: '#94A3B8', fontSize: '14px', fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit' }}
             >
-              Abbrechen
+              Schließen
             </button>
             </div>
-            {!editingId && !saving && (
-              <p style={{ margin: '8px 0 0', fontSize: '12px', color: '#64748B', lineHeight: 1.5 }}>
-                Nach dem Speichern kannst du Bilder hinzufügen.
-              </p>
-            )}
+            <AutoSaveNote auto={auto} isNew={!editingId} />
           </div>
         </div>
       )}
