@@ -180,7 +180,7 @@ export async function archiveBlogArticle(id) {
     .from('blog_articles')
     .update({ status: 'archived', updated_at: new Date().toISOString() })
     .eq('id', id)
-    .select('id, status')
+    .select('id, slug, status')
     .single();
   if (error) throw new Error(error.message);
   return data;

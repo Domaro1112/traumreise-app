@@ -134,7 +134,7 @@ export async function publishDestination(id) {
     .from('destinations')
     .update({ status: 'published', published_at: new Date().toISOString() })
     .eq('id', id)
-    .select('id, status, published_at')
+    .select('id, slug, status, published_at')
     .single();
   if (error) throw new Error(error.message);
   return data;
@@ -147,7 +147,7 @@ export async function archiveDestination(id) {
     .from('destinations')
     .update({ status: 'archived' })
     .eq('id', id)
-    .select('id, status')
+    .select('id, slug, status')
     .single();
   if (error) throw new Error(error.message);
   return data;

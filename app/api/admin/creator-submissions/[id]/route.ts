@@ -4,6 +4,7 @@ import { createServerClient } from '@/lib/supabase/server';
 import { sendCreatorSubmissionDecision } from '@/lib/email';
 import { contentLabel, contentUrl, creatorEmail, hubUrl } from '@/lib/creator-links';
 import { revalidateCreatorPages } from '@/lib/creator-revalidate';
+import { pingIndexNow } from '@/lib/seo/indexnow';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -122,6 +123,12 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     if (update.status !== undefined || existing.status === 'published') {
       const { data: owner } = await supabase.from('creator_profiles').select('slug').eq('id', data.creator_profile_id).maybeSingle();
       revalidateCreatorPages(owner?.slug);
+      // Veröffentlichte, geänderte oder zurückgezogene Beiträge an Bing melden (IndexNow)
+      if (data?.slug) {
+        const pages = [contentUrl(data.type, data.slug)];
+        if (owner?.slug) pages.push(`/creator/${owner.slug}`);
+        after(() => pingIndexNow(pages));
+      }
     }
 
     // Creator über die Entscheidung informieren (nur beim Wechsel des Status)

@@ -12,6 +12,6 @@ export default function robots() {
       { userAgent: '*', allow: '/', disallow: PRIVATE_PATHS },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
+    // Keine „Host:“-Zeile: die kennt nur Yandex, Bing meldet sie als Fehler.
   };
 }

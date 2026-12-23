@@ -3,6 +3,7 @@ import { calculateSeoScore, calculateLlmoScore, scoreBadgeStyle } from '@/lib/bl
 import { Suspense } from 'react';
 import { AlertTriangle, Code2, Cpu, Globe, MapPin, FileText, CheckCircle } from 'lucide-react';
 import SeoLlmoFilters from '@/components/admin/SeoLlmoFilters';
+import IndexNowButton from '@/components/admin/IndexNowButton';
 
 export const metadata = {
   title: 'SEO & LLMO | ApeAround Admin',
@@ -251,6 +252,8 @@ export default async function SeoLlmoPage({ searchParams }) {
           Interne Prüfung auf Basis der Datenbankfelder — keine externen Crawler-Daten angebunden.
         </p>
       </div>
+
+      <IndexNowButton />
 
       {/* ── Indexierung: live aus robots.js und sitemap.js geprüft ─────────────── */}
       <div style={{

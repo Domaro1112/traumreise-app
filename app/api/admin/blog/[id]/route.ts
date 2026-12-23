@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { getBlogAdmin, updateBlogArticle, deleteBlogArticle } from '@/repositories/blog-cms';
+import { pingIndexNow } from '@/lib/seo/indexnow';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -36,6 +37,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     revalidatePath('/reiseblog');
     if (article.slug) {
       revalidatePath(`/reiseblog/${article.slug}`);
+      // Änderung an einem veröffentlichten Artikel an Bing melden (IndexNow)
+      if (article.status === 'published') after(() => pingIndexNow([`/reiseblog/${article.slug}`]));
     }
     return NextResponse.json({ article });
   } catch (err) {

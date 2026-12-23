@@ -161,6 +161,6 @@ export const config = {
      * - /_next/* (Next.js internals)
      * - Static files (favicon, sitemap, robots, llms.txt, /images/* und alle Dateien mit Bild-/Font-Endung)
      */
-    '/((?!access|api|_next/static|_next/image|_next/data|images/|img/|favicon.ico|sitemap.xml|robots.txt|llms.txt|.*\\.(?:jpg|jpeg|png|webp|avif|gif|svg|ico|woff2?|ttf)$).*)',
+    '/((?!access|api|_next/static|_next/image|_next/data|images/|img/|favicon.ico|sitemap.xml|robots.txt|llms.txt|.*\\.(?:jpg|jpeg|png|webp|avif|gif|svg|ico|woff2?|ttf|txt)$).*)',
   ],
 };

@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { publishDestination } from '@/repositories/destinations-cms';
+import { pingIndexNow } from '@/lib/seo/indexnow';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -14,6 +15,8 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
     const { id } = await params;
     const destination = await publishDestination(id);
+    // Neues Reiseziel sofort an Bing melden (IndexNow)
+    if (destination?.slug) after(() => pingIndexNow([`/reiseziele/${destination.slug}`, '/reiseziele']));
     return NextResponse.json({ destination });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unbekannter Fehler.';
