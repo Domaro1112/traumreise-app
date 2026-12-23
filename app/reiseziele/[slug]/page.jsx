@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import ArticleDisclaimer from '@/components/blog/ArticleDisclaimer';
 import AASafetyBox from '@/components/travel/AASafetyBox';
 import { safetyNoteForDestinationPage } from '@/lib/travel/safety-pages';
@@ -11,7 +11,8 @@ import Container from '@/components/layout/Container';
 import DestinationAffiliateSection from '@/components/destinations/DestinationAffiliateSection';
 import DestinationFAQ from '@/components/destinations/DestinationFAQ';
 import DestinationGallery from '@/components/destinations/DestinationGallery';
-import { getDestinationBySlugPublic, listPublishedSlugs } from '@/repositories/destinations-cms';
+import { getDestinationBySlugPublic, listPublishedSlugs, listPublishedDestinations } from '@/repositories/destinations-cms';
+import { getBlogArticleBySlugPublic } from '@/repositories/blog-cms';
 import { ogImagesFrom } from '@/lib/seo/og';
 import { parseInlineLinks, stripInlineLinks } from '@/lib/inline-links';
 import CreatorVideos from '@/components/creator/CreatorVideos';
@@ -46,6 +47,28 @@ async function resolveDestination(slug) {
   }
   console.warn(`[page] resolveDestination: "${slug}" not found or not published → notFound()`);
   return null;
+}
+
+// ── Alte oder falsche Adressen weiterleiten statt Fehlerseite ────────────────
+// 1) Blogartikel unter /reiseziele/… (z. B. alte Links) → /reiseblog/…
+// 2) Reiseziel mit leicht anderem Slug (z. B. /reiseziele/ostsee → /reiseziele/ostsee-deutschland)
+const toSlug = s => String(s ?? '').toLowerCase()
+  .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+async function redirectOrNotFound(slug) {
+  const s = toSlug(slug);
+  if (s) {
+    const article = await getBlogArticleBySlugPublic(s).catch(() => null);
+    if (article) permanentRedirect(`/reiseblog/${s}`);
+    const all = await listPublishedDestinations().catch(() => []);
+    const hits = all.filter(d => d?.slug && d.slug !== s && (
+      toSlug(d.name) === s || d.slug.startsWith(`${s}-`) || toSlug(d.name).startsWith(`${s}-`)
+    ));
+    // nur eindeutige Treffer weiterleiten, sonst lieber die Fehlerseite
+    if (hits.length === 1) permanentRedirect(`/reiseziele/${hits[0].slug}`);
+  }
+  notFound();
 }
 
 // ── Static params ─────────────────────────────────────────────────────────────
@@ -239,7 +262,7 @@ function SectionHeading({ children }) {
 export default async function DestinationPage({ params }) {
   const { slug } = await params;
   const dest = await resolveDestination(slug);
-  if (!dest) notFound();
+  if (!dest) await redirectOrNotFound(slug);
 
   const camping = campingInfoFor(dest);
   // Buchungs-Buttons nur für Partner, die im Admin aktiviert sind und eine ID haben

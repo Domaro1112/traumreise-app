@@ -13,7 +13,7 @@ const TYPE_ICON = { guide: BookOpen, tip: Lightbulb, route: Route };
 
 function Avatar({ creator }) {
   return creator?.image
-    ? <img src={creator.image} alt="" width={28} height={28} loading="lazy" className="lc-ava" />
+    ? <img src={creator.image} alt={creator.name ? `Profilbild von ${creator.name}` : 'Profilbild'} width={28} height={28} loading="lazy" className="lc-ava" />
     : <span className="lc-ava lc-ava-txt" aria-hidden="true">{initials(creator?.name)}</span>;
 }
 
@@ -42,7 +42,7 @@ export default async function LatestCreatorContent() {
               <li key={it.id}>
                 <Link href={contentHref(it.type, it.slug)} className="lc-card">
                   <span className="lc-img">
-                    {cover ? <img src={cover} alt="" loading="lazy" decoding="async" /> : <span className="lc-noimg" aria-hidden="true" />}
+                    {cover ? <img src={cover} alt={it.title || contentLabel(it.type)} loading="lazy" decoding="async" /> : <span className="lc-noimg" aria-hidden="true" />}
                     <span className="lc-type"><Icon size={11} strokeWidth={2.4} aria-hidden="true" />{contentLabel(it.type)}</span>
                   </span>
                   <span className="lc-body">

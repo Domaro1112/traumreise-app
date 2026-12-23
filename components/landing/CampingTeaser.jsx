@@ -35,7 +35,7 @@ export default function CampingTeaser() {
                 className="ct-tile"
                 aria-label={`Campingplätze: ${r.name} – bei camping.info ansehen (Anzeige, öffnet in neuem Tab)`}
               >
-                <img src={r.image || r.fallback} alt="" loading="lazy" decoding="async" className="ct-img" />
+                <img src={r.image || r.fallback} alt={`Campingplatz-Region ${r.name}`} loading="lazy" decoding="async" className="ct-img" />
                 <span className="ct-shade" aria-hidden="true" />
                 <span className="ct-ad">Anzeige</span>
                 <span className="ct-body">

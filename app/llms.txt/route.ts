@@ -1,6 +1,8 @@
 import { SITE_URL } from '@/lib/site-config';
 import { listPublishedDestinations } from '@/repositories/destinations-cms';
 import { listPublishedBlogArticles } from '@/repositories/blog-cms';
+import { listPublishedByType } from '@/lib/creator-content-server';
+import { contentHref } from '@/lib/creator-content';
 
 // llms.txt – kurze Übersicht für KI-Suchen (ChatGPT, Claude, Perplexity …), siehe llmstxt.org.
 // Bewusst ohne Partnermarken (z. B. Expedia-Regel 5.1.7: keine Marken in Meta-Angaben).
@@ -18,12 +20,20 @@ const SECTIONS: [string, string, string][] = [
   ['/koffer-gepaeck', 'Koffer & Gepäck', 'Handgepäck-Maße, Koffer-Tipps und Packliste.'],
   ['/motorradurlaub', 'Motorradurlaub', 'Ideen und Planer für Motorradreisen.'],
   ['/inspiration', 'Reise-Inspiration', 'Reiseideen nach Jahreszeit, Reiseart und Region.'],
+  ['/reiseguides', 'Reiseguides', 'Ausführliche Guides von Reise-Creatorn aus eigener Erfahrung.'],
+  ['/reisetipps', 'Reisetipps', 'Kurze, persönliche Tipps von Reise-Creatorn zu einzelnen Orten.'],
+  ['/reiserouten', 'Reiserouten', 'Erprobte Routen von Reise-Creatorn mit Stationen und Dauer.'],
+  ['/creator', 'Creator', 'Profile der Reise-Creator im ApeAround Creator Club.'],
 ];
 
 export async function GET() {
-  const [destinations, articles] = await Promise.all([
+  // Alle veröffentlichten Inhalte – KI-Suchen sollen jede Seite finden können
+  const [destinations, articles, guides, tips, routes] = await Promise.all([
     listPublishedDestinations({ cdn: false }).catch(() => []),
-    listPublishedBlogArticles({ limit: 40 }).catch(() => []),
+    listPublishedBlogArticles().catch(() => []),
+    listPublishedByType('guide', 500).catch(() => []),
+    listPublishedByType('tip', 500).catch(() => []),
+    listPublishedByType('route', 500).catch(() => []),
   ]);
 
   const lines: string[] = [
@@ -51,6 +61,15 @@ export async function GET() {
     for (const a of articles as { slug?: string; title?: string }[]) {
       if (!a?.slug || !a?.title) continue;
       lines.push(`- [${a.title}](${SITE_URL}/reiseblog/${a.slug})`);
+    }
+  }
+
+  const creatorItems = [...guides, ...tips, ...routes] as { type?: string; slug?: string; title?: string; creator?: { name?: string } }[];
+  if (creatorItems.length) {
+    lines.push('', '## Beiträge von Reise-Creatorn', '', 'Persönliche Erfahrungsberichte von Creatorn aus dem ApeAround Creator Club.', '');
+    for (const c of creatorItems) {
+      if (!c?.slug || !c?.title || !c?.type) continue;
+      lines.push(`- [${c.title}](${SITE_URL}${contentHref(c.type, c.slug)})${c.creator?.name ? `: von ${c.creator.name}` : ''}`);
     }
   }
 

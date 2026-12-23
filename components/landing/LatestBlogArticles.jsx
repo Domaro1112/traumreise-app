@@ -19,7 +19,7 @@ function Meta({ a, light = false }) {
 
 function Img({ a, className }) {
   return a.imageUrl
-    ? <img src={a.imageUrl} alt="" loading="lazy" decoding="async" className={`${className} hero-focus-img`} style={focusVars(a.imageUrl)} />
+    ? <img src={a.imageUrl} alt={a.title || 'Reiseblog-Artikel'} loading="lazy" decoding="async" className={`${className} hero-focus-img`} style={focusVars(a.imageUrl)} />
     : <span className={`${className} lb-noimg`} aria-hidden="true" />;
 }
 

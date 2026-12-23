@@ -17,7 +17,7 @@ export default function HeroSection({ focus }) {
         <source media="(max-width: 600px)" srcSet="/images/hero/apearound-hero-strand-mobil.webp" />
         <img
           src="/images/hero/apearound-hero-strand.webp"
-          alt=""
+          alt="Strand am Meer – mit ApeAround deine Traumreise finden"
           width={1913}
           height={822}
           fetchPriority="high"

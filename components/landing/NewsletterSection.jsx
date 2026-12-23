@@ -25,7 +25,7 @@ export default function NewsletterSection() {
           <picture className="newsletter-bg-picture" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
             <img
               src="/images/newsletter/newsletter-bild.jpg"
-              alt=""
+              alt="Reiseinspiration aus dem ApeAround-Newsletter"
               aria-hidden="true"
               className="newsletter-bg-img"
               style={{

@@ -9,6 +9,7 @@ import ArticleContent from '@/components/blog/ArticleContent';
 import ArticleKeyTakeaways from '@/components/blog/ArticleKeyTakeaways';
 import ArticleFAQ from '@/components/blog/ArticleFAQ';
 import ArticleDisclaimer from '@/components/blog/ArticleDisclaimer';
+import ArticleAuthorBox from '@/components/blog/ArticleAuthorBox';
 import AASafetyBox from '@/components/travel/AASafetyBox';
 import { safetyNoteForBlogPage } from '@/lib/travel/safety-pages';
 import ArticleTravelCta from '@/components/blog/ArticleTravelCta';
@@ -208,6 +209,7 @@ export default async function ArticlePage({ params }) {
                   text="Gefunden im ApeAround Reiseblog"
                   image={article.heroImageUrl || article.coverImageUrl || ''}
                 />
+                <ArticleAuthorBox name={article.author} bio={article.authorBio} />
                 <ArticleDisclaimer lastUpdated={article.lastUpdated} date={article.date} />
                 <RelatedArticles
                   articles={relatedArticleData}

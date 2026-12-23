@@ -262,7 +262,7 @@ function LivePreview({ items, loading, remaining, onPick }) {
           >
             {it.image
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={it.image} alt="" loading="lazy" decoding="async" />
+              ? <img src={it.image} alt={it.destination || ''} loading="lazy" decoding="async" />
               : <span className="wiz-preview-ph" />}
             {it.destination && (
               <span className="wiz-preview-name">{it.destination}</span>
@@ -288,7 +288,7 @@ function MiniPreview({ items }) {
       {items.slice(0, 3).map((it, i) => (
         it.image
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img key={it.destination ?? i} src={it.image} alt="" style={{ zIndex: 3 - i }} />
+          ? <img key={it.destination ?? i} src={it.image} alt={it.destination || ''} style={{ zIndex: 3 - i }} />
           : null
       ))}
     </span>

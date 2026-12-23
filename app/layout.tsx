@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   other: { verification: "cc7c379370f8101d62125b12574ba4fb" },
   title: "ApeAround – Finde deine Traumreise",
   description:
-    "Beantworte ein paar Fragen und entdecke Reiseziele, die zu dir passen – mit Reiseguides, Kostenüberblick und Tipps zu Hotels, Ferienhäusern, Ferienparks, Camping und Wohnmobil. Kostenlos und unverbindlich.",
+    "Finde in wenigen Klicks dein passendes Reiseziel – mit Reiseguides, Kostenüberblick und Tipps zu Hotels, Ferienhäusern, Camping und Wohnmobil. Kostenlos.",
   keywords: ["Reisefinder", "Reiseplaner", "Traumreise", "Urlaub", "Reiseinspiration", "Ferienhaus", "Ferienwohnung", "Ferienpark", "Campingurlaub", "Wohnmobil mieten", "Urlaub für Alleinerziehende", "Familienurlaub"],
   openGraph: {
     title: "ApeAround – Finde deine Traumreise",
