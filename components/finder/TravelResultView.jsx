@@ -74,6 +74,55 @@ function buildWhyWon(result, personality, matchPct) {
   return reasons.filter(r => r.length > 3).slice(0, 5);
 }
 
+// Creator-Tipp zum Ziel: nur wenn es einen freigegebenen Beitrag genau zu diesem Ziel gibt
+const TIP_LABEL = { guide: 'Reiseguide', tip: 'Reisetipp', route: 'Reiseroute' };
+function CreatorTipCard({ tip, destination }) {
+  const first = String(tip.creatorName || '').split(' ')[0] || 'unserem Creator';
+  const label = TIP_LABEL[tip.type] ?? 'Beitrag';
+  const initials = String(tip.creatorName || 'A').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  return (
+    <section aria-label={`Tipp von ${first} zu ${destination}`} className="ctip">
+      <style>{CTIP_CSS}</style>
+      <div className="ctip-main">
+        <a href={tip.creatorHref} className="ctip-avatar" aria-label={`Profil von ${tip.creatorName}`}>
+          {tip.creatorImage
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={tip.creatorImage} alt="" loading="lazy" />
+            : <span>{initials}</span>}
+        </a>
+        <div className="ctip-body">
+          <span className="ctip-kicker"><MessageCircleHeart size={13} strokeWidth={2.4} aria-hidden="true" /> {label} von {first} · Creator Club</span>
+          <strong className="ctip-title">{tip.title}</strong>
+          {tip.excerpt && <p className="ctip-text">{tip.excerpt}</p>}
+          <a href={tip.href} className="ctip-btn">{label} lesen <ArrowRight size={15} strokeWidth={2.4} aria-hidden="true" /></a>
+        </div>
+      </div>
+      {tip.cover && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="ctip-cover" src={tip.cover} alt="" loading="lazy" />
+      )}
+    </section>
+  );
+}
+const CTIP_CSS = `
+.ctip{display:flex;gap:16px;align-items:stretch;margin-bottom:12px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#FDF2F8 0%,#FFFFFF 60%);border:1px solid #FBCFE8;box-shadow:0 4px 18px rgba(15,23,42,.05)}
+.ctip-main{display:flex;gap:14px;align-items:flex-start;flex:1;min-width:0}
+.ctip-avatar{width:52px;height:52px;flex-shrink:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#FCE7F3;color:#9D174D;font-weight:800;font-size:16px;text-decoration:none;border:2px solid #fff;box-shadow:0 2px 8px rgba(157,23,77,.18)}
+.ctip-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.ctip-body{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.ctip-kicker{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#BE185D}
+.ctip-title{font-family:var(--font-heading);font-size:16px;font-weight:800;color:#0F172A;line-height:1.3}
+.ctip-text{margin:0;font-size:13.5px;line-height:1.55;color:#475569;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ctip-btn{margin-top:6px;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;min-height:40px;border-radius:11px;background:#fff;border:1.5px solid #F9A8D4;color:#9D174D;font-size:13.5px;font-weight:700;text-decoration:none}
+.ctip-btn:hover{background:#FDF2F8}
+.ctip-cover{width:180px;flex-shrink:0;border-radius:14px;object-fit:cover;aspect-ratio:4/3;align-self:center}
+@media (max-width:640px){
+  .ctip{flex-direction:column-reverse;padding:14px}
+  .ctip-cover{width:100%;aspect-ratio:16/9}
+  .ctip-btn{align-self:stretch;justify-content:center}
+}
+`;
+
 function SectionLabel({ text, color = ACCENT }) {
   return (
     <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', color, fontFamily: 'var(--font-heading)', marginBottom: '3px' }}>
@@ -981,6 +1030,8 @@ export default function TravelResultView({ earning = [], packingListHref = null,
             <AnalysisBannerCard intro={cur.kiWhy || null} reasons={buildWhyWon(cur, personality, match.pct).slice(0, cur.kiWhy ? 3 : 5)} />
           </section>
         </div>
+
+        {cur.creatorTip && <CreatorTipCard tip={cur.creatorTip} destination={cur.destination} />}
 
         {/* ── DETAILS STRIP ───────────────────────────────────────────────── */}
         {(cur.weather || cur.flightTime || cur.budgetPerDay || cur.highlights?.length > 0) && (

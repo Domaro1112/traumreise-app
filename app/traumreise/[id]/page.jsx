@@ -13,6 +13,8 @@ import { safetyNoteFor } from '@/lib/traumreise/safety-notes';
 import { wantsCamping, campingOffersFor } from '@/lib/traumreise/camping-offers';
 import { fewoDirektUrlFor } from '@/lib/traumreise/fewo-direkt';
 import CreatorStyleResult from '@/components/creator/CreatorStyleResult';
+import { loadCreatorContent } from '@/lib/creator-content-server';
+import { contentHref } from '@/lib/creator-content';
 
 const normName = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -152,6 +154,25 @@ export default async function TravelResultPage({ params }) {
     };
   });
 
+  // Creator-Tipp je Ziel: nur ein freigegebener Beitrag genau zu diesem Ziel (kein Länder-Treffer)
+  const creatorTips = await Promise.all(results.map(async r => {
+    const full = String(r.destination ?? '').trim();
+    const short = full.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+    for (const name of [...new Set([full, short])].filter(Boolean)) {
+      const { items, matched } = await loadCreatorContent({ destination: name, limit: 1, fallbackLatest: false });
+      const it = matched ? items[0] : null;
+      if (it?.creator?.slug) {
+        return {
+          type: it.type, title: it.title, excerpt: it.excerpt ?? '',
+          href: contentHref(it.type, it.slug), cover: it.images?.[0] ?? null,
+          creatorName: it.creator.name ?? '', creatorImage: it.creator.image ?? null, creatorHref: `/creator/${it.creator.slug}`,
+        };
+      }
+    }
+    return null;
+  }));
+  const resultsWithTips = results.map((r, i) => (creatorTips[i] ? { ...r, creatorTip: creatorTips[i] } : r));
+
   // Überraschungsziel: ebenfalls mit CHECK24-Link (ältere Ergebnisse haben noch keine catalogId → über den Namen)
   const surpriseRaw = analysis.surprise ?? null;
   const surprise = surpriseRaw ? (() => {
@@ -184,7 +205,7 @@ export default async function TravelResultPage({ params }) {
         <ResultPageClient
           earning={await getEarningProviders()}
           sessionId={id}
-          results={results}
+          results={resultsWithTips}
           personality={analysis.personality}
           interests={session.mood_selection ?? []}
           packingList={analysis.packingList}
