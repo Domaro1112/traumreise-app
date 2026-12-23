@@ -19,7 +19,7 @@ export default function ArticleAuthorBox({ name, bio }) {
       <div className="aab-body">
         <span className="aab-kicker">Über den Autor</span>
         <p className="aab-name">{author}</p>
-        {isFounder && <p className="aab-role">Gründer von ApeAround · Reiseautor</p>}
+        {isFounder && <p className="aab-role">Gründer von ApeAround · Reiseblogautor</p>}
         {text && <p className="aab-text">{text}</p>}
         <div className="aab-row">
           {isFounder && <span className="aab-fact"><MapPin size={14} strokeWidth={2.2} aria-hidden="true" />Freudenberg im Siegerland</span>}
