@@ -7,7 +7,7 @@
 // Mit hotelLinks: zweiter Reiter „Hotel verlinken“ → [Text](hotel:anbieter|ort|bild|adresse).
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Link2, Link2Off, Search, X, MapPin, BookOpen, FileText, Building2 } from 'lucide-react';
+import { Link2, Link2Off, Search, X, MapPin, BookOpen, FileText, Building2, ExternalLink } from 'lucide-react';
 import {
   HOTEL_LINK_PROVIDERS, APEAROUND_HOTEL_IMAGES, DEFAULT_HOTEL_IMAGE, ARTICLE_IMAGE, HOTEL_TOKEN_RE, buildHotelToken, parseHotelMatch, hotelUrlProblem, cleanHotelUrl,
 } from '@/lib/hotel-links';
@@ -75,6 +75,13 @@ function findLinkAround(value, start, end) {
     }
   }
   return null;
+}
+
+// Suche beim Anbieter öffnen (nur zum Heraussuchen der Hotel-Adresse, kein Partnerlink)
+function providerSearchUrl(provider, name, place) {
+  const q = [name, place].map(x => String(x ?? '').trim()).filter(Boolean).join(' ');
+  if (provider === 'check24') return 'https://hotel.check24.de/';
+  return `https://www.booking.com/searchresults.de.html?ss=${encodeURIComponent(q)}&lang=de`;
 }
 
 const EMPTY_HOTEL = { provider: 'booking', url: '', place: '', image: DEFAULT_HOTEL_IMAGE };
@@ -228,7 +235,15 @@ export function LinkableField({
                 <p className="la-info">Auf der Website erscheint vorerst nur der Hotelname als normaler Text. Die Kachel wird sichtbar, sobald dieser Anbieter freigeschaltet ist.</p>
               )}
 
-              <label className="la-l" htmlFor={`${fid}-hu`}>Hotel-Adresse beim Anbieter</label>
+              <div className="la-l-row">
+                <label className="la-l" htmlFor={`${fid}-hu`}>Hotel-Adresse beim Anbieter</label>
+                <a className="la-find" href={providerSearchUrl(hotel.provider, sel.text || sel.link?.text || '', hotel.place)} target="_blank" rel="noopener noreferrer">
+                  Hotel bei {HOTEL_LINK_PROVIDERS[hotel.provider]?.label} suchen <ExternalLink size={12} strokeWidth={2.4} aria-hidden="true" />
+                </a>
+              </div>
+              <p className="la-info" style={{ marginTop: 0, marginBottom: '6px' }}>
+                Öffnet den Anbieter in einem neuen Tab. Dort das Hotel öffnen, die Adresse aus der Adresszeile kopieren und hier einfügen.
+              </p>
               <input id={`${fid}-hu`} type="url" inputMode="url" value={hotel.url} onChange={e => setH({ url: e.target.value })}
                 placeholder={hotel.provider === 'check24' ? 'https://hotel.check24.de/…' : 'https://www.booking.com/hotel/…'} />
 
@@ -327,6 +342,10 @@ const CSS = `
 .la-hotel{display:flex;flex-direction:column;align-items:stretch}
 .la-l{display:block;font-size:12px;font-weight:600;color:#475569;margin:8px 0 4px}
 .la-l span{font-weight:400;color:#94A3B8}
+.la-l-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+.la-l-row .la-l{margin:0 0 4px}
+.la-find{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:#0284C7;text-decoration:none;padding:4px 0}
+.la-find:hover{text-decoration:underline}
 .la-hotel select,.la-hotel input[type=url],.la-hotel input[type=text]{width:100%;box-sizing:border-box;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff}
 .la-imgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .la-imgs button{position:relative;display:flex;flex-direction:column;border:2px solid #E2E8F0;border-radius:12px;padding:0;overflow:hidden;background:#F8FAFC;cursor:pointer;text-align:left;font:inherit}
