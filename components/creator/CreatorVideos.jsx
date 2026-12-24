@@ -38,7 +38,7 @@ function VideoCard({ video, onPlay, showCreator }) {
     <article className={`cv-card is-${video.orientation}`}>
       <button type="button" className="cv-cover" onClick={() => onPlay(video)} aria-label={`Video „${video.title}“ abspielen (lädt ${p.label})`}>
         {video.cover_image_url
-          ? <img src={video.cover_image_url} alt="" loading="lazy" decoding="async" />
+          ? <img src={video.cover_image_url} alt={video.title || 'Video'} loading="lazy" decoding="async" />
           : <span className={`cv-fallback is-${video.platform}`} aria-hidden="true"><PlatformMark platform={video.platform} size={44} /></span>}
         <span className="cv-shade" aria-hidden="true" />
         <span className="cv-badge"><PlatformMark platform={video.platform} />{p.label}</span>
@@ -48,7 +48,7 @@ function VideoCard({ video, onPlay, showCreator }) {
         <h3 className="cv-title">{video.title}</h3>
         {showCreator && video.creator?.slug && (
           <Link href={`/creator/${video.creator.slug}`} className="cv-creator">
-            {video.creator.image && <img src={video.creator.image} alt="" className="cv-avatar" loading="lazy" />}
+            {video.creator.image && <img src={video.creator.image} alt={video.creator.name ? `Profilbild von ${video.creator.name}` : 'Profilbild'} className="cv-avatar" loading="lazy" />}
             <span>von {video.creator.name}</span>
           </Link>
         )}

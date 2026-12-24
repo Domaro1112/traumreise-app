@@ -12,7 +12,7 @@ import DestinationAffiliateSection from '@/components/destinations/DestinationAf
 import DestinationFAQ from '@/components/destinations/DestinationFAQ';
 import DestinationGallery from '@/components/destinations/DestinationGallery';
 import { getDestinationBySlugPublic, listPublishedSlugs, listPublishedDestinations } from '@/repositories/destinations-cms';
-import { getBlogArticleBySlugPublic } from '@/repositories/blog-cms';
+import { getBlogArticleBySlugPublic, listPublishedBlogSlugs } from '@/repositories/blog-cms';
 import { ogImagesFrom, metaDescription } from '@/lib/seo/og';
 import { parseInlineLinks, stripInlineLinks } from '@/lib/inline-links';
 import CreatorVideos from '@/components/creator/CreatorVideos';
@@ -67,6 +67,10 @@ async function redirectOrNotFound(slug) {
     ));
     // nur eindeutige Treffer weiterleiten, sonst lieber die Fehlerseite
     if (hits.length === 1) permanentRedirect(`/reiseziele/${hits[0].slug}`);
+    // 3) Kein Reiseziel, aber genau ein passender Blogartikel (z. B. /reiseziele/sansibar → /reiseblog/sansibar-reisefuehrer)
+    const blogSlugs = await listPublishedBlogSlugs().catch(() => []);
+    const blogHits = blogSlugs.filter(b => typeof b === 'string' && b.startsWith(`${s}-`));
+    if (blogHits.length === 1) permanentRedirect(`/reiseblog/${blogHits[0]}`);
   }
   notFound();
 }
@@ -284,15 +288,17 @@ export default async function DestinationPage({ params }) {
   const creatorOthers = cc.items.slice(cc.matched).slice(0, 3);
   const schemas = [...buildJsonLd(dest), ...videoJsonLd(videos)];
 
-  // Resolve similar destination slugs → {slug, name} objects.
-  // Only uses slug-to-name formatting; the link will 404 if the slug isn't published,
-  // which is correct behaviour — unlinked slugs simply show no card.
+  // Ähnliche Ziele: nur veröffentlichte Reiseziele verlinken (sonst entstehen 404-Links,
+  // die Suchmaschinen als Fehler melden). Name aus dem echten Datensatz.
+  const publishedForSimilar = (dest.similarDestinations ?? []).length
+    ? await listPublishedDestinations().catch(() => [])
+    : [];
+  const publishedBySlug = new Map(publishedForSimilar.filter(d => d?.slug).map(d => [d.slug, d]));
   const similarDests = (dest.similarDestinations ?? [])
     .filter(Boolean)
-    .map(s => ({
-      slug: s,
-      name: s.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
-    }));
+    .map(s => publishedBySlug.get(s))
+    .filter(d => d && d.slug !== dest.slug)
+    .map(d => ({ slug: d.slug, name: d.name }));
 
   return (
     <>

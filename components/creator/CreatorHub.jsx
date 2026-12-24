@@ -5,6 +5,7 @@ import Link from 'next/link';
 import CreatorGalleryUploader from '@/components/creator/CreatorGalleryUploader';
 import CreatorImageUploader   from '@/components/creator/CreatorImageUploader';
 import ImageRightsConsent     from '@/components/creator/ImageRightsConsent';
+import CreatorBadge           from '@/components/creator/CreatorBadge';
 import { MAX_PARTNER_LINKS, MAX_LABEL, isValidPartnerUrl, partnerNameFromUrl } from '@/lib/creator-partner-links';
 import { FUNDING, PARTY, MONTHS, normalizeExperience, experienceComplete } from '@/lib/creator-experience';
 
@@ -676,6 +677,8 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
               ))}
             </div>
           )}
+
+          <CreatorBadge profile={profile} />
         </div>
       )}
 

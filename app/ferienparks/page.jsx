@@ -17,7 +17,7 @@ import { fewoDirektUrl } from '@/lib/traumreise/fewo-direkt';
 export const revalidate = 60;
 
 export const metadata = withOg({
-  title: 'Ferienparks in Deutschland, Holland & Belgien: Park-Finder mit Karte | ApeAround',
+  title: 'Ferienparks in Deutschland, Holland & Belgien finden | ApeAround',
   description: 'Finde den passenden Ferienpark: Center Parcs, Landal, Roompot und Sunparks auf einer Karte – mit Fahrzeit, Filtern und Vergleich von bis zu drei Parks.',
   alternates: { canonical: '/ferienparks' },
 }, 'ferienpark-finder');

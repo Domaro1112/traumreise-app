@@ -83,12 +83,12 @@ export default function CreatorStylePlanner({ slug, name, image, hero, moods: in
   return (
     <>
       <section className="csp-hero hero-fade" style={{ '--hero-fade-rgb': '248 250 252' }}>
-        {hero && <img src={hero} alt="" className="csp-hero-img" />}
+        {hero && <img src={hero} alt={`Reisebild von ${name}`} className="csp-hero-img" />}
         <span className="csp-hero-shade" aria-hidden="true" />
         <div className="csp-wrap hero-fade-top">
           <Link href={`/creator/${slug}`} className="csp-back">← Zum Profil von {first}</Link>
           <div className="csp-id">
-            {image ? <img src={image} alt="" className="csp-ava" /> : <span className="csp-ava csp-ava-txt">{first.slice(0, 1)}</span>}
+            {image ? <img src={image} alt={`Profilbild von ${name}`} className="csp-ava" /> : <span className="csp-ava csp-ava-txt">{first.slice(0, 1)}</span>}
             <div>
               <span className="csp-kicker"><Sparkles size={13} strokeWidth={2.4} aria-hidden="true" />Reiseplaner</span>
               <h1 className="csp-h1">Reise wie {first}</h1>

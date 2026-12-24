@@ -29,7 +29,7 @@ export async function generateMetadata({ params }) {
   if (!d) return { title: 'Reiseplaner | ApeAround' };
   const first = String(d.profile.display_name ?? '').split(' ')[0];
   return {
-    title: `Reise wie ${first} – Reiseplaner im Stil von ${d.profile.display_name} | ApeAround`,
+    title: `Reiseplaner im Stil von ${d.profile.display_name} | ApeAround`,
     description: `Finde Reiseziele im Stil von ${d.profile.display_name}: Reisestil übernehmen, Reisezeit und Budget wählen, passende Ziele und ${first}s Tipps bekommen.`,
     alternates: { canonical: `/creator/${slug}/reiseplaner` },
     robots: { index: false, follow: true },

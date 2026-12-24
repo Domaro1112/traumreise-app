@@ -12,7 +12,7 @@ const SHOW = 4;
 function Avatar({ src, name, size = 34 }) {
   const letter = String(name ?? '?').trim().slice(0, 1).toUpperCase();
   return src
-    ? <img src={src} alt="" width={size} height={size} className="cq-ava" style={{ width: size, height: size }} />
+    ? <img src={src} alt={name ? `Profilbild von ${name}` : 'Profilbild'} width={size} height={size} className="cq-ava" style={{ width: size, height: size }} />
     : <span className="cq-ava cq-ava-empty" style={{ width: size, height: size }} aria-hidden="true">{letter}</span>;
 }
 

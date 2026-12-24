@@ -44,7 +44,7 @@ function VisualCard({ selected, onClick, img, fallbackImg, bg, label, hint }) {
           <img
             key={imgSrc}
             src={imgSrc}
-            alt=""
+            alt={label || ''}
             aria-hidden="true"
             onError={handleError}
             style={{ position: 'absolute', width: 0, height: 0, opacity: 0, pointerEvents: 'none' }}

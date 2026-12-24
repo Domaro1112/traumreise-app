@@ -49,7 +49,7 @@ export default async function CreatorStyleResult({ slug, destinations = [], part
       <div className="csr-in">
         <div className="csr-head">
           {profile.profile_image_url
-            ? <img src={profile.profile_image_url} alt="" className="csr-ava" />
+            ? <img src={profile.profile_image_url} alt={`Profilbild von ${profile.display_name}`} className="csr-ava" />
             : <span className="csr-ava csr-ava-txt">{first.slice(0, 1)}</span>}
           <div className="csr-txt">
             <span className="csr-kicker"><Sparkles size={13} strokeWidth={2.4} aria-hidden="true" />Reise wie {first}</span>

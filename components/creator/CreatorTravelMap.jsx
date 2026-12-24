@@ -70,7 +70,7 @@ export default function CreatorTravelMap({ places = [], firstName = '' }) {
               const Icon = ICON[it.kind] ?? MapPin;
               const inner = (
                 <>
-                  <span className="ctm-thumb">{it.img ? <img src={it.img} alt="" loading="lazy" /> : <Icon size={18} strokeWidth={2.2} aria-hidden="true" />}</span>
+                  <span className="ctm-thumb">{it.img ? <img src={it.img} alt={it.title || it.label || ''} loading="lazy" /> : <Icon size={18} strokeWidth={2.2} aria-hidden="true" />}</span>
                   <span className="ctm-itxt">
                     <span className="ctm-ilabel">{it.label}</span>
                     <span className="ctm-ititle">{it.title}</span>

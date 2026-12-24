@@ -294,7 +294,7 @@ function VisualCard({ selected, onClick, img, fallbackImg, bg, label, height, or
           <img
             key={imgSrc}
             src={imgSrc}
-            alt=""
+            alt={label || ''}
             aria-hidden="true"
             onError={handleImgError}
             style={{ position: 'absolute', width: 0, height: 0, opacity: 0, pointerEvents: 'none' }}
@@ -712,7 +712,7 @@ function PreviewView({ answers, preview, onGoToEmailGate, onBack }) {
                     const info = TYPE_INFO[t] ?? { img: '/images/reisearten/familie.jpg', text: '' };
                     return (
                       <div key={t} className="pv-type">
-                        <span className="pv-type-img"><img src={info.img} alt="" loading="lazy" /></span>
+                        <span className="pv-type-img"><img src={info.img} alt={t} loading="lazy" /></span>
                         <span className="pv-type-body">
                           <strong>{t}</strong>
                           {info.text && <span>{info.text}</span>}
