@@ -269,7 +269,7 @@ function DirectEarnCard({ directNames, onLinks, onContent }) {
 }
 
 // ── Hauptkomponente ──────────────────────────────────────────────────────────
-export default function CreatorHubShell({ profile, initialSubmissions, token, programs, directPrograms = [], sharePrograms = [], shareActive = false, siteUrl, linkTargets, videoDestinations = [], imageRightsAcceptedAt = null, notices = [] }) {
+export default function CreatorHubShell({ profile, initialSubmissions, token, programs, directPrograms = [], sharePrograms = [], shareActive = false, siteUrl, linkTargets, videoDestinations = [], imageRightsAcceptedAt = null, partnerLinksAcceptedAt = null, notices = [] }) {
   // Auszahlungen über ApeAround gibt es nur, wenn ein aktiver Partner eine Beteiligung erlaubt
   const navItems = shareActive ? NAV : NAV.filter(n => n.id !== 'payouts');
   const directNames = directPrograms.map(p => p.label).join(', ');
@@ -627,7 +627,7 @@ export default function CreatorHubShell({ profile, initialSubmissions, token, pr
         {section === 'content' && (
           <>
             <CreatorVideosManager token={token} destinations={videoDestinations} profileSlug={profile.slug} />
-            <div className="ch-embed ch-embed-after"><CreatorHub profile={profile} initialSubmissions={initialSubmissions} token={token} embedded imageRightsAcceptedAt={imageRightsAcceptedAt} /></div>
+            <div className="ch-embed ch-embed-after"><CreatorHub profile={profile} initialSubmissions={initialSubmissions} token={token} embedded imageRightsAcceptedAt={imageRightsAcceptedAt} partnerLinksAcceptedAt={partnerLinksAcceptedAt} /></div>
           </>
         )}
 

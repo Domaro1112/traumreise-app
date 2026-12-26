@@ -6,7 +6,7 @@ import CreatorHubShell from '@/components/creator/hub/CreatorHubShell';
 import { loadPrograms, shareFor, canSettleDirect, awinVerified } from '@/lib/creator-program';
 import { noticesForCreator } from '@/lib/creator-notices';
 import { SITE_URL } from '@/lib/site-config';
-import { imageRightsStatus } from '@/lib/creator-consent-server';
+import { imageRightsStatus, consentAcceptedAt } from '@/lib/creator-consent-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +29,7 @@ export default async function CreatorHubPage({ params }) {
   let linkTargets = { destinations: [], articles: [] };
   let videoDestinations = [];
   let imageRightsAcceptedAt = null;
+  let partnerLinksAcceptedAt = null;
   let notices = [];
 
   try {
@@ -78,6 +79,7 @@ export default async function CreatorHubPage({ params }) {
 
     profile = profileData;
     imageRightsAcceptedAt = (await imageRightsStatus(profile.id)).acceptedAt;
+    partnerLinksAcceptedAt = await consentAcceptedAt(profile.id, 'partner_links');
     notices = await noticesForCreator(profile);
 
     const { data: subData } = await supabase
@@ -152,6 +154,7 @@ export default async function CreatorHubPage({ params }) {
       linkTargets={linkTargets}
       videoDestinations={videoDestinations}
       imageRightsAcceptedAt={imageRightsAcceptedAt}
+      partnerLinksAcceptedAt={partnerLinksAcceptedAt}
       notices={notices}
     />
   );

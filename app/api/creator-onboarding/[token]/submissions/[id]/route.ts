@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { normalizePartnerLinks, isMissingPartnerLinksColumn } from '@/lib/creator-partner-links';
+import { consentAcceptedAt } from '@/lib/creator-consent-server';
 import { normalizeExperience, experienceComplete } from '@/lib/creator-experience';
 import { createServerClient } from '@/lib/supabase/server';
 import { sendCreatorContentSubmittedNotification } from '@/lib/email';
@@ -86,7 +87,12 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     if (body.tip_data && typeof body.tip_data === 'object' && !Array.isArray(body.tip_data)) {
       update.tip_data = body.tip_data;
     }
-    if (Array.isArray(body.partner_links)) update.partner_links = normalizePartnerLinks(body.partner_links);
+    // Eigene Partnerlinks nur speichern, wenn der Creator die Zulässigkeit bestätigt hat (Nachweis in creator_consents).
+    // Ohne Bestätigung bleiben gespeicherte Links unverändert, neue werden nicht übernommen.
+    if (Array.isArray(body.partner_links)) {
+      const links = normalizePartnerLinks(body.partner_links);
+      if (links.length === 0 || await consentAcceptedAt(profile!.id, 'partner_links')) update.partner_links = links;
+    }
     // Erlebt-Siegel (beim Einreichen Pflicht: Reisezeit und Finanzierung)
     if (body.experience !== undefined) update.experience = normalizeExperience(body.experience);
     if (update.status === 'submitted' && body.experience !== undefined && !experienceComplete(update.experience as ReturnType<typeof normalizeExperience>)) {

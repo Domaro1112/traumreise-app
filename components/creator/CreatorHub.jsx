@@ -5,6 +5,7 @@ import Link from 'next/link';
 import CreatorGalleryUploader from '@/components/creator/CreatorGalleryUploader';
 import CreatorImageUploader   from '@/components/creator/CreatorImageUploader';
 import ImageRightsConsent     from '@/components/creator/ImageRightsConsent';
+import PartnerLinksConsent    from '@/components/creator/PartnerLinksConsent';
 import CreatorBadge           from '@/components/creator/CreatorBadge';
 import { MAX_PARTNER_LINKS, MAX_LABEL, isValidPartnerUrl, partnerNameFromUrl } from '@/lib/creator-partner-links';
 import { FUNDING, PARTY, MONTHS, normalizeExperience, experienceComplete } from '@/lib/creator-experience';
@@ -84,7 +85,7 @@ function SectionTitle({ children }) {
 }
 
 // Eigene Partnerlinks (z. B. GetYourGuide, CJ) – erscheinen im Beitrag als „Anzeige“
-function PartnerLinksEditor({ links, onChange }) {
+function PartnerLinksEditor({ links, onChange, consent, locked = false }) {
   const update = (i, patch) => onChange(links.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
   return (
     <div style={{ marginBottom: '24px' }}>
@@ -93,6 +94,7 @@ function PartnerLinksEditor({ links, onChange }) {
         Sie erscheinen unter deinem Beitrag im Kasten „Empfehlungen von dir“ und werden dort automatisch als <strong>Anzeige</strong> gekennzeichnet.
         Bitte nur Links zu Angeboten, die zum Beitrag passen. Wir prüfen sie vor der Veröffentlichung.
       </div>
+      {consent}
       {links.map((l, i) => {
         const bad = l.url && !isValidPartnerUrl(l.url);
         return (
@@ -114,7 +116,7 @@ function PartnerLinksEditor({ links, onChange }) {
           </div>
         );
       })}
-      {links.length < MAX_PARTNER_LINKS && (
+      {!locked && links.length < MAX_PARTNER_LINKS && (
         <button type="button" onClick={() => onChange([...links, { label: '', url: '' }])}
           style={{ padding: '9px 18px', borderRadius: '10px', border: '1.5px dashed #CBD5E1', background: 'transparent', color: '#64748B', fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', width: '100%' }}>
           + Partnerlink hinzufügen
@@ -277,7 +279,7 @@ function AutoSaveNote({ auto, isNew }) {
   );
 }
 
-export default function CreatorHub({ profile, initialSubmissions, token, embedded = false, imageRightsAcceptedAt = null }) {
+export default function CreatorHub({ profile, initialSubmissions, token, embedded = false, imageRightsAcceptedAt = null, partnerLinksAcceptedAt = null }) {
   const [submissions, setSubmissions] = useState(initialSubmissions);
   const [activeTab, setActiveTab]     = useState('content');
   const [editingId, setEditingId]     = useState(null);
@@ -288,6 +290,7 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
   const [successMsg, setSuccessMsg]   = useState('');
   const [expMissing, setExpMissing]   = useState(false);
   const [rightsAt, setRightsAt]       = useState(imageRightsAcceptedAt);
+  const [partnerAt, setPartnerAt]     = useState(partnerLinksAcceptedAt);
 
   // ── Automatisches Zwischenspeichern ──────────────────────────────────────
   // auto: { state: 'idle' | 'pending' | 'saving' | 'saved' | 'error' | 'needs-title', at?: Date }
@@ -856,6 +859,8 @@ export default function CreatorHub({ profile, initialSubmissions, token, embedde
           <PartnerLinksEditor
             links={form.partnerLinks ?? []}
             onChange={links => setForm(p => ({ ...p, partnerLinks: links }))}
+            consent={<PartnerLinksConsent token={token} acceptedAt={partnerAt} onAccepted={setPartnerAt} />}
+            locked={!partnerAt}
           />
 
           {/* Bilder */}

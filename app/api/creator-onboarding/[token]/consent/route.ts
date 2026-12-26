@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
-import { IMAGE_RIGHTS_VERSION, IMAGE_RIGHTS_TEXT } from '@/lib/creator-consent';
+import { CONSENTS } from '@/lib/creator-consent';
 
-// Creator bestätigt die Bildrechte – wird als Nachweis gespeichert (creator_consents).
+// Creator bestätigt Bildrechte oder Partnerlinks – wird als Nachweis gespeichert (creator_consents).
 type Params = { params: Promise<{ token: string }> };
 
 export async function POST(request: NextRequest, { params }: Params) {
   const { token } = await params;
   if (!token || token.length < 32) return NextResponse.json({ error: 'Ungültiger Link.' }, { status: 400 });
   const body = await request.json().catch(() => ({})) as Record<string, unknown>;
-  if (body.kind !== 'image_rights' || body.accepted !== true) {
+  const kind = typeof body.kind === 'string' && body.kind in CONSENTS ? body.kind as keyof typeof CONSENTS : null;
+  if (!kind || body.accepted !== true) {
     return NextResponse.json({ error: 'Bitte die Bestätigung anhaken.' }, { status: 400 });
   }
   try {
@@ -23,9 +24,9 @@ export async function POST(request: NextRequest, { params }: Params) {
     const ip = (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || request.headers.get('x-real-ip') || null;
     const row = {
       creator_profile_id: profile.id,
-      kind: 'image_rights',
-      version: IMAGE_RIGHTS_VERSION,
-      text: IMAGE_RIGHTS_TEXT,
+      kind,
+      version: CONSENTS[kind].version,
+      text: CONSENTS[kind].text,
       context: body.context === 'beitrag' ? 'beitrag' : 'profil',
       ip,
       user_agent: (request.headers.get('user-agent') ?? '').slice(0, 400) || null,
@@ -35,7 +36,7 @@ export async function POST(request: NextRequest, { params }: Params) {
       console.error('[creator-consent] Speichern fehlgeschlagen:', error.message);
       return NextResponse.json({ error: 'Die Bestätigung konnte gerade nicht gespeichert werden. Bitte versuche es gleich noch einmal.' }, { status: 503 });
     }
-    return NextResponse.json({ acceptedAt: data.accepted_at, version: IMAGE_RIGHTS_VERSION });
+    return NextResponse.json({ acceptedAt: data.accepted_at, version: CONSENTS[kind].version, kind });
   } catch (err) {
     console.error('[creator-consent]', err);
     return NextResponse.json({ error: 'Fehler beim Speichern.' }, { status: 500 });
