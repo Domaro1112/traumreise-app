@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getBlogAdmin } from '@/repositories/blog-cms';
 import { stripHotelLinks } from '@/lib/hotel-links';
+import { SITE_URL } from '@/lib/site-config';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }) {
@@ -236,7 +237,7 @@ export default async function BlogPreviewPage({ params }) {
               {article.seo_title || article.title}
             </div>
             <div style={{ fontSize: '13px', color: '#006621', marginBottom: '3px' }}>
-              traumreise.app › reiseblog › {article.slug}
+              {SITE_URL.replace(/^https?:\/\//, '').replace(/\/+$/, '')} › reiseblog › {article.slug}
             </div>
             <div style={{ fontSize: '13px', color: '#545454', lineHeight: 1.5 }}>
               {article.seo_description || article.excerpt}

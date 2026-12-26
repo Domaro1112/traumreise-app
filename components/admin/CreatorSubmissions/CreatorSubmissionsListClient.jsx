@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, Search, Eye } from 'lucide-react';
+import SubmissionActivity from '@/components/admin/CreatorSubmissions/SubmissionActivity';
 
 const TYPE_META = {
   guide: { label: 'Reiseguide', color: '#7C3AED', bg: 'rgba(124,58,237,0.10)', emoji: '📖' },
@@ -210,6 +211,7 @@ export default function CreatorSubmissionsListClient({ initialSubmissions }) {
                     {s.destination && <span>📍 {s.destination}</span>}
                     {s.submitted_at && <span>Eingereicht: {new Date(s.submitted_at).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' })}</span>}
                   </div>
+                  <SubmissionActivity s={s} />
                   {Array.isArray(s.partner_links) && s.partner_links.length > 0 && (
                     <div style={{ marginTop: '8px', padding: '8px 10px', borderRadius: '10px', background: '#FFFBEB', border: '1px solid #FDE68A', fontSize: '12px', color: '#92400E' }}>
                       <b>Eigene Partnerlinks ({s.partner_links.length})</b> – vor dem Veröffentlichen prüfen:

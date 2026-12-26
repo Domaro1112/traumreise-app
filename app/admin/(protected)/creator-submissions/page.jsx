@@ -16,7 +16,7 @@ export default async function AdminCreatorSubmissionsPage() {
       .from('creator_submissions')
       .select(`
         id, type, title, slug, destination, country, status,
-        rejection_reason, admin_notes, submitted_at, published_at, created_at,
+        rejection_reason, admin_notes, submitted_at, published_at, created_at, updated_at,
         creator_profiles!creator_profile_id (
           id, display_name, slug
         )
@@ -28,10 +28,26 @@ export default async function AdminCreatorSubmissionsPage() {
     const { data: hl, error: hlErr } = await supabase.from('creator_submissions')
       .select('id, highlighted_at').not('highlighted_at', 'is', null);
     const hlMap = new Map(!hlErr ? (hl ?? []).map(r => [r.id, r.highlighted_at]) : []);
-    submissions = (data ?? []).map(s => ({ ...s, highlighted_at: hlMap.get(s.id) ?? null })).sort((a, b) => {
+    // „Zuletzt im Creator-Hub“ – Spalte fehlt evtl. noch, dann ohne
+    const profileIds = [...new Set((data ?? []).map(s => s.creator_profiles?.id).filter(Boolean))];
+    let seenMap = null;
+    if (profileIds.length) {
+      const { data: seen, error: seenErr } = await supabase.from('creator_profiles')
+        .select('id, hub_last_seen_at').in('id', profileIds);
+      if (!seenErr) seenMap = new Map((seen ?? []).map(r => [r.id, r.hub_last_seen_at]));
+    }
+    const lastEdit = s => new Date(s.updated_at || s.created_at || 0).getTime();
+    submissions = (data ?? []).map(s => ({
+      ...s,
+      highlighted_at: hlMap.get(s.id) ?? null,
+      creator_profiles: s.creator_profiles && seenMap
+        ? { ...s.creator_profiles, hub_last_seen_at: seenMap.get(s.creator_profiles.id) ?? null }
+        : s.creator_profiles,
+    })).sort((a, b) => {
+      // Eingereichte zuerst, danach zuletzt bearbeitete oben
       if (a.status === 'submitted' && b.status !== 'submitted') return -1;
       if (a.status !== 'submitted' && b.status === 'submitted') return 1;
-      return 0;
+      return lastEdit(b) - lastEdit(a);
     });
   } catch {}
 
