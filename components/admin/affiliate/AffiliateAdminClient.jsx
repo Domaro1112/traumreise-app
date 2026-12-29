@@ -26,14 +26,20 @@ const PROVIDERS = [
     merchantId:  '4297289',
   },
   {
+    // CJ (nicht Awin): als ID die CJ-Website-ID (PID) eintragen. Links werden als
+    // CJ-Deeplink (Link-ID 15084036) gebaut – siehe lib/partner/getyourguide.js.
+    // Creator nicht beteiligen, bis GetYourGuide die Websites einzeln freigegeben hat.
     id:          'getyourguide',
     name:        'GetYourGuide',
     icon:        Compass,
-    param:       'partner_id',
-    placeholder: 'z.B. P12345AB',
+    param:       'PID',
+    placeholder: 'CJ-Website-ID (PID)',
     color:       '#FF5533',
     bg:          '#FFF3F0',
-    href:        'https://partner.getyourguide.com',
+    href:        'https://members.cj.com/',
+    category:    'Aktivitäten',
+    network:     'cj',
+    merchantId:  '5566445',
   },
   {
     id:          'check24',
